@@ -30,13 +30,13 @@ ulimit -c 0
 umask 077
 if ! LIMMA_GREETER_SUCCESS_FILE=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/limma-greeter-success.XXXXXXXX"); then
     unset LIMMA_GREETER_SUCCESS_FILE
-    qs -p "$LIMMA_DATADIR/shell/greeter.qml" || regreet
+    "$LIMMA_QS" -p "$LIMMA_DATADIR/shell/greeter.qml" || regreet
     lili msg action quit --skip-confirmation
     exit $?
 fi
 export LIMMA_GREETER_SUCCESS_FILE
 trap 'rm -f "$LIMMA_GREETER_SUCCESS_FILE"' EXIT
-qs -p "$LIMMA_DATADIR/shell/greeter.qml"
+"$LIMMA_QS" -p "$LIMMA_DATADIR/shell/greeter.qml"
 result=$?
 if [[ -s $LIMMA_GREETER_SUCCESS_FILE ]]; then
     exit 0

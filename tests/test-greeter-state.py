@@ -8,6 +8,7 @@ import importlib.util
 import json
 import os
 import re
+import runpy
 from pathlib import Path
 import shlex
 import shutil
@@ -72,11 +73,23 @@ class StateTests(unittest.TestCase):
         self.assertEqual(catalog['lili.desktop']['command'], ['first-session'])
         self.assertEqual(catalog['niri.desktop']['command'], ['fallback-session'])
 
+    def greeter_command(self, binary):
+        private = self.base / 'private'
+        private.mkdir()
+        (binary / 'qs').rename(private / 'qs')
+        (binary / 'readlink').symlink_to('/usr/bin/readlink')
+        render = runpy.run_path(str(ROOT / 'scripts/render-paths'))
+        values = dict(render['paths'](), QS=str(private / 'qs'))
+        (self.base / 'paths').write_text(render['modules'](values)[1])
+        wrapper = self.base / 'limma-greeter-run'
+        shutil.copy2(ROOT / 'scripts/limma-greeter-run', wrapper)
+        return str(wrapper)
+
     def test_greeter_command_keeps_original_console_silent(self):
         binary = self.base / 'bin'
         binary.mkdir()
         (binary / 'bash').symlink_to('/bin/bash')
-        for tool in ('mktemp', 'rm', 'readlink'):
+        for tool in ('mktemp', 'rm'):
             (binary / tool).symlink_to('/usr/bin/' + tool)
         journal = binary / 'systemd-cat'
         journal.write_text('#!/usr/bin/python3\nimport os,sys\nfrom pathlib import Path\n'
@@ -96,7 +109,7 @@ class StateTests(unittest.TestCase):
                                   'if name=="lili" and os.environ.get("FIXTURE_ACCEPTED")=="1": assert Path(os.environ["LIMMA_GREETER_SUCCESS_FILE"]).read_text()=="accepted\\n"\n'
                                   'sys.exit(int(os.environ["FIXTURE_QS_EXIT"]) if name=="qs" else 0)\n')
             executable.chmod(0o755)
-        command = str(ROOT / 'scripts/limma-greeter-run')
+        command = self.greeter_command(binary)
         env = dict(os.environ, PATH=str(binary), FIXTURE_JOURNAL=str(self.base / 'journal'),
                    FIXTURE_COMMANDS=str(self.base / 'commands'), XDG_RUNTIME_DIR=str(self.base),
                    XDG_DATA_DIRS='/chooser/data', LIMMA_GREETER_COMPOSITOR='ignored', FIXTURE_WRAPPER=command, LIMMA_LANGUAGE='en_XA')
@@ -125,16 +138,17 @@ class StateTests(unittest.TestCase):
                                   'if [[ ${0##*/} == qs ]]; then exit "$QS_EXIT"; fi\n')
             executable.chmod(0o700)
         (binary / 'mktemp').symlink_to('/usr/bin/mktemp')
+        command = self.greeter_command(binary)
         env = dict(PATH=str(binary), RESULT=str(self.base / 'commands'),
                    XDG_RUNTIME_DIR=str(self.base / 'missing'))
         for code in (0, 1):
             (self.base / 'commands').write_text('')
-            subprocess.run(['/bin/bash', str(ROOT / 'scripts/limma-greeter-run')],
+            subprocess.run(['/bin/bash', command],
                            env=dict(env, QS_EXIT=str(code)), check=True, timeout=2)
             self.assertEqual((self.base / 'commands').read_text().splitlines(),
                              ['qs', 'regreet', 'lili'] if code else ['qs', 'lili'])
         # Even a failed success-marker write must still request compositor quit.
-        subprocess.run(['/bin/bash', str(ROOT / 'scripts/limma-greeter-run'), '--success'],
+        subprocess.run(['/bin/bash', command, '--success'],
                        env=dict(env, LIMMA_GREETER_SUCCESS_FILE=str(self.base / 'missing/file')),
                        check=True, capture_output=True, timeout=2)
         self.assertEqual((self.base / 'commands').read_text().splitlines()[-1], 'lili')

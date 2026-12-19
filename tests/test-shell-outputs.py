@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Production output delegates, isolated offscreen rendering and hotplug mutations."""
 import os
-import importlib.util
 import json
 import math
 from pathlib import Path
@@ -22,9 +21,26 @@ reaper.guard()
 ROOT = Path(__file__).resolve().parent.parent
 DEST = ROOT / '.cache/evidence/n2/outputs'
 DEST.mkdir(parents=True, exist_ok=True)
-spec = importlib.util.spec_from_file_location('output_measure', ROOT / 'tests/measure-shell.py')
-measure = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(measure)
+
+
+def measure_shell(pid):
+    """Sample only the shell process started by this test, for five seconds."""
+    stat = Path('/proc') / str(pid) / 'stat'
+    ticks = os.sysconf('SC_CLK_TCK')
+    pages = os.sysconf('SC_PAGE_SIZE')
+    start = time.monotonic()
+    samples = []
+    for step in range(11):
+        time.sleep(max(0, start + step * .5 - time.monotonic()))
+        fields = stat.read_text().rsplit(')', 1)[1].split()
+        samples.append(dict(seconds=time.monotonic() - start,
+                            cpu_ticks=int(fields[11]) + int(fields[12]),
+                            rss_bytes=int(fields[21]) * pages))
+    elapsed = samples[-1]['seconds'] - samples[0]['seconds']
+    busy = (samples[-1]['cpu_ticks'] - samples[0]['cpu_ticks']) / ticks
+    return dict(samples=samples, summary=dict(cpu_percent_one_core=100 * busy / elapsed))
+
+
 QML = r'''
 import QtQuick
 import QtQuick.Window
@@ -341,14 +357,14 @@ def run(scale, mutation=''):
     profile = DEST / (str(scale) + ('-' + mutation if mutation else ''))
     if profile.exists():
         shutil.rmtree(profile)
-    for part in ('cache', 'config', 'state', 'data', 'tmp', 'shots', 'sys'):
+    for part in ('cache', 'config', 'state', 'data', 'tmp', 'shots'):
         (profile / part).mkdir(parents=True, mode=0o700)
     apps = profile / 'data/applications'
     apps.mkdir()
     (apps / 'fixture-editor.desktop').write_text('[Desktop Entry]\nType=Application\nName=Fixture Editor\nExec=/usr/bin/true\nTerminal=false\n')
     binaries = profile / 'bin'
     binaries.mkdir()
-    niri = binaries / 'niri'
+    niri = binaries / 'lili'
     niri.write_text("#!/bin/sh\n# Copyright (C) 2026 Artur Yakymenko\n"
                     "# SPDX-License-Identifier: GPL-3.0-or-later\n"
                     "printf '%s\\n' '{\"compositor\":\"26.04 (v26.04+limma.12)\"}'\n")
@@ -404,7 +420,7 @@ def run(scale, mutation=''):
             lines.append(line)
             if 'OUTPUT_MEASURE ' in line:
                 count = int(line.split('OUTPUT_MEASURE ')[1])
-                report = measure.measure(process.pid, seconds=5, interval=.5, sys_root=profile / 'sys')
+                report = measure_shell(process.pid)
                 (profile / f'measure-{count}.json').write_text(json.dumps(report, indent=2) + '\n')
                 print(f'Offscreen {count} outputs: {report["summary"]["cpu_percent_one_core"]:.2f}% of one CPU core', flush=True)
         returncode = process.wait(timeout=30)

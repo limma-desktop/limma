@@ -172,8 +172,11 @@ check_session_files() {
     # Package file checks honour NoExtract, even for the session entry itself.
     local path login=false hint='Check NoExtract in pacman.conf and run the install command again.'
     local -a commands=(/usr/bin/{lili,lili-session,limma,limma-autostart,limma-shell,limma-shell-trusted,limma-lock}
-                       /usr/lib/limma/qs)
+                       /usr/bin/limma-session-import-environment /usr/lib/limma/qs)
     local -a files=(/usr/share/wayland-sessions/lili.desktop /usr/lib/systemd/user/lili.service
+                    /usr/lib/systemd/user/{limma-shutdown.target,limma-folder-handler.service}
+                    /usr/lib/systemd/user/graphical-session-pre.target.d/limma-folder-handler.conf
+                    /usr/libexec/limma/{session-apps,session-cursor}.py
                     /usr/share/limma/shell/{lock.qml,LockPam.qml} /etc/pam.d/limma-lock
                     /usr/libexec/limma/{limma_lock_fallback,limma_i18n,limma_paths}.py
                     /usr/share/limma/niri/{fork,fork-defaults,fork-rules,default,shell,theme}.kdl /usr/libexec/limma/paths)

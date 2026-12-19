@@ -21,11 +21,14 @@ LOCK_FILES = ('usr/bin/limma-lock', 'usr/share/limma/shell/lock.qml',
 GREETER_FILES = ('usr/share/limma/shell/greeter.qml', 'usr/share/limma/shell/GreeterAuth.qml')
 SHELL_MODULES = ('usr/share/limma/shell/NiriService.qml', 'usr/share/limma/shell/AppearanceLogic.js',
                  'usr/share/limma/shell/qmldir', 'usr/lib/qt6/qml/LIMMA/I18n/liblimmai18nplugin.so')
+SESSION_HELPERS = ('usr/bin/limma-session-import-environment', 'usr/lib/systemd/user/limma-shutdown.target',
+                   'usr/libexec/limma/session-apps.py', 'usr/libexec/limma/session-cursor.py',
+                   'usr/lib/systemd/user/limma-folder-handler.service',
+                   'usr/lib/systemd/user/graphical-session-pre.target.d/limma-folder-handler.conf')
 SESSION_FILES = {
     'lili': ('usr/bin/lili',),
     'limma-quickshell': ('usr/lib/limma/qs',),
-    'limma-session': ('usr/bin/lili-session', 'usr/lib/systemd/user/lili.service',
-                      'usr/lib/systemd/user/limma-folder-handler.service',
+    'limma-session': ('usr/bin/lili-session', 'usr/lib/systemd/user/lili.service', *SESSION_HELPERS,
                       'usr/share/wayland-sessions/lili.desktop', 'usr/share/limma/niri/fork.kdl',
                       'usr/share/limma/niri/fork-defaults.kdl',
                       'usr/share/limma/niri/default.kdl', 'usr/share/limma/niri/fork-rules.kdl',
@@ -581,12 +584,12 @@ class DesktopInstall(unittest.TestCase):
                 self.assertEqual(self.alias.readlink(), Path('existing.service'))
                 self.run_command('remove', answer='yes\n')
 
-    def test_missing_shell_import_can_be_restored_by_retrying_installation(self):
+    def test_missing_session_files_can_be_restored_by_retrying_installation(self):
         self.alias.symlink_to('existing.service')
         config = self.root / 'pacman.conf'
         original = config.read_text()
         before = self.packages()
-        for filename in SHELL_MODULES:
+        for filename in (*SHELL_MODULES, *SESSION_HELPERS):
             with self.subTest(filename=filename):
                 config.write_text(original.replace('[options]', f'[options]\nNoExtract = {filename}'))
                 result = self.run_command('install', self.local, success=False)

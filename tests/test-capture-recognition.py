@@ -169,7 +169,10 @@ class RecognitionTests(unittest.TestCase):
         marker = self.base / 'decoder.pid'
         executable.write_text('#!' + sys.executable + '\nimport os, sys, time\n'
                               + 'if "--list-langs" in sys.argv:\n print("eng"); sys.exit(0)\n'
-                              + 'open(' + repr(str(marker)) + ', "w").write(str(os.getpid()))\n'
+                              + f'marker = {str(marker)!r}\n'
+                              + 'with open(marker + ".new", "w") as stream:\n'
+                              + '    stream.write(str(os.getpid()))\n'
+                              + 'os.replace(marker + ".new", marker)\n'
                               + 'time.sleep(60)\n')
         executable.chmod(0o700)
         driver = ("import importlib.util, sys\nfrom PIL import Image\n"

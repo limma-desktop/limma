@@ -236,6 +236,26 @@ class DesktopInstall(unittest.TestCase):
         self.assertEqual(before, self.packages())
         self.assertFalse(self.state.exists())
 
+    def test_debug_and_other_sibling_archives_are_ignored(self):
+        for name in ('lili-debug', 'limma-shell-debug', 'lili-extra'):
+            archive(self.local, name)
+        preview = self.run_command('check', self.local)
+        self.assertIn('lili', preview.stdout.splitlines())
+        self.run_command('install', self.local)
+        installed = self.packages()
+        self.assertIn('lili', installed)
+        self.assertTrue(installed.isdisjoint({'lili-debug', 'limma-shell-debug', 'lili-extra'}))
+
+    def test_duplicate_package_versions_stop_before_the_transaction(self):
+        before = self.packages()
+        (self.local / 'lili-1-1-any.pkg.tar.zst').rename(self.local / 'lili-2-1-any.pkg.tar.zst')
+        archive(self.local, 'lili')
+        for action in ('check', 'install'):
+            result = self.run_command(action, self.local, success=False)
+            self.assertIn('Expected one archive for lili', result.stderr)
+        self.assertEqual(before, self.packages())
+        self.assertFalse(self.state.exists())
+
     def test_enter_keeps_applications_and_their_dependencies(self):
         before = self.packages()
         self.run_command('install', self.local)

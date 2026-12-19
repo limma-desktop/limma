@@ -83,11 +83,15 @@ install_desktop() {
 
     shopt -s nullglob
     for name in "${packages[@]}"; do
-        matches=("$directory/$name-"*.pkg.tar.zst)
+        # Debug packages and other split outputs can share the filename prefix.
+        matches=()
+        for file in "$directory/$name-"*.pkg.tar.zst; do
+            if [[ $(pacman -Qqp -- "$file") == "$name" ]]; then
+                matches+=("$file")
+            fi
+        done
         (( ${#matches[@]} == 1 )) || fail "Expected one archive for $name in $directory."
-        file=${matches[0]}
-        [[ $(pacman -Qqp -- "$file") == "$name" ]] || fail "Wrong package in $file."
-        files+=("$file")
+        files+=("${matches[0]}")
     done
     shopt -u nullglob
 

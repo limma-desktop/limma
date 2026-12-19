@@ -93,7 +93,10 @@ fn keyboard_menu_edits_resets_and_undoes_through_core() {
             .unwrap()
             .contains("gaps = 22")
     );
-    assert!(menu("").contains("keyboard menu"));
+    let complete = menu("");
+    assert!(complete.contains("keyboard menu"));
+    assert!(complete.contains("appearance.overview_still"));
+    assert!(!complete.contains('\x1b'));
     assert!(menu("e\n").contains("value>"));
     assert!(menu("u\n\nq\n").contains("Change ID"));
     let out = command()
@@ -116,6 +119,7 @@ fn terminal_keys_cancel_edit_and_restore_terminal_modes() {
 
 import os
 import pathlib
+import re
 import select
 import subprocess
 import sys
@@ -139,6 +143,7 @@ with tempfile.TemporaryDirectory(prefix='limma-settings-pty-') as directory:
     class Menu:
         def __init__(self, profile=root):
             self.master, self.slave = os.openpty()
+            termios.tcsetwinsize(self.slave, (24, 80))
             self.before = termios.tcgetattr(self.slave)
             self.pending = b''
             self.transcript = b''
@@ -155,7 +160,9 @@ with tempfile.TemporaryDirectory(prefix='limma-settings-pty-') as directory:
                     self.pending += block
                     self.transcript += block
             end = self.pending.index(expected) + len(expected)
+            seen = self.pending[:end]
             self.pending = self.pending[end:]
+            return seen
 
         def send(self, data):
             os.write(self.master, data)
@@ -173,6 +180,25 @@ with tempfile.TemporaryDirectory(prefix='limma-settings-pty-') as directory:
             self.child.stderr.close()
             os.close(self.master)
             os.close(self.slave)
+
+    # Include wrapped lines when checking the selection after a resize or a jump.
+    menu = Menu()
+    try:
+        for rows, cols, keys, selected in [(24, 80, b'', 1), (12, 48, b'29\r', 29),
+                                            (12, 48, b'\x1b[A', 28), (24, 80, b'5\r', 5)]:
+            termios.tcsetwinsize(menu.slave, (rows, cols))
+            if keys:
+                menu.send(keys)
+            seen = menu.expect(b'settings> ')
+            marker = f'\x1b[7m>{selected:3}.'.encode()
+            assert marker in seen, (marker, seen)
+            below = re.sub(rb'\x1b\[[0-9;]*m', b'', seen[seen.index(marker):])
+            lines = sum(max(1, (len(line) + cols - 1) // cols) for line in below.splitlines())
+            assert lines <= rows, (selected, lines, rows)
+        menu.send(b'q')
+        menu.finish()
+    finally:
+        menu.close()
 
     menu = Menu()
     try:

@@ -274,6 +274,18 @@ fn command(
     }
 }
 
+fn terminal_size() -> Option<(usize, usize)> {
+    let result = Command::new("stty")
+        .arg("size")
+        .stdin(Stdio::inherit())
+        .output()
+        .ok()?;
+    let mut size = std::str::from_utf8(&result.stdout).ok()?.split_whitespace();
+    let rows = size.next()?.parse().ok()?;
+    let columns = size.next()?.parse().ok()?;
+    (rows > 0 && columns > 0).then_some((rows, columns))
+}
+
 fn menu(
     reader: &mut impl BufRead,
     writer: &mut impl Write,
@@ -282,50 +294,57 @@ fn menu(
     interactive: bool,
 ) -> io::Result<u8> {
     writeln!(writer, "{}", tr("LIMMA settings — draft keyboard menu"))?;
-    let mut selected = 0;
+    let mut selected: usize = 0;
     loop {
         let list = settings(Operation::List, root, timeout);
         if list.exit_code() != 0 {
             write!(writer, "{}", list.human())?;
             return Ok(list.exit_code());
         }
-        for (index, row) in list.settings.iter().enumerate() {
-            writeln!(
-                writer,
-                "{}{} {:2}. {} = {}{}",
-                if interactive && index == selected {
-                    "\x1b[7m"
-                } else {
-                    ""
-                },
-                if index == selected { ">" } else { " " },
-                index + 1,
-                row.key,
-                row.value,
-                if interactive && index == selected {
-                    "\x1b[0m"
-                } else {
-                    ""
-                }
-            )?;
-        }
-        if interactive {
-            writeln!(
-                writer,
-                "{}",
-                tr(
-                    "Arrows/Tab/j/k: select; Enter/e: edit; Esc/q: quit; r: reset; h: history; u: undo. Number + Enter: select."
-                )
-            )?;
+        let total = list.settings.len();
+        let (start, end, columns, hint) = if interactive {
+            let (rows, columns) = terminal_size().unwrap_or((24, 80));
+            let mut hint = tr(
+                "Arrows/Tab/j/k: select; Enter/e: edit; Esc/q: quit; r: reset; h: history; u: undo. Number + Enter: select.",
+            );
+            if hint.len().div_ceil(columns) + 3 > rows {
+                hint = "↑↓  Enter  Esc".into();
+            }
+            // Allow for the range, prompt, and feedback from the previous action.
+            let count = rows.saturating_sub(hint.len().div_ceil(columns) + 4).max(1);
+            let first = selected
+                .saturating_sub(count / 2)
+                .min(total.saturating_sub(count));
+            let last = (first + count).min(total);
+            if count < total {
+                writeln!(writer, "[{}–{last} / {total}]", first + 1)?;
+            }
+            (first, last, columns, hint)
         } else {
-            writeln!(
-                writer,
-                "{}",
+            (
+                0,
+                total,
+                usize::MAX,
                 tr(
-                    "Number: select; j/k: next/previous; e: edit; r: reset; h: history; u: undo; q: quit. Press Enter after each command."
-                )
-            )?;
+                    "Number: select; j/k: next/previous; e: edit; r: reset; h: history; u: undo; q: quit. Press Enter after each command.",
+                ),
+            )
+        };
+        for (index, row) in list.settings.iter().enumerate().take(end).skip(start) {
+            let marker = if index == selected { ">" } else { " " };
+            let mut line = format!("{marker} {:2}. {} = {}", index + 1, row.key, row.value);
+            // Bound each preview to one line, even for a long wallpaper path.
+            if line.len() > columns {
+                line.truncate(line.floor_char_boundary(columns.saturating_sub(3)));
+                line.push('…');
+            }
+            if interactive && index == selected {
+                writeln!(writer, "\x1b[7m{line}\x1b[0m")?;
+            } else {
+                writeln!(writer, "{line}")?;
+            }
         }
+        writeln!(writer, "{hint}")?;
         let Some(command) = command(reader, writer, interactive)? else {
             return Ok(0);
         };

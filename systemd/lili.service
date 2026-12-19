@@ -14,8 +14,8 @@ Slice=session.slice
 Type=notify
 TimeoutStartSec=150
 ExecStart=@LIMMA_BINDIR@/lili-session --compositor
-# The bus starts the file chooser outside graphical-session.target.
-# Stop only its transient service while Wayland is still available.
-ExecStop=-/usr/bin/timeout --kill-after=1s 2s /usr/bin/systemctl --user --quiet stop dbus-:*-org.freedesktop.impl.portal.desktop.luciole@*.service
+# The bus can start the folder handler and file chooser outside graphical-session.target.
+# Stop only their transient services while Wayland is still available.
+ExecStop=-/usr/bin/timeout --kill-after=1s 2s /usr/bin/systemctl --user --quiet stop dbus-:*-org.freedesktop.impl.portal.desktop.luciole@*.service dbus-:*-org.freedesktop.FileManager1@*.service
 ExecStopPost=-/usr/bin/timeout --kill-after=1s 3s @LIMMA_PYTHON@ -IB @LIMMA_LIBEXECDIR@/session-cursor.py restore
 ExecStopPost=-/usr/bin/timeout --kill-after=1s 3s @LIMMA_PYTHON@ -IB @LIMMA_LIBEXECDIR@/session-apps.py --clear

@@ -148,6 +148,21 @@ with tempfile.TemporaryDirectory(prefix='session data ') as tmp:
             env['XDG_DATA_DIRS'] = result.stdout
 print('PASS shell launchers use a single session data directory after existing entries')
 
+# A bus-activated folder handler can outlive its last window. Restrict shutdown
+# to transient activations so independently managed services stay untouched.
+unit = (ROOT / 'systemd/lili.service').read_text()
+stops = [line.split(' stop ', 1)[1] for line in unit.splitlines()
+         if line.startswith('ExecStop=') and 'systemctl --user ' in line and ' stop ' in line]
+patterns = [pattern for command in stops for pattern in command.split()]
+transient = {'dbus-:1.2-org.freedesktop.FileManager1@0.service',
+             'dbus-:1.43-org.freedesktop.impl.portal.desktop.luciole@16.service'}
+others = {'dbus-:1.2-org.freedesktop.FileManager10@0.service',
+          'dbus-:1.2-org.freedesktop.Notifications@0.service',
+          'org.freedesktop.FileManager1.service', 'file-manager.service'}
+matched = {name for name in transient | others if any(fnmatchcase(name, pattern) for pattern in patterns)}
+assert matched == transient, matched
+print('PASS the session stops only transient folder and file chooser activations before closing the display')
+
 # A failed compositor still needs cleanup. Keep failures in unrelated user units intact.
 with tempfile.TemporaryDirectory() as tmp:
     base = Path(tmp)

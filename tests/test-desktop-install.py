@@ -170,7 +170,7 @@ class DesktopInstall(unittest.TestCase):
         result = subprocess.run([INSTALLER, '--help'], cwd=self.root, text=True,
                                 capture_output=True, check=True)
         for line in ('packaging/build.sh --syncdeps', 'sudo packaging/desktop install',
-                     'sudo packaging/desktop remove', 'Press Enter to keep'):
+                     'sudo packaging/desktop remove', 'Press Enter to keep', '    lili-session'):
             self.assertIn(line, result.stdout)
         self.assertFalse(self.state.exists())
 
@@ -240,6 +240,7 @@ class DesktopInstall(unittest.TestCase):
         unit.write_text('[Install]\nAlias=display-manager.service\n')
         result = self.run_command('install', self.local)
         self.assertIn('Start your display manager', result.stdout)
+        self.assertIn('    lili-session', result.stdout)
         self.assertNotIn('sudo systemctl start', result.stdout)
         self.assertNotIn('limma-login', self.packages())
         self.assertFalse(self.alias.is_symlink())
@@ -332,6 +333,8 @@ class DesktopInstall(unittest.TestCase):
         (self.root / 'active').touch()
         result = self.run_command('install', self.local)
         self.assertIn('Choose LIMMA in the session menu', result.stdout)
+        self.assertIn('    lili-session', result.stdout)
+        self.assertNotIn('sudo lili-session', result.stdout)
         self.assertNotIn('Start your display manager', result.stdout)
         self.assertNotIn('sudo systemctl start', result.stdout)
         self.assertNotIn('limma-login', self.packages())
@@ -564,6 +567,8 @@ class DesktopInstall(unittest.TestCase):
         for _ in range(2):
             result = self.run_command('install', self.local)
             self.assertIn('sudo systemctl start limma-login.service', result.stdout)
+            self.assertNotIn('session menu', result.stdout)
+            self.assertIn('Sign in', result.stdout)
             self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
             self.assertIn('limma-login', self.packages())
             self.assertTrue((self.root / 'usr/bin/provisioned').exists())

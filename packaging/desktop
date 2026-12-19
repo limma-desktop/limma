@@ -24,9 +24,14 @@ The default output is build/packages. To use another package directory,
 pass it after check or install. If installation is interrupted, run the
 same install command again to finish setup.
 
-Choose LIMMA in the session menu at the next login. An existing display
-manager is preserved. Otherwise LIMMA Login is enabled for graphical startup.
-From a text console, open a newly enabled LIMMA Login with
+With an existing display manager, choose LIMMA in its session menu.
+If LIMMA is missing, sign out of the desktop, sign in on a text console
+as your regular user and run
+
+    lili-session
+
+On systems without a display manager, the installer enables LIMMA Login
+for graphical startup. To open it now from a text console, run
 
     sudo systemctl start limma-login.service
 
@@ -244,14 +249,19 @@ install_desktop() {
     fi
     rm -f -- "$state/login-pending" "$state/removing"
     printf 'LIMMA is installed.\n'
-    if ! systemctl is-active --quiet display-manager.service; then
-        if selects_login "$root/etc/systemd/system/display-manager.service"; then
+    if selects_login "$root/etc/systemd/system/display-manager.service"; then
+        if ! systemctl is-active --quiet display-manager.service; then
             printf 'To open LIMMA Login now from a text console, run\n    sudo systemctl start limma-login.service\n'
-        else
-            printf 'Start your display manager when you are ready to sign in.\n'
         fi
+        printf 'Sign in with your regular account at LIMMA Login.\n'
+        return
+    fi
+    if ! systemctl is-active --quiet display-manager.service; then
+        printf 'Start your display manager when you are ready to sign in.\n'
     fi
     printf 'Choose LIMMA in the session menu at login.\n'
+    printf '%s\n' 'If LIMMA is missing, sign out of the desktop, sign in on a text console' \
+        'as your regular user and run' '    lili-session'
 }
 
 finish_removal() {

@@ -42,19 +42,6 @@ def command(args):
         return UNKNOWN
 
 
-def release():
-    result = {}
-    for line in read(Path(limma_paths.LIBDIR).parent / 'limma-release').splitlines():
-        key, sep, value = line.partition('=')
-        if sep and key in ('VERSION', 'LABEL', 'CHANNEL', 'LIMMA_COMMIT'):
-            try:
-                words = shlex.split(value)
-                result[key] = ' '.join(words)
-            except ValueError:
-                pass
-    return result
-
-
 def graphics_names(output):
     """Keep the PCI vendor and device name, without bus, class or revision metadata."""
     vendors = {
@@ -86,10 +73,9 @@ def graphics_names(output):
 
 def identity():
     """The software facts a public problem report may carry; no hardware is read here."""
-    info = release()
-    return {'version': info.get('VERSION', UNKNOWN), 'label': info.get('LABEL', ''),
-            'channel': info.get('CHANNEL') or command(['limma-update-channel']),
-            'commit': info.get('LIMMA_COMMIT', UNKNOWN), 'kernel': platform.release()}
+    output = command([str(Path(limma_paths.BINDIR) / 'limma'), '--version'])
+    match = re.fullmatch(r'limma ([0-9A-Za-z][0-9A-Za-z.+~_-]{0,63})', output)
+    return {'version': match[1] if match else UNKNOWN, 'kernel': platform.release()}
 
 
 def details():
@@ -150,26 +136,9 @@ def report(info):
     return name
 
 
-VERSION = re.compile(r'[0-9A-Za-z][0-9A-Za-z.+~_-]{0,31}')
-
-
 def issue_target():
     """Use the desktop project's tracker on every host."""
     return 'https://github.com/limma-desktop/limma/issues/new'
-
-
-def installation(version):
-    """Compare the version the installer recorded with the running one."""
-    try:
-        record = json.loads(read(Path(limma_paths.LOCALSTATEDIR) / 'installed.json'))
-        installed = record['limma_version'] if record.get('version') == 1 else None
-    except (ValueError, TypeError, AttributeError, KeyError):
-        installed = None
-    if not isinstance(installed, str) or not VERSION.fullmatch(installed):
-        return _('Not recorded (please say whether this is a fresh installation or an updated one)')
-    if installed == version:
-        return _('Installed with LIMMA {value1}; current release matches').format(value1=installed)
-    return _('Installed with LIMMA {value1}; now on {value2}').format(value1=installed, value2=version)
 
 
 def one_line(value):
@@ -177,12 +146,8 @@ def one_line(value):
 
 
 def issue_body(info):
-    """Only the fields named here enter the issue: no hardware, names, paths or logs. The build
-    commit is left out: it is not a commit of the public repository."""
-    version = ' '.join(filter(None, [info.get('version') or UNKNOWN, info.get('label')]))
-    system = [('LIMMA', version), (_('Update channel'), info.get('channel')),
-              (_('Linux kernel'), info.get('kernel')),
-              (_('Installation'), installation(info.get('version')))]
+    """Include only the desktop build and kernel in the prefilled issue."""
+    system = [('LIMMA', info.get('version')), (_('Linux kernel'), info.get('kernel'))]
     return '\n'.join([
         _('### What happened'), '', '', _('### What I expected'), '', '',
         _('### Steps to reproduce'), '1. ', '2. ', '3. ', '',

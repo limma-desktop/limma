@@ -28,7 +28,7 @@ class About(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.paths = types.ModuleType('limma_paths')
-        self.paths.LIBDIR = str(self.root / 'lib/limma')
+        self.paths.BINDIR = str(self.root / 'bin')
         loader = importlib.machinery.SourceFileLoader('settings_about', str(ROOT / 'scripts/limma-settings-about'))
         spec = importlib.util.spec_from_loader(loader.name, loader)
         self.about = importlib.util.module_from_spec(spec)
@@ -38,12 +38,14 @@ class About(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def test_release_uses_paths_and_never_executes_values(self):
-        path = self.root / 'lib/limma-release'
-        path.parent.mkdir()
-        path.write_text('VERSION="0.5.0"\nLABEL=alpha\nCHANNEL=testing\nIGNORE=bad\nLIMMA_COMMIT=$(false)\n')
-        self.assertEqual(self.about.release(), {'VERSION': '0.5.0', 'LABEL': 'alpha',
-                                              'CHANNEL': 'testing', 'LIMMA_COMMIT': '$(false)'})
+    def test_identity_reads_the_installed_desktop_version(self):
+        for output, version in [('limma local', 'local'), ('limma build.3+test', 'build.3+test'),
+                                ('', 'Unavailable'), ('limma', 'Unavailable'),
+                                ('limma value with spaces', 'Unavailable'),
+                                ('limma build\nextra', 'Unavailable')]:
+            with self.subTest(output=output), patch.object(self.about, 'command', return_value=output) as command:
+                self.assertEqual(self.about.identity()['version'], version)
+                command.assert_called_once_with([str(self.root / 'bin/limma'), '--version'])
 
     def test_private_unique_reports_and_fixed_read_only_commands(self):
         calls = []
@@ -145,34 +147,17 @@ class About(unittest.TestCase):
         self.assertEqual(info['disk'], 'Unavailable')
         self.assertEqual(info['graphics'], 'Unavailable')
 
-    def installed(self, text):
-        self.paths.LOCALSTATEDIR = str(self.root / 'var/lib/limma')
-        path = self.root / 'var/lib/limma/installed.json'
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
-
     def test_issue_address_is_independent_of_the_host(self):
         with patch.object(self.about, 'read', side_effect=AssertionError('Unexpected host metadata')):
             self.assertEqual(self.about.issue_target(), 'https://github.com/limma-desktop/limma/issues/new')
 
-    def test_installation_record(self):
-        self.installed('{"version": 1, "limma_version": "0.8.0"}\n')
-        self.assertEqual(self.about.installation('0.8.0'), 'Installed with LIMMA 0.8.0; current release matches')
-        self.assertEqual(self.about.installation('0.8.1'), 'Installed with LIMMA 0.8.0; now on 0.8.1')
-        for text in ('', 'not json', '[]', '{"version": 2, "limma_version": "0.8.0"}',
-                     '{"version": 1, "limma_version": "0.8.0\\n- Injected: yes"}', '{"version": 1}'):
-            with self.subTest(text=text):
-                self.installed(text)
-                self.assertTrue(self.about.installation('0.8.0').startswith('Not recorded'))
-
     def test_issue_url_carries_only_the_named_fields_encoded(self):
         from urllib.parse import parse_qs, urlsplit
-        self.installed('{"version": 1, "limma_version": "0.7.0"}\n')
-        private = {'computer': 'Jane Doe Laptop 14', 'processor': 'Fixture CPU 9000',
+        private = {'computer': 'Fixture computer', 'processor': 'Fixture CPU',
                    'graphics': 'Fixture GPU', 'memory': '31.2 GiB', 'disk': '953.9 GiB · 120.4 GiB free',
-                   'firmware': 'LENOVO N3HET88W', 'window_manager': 'niri 26.04', 'commit': 'abc1234'}
-        info = dict(private, version='0.8.0', label='alpha', channel='testing & more #1',
-                    kernel='6.17.1-arch1-1')
+                   'firmware': 'Fixture firmware', 'window_manager': 'lili fixture', 'commit': 'fixture-id',
+                   'label': 'private label', 'channel': 'private channel'}
+        info = dict(private, version='local', kernel='6.17.1 & more #1')
         url = self.about.issue(info)
         parts = urlsplit(url)
         self.assertEqual((parts.scheme, parts.netloc, parts.path), ('https', 'github.com', '/limma-desktop/limma/issues/new'))
@@ -183,59 +168,38 @@ class About(unittest.TestCase):
             self.assertNotIn(raw, parts.query)
         body = query['body'][0]
         self.assertEqual(body.split('### System\n')[1].split('\n\n')[0].splitlines(), [
-            '- LIMMA: 0.8.0 alpha',
-            '- Update channel: testing & more #1',
-            '- Linux kernel: 6.17.1-arch1-1',
-            '- Installation: Installed with LIMMA 0.7.0; now on 0.8.0'])
+            '- LIMMA: local',
+            '- Linux kernel: 6.17.1 & more #1'])
         for heading in ('### What happened', '### What I expected', '### Steps to reproduce'):
             self.assertIn(heading, body)
         for value in private.values():
             self.assertNotIn(value, body)
-        # The real account and machine must not leak in. Skip a value that the given fields already contain
-        # (the build VM's user is "arch", which is inside the fixture kernel "6.17.1-arch1-1").
         for value in (os.environ.get('USER'), str(Path.home()), os.uname().nodename):
             if value and not any(value in str(field) for field in info.values()):
                 self.assertNotIn(value, body)
 
     def test_issue_values_cannot_add_lines(self):
-        self.paths.LOCALSTATEDIR = str(self.root / 'missing')
-        body = self.about.issue_body({'version': '0.8.0', 'channel': 'stable\n- Extra: line', 'kernel': ''})
+        body = self.about.issue_body({'version': 'local\n- Extra: line', 'kernel': ''})
         system = body.split('### System\n')[1].split('\n\n')[0].splitlines()
-        self.assertEqual(system, ['- LIMMA: 0.8.0', '- Update channel: stable - Extra: line',
-                                  '- Linux kernel: Unavailable',
-                                  '- Installation: Not recorded (please say whether this is a fresh '
-                                  'installation or an updated one)'])
+        self.assertEqual(system, ['- LIMMA: local - Extra: line', '- Linux kernel: Unavailable'])
 
     def test_issue_command_reads_no_hardware_and_writes_nothing(self):
         from urllib.parse import parse_qs, urlsplit
-        self.paths.LOCALSTATEDIR = str(self.root / 'missing')
-        (self.root / 'lib').mkdir()
-        (self.root / 'lib/limma-release').write_text('VERSION=0.8.0\nLABEL=alpha\nLIMMA_COMMIT=abc1234\n')
-        reads, commands = [], []
-        original = self.about.read
-        def read(path):
-            reads.append(str(path))
-            return original(path)
-        def command(args):
-            commands.append(args)
-            return 'stable'
         output = io.StringIO()
-        with patch.object(self.about, 'read', read), patch.object(self.about, 'command', command), \
+        with patch.object(self.about, 'read', side_effect=AssertionError('Unexpected metadata')), \
+                patch.object(self.about, 'command', return_value='limma local') as command, \
                 patch.object(self.about, 'report') as report, patch.object(self.about, 'details') as details, \
-                patch.object(self.about.platform, 'release', return_value='6.17.1-arch1-1'), \
+                patch.object(self.about.platform, 'release', return_value='6.17-fixture'), \
                 contextlib.redirect_stdout(output):
             self.assertEqual(self.about.main(['issue', '--json']), 0)
         report.assert_not_called()
         details.assert_not_called()
-        self.assertEqual(commands, [['limma-update-channel']])
-        self.assertEqual(sorted(reads), sorted([str(self.root / 'lib/limma-release'),
-                                                str(self.root / 'missing/installed.json')]))
+        command.assert_called_once_with([str(self.root / 'bin/limma'), '--version'])
         reply = json.loads(output.getvalue())
         self.assertEqual(set(reply), {'schema_version', 'status', 'url'})
         self.assertEqual(reply['status'], 'issue')
         body = parse_qs(urlsplit(reply['url']).query)['body'][0]
-        self.assertIn('- LIMMA: 0.8.0 alpha\n- Update channel: stable\n- Linux kernel: 6.17.1-arch1-1\n', body)
-        self.assertNotIn('abc1234', reply['url'])
+        self.assertIn('- LIMMA: local\n- Linux kernel: 6.17-fixture\n', body)
         output = io.StringIO()
         with patch.object(self.about, 'issue_target', return_value=None), \
                 patch.object(self.about, 'identity', return_value={}), contextlib.redirect_stdout(output):

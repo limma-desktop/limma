@@ -35,7 +35,7 @@ class Report(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         paths = types.ModuleType('limma_paths')
-        paths.LIBDIR = str(self.root / 'lib/limma')
+        paths.BINDIR = str(self.root / 'bin')
         paths.DATADIR = str(self.root / 'share/limma')
         paths.LOCALSTATEDIR = str(self.root / 'state')
         loader = importlib.machinery.SourceFileLoader('report_test_helper', str(ROOT / 'scripts/limma-report'))
@@ -547,11 +547,8 @@ class CommandLine(unittest.TestCase):
             root = Path(directory)
             for name in ('limma-report', 'limma-settings-about', 'limma_report_redact.py', 'limma_i18n.py'):
                 shutil.copy(ROOT / 'scripts' / name, root / name)
-            library = root / 'lib/limma'
-            library.mkdir(parents=True)
-            (library.parent / 'limma-release').write_text('VERSION=0.8.0\nCHANNEL=testing\n')
             (root / 'limma_paths.py').write_text(
-                f'LIBDIR = {str(library)!r}\nLOCALSTATEDIR = {str(root / "state")!r}\nDATADIR = {str(root / "data")!r}\n')
+                f'BINDIR = {str(root)!r}\nDATADIR = {str(root / "data")!r}\n')
             fake = """import os, sys
 name = os.path.basename(sys.argv[0])
 args = sys.argv[1:]
@@ -571,12 +568,15 @@ elif name == 'lsblk':
     print('disk 0 nvme')
 elif name == 'lspci':
     print('00:01.0 "VGA compatible controller" "Fixture" "GPU"')
+elif name == 'limma':
+    assert args == ['--version']
+    print('limma local')
 elif name == 'lili':
     print('lili fixture')
 else:
     raise SystemExit(2)
 """
-            for name in ('journalctl', 'lsblk', 'lspci', 'lili'):
+            for name in ('journalctl', 'lsblk', 'lspci', 'lili', 'limma'):
                 path = root / name
                 path.write_text('#!' + sys.executable + '\n' + fake)
                 path.chmod(0o700)
@@ -593,7 +593,8 @@ def audit(event, args):
             raise AssertionError('Writes forbidden')
     if event in ('os.mkdir', 'os.remove', 'os.rename', 'os.rmdir', 'os.system'):
         raise AssertionError('Mutation forbidden')
-    if event == 'subprocess.Popen' and args[0] not in ('journalctl', 'lsblk', 'lspci', 'lili'):
+    if event == 'subprocess.Popen' and args[0] not in (
+            'journalctl', 'lsblk', 'lspci', 'lili', os.path.join(os.path.dirname(__file__), 'limma')):
         raise AssertionError('Unexpected command')
 sys.addaudithook(audit)
 helper = os.path.join(os.path.dirname(__file__), 'limma-report')
@@ -608,6 +609,7 @@ runpy.run_path(helper, run_name='__main__')
                                         cwd=root, env=env, capture_output=True, text=True, timeout=15)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 document = json.loads(result.stdout)
+                self.assertEqual(document['items'][0]['text'], 'local')
                 logs = next(item['text'] for item in document['items'] if item['id'] == 'logs')
                 self.assertIn(part.upper() + '_FIXTURE', logs)
                 self.assertNotIn('C8R_SYNTHETIC', result.stdout)
@@ -620,7 +622,7 @@ runpy.run_path(helper, run_name='__main__')
                 self.assertIn('Failure', parse_qs(urlsplit(url).query)['body'][0])
             after = {str(path.relative_to(root)): path.read_bytes() for path in root.rglob('*') if path.is_file()}
             self.assertEqual(before, after)
-            for name in ('journalctl', 'lsblk', 'lspci', 'lili'):
+            for name in ('journalctl', 'lsblk', 'lspci', 'lili', 'limma'):
                 (root / name).unlink()
             result = subprocess.run([sys.executable, str(runner), 'compose', '--part', 'shell'],
                                     cwd=root, env=env, capture_output=True, text=True, timeout=15)

@@ -1,79 +1,67 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-# Based on Arch Linux xdg-desktop-portal-gnome 50.0-1, without Nautilus.
-# https://gitlab.archlinux.org/archlinux/packaging/packages/xdg-desktop-portal-gnome/-/tree/50.0-1
-# shellcheck disable=SC2034,SC2154
+# shellcheck shell=bash disable=SC2034,SC2154
 pkgname=limma-portal
 _upstream=xdg-desktop-portal-gnome
 pkgver=50.0
 pkgrel=3
-pkgdesc="Backend implementation for xdg-desktop-portal for the GNOME desktop environment"
+pkgdesc='Desktop portal for LIMMA'
 url="https://gitlab.gnome.org/GNOME/xdg-desktop-portal-gnome"
 arch=(x86_64)
 license=(LGPL-2.1-or-later)
 depends=(
-  cairo
-  dconf
-  fontconfig
-  gdk-pixbuf2
-  glib2
-  glibc
-  gnome-desktop-4
-  graphene
-  gtk4
-  libadwaita
-  libgcc
-  libx11
-  wayland
-  xdg-desktop-portal
-  'xdg-desktop-portal-gtk>=1.10.0-2'
+    cairo dconf fontconfig gdk-pixbuf2 glib2 glibc gnome-desktop-4 graphene
+    gsettings-desktop-schemas gtk4 libadwaita libgcc libx11 wayland
+    xdg-desktop-portal xdg-desktop-portal-gtk
 )
-makedepends=(
-  git
-  glib2-devel
-  meson
-)
-optdepends=('evince: Print previews')
-# replaces= acts only where pacman.conf lists [limma] before [extra]: libalpm takes a
-# replacement from the first repository that carries the old name. Installed LIMMA lists
-# [limma] last, so the LIMMA packages depend on the provided upstream name, never on this one.
-provides=(xdg-desktop-portal-gnome xdg-desktop-portal-impl)
-conflicts=(xdg-desktop-portal-gnome 'xdg-desktop-portal-gtk<1.10.0-2')
-replaces=(xdg-desktop-portal-gnome 'xdg-desktop-portal-gtk<1.10.0-2')
-source=(
-  "git+https://gitlab.gnome.org/GNOME/xdg-desktop-portal-gnome.git?signed#tag=${pkgver/[a-z]/.&}"
-  "git+https://gitlab.gnome.org/GNOME/libgxdp.git#commit=d5eca997aa2fea5af54fdd286d5c1e1aa7c76389"
-  expected-files.list
-)
-b2sums=('85ef8077172eb7fe181f2b3ab1585e7d8e467cec5acc163c9438364d4f8f127d4c582141a91899c859689b08a7b8c470668f9fd883f1457254b6cf913b75ce2e'
-        'afa272ad0b3f5b417326269ff55cb943a8c811860f13a48867e0673ebcb58df8a4b91756a0aceace9860f8754880b95328d6670fd9c0420f81d859db4631b19c'
-        '75b4f367652ba2229bd717c4e38bf2ceadb77bb5abd7fcadaa8a971c120e8cc69599982cb8a3bbfdd444583d7fb6d05f4044aa56882c9ba307a76a040b32075b')
-validpgpkeys=(
-  8307C0A224BABDA1BABD0EB9A6EEEC9E0136164A
-  9038F70CA72FAC9D10C6327B89AFE307C861D158
-)
+makedepends=(glib2-devel meson)
+checkdepends=(dbus)
+options=(!debug !lto)
+source=("https://download.gnome.org/sources/$_upstream/${pkgver%%.*}/$_upstream-$pkgver.tar.xz"
+        limma-portals.conf check-portal expected-files.list)
+sha256sums=('ceeef2fb68b34b3f66a3def0a332a22a70af272641fb6c50065b7a2fde3d5759'
+            'fd36a9bc1700bf254ff11d2833490c4f4e88d1f10b31162b4a301e5d6153928a'
+            '13c4b1e6ab669dbb1121e55eb20e3f4ee93f5667c3aa222928cf331c4091eb26'
+            '3680d00c37c87e1a7493cfc2468bf24ec14b8d955cc9cd56c72e0daee157c615')
 
 prepare() {
-  cd "$_upstream"
+    cd "$_upstream-$pkgver" || return 1
+    # Use a private D-Bus name, translation domain and settings schema.
+    sed -i "s/'$_upstream'/'$pkgname'/" meson.build
+    sed -i "/g_set_prgname/s/$_upstream/$pkgname/" "src/$_upstream.c"
+    sed -i 's/org\.freedesktop\.impl\.portal\.desktop\.gnome/org.freedesktop.impl.portal.desktop.limma/g' \
+        "src/$_upstream.c" data/*.service.in data/*.portal.in
+    sed -i "s|$_upstream|$pkgname|g; s|^Description=.*|Description=LIMMA desktop portal|" data/*.service.in
+    sed -i 's/^UseIn=.*/UseIn=limma/' data/*.portal.in
+    sed -i -e 's/org\.gnome\.portal/org.limma.portal/g' -e 's|/org/gnome/portal/|/org/limma/portal/|g' \
+        -e "s/$_upstream/$pkgname/g" src/filechooser.c "src/$_upstream.gschema.xml"
 }
 
 build() {
-  # Inject libgxdp
-  export MESON_PACKAGE_CACHE_DIR="$srcdir"
-
-  arch-meson "$_upstream" build
-  meson compile -C build
+    arch-meson "$_upstream-$pkgver" build
+    meson compile -C build -j "${LIMMA_JOBS:-2}"
 }
 
 check() {
-  meson test -C build --print-errorlogs
+    meson test -C build --print-errorlogs
+    bash "$srcdir/check-portal" "build/src/$_upstream"
+    grep -qx 'BusName=org.freedesktop.impl.portal.desktop.limma' "build/data/$_upstream.service"
+    grep -qx 'DBusName=org.freedesktop.impl.portal.desktop.limma' build/data/*.portal
+    grep -qx 'SystemdService=limma-portal.service' build/data/org.freedesktop.impl.portal.desktop.*.service
+    glib-compile-schemas --strict --dry-run "$_upstream-$pkgver/src"
 }
 
 package() {
-  meson install -C build --destdir "$pkgdir"
-  # Keep the documented payload equal to the files this build installs.
-  find "$pkgdir" \( -type f -o -type l \) -printf '/%P\n' | LC_ALL=C sort > "$srcdir/actual-files.list"
-  sed '/^#/d; /^[[:space:]]*$/d' "$srcdir/expected-files.list" > "$srcdir/expected-paths.list"
-  diff -u "$srcdir/expected-paths.list" "$srcdir/actual-files.list" || return 1
+    meson install -C build --no-rebuild --destdir "$pkgdir"
+    cd "$pkgdir/usr" || return 1
+    mv "lib/$_upstream" "lib/$pkgname"
+    mv "lib/systemd/user/$_upstream.service" "lib/systemd/user/$pkgname.service"
+    mv share/dbus-1/services/org.freedesktop.impl.portal.desktop.*.service \
+        share/dbus-1/services/org.freedesktop.impl.portal.desktop.limma.service
+    mv share/xdg-desktop-portal/portals/gnome.portal share/xdg-desktop-portal/portals/limma.portal
+    mv "share/glib-2.0/schemas/$_upstream.gschema.xml" "share/glib-2.0/schemas/$pkgname.gschema.xml"
+    rm "share/applications/$_upstream.desktop"
+    install -Dm644 "$srcdir/limma-portals.conf" share/xdg-desktop-portal/limma-portals.conf
+    install -Dm644 "$srcdir/$_upstream-$pkgver/COPYING" "share/licenses/$pkgname/COPYING"
+    find "$pkgdir" \( -type f -o -type l \) -printf '/%P\n' | LC_ALL=C sort > "$srcdir/actual-files.list"
+    diff -u "$srcdir/expected-files.list" "$srcdir/actual-files.list"
 }
-
-# vim:set sw=2 sts=-1 et:

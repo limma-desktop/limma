@@ -1,0 +1,19 @@
+#!/bin/bash
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Run the settings interface on a private bus without a display server.
+set -eu
+unset DISPLAY WAYLAND_DISPLAY WAYLAND_SOCKET
+export XDG_RUNTIME_DIR
+XDG_RUNTIME_DIR=$(mktemp -d)
+trap 'rm -rf "$XDG_RUNTIME_DIR"' EXIT
+export GIO_USE_VFS=local GSETTINGS_BACKEND=memory XDG_CONFIG_HOME=$XDG_RUNTIME_DIR/config XDG_CACHE_HOME=$XDG_RUNTIME_DIR/cache
+export DBUS_SYSTEM_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/no-system-bus
+dbus-run-session -- bash -eu -c '
+    "$1" &
+    portal=$!
+    trap "kill $portal 2>/dev/null || true; wait $portal || true" EXIT
+    name=org.freedesktop.impl.portal.desktop.limma
+    gdbus wait --session --timeout 10 "$name"
+    gdbus call --session --dest "$name" --object-path /org/freedesktop/portal/desktop \
+        --method org.freedesktop.impl.portal.Settings.Read org.freedesktop.appearance color-scheme
+' _ "$1"

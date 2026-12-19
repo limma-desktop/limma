@@ -44,7 +44,7 @@ class Payload:
     def session(self):
         self.scripts('lili-session limma-session-import-environment limma-session-wallpaper')
         self.add('niri/lili.desktop', self.share / 'wayland-sessions/lili.desktop')
-        self.add('systemd/lili.service', self.units / 'user/lili.service')
+        self.copy('systemd', 'lili.service limma-shutdown.target', self.units / 'user')
         self.copy('niri', 'default.kdl theme.kdl shell.kdl fork.kdl fork-system.kdl fork-rules.kdl',
                   self.data / 'niri')
         self.add('packaging/limma-sudo-key/sudo-key.kdl', self.data / 'niri/sudo-key.kdl')

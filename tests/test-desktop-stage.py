@@ -53,6 +53,7 @@ class StageTests(unittest.TestCase):
         self.assertEqual(fields['DesktopNames'], 'limma')
         self.assertEqual(fields['Exec'], 'lili-session')
         unit = self.installed('session', '/usr/lib/systemd/user/lili.service')
+        self.installed('session', '/usr/lib/systemd/user/limma-shutdown.target')
         self.assertIn('ExecStart=/usr/bin/lili-session --compositor', unit.read_text())
         self.installed('session', '/usr/bin/lili-session')
         self.installed('session', '/usr/share/limma/xdg/mimeapps.list')

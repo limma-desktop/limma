@@ -85,7 +85,9 @@ SystemBackend {
         interval: 300
         running: !native.networkReady
         onTriggered: {
-            if (!native.networkReady && !wiredProbe.start({op: "wired-read"}))
+            if (!native.networkReady && !wiredProbe.start({
+                op: "wired-read"
+            }))
                 restart();
         }
     }

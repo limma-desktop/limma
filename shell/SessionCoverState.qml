@@ -19,6 +19,7 @@ Scope {
     property string phase: "locked"
     property bool desktopReady: false
     property bool releaseRequested: false
+    property int nextSurfaceId: 0
     property var surfaces: ({})
     property var visuals: ({})
     readonly property bool presented: Object.keys(surfaces).length > 0 && Object.keys(surfaces).every(name => surfaces[name] >= 2)
@@ -27,17 +28,28 @@ Scope {
     signal drainStarted(string reason)
     signal finished
     signal requestFrames
-    function registerOutput(name: string): void {
+    function registerSurface(): string {
+        // A window can change screens while Qt is mapping or retiring it.
+        const name = "surface-" + nextSurfaceId++;
         surfaces = Object.assign({}, surfaces, {
             [name]: 0
         });
+        return name;
     }
-    function removeOutput(name: string): void {
+    function removeSurface(name: string): void {
         const next = Object.assign({}, surfaces);
         delete next[name];
         surfaces = next;
+        const remaining = Object.assign({}, visuals);
+        delete remaining[name];
+        visuals = remaining;
+        // The last pending window can disappear after every other one has
+        // presented. A static login image needs no further frame swaps.
+        maybeRelease();
     }
     function visualReady(name: string, ready: bool): void {
+        if (!(name in surfaces))
+            return;
         visuals = Object.assign({}, visuals, {
             [name]: ready
         });

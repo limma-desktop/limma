@@ -22,7 +22,7 @@ reaper.guard()  # nothing this test starts outlives it
 
 ROOT = Path(__file__).resolve().parent.parent
 TOKEN = 'a'*32
-READY = ('ready', 'slow-reply', 'observer-nonzero', 'observer-eof')
+READY = ('ready', 'reassigned-screen', 'removed-screen', 'slow-reply', 'observer-nonzero', 'observer-eof')
 DRAIN = (*READY, 'deadline', 'observer-fails')
 
 HELPER = '''import json, sys, time, math
@@ -99,6 +99,18 @@ def run(scenario):
         entry = entry.replace('            mask: Region {}\n', '')
         entry = entry.replace('            SessionCoverSurface {', '''            Component.onCompleted: root.fixtureWindow = panel
             SessionCoverSurface {''')
+        if scenario == 'reassigned-screen':
+            # Qt can reassign a window before its first frame as outputs change.
+            # Register without a screen, then give the same surface a real one.
+            entry = entry.replace('width: 320; height: 240; visible: true',
+                                  'width: 320; height: 240; visible: attached; property bool attached: false')
+            entry = entry.replace('screen: panel.modelData', 'screen: panel.attached ? Quickshell.screens[0] : null')
+            entry = entry.replace('Component.onCompleted: root.fixtureWindow = panel', '''
+                Component.onCompleted: {
+                    root.fixtureWindow = panel;
+                    Qt.callLater(() => panel.attached = true);
+                }
+            ''')
         driver = '''
     SessionStartup { id: startup }
     onCompleted: startup.finish()
@@ -139,6 +151,21 @@ def run(scenario):
     }
     Timer { interval: 4000; running: true; onTriggered: Qt.exit(6) }
 '''.replace('EXPECT_RELEASES', '1' if scenario == 'hung-release' else '0').replace('SHOT', json.dumps(str(base / 'shot.png'))).replace('EXPECT_READY', str(scenario in DRAIN).lower()).replace('EXPECT_REASON', json.dumps('deadline' if scenario in ('deadline', 'observer-fails') else 'ready'))
+        if scenario == 'removed-screen':
+            # A second surface never gets a frame. Retire it once the visible
+            # window and the rest of the desktop are ready.
+            driver += '''
+    Loader {
+        active: root.visibleCover && !root.tookShot
+        sourceComponent: SessionCoverSurface {
+            session: transition
+            imagePath: root.context.image || ""
+        }
+    }
+'''
+            driver = driver.replace('root.fixtureWindow && transition.presented',
+                                    'root.fixtureWindow && transition.desktopReady && !transition.releaseRequested'
+                                    ' && Object.values(transition.surfaces).sort().join(",") === "0,2"')
         entry = entry[:entry.rfind('}')] + driver + '\n}\n'
         (qml / 'check.qml').write_text(entry)
         env = dict(os.environ, QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QT_SCALE_FACTOR='1',
@@ -181,6 +208,7 @@ def run(scenario):
             drain = next(event for event in events if event['phase'] == 'drain-ready')
             assert drain['atMs'] < expiry - 1600, events  # >350 ms before the drain deadline
             assert [op[2] for op in operations if op[0] == 'drain'] == ['ready'], operations
+            assert list(drain['frames'].values()) == [2], drain
             observations = [event['observation'] for event in events if event['phase'] == 'observation']
             assert len(observations) == 2 and not observations[0]['ready'] and observations[1]['ready'], events
             assert observations[1] == dict(ready=True, shellReady=True, coverMapped=True,
@@ -204,7 +232,7 @@ def run(scenario):
         assert re.search(r'WARN[^\n]*LIMMA_SESSION_COVER \{"phase":"no-drain"', log) or drained, log
         print('PASS actual cover:',scenario)
 
-for scenario in sys.argv[1:] or ('ready','deadline','slow-reply','observer-nonzero','observer-eof','observer-fails',
+for scenario in sys.argv[1:] or (*READY, 'deadline', 'observer-fails',
                  'invalid-expiry','infinite-expiry','late','delayed-reply',
                  'missing-plate','corrupt-plate','no-output','hung-context','hung-release'):
     run(scenario)

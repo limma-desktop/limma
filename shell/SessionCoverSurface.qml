@@ -14,15 +14,19 @@ Item {
     property ShellScreen screen: null
     property string idleMode: "lake"
     property real wordmarkOrigin: 0
-    readonly property string outputName: screen ? screen.name : "offscreen"
+    property string surfaceKey: ""
     readonly property real dpr: screen ? screen.devicePixelRatio : 1
     readonly property bool visualReady: picture.status === Image.Ready && plate.status === Image.Ready
     property bool discardQueuedFrame: true
-    onVisualReadyChanged: {
+    function resetPresentation(): void {
+        if (!surfaceKey || !session)
+            return;
         discardQueuedFrame = true;
-        session.visualReady(outputName, visualReady);
+        session.visualReady(surfaceKey, visualReady);
         surface.Window.window?.update();
     }
+    onVisualReadyChanged: resetPresentation()
+    onScreenChanged: resetPresentation()
     Image {
         id: picture
         anchors.fill: parent
@@ -89,12 +93,12 @@ Item {
         dpr: surface.dpr
     }
     Component.onCompleted: {
-        session.registerOutput(outputName);
-        session.visualReady(outputName, visualReady);
+        surfaceKey = session.registerSurface();
+        resetPresentation();
     }
     Component.onDestruction: {
-        if (session)
-            session.removeOutput(outputName);
+        if (session && surfaceKey)
+            session.removeSurface(surfaceKey);
     }
     Connections {
         target: surface.Window.window
@@ -103,7 +107,7 @@ Item {
                 surface.discardQueuedFrame = false;
                 surface.Window.window?.update();
             } else if (surface.visualReady) {
-                surface.session.painted(surface.outputName);
+                surface.session.painted(surface.surfaceKey);
             }
         }
     }

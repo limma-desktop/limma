@@ -3,10 +3,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Generate the launcher's emoji names (shell/emoji/<language>.json) from Unicode data.
 
-Sources are the Arch packages unicode-emoji (emoji-test.txt: the emoji, their order and Unicode
-version) and unicode-cldr-annotations plus unicode-cldr (CLDR annotations and annotationsDerived:
-names and search words per language), all under the Unicode License v3. They are read at build
-time only; the shell reads the small generated files and needs neither package.
+The Unicode emoji-test.txt file supplies emoji, their order and the Unicode version.
+CLDR annotations and annotationsDerived supply names and search terms for each language.
+These sources are covered by the Unicode License v3. Only this generator needs them.
+The shell reads the generated files.
 
 Kept: fully-qualified emoji without skin-tone modifiers, outside the "Component" group. With
 --font, an emoji the font does not draw as one glyph is left out (HarfBuzz through GObject
@@ -14,7 +14,7 @@ introspection). Each file is {"format", "unicode", "language", "emoji": [[emoji,
 "keyword|keyword"], ...]} in emoji-test order; English has every kept emoji, other languages only
 those CLDR names.
 
-  scripts/build-emoji-data                    write shell/emoji/ from the XDG_DATA_DIRS copies
+  scripts/build-emoji-data                    read XDG_DATA_DIRS or /usr/local/share and /usr/share
   scripts/build-emoji-data --check            fail if shell/emoji/ differs from the sources
   scripts/build-emoji-data --emoji-test F --annotations D --derived D [--font F]
 """
@@ -45,9 +45,11 @@ LINE = re.compile(r'^([0-9A-F ]+?)\s*;\s*fully-qualified\s*#\s*\S+\s+E(\d+\.\d+)
 
 
 def data_file(relative):
-    for base in (os.environ.get('XDG_DATA_DIRS') or '').split(':'):
-        if base and (Path(base) / relative).exists():
-            return Path(base) / relative
+    directories = os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share'
+    for base in directories.split(':'):
+        path = Path(base) / relative
+        if path.is_absolute() and path.exists():
+            return path
     return None
 
 

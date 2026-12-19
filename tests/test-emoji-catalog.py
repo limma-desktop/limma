@@ -7,10 +7,12 @@ from runtime_fixture import runtime_path
 import json
 import os
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import tempfile
 import time
+from unittest.mock import patch
 import reaper
 reaper.guard()  # nothing this test starts outlives it
 
@@ -38,9 +40,21 @@ for language in ('es', 'pt', 'de', 'fr', 'ru'):
     check(set(row[0] for row in rows) <= set(emoji), f'{language}: emoji unknown to English')
     check(all(isinstance(row[1], str) and row[1] and isinstance(row[2], str) for row in rows), f'{language}: row shape')
 check(sum(len(path.read_bytes()) for path in DATA.glob('*.json')) < 1200 * 1024, 'shipped emoji data stays small')
-# With the Unicode packages installed the data must match them.
-if all(any((Path(base) / part).exists() for base in (os.environ.get('XDG_DATA_DIRS') or '').split(':') if base)
-       for part in ('unicode/emoji/emoji-test.txt', 'unicode/cldr/common/annotations/en.xml')):
+# A plain build shell need not export the system data search path.
+data_file = runpy.run_path(str(ROOT / 'scripts/build-emoji-data'))['data_file']
+locations = {Path('/usr/share/sample'), Path('/custom/sample'), Path('relative/sample')}
+with patch.dict(os.environ), patch.object(Path, 'exists', lambda path: path in locations):
+    os.environ.pop('XDG_DATA_DIRS', None)
+    check(data_file('sample') == Path('/usr/share/sample'), 'default system data directory')
+    locations.add(Path('/usr/local/share/sample'))
+    os.environ['XDG_DATA_DIRS'] = ''
+    check(data_file('sample') == Path('/usr/local/share/sample'), 'local data has priority')
+    os.environ['XDG_DATA_DIRS'] = 'relative:/custom'
+    check(data_file('sample') == Path('/custom/sample'), 'explicit absolute directories only')
+
+# With the Unicode sources installed the data must match them.
+if all(data_file(part) for part in ('unicode/emoji/emoji-test.txt', 'unicode/cldr/common/annotations/en.xml',
+                                    'unicode/cldr/common/annotationsDerived')):
     subprocess.run(['python3', '-I', str(ROOT / 'scripts/build-emoji-data'), '--check'], check=True, timeout=120)
     passed += 1
 

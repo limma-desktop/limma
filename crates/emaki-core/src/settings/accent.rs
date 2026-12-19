@@ -14,7 +14,7 @@
 //! `~/.local/state/…`, the default state directory. Only an unchanged historical skel copy
 //! of qt6ct.conf is migrated; edited files stay personal. KDE's `kdeglobals` takes the accent from
 //! `$XDG_STATE_HOME/emaki/defaults/kdeglobals`, the managed layer the session puts on
-//! `XDG_CONFIG_DIRS` (scripts/niri-emaki-session); it holds the current theme and accent.
+//! `XDG_CONFIG_DIRS` (scripts/lili-session); it holds the current theme and accent.
 use super::live::replace;
 use super::storage::{Profile, mkdir, read};
 use super::*;

@@ -82,7 +82,7 @@ def run(scenario):
         (qml / 'helpers/session-start.py').write_text(HELPER.replace('BASE', repr(str(base)))
             .replace('SCENARIO\n', repr(scenario) + '\n').replace('CONTEXT', repr(context))
             .replace('READY_SCENARIOS', repr((*READY, 'hung-release'))))
-        stub = base / 'bin/niri-emaki'
+        stub = base / 'bin/lili'
         stub.write_text('#!/usr/bin/python3\nimport os,sys,time\nfrom pathlib import Path\n'
                         'assert sys.argv[1:]==["msg","action","emaki-startup-cover-release"]\n'
                         'Path(os.environ["RELEASE_FILE"]).write_text("released")\n'

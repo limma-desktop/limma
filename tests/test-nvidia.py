@@ -97,7 +97,7 @@ args = sys.argv[1:]
 base = pathlib.Path(os.environ['FIXTURE'])
 with (base / 'calls').open('a') as stream:
     stream.write(json.dumps([name, args, dict(os.environ)]) + '\\n')
-if name == 'systemctl' and args == ['--user', '--wait', 'start', 'niri-emaki.service']:
+if name == 'systemctl' and args == ['--user', '--wait', 'start', 'lili.service']:
     (base / 'launched').write_text((base / 'manager').read_text())
 if name == 'cat':
     print('fixture-session-token')
@@ -127,7 +127,7 @@ if name in ('systemctl', 'dbus-update-activation-environment', 'emaki-session-im
             manager.update(arg.split('=', 1) for arg in args if '=' in arg)
         manager_path.write_text(json.dumps(manager))
 '''
-        for name in ('niri-emaki', 'systemctl', 'dbus-update-activation-environment',
+        for name in ('lili', 'systemctl', 'dbus-update-activation-environment',
                      'emaki-session-import-environment', 'cat'):
             self.executable(binary / name, recorder)
         policy = self.base / 'session.sh'
@@ -136,7 +136,7 @@ if name in ('systemctl', 'dbus-update-activation-environment', 'emaki-session-im
             shlex.quote(str(self.runtime_dir / 'runtime.py')) + ' environment --sysfs-root ' + shlex.quote(str(self.sysfs)))
         policy.write_text(text)
         wrapper = self.base / 'wrapper'
-        self.executable(wrapper, (ROOT / 'scripts/niri-emaki-session').read_text().replace(
+        self.executable(wrapper, (ROOT / 'scripts/lili-session').read_text().replace(
             '$EMAKI_DATADIR/nvidia/session.sh', str(policy)))
         shutil.copyfile(ROOT / 'scripts/paths', self.base / 'paths')
         env = {'PATH': str(binary), 'HOME': str(self.base / 'home'), 'SHELL': '',
@@ -148,7 +148,7 @@ if name in ('systemctl', 'dbus-update-activation-environment', 'emaki-session-im
         wrapper, env = self.session_fixture()
         subprocess.run(['/bin/bash', str(wrapper), '--compositor'], env=env, check=True, timeout=5)
         calls = [json.loads(line) for line in (self.base / 'calls').read_text().splitlines()]
-        self.assertEqual([entry[0] for entry in calls], ['niri-emaki'])
+        self.assertEqual([entry[0] for entry in calls], ['lili'])
         self.assertEqual({name: calls[-1][2][name] for name in NAMES},
                          dict(zip(NAMES, ('direct', 'nvidia', 'nvidia'))))
         (self.base / 'session.sh').unlink()
@@ -193,7 +193,7 @@ if name in ('systemctl', 'dbus-update-activation-environment', 'emaki-session-im
             subprocess.run(['/bin/bash', str(wrapper), *args], env=env, check=True, timeout=5)
         calls = [json.loads(line) for line in (self.base / 'calls').read_text().splitlines()]
         for entry in calls:
-            if entry[0] in ('niri-emaki', 'emaki-session-import-environment'):
+            if entry[0] in ('lili', 'emaki-session-import-environment'):
                 self.assertEqual({name: entry[2][name] for name in NAMES}, overrides)
         launched = json.loads((self.base / 'launched').read_text())
         self.assertEqual({name: launched[name] for name in NAMES}, overrides)

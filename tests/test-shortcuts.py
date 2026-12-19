@@ -174,7 +174,7 @@ class Shortcuts(unittest.TestCase):
                     entry.write_text(entry.read_text().replace(
                         '~/.config/niri/config.kdl', str(personal)).replace(
                         '/etc/niri/config.kdl', str(system)).replace(
-                        '~/.config/emaki/niri-emaki.kdl', str(base / 'optional.kdl')))
+                        '~/.config/emaki/lili.kdl', str(base / 'optional.kdl')))
                     rows = shortcuts.read_shortcuts(entry)
                     self.assertIn({'keys': 'Super+D', 'description': 'Open launcher'}, rows)
                     self.assertIn({'keys': 'Ctrl+Alt+Delete',

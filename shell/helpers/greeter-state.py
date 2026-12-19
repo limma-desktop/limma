@@ -457,7 +457,7 @@ def reconcile(state, now, boot_id):
     if pending['boot_id'] != boot_id or not boot_id:
         return
     elapsed = now - pending['launched_at']
-    if pending['session'] == 'niri-emaki.desktop':
+    if pending['session'] == 'lili.desktop':
         entry = state['users'].setdefault(pending['user'], dict(last_session=pending['session'], failed_session=''))
         if 0 <= elapsed < 30:
             entry['failed_session'] = pending['session']
@@ -472,11 +472,11 @@ def selection(state, user, users, catalog, paths, message=''):
         remembered = entry.get('last_session', '')
         if remembered in catalog:
             chosen = remembered
-        elif 'niri-emaki.desktop' in catalog:
-            chosen = 'niri-emaki.desktop'
+        elif 'lili.desktop' in catalog:
+            chosen = 'lili.desktop'
         elif 'niri.desktop' in catalog:
             chosen = 'niri.desktop'
-        if chosen == 'niri-emaki.desktop' and entry.get('failed_session') == chosen:
+        if chosen == 'lili.desktop' and entry.get('failed_session') == chosen:
             chosen = 'niri.desktop' if 'niri.desktop' in catalog else ''
         if not chosen:
             raise ValueError('no safe session available')
@@ -535,7 +535,7 @@ def operate(request, paths=Paths(), now=None):
             if request.get('session') != result['sessionId']:
                 raise ValueError('session changed before launch')
             entry = state['users'].setdefault(user, dict(last_session=result['sessionId'], failed_session=''))
-            if result['sessionId'] == 'niri.desktop' and entry['failed_session'] == 'niri-emaki.desktop':
+            if result['sessionId'] == 'niri.desktop' and entry['failed_session'] == 'lili.desktop':
                 # Consume exactly one authenticated fallback login without
                 # replacing the user's remembered Emaki session.
                 entry['failed_session'] = ''

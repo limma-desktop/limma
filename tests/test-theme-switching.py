@@ -109,7 +109,7 @@ with tempfile.TemporaryDirectory(prefix='emaki-theme-switch-') as temporary:
     assert defaults['appearance.wallpaper'] in Path(session.stdout.strip()).read_text()
     assert source.read_bytes() == without_appearance
     source.unlink()
-    personal = base / 'config/emaki/niri-emaki.kdl'
+    personal = base / 'config/emaki/lili.kdl'
     personal.parent.mkdir(exist_ok=True)
     personal.write_text('emaki-wallpaper { mode "ring"; }\n')
     assert values(call('list'))['appearance.wallpaper'] is None

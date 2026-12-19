@@ -23,7 +23,7 @@ SHORT_TMP = '/tmp' if os.path.isdir('/tmp') else None
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--patch', type=Path, default=ROOT / 'packaging/niri-emaki/0010-trusted-authentication-prompt.patch')
+parser.add_argument('--patch', type=Path, default=ROOT / 'packaging/lili/0010-trusted-authentication-prompt.patch')
 parser.add_argument('--regressions-only', action='store_true')
 args = parser.parse_args()
 PATCH = args.patch

@@ -240,9 +240,9 @@ def uninstall_recipe_checks(base):
         'usr/lib/tmpfiles.d/emaki-greeter.conf', 'usr/lib/pam.d/emaki-greetd',
         'usr/lib/pam.d/emaki-greetd-auth',
         'etc/xdg/hypr/hyprlock.conf', 'etc/niri/config.kdl', 'etc/skel/.config/kitty/kitty.conf',
-        # The fork session (install-niri-emaki): its wrapper reads the fork configs under share.
-        'usr/bin/niri-emaki-session', 'usr/share/emaki/niri/fork.kdl',
-        'usr/lib/systemd/user/niri-emaki.service', 'usr/share/wayland-sessions/niri-emaki.desktop',
+        # The fork session (install-lili): its wrapper reads the fork configs under share.
+        'usr/bin/lili-session', 'usr/share/emaki/niri/fork.kdl',
+        'usr/lib/systemd/user/lili.service', 'usr/share/wayland-sessions/lili.desktop',
     )
     for name in installed:
         path = stage / name
@@ -1339,7 +1339,7 @@ Scope {
         assert 'StartLimitIntervalSec=60' in watcher_unit and 'StartLimitBurst=5' in watcher_unit
         # Started before the compositor, a publisher has no NIRI_SOCKET and keeps the old photo.
         for unit in ('emaki-greeter-wallpaper-watch.service', 'emaki-greeter-wallpaper.service'):
-            assert 'After=niri.service niri-emaki.service' in (ROOT / 'systemd' / unit).read_text(), unit
+            assert 'After=niri.service lili.service' in (ROOT / 'systemd' / unit).read_text(), unit
     print('Greeter wallpaper: safe publication/removal/purge, PNG/JPEG/WebP-only/no Ghostscript, bounds/symlinks/races, private roots, inotify, isolated QS helpers, optional provisioning/hints, private refusal codes: PASS')
 
 

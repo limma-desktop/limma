@@ -64,7 +64,7 @@ class LoginHandoff(unittest.TestCase):
         values = RENDER['paths'](prefix=str(self.base), datadir=str(self.data),
             system={'PYTHON': sys.executable, 'TRUSTED_PATH': str(self.bin), 'QS': str(self.bin / 'qs')})
         (self.bin / 'paths').write_text(''.join(f'EMAKI_{k}={v!r}\n' for k, v in values.items()))
-        for name in ('niri-emaki-session', 'emaki-shell-trusted', 'emaki-autostart',
+        for name in ('lili-session', 'emaki-shell-trusted', 'emaki-autostart',
                      'emaki-session-import-environment'):
             self.script(name, RENDER['substitute']((ROOT / 'scripts' / name).read_text(), values))
         for name in ('python3', 'readlink', 'timeout', 'env'):
@@ -88,7 +88,7 @@ if Path(sys.argv[0]).name == 'dbus-update-activation-environment':
     values.update(updates)
 elif 'is-active' in args:
     sys.exit(1)
-elif args == ['--user', '--wait', 'start', 'niri-emaki.service']:
+elif args == ['--user', '--wait', 'start', 'lili.service']:
     Path(str(manager) + '.service').write_text(json.dumps(values))
     result = subprocess.run(['/bin/bash', os.environ['WRAPPER'], '--compositor'],
                             env=values, timeout=15)
@@ -114,7 +114,7 @@ manager.write_text(json.dumps(values))
                         XDG_STATE_HOME=str(self.base / "state"),
                         XDG_CACHE_HOME=str(self.base / "cache"),
                         XDG_RUNTIME_DIR=str(self.runtime), RESULT=str(self.base / 'result'),
-                        SHELL='', WRAPPER=str(self.bin / 'niri-emaki-session'))
+                        SHELL='', WRAPPER=str(self.bin / 'lili-session'))
         for key in ('WAYLAND_DISPLAY', 'DISPLAY', 'WAYLAND_SOCKET', 'EMAKI_LOGIN_HANDOFF',
                     'EMAKI_SESSION_START', 'EMAKI_SESSION_TAKEOVER', 'EMAKI_STARTUP_COVER'):
             self.env.pop(key, None)
@@ -167,8 +167,8 @@ os.execv(PYTHON, [PYTHON, '-I', AUTOSTART, 'shell', LAUNCHER])
                                idleMode='lake', clock=4, introStart=1))
 
     def compile_compositor(self):
-        patch = (ROOT / 'packaging/niri-emaki/0010-trusted-authentication-prompt.patch').read_text()
-        cover_patch = (ROOT / 'packaging/niri-emaki/0002-keep-greeter-frame-and-cover-session-startup.patch').read_text()
+        patch = (ROOT / 'packaging/lili/0010-trusted-authentication-prompt.patch').read_text()
+        cover_patch = (ROOT / 'packaging/lili/0002-keep-greeter-frame-and-cover-session-startup.patch').read_text()
         self.assertIn('env::remove_var("EMAKI_STARTUP_COVER")', cover_patch)
         self.assertIn('std::env::remove_var("EMAKI_SESSION_TAKEOVER")', cover_patch)
         source = '\n'.join(line[1:] for line in patch.splitlines() if line.startswith('+') and not line.startswith('+++'))
@@ -214,7 +214,7 @@ fn main() {
         driver = driver.replace('PROBE', json.dumps(str(self.bin / 'qs')))
         rust = self.base / 'compositor.rs'
         rust.write_text(driver)
-        subprocess.run(['rustc', '--edition=2021', str(rust), '-o', str(self.bin / 'niri-emaki')],
+        subprocess.run(['rustc', '--edition=2021', str(rust), '-o', str(self.bin / 'lili')],
                        check=True, capture_output=True, text=True, timeout=30)
 
     def run_login(self, marker):
@@ -222,7 +222,7 @@ fn main() {
         env = dict(self.env, MANAGER=str(self.base / 'manager'))
         if marker is not None:
             env['EMAKI_LOGIN_HANDOFF'] = marker
-        subprocess.run(['/bin/bash', str(self.bin / 'niri-emaki-session')],
+        subprocess.run(['/bin/bash', str(self.bin / 'lili-session')],
                        env=env, check=True, timeout=20)
         self.assertEqual((self.base / 'manager.status').read_text(), '0')
         service = json.loads((self.base / 'manager.service').read_text())

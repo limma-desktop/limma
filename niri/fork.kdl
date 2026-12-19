@@ -9,8 +9,8 @@ emaki-wallpaper {
     trains "off"
 }
 
-// The user's own niri-emaki settings (fork-only keys such as emaki-wallpaper, which stock niri
+// The user's own lili settings (fork-only keys such as emaki-wallpaper, which stock niri
 // would reject in config.kdl). These override the wallpaper default above.
-include optional=true "~/.config/emaki/niri-emaki.kdl"
+include optional=true "~/.config/emaki/lili.kdl"
 // Keep the authentication commands and safety keys after personal settings.
 include "fork-rules.kdl"

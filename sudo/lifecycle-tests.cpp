@@ -97,7 +97,7 @@ bool fixtureTrustedExecutable(const Process &p, const char *path) {
   const std::map<std::string, std::string> installed = {
       {EMAKI_QUICKSHELL_PATH, "/fixture/qs"},
       {EMAKI_SYSTEMD_PATH, "/fixture/systemd"},
-      {EMAKI_NIRI_PATH, "/fixture/niri-emaki"},
+      {EMAKI_NIRI_PATH, "/fixture/lili"},
       {EMAKI_SUDO_PATH, "/fixture/sudo"},
       {std::string(EMAKI_COMMAND_BINDIR) + "/emaki-sudo-requester", "/fixture/emaki-sudo-requester"},
       {std::string(EMAKI_COMMAND_BINDIR) + "/emaki-sudo-client", "/fixture/emaki-sudo-client"},
@@ -110,7 +110,7 @@ bool fixtureTrustedExecutable(const Process &p, const char *path) {
 }
 bool fixtureTrustedRunningExecutable(const Process &p, const char *path) {
   return fixtureRunningReadable && std::string_view(path) == EMAKI_NIRI_PATH &&
-      (p.executable == "/fixture/niri-emaki" || p.executable == EMAKI_NIRI_PATH ||
+      (p.executable == "/fixture/lili" || p.executable == EMAKI_NIRI_PATH ||
        p.executable == std::string(EMAKI_NIRI_PATH) + " (deleted)") &&
       fixtureSameProcess(p);
 }
@@ -453,8 +453,8 @@ struct BrokerFixture {
     return id;
   }
   void compositor() {
-    process(5001, 1, fixtureUid, "/fixture/niri-emaki");
-    fixtureUnit = "niri-emaki.service";
+    process(5001, 1, fixtureUid, "/fixture/lili");
+    fixtureUnit = "lili.service";
     fixtureControllerPid = 5001;
     fixtureControllerStart = 5001;
   }
@@ -715,7 +715,7 @@ void BrokerFixture::providerIdentity() {
         f.compositor();
       int ui = f.connectUi();
       auto parent = f.process(5001, 1, fixtureUid,
-          compositorPath ? "/fixture/niri-emaki" : "/fixture/systemd");
+          compositorPath ? "/fixture/lili" : "/fixture/systemd");
       switch (change) {
       case 0: ++parent->start; break;
       case 1: ++parent->uid; break;
@@ -743,7 +743,7 @@ void BrokerFixture::providerIdentity() {
     f.compositor();
     switch (impostor) {
     case 0: f.process(5001, 1, fixtureUid, "/fixture/terminal"); break;
-    case 1: f.process(5001, 1, fixtureUid, "/fixture/fake-niri-emaki"); break;
+    case 1: f.process(5001, 1, fixtureUid, "/fixture/fake-lili"); break;
     case 2: fixtureControllerPid = 6001; break;
     case 3: ++fixtureControllerStart; break;
     case 4: fixtureControllerAvailable = false; break;
@@ -758,7 +758,7 @@ void BrokerFixture::providerIdentity() {
       fixtureUnit = "app-shell.scope";
       break;
     case 11:
-      f.process(5001, 1, fixtureUid, "/fixture/fake-niri-emaki");
+      f.process(5001, 1, fixtureUid, "/fixture/fake-lili");
       fixtureUnit = "emaki-shell.service";
       break;
     // A configured satellite script execs the installed qs. PID, direct
@@ -767,7 +767,7 @@ void BrokerFixture::providerIdentity() {
     case 13: ++fixtureTrustedStart; break;
     // The valid legacy service cannot downgrade an installed niri session.
     case 14:
-      f.process(6001, 1, fixtureUid, "/fixture/niri-emaki");
+      f.process(6001, 1, fixtureUid, "/fixture/lili");
       fixtureControllerPid = fixtureControllerStart = 6001;
       f.process(5001, 1, fixtureUid, "/fixture/systemd");
       fixtureUnit = "emaki-shell.service";
@@ -1000,7 +1000,7 @@ void BrokerFixture::identityScheduling() {
     assert(poll(waiting.descriptors.data(), waiting.descriptors.size(), 20) == 0);
     assert(f.broker.clients.at(slow).check->pid == child);
     fixtureIdentityDelay = 0;
-    f.process(6001, 1, fixtureUid + 1, "/fixture/niri-emaki");
+    f.process(6001, 1, fixtureUid + 1, "/fixture/lili");
     f.process(6000, 6001, fixtureUid + 1, "/fixture/qs");
     int fast = f.client(fixtureUid + 1, 6000);
     start(f, fast, Type::HelloUi);

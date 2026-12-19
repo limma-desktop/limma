@@ -14,6 +14,6 @@ Slice=session.slice
 Type=notify
 ExecStartPre=-@EMAKI_BINDIR@/emaki-wallet-start --prepare
 TimeoutStartSec=150
-ExecStart=@EMAKI_BINDIR@/niri-emaki-session --compositor
+ExecStart=@EMAKI_BINDIR@/lili-session --compositor
 ExecStopPost=-@EMAKI_BINDIR@/emaki-wallet-start --stop
 ExecStopPost=-systemctl --user unset-environment PAM_KWALLET5_LOGIN

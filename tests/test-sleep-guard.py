@@ -476,11 +476,11 @@ class ShutdownRegression(FlagCase):
     SHUTDOWN = ['systemctl', '--user', 'start', '--no-block',
                 '--job-mode=replace-irreversibly', 'niri-shutdown.target']
     SHOW = ['systemctl', '--user', 'show', '--property=ActiveState', '--value',
-            'niri-emaki.service', 'niri.service', 'graphical-session.target']
+            'lili.service', 'niri.service', 'graphical-session.target']
 
     def scenario(self, *, login_result=0, shutdown_result=0, state='inactive',
                  fallback_delay=None, late_lock=False, poll_states=None, poll_result=0,
-                 compositor='niri-emaki.service'):
+                 compositor='lili.service'):
         guard = self.policy_guard('end-session')
         guard.delay_window = 20
         clock = [100.0]
@@ -555,7 +555,7 @@ class ShutdownRegression(FlagCase):
         self.assertEqual(self.state_flag().read_text().splitlines()[0], 'end-session')
 
     def test_each_compositor_must_finish_stopping_before_release(self):
-        for compositor in ('niri-emaki.service', 'niri.service'):
+        for compositor in ('lili.service', 'niri.service'):
             with self.subTest(compositor=compositor):
                 self.scenario(compositor=compositor)
                 self.assertTrue(self.observed_inactive)

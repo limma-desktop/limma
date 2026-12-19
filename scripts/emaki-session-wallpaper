@@ -96,7 +96,7 @@ def compositor_draws_wallpaper(environment):
     deadline = time.monotonic() + 5
     while True:
         try:
-            result = subprocess.run(['niri-emaki', 'msg', '--json', 'emaki-wallpaper'],
+            result = subprocess.run(['lili', 'msg', '--json', 'emaki-wallpaper'],
                                     env=environment, capture_output=True, timeout=.25)
             if result.returncode or len(result.stdout) > 65536:
                 return False
@@ -129,7 +129,7 @@ def spawn(environment):
     command = ['emaki-session-wallpaper', '--force']
     if environment.get('NIRI_SOCKET'):
         try:
-            result = subprocess.run(['niri-emaki', 'msg', 'action', 'spawn', '--', *command],
+            result = subprocess.run(['lili', 'msg', 'action', 'spawn', '--', *command],
                                     env=environment, stdin=subprocess.DEVNULL,
                                     capture_output=True, timeout=1)
             if not result.returncode:

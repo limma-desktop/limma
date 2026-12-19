@@ -82,7 +82,7 @@ OWN = {
 # The person's own files and every Emaki file outside the reset's layer.
 NEVER = {
     'config/niri/config.kdl': b'// mine\ninclude "/somewhere/default.kdl"\ninput { keyboard { repeat-rate 50; } }\n',
-    'config/emaki/niri-emaki.kdl': b'// my own include\n',
+    'config/emaki/lili.kdl': b'// my own include\n',
     'config/emaki/displays.kdl': b'// displays\noutput "eDP-1" { scale 1.5; }\n',
     'config/kitty/kitty.conf': b'font_size 13\n',
     'config/wpaperd/config.toml': b'[default]\npath = "/home/me/Pictures/wall.png"\n',

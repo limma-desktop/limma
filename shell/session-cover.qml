@@ -169,7 +169,7 @@ Scope {
     }
     Process {
         id: release
-        command: ["niri-emaki", "msg", "action", "emaki-startup-cover-release"]
+        command: ["lili", "msg", "action", "emaki-startup-cover-release"]
         onExited: (code, status) => {
             if (code === 0 && status === 0 && !root.closed)
                 transition.beginDrain();

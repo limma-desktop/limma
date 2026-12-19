@@ -14,7 +14,7 @@ import shlex
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
-PACKAGE = ROOT / 'packaging/niri-emaki'
+PACKAGE = ROOT / 'packaging/lili'
 PATCH = '0007-protect-session-pixels-while-locked.patch'
 
 

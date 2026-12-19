@@ -5,7 +5,7 @@ Operation = Upgrade
 Type = Package
 Target = emaki-config
 Target = niri
-Target = niri-emaki
+Target = lili
 Target = limma-quickshell
 Target = qt6-*
 

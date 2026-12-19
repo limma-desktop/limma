@@ -8,7 +8,7 @@ PartOf=graphical-session.target
 # Stop after the compositor: the guard holds the sleep delay while confirming
 # shutdown. ExecCondition below rejects starts outside a graphical session without
 # adding the After= ordering that Requisite would need.
-Before=graphical-session.target niri-emaki.service niri.service
+Before=graphical-session.target lili.service niri.service
 ConditionUser=!root
 ConditionPathExists=!/etc/emaki-live/greetd.toml
 StartLimitIntervalSec=0

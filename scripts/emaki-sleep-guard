@@ -271,7 +271,7 @@ class SleepGuard:
             try:
                 result = subprocess.run(
                     [SYSTEMCTL, '--user', 'show', '--property=ActiveState', '--value',
-                     'niri-emaki.service', 'niri.service', 'graphical-session.target'],
+                     'lili.service', 'niri.service', 'graphical-session.target'],
                     stdin=subprocess.DEVNULL, close_fds=True, capture_output=True,
                     text=True, timeout=self.remaining(), check=False)
                 states = result.stdout.split()

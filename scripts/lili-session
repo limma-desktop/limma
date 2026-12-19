@@ -11,14 +11,14 @@ unset emaki_script emaki_paths
 # Keep the cleared login VT silent, including login-shell and compositor output.
 # Drain the pipe if journald is unavailable so children can continue writing.
 if command -v systemd-cat >/dev/null 2>&1; then
-    exec > >(systemd-cat -t niri-emaki-session >/dev/null 2>&1 || cat >/dev/null 2>&1) 2>&1
+    exec > >(systemd-cat -t lili-session >/dev/null 2>&1 || cat >/dev/null 2>&1) 2>&1
 else
     exec >/dev/null 2>&1
 fi
-# “niri (Emaki)”: niri with the Emaki patch (github: niri-wm/niri v26.04 + commit
-# hide-from-own-screencopy; the patches are in packaging/niri-emaki/).
+# “LIMMA”: niri with the Emaki patch (github: niri-wm/niri v26.04 + commit
+# hide-from-own-screencopy; the patches are in packaging/lili/).
 # Copy of niri-session from the niri 26.04 package (systemd branch), with these changes:
-#   - starts niri-emaki.service instead of niri.service;
+#   - starts lili.service instead of niri.service;
 #   - selects its config — the service calls this script with --compositor;
 #   - tells the shell that glass can use live screen capture
 #     (EMAKI_SHELL_DOCK_BACKDROP=capture): this niri excludes the shell from its own capture;
@@ -89,12 +89,12 @@ start_compositor() {
     # A missing application service must not prevent login.
     emaki settings sync-cursor || :
     if [ -n "$managed_config" ] && [ -f "$managed_config" ]; then
-        exec niri-emaki --session -c "$managed_config"
+        exec lili --session -c "$managed_config"
     fi
-    exec niri-emaki --session -c "$EMAKI_DATADIR/niri/fork.kdl"
+    exec lili --session -c "$EMAKI_DATADIR/niri/fork.kdl"
 }
 
-# How niri-emaki.service starts the compositor (ExecStart): exec preserves the PID,
+# How lili.service starts the compositor (ExecStart): exec preserves the PID,
 # so the readiness notification (Type=notify) comes from the service's main process.
 if [ "${1:-}" = "--compositor" ]; then
     start_compositor
@@ -124,12 +124,12 @@ fi
 emaki_nvidia_session_policy
 
 if ! hash systemctl >/dev/null 2>&1; then
-    echo "niri-emaki-session needs systemd."
+    echo "lili-session needs systemd."
     exit 1
 fi
 
 # Make sure there's no already running session, ours or the stock one.
-if systemctl --user -q is-active niri-emaki.service || systemctl --user -q is-active niri.service; then
+if systemctl --user -q is-active lili.service || systemctl --user -q is-active niri.service; then
   echo 'A niri session is already running.'
   exit 1
 fi
@@ -149,7 +149,7 @@ if hash dbus-update-activation-environment 2>/dev/null; then
     env -u EMAKI_LOGIN_HANDOFF dbus-update-activation-environment --all
 fi
 
-systemctl --user --wait start niri-emaki.service
+systemctl --user --wait start lili.service
 
 # Force stop of graphical-session.target (niri-shutdown.target comes with the niri package).
 systemctl --user start --job-mode=replace-irreversibly niri-shutdown.target

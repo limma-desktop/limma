@@ -59,7 +59,7 @@ def build(profile, scenario):
     (qml / 'helpers/greeter-state.py').write_text(STATE_STUB.replace(
         'MULTIPLE_USERS', str(multiple_users)).replace('INITIAL_UNRESOLVED', str(unresolved)).replace(
             'RECORD_DELAY', '.35' if scenario == 'record-delay' else '0').replace(
-                'SESSION_ID', 'niri.desktop' if scenario == 'stock-success' else 'niri-emaki.desktop'))
+                'SESSION_ID', 'niri.desktop' if scenario == 'stock-success' else 'lili.desktop'))
     (qml / 'helpers/lock-environment.py').write_text('import sys\nsys.stdin.buffer.read()\n')
     (qml / 'helpers/wallpaper.py').write_text('import json\nprint(json.dumps(dict(state="unavailable", texture="")))\n')
     entry = (ROOT / 'shell/greeter.qml').read_text()

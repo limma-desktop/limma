@@ -48,7 +48,7 @@ def logs(part):
     outputs = []
     if part in ('shell', 'other'):
         args = [*base, '--user']
-        for unit in ('emaki-shell.service', 'niri-emaki.service', 'niri.service',
+        for unit in ('emaki-shell.service', 'lili.service', 'niri.service',
                      'emaki-shell-heal.service'):
             args.extend(['-u', unit])
         outputs.append(about.command(args))

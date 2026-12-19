@@ -2831,7 +2831,7 @@ fn unrelated_niri_settings_leave_desktop_controls_available() {
 #[test]
 fn personal_input_configuration_prevents_replacing_device_blocks() {
     let f = Fixture::new();
-    let path = f.root.join("config/emaki/niri-emaki.kdl");
+    let path = f.root.join("config/emaki/lili.kdl");
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     let personal = "input { touchpad { off; accel-profile \"flat\"; scroll-factor 0.5; middle-emulation; }; }\n";
     fs::write(&path, personal).unwrap();
@@ -2855,7 +2855,7 @@ fn personal_input_configuration_prevents_replacing_device_blocks() {
 #[test]
 fn personal_bindings_are_not_shadowed_or_disabled() {
     let f = Fixture::new();
-    let path = f.root.join("config/emaki/niri-emaki.kdl");
+    let path = f.root.join("config/emaki/lili.kdl");
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     let personal = "binds { Mod+B { spawn \"browser\"; }; Mod+T { spawn \"terminal\"; }; }\n";
     fs::write(&path, personal).unwrap();
@@ -2893,7 +2893,7 @@ fn later_personal_configuration_keeps_stored_device_and_shortcut_overrides_inert
     f.set("touchpad.speed", "0.5");
     f.set("shortcuts.Mod+T", "Mod+Ctrl+F10");
     let source = fs::read(f.source()).unwrap();
-    let personal = f.root.join(".config/emaki/niri-emaki.kdl");
+    let personal = f.root.join(".config/emaki/lili.kdl");
     fs::create_dir_all(personal.parent().unwrap()).unwrap();
     fs::write(&personal, "input { touchpad { off; }; }\n").unwrap();
     let result = f

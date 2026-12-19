@@ -1,4 +1,4 @@
-// Fork-only rules for “niri (Emaki)”. Included by fork.kdl and fork-system.kdl.
+// Fork-only rules for “LIMMA”. Included by fork.kdl and fork-system.kdl.
 // Stock niri 26.04 does not recognize these nodes and would reject the entire config,
 // so they live here instead of default.kdl.
 //

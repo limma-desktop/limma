@@ -272,7 +272,7 @@ pub fn collect() -> Map {
         );
     }
     for (id, suffix) in [
-        ("personal_niri_emaki", "emaki/niri-emaki.kdl"),
+        ("personal_lili", "emaki/lili.kdl"),
         ("personal_kitty", "kitty/kitty.conf"),
         ("personal_qt6ct", "qt6ct/qt6ct.conf"),
         ("personal_wpaperd", "wpaperd/config.toml"),

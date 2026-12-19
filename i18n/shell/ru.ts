@@ -3623,8 +3623,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Системный журнал</translation>
         </message>
         <message>
-            <source>Shell and service errors are in the system journal (emaki-shell.service and niri-emaki.service). This page does not collect or upload reports.</source>
-            <translation>Ошибки оболочки и служб находятся в системном журнале (emaki-shell.service и niri-emaki.service). Эта страница не собирает и не отправляет отчёты.</translation>
+            <source>Shell and service errors are in the system journal (emaki-shell.service and lili.service). This page does not collect or upload reports.</source>
+            <translation>Ошибки оболочки и служб находятся в системном журнале (emaki-shell.service и lili.service). Эта страница не собирает и не отправляет отчёты.</translation>
         </message>
     </context>
     <context>

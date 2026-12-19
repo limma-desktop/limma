@@ -82,7 +82,7 @@ Path(os.environ['CURSOR_TEST_ROOT'], 'activation.json').write_text(json.dumps(sy
         assert personal.read_bytes() == original
     # An automatic cursor leaves either personal compositor entry point in charge.
     # Size-only declarations above still inherit the automatic theme.
-    for relative in ('niri/config.kdl', 'emaki/niri-emaki.kdl'):
+    for relative in ('niri/config.kdl', 'emaki/lili.kdl'):
         personal.write_bytes(original)
         custom = base / 'home/.config' / relative
         custom.parent.mkdir(parents=True, exist_ok=True)

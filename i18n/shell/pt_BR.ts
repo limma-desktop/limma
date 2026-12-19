@@ -3944,8 +3944,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Diário do sistema</translation>
         </message>
         <message>
-            <source>Shell and service errors are in the system journal (emaki-shell.service and niri-emaki.service). This page does not collect or upload reports.</source>
-            <translation>Os erros do shell e dos serviços estão no diário do sistema (emaki-shell.service e niri-emaki.service). Esta página não coleta nem envia relatórios.</translation>
+            <source>Shell and service errors are in the system journal (emaki-shell.service and lili.service). This page does not collect or upload reports.</source>
+            <translation>Os erros do shell e dos serviços estão no diário do sistema (emaki-shell.service e lili.service). Esta página não coleta nem envia relatórios.</translation>
         </message>
     </context>
     <context>

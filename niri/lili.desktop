@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=LIMMA
+Comment=Start the LIMMA desktop session
+Exec=lili-session
+Type=Application
+DesktopNames=limma

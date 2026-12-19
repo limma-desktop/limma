@@ -23,7 +23,7 @@ import emaki_paths
 
 PACKAGED = Path(emaki_paths.DATADIR) / 'shell'
 SHELL_UNIT = 'emaki-shell.service'
-TRUSTED_UNIT = 'niri-emaki.service'
+TRUSTED_UNIT = 'lili.service'
 NOTICE_UNIT = 'emaki-shell-recovery.service'
 
 

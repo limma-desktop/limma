@@ -191,7 +191,7 @@ checksum="abc"
             self.assertEqual(package.get('license'), {'workspace': True})
 
     def test_niri_helper_is_a_checksummed_source(self):
-        recipe = ROOT / 'packaging/niri-emaki/PKGBUILD'
+        recipe = ROOT / 'packaging/lili/PKGBUILD'
         result = subprocess.run(['bash', '-c', 'source "$1"; for i in "${!source[@]}"; do '
                                  'printf "%s %s %s\\n" "${source[i]}" "${sha512sums[i]}" "${b2sums[i]}"; done',
                                  'test', str(recipe)], check=True, capture_output=True, text=True)
@@ -202,7 +202,7 @@ checksum="abc"
         self.assertEqual(entries['rust_notices.py'], (hashlib.sha512(body).hexdigest(), hashlib.blake2b(body).hexdigest()))
 
     def test_niri_prepare_scopes_fetch_and_notices_to_host(self):
-        recipe = (ROOT / 'packaging/niri-emaki/PKGBUILD').read_text()
+        recipe = (ROOT / 'packaging/lili/PKGBUILD').read_text()
         self.assertIn('cargo fetch --locked --target "$(rustc --print host-tuple)"', recipe)
         self.assertIn('cargo metadata --locked --offline --filter-platform "$(rustc --print host-tuple)"', recipe)
         self.assertIn('python "$srcdir/rust_notices.py"', recipe)
@@ -212,7 +212,7 @@ checksum="abc"
     def test_rust_recipes_install_notice(self):
         recipes = [p for p in (ROOT / 'packaging').glob('*/PKGBUILD')
                    if 'cargo ' in p.read_text()]
-        self.assertEqual({p.parent.name for p in recipes}, {'emaki-config', 'niri-emaki'})
+        self.assertEqual({p.parent.name for p in recipes}, {'emaki-config', 'lili'})
         for recipe in recipes:
             text = recipe.read_text()
             if recipe.parent.name == 'emaki-config':

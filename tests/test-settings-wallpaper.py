@@ -194,9 +194,9 @@ elif os.environ.get('FAKE_IGNORE') != '1':
         env = dict(self.env, NIRI_SOCKET='/fixture/socket')
         with patch.object(module.subprocess, 'run', return_value=SimpleNamespace(returncode=0)) as ask, patch.object(module.subprocess, 'Popen') as start:
             self.assertEqual(module.spawn(env), 0)
-            self.assertEqual(ask.call_args.args[0], ['niri-emaki', 'msg', 'action', 'spawn', '--', 'emaki-session-wallpaper', '--force'])
+            self.assertEqual(ask.call_args.args[0], ['lili', 'msg', 'action', 'spawn', '--', 'emaki-session-wallpaper', '--force'])
             start.assert_not_called()
-        for answer in (SimpleNamespace(returncode=1), FileNotFoundError(), subprocess.TimeoutExpired('niri-emaki', 1)):
+        for answer in (SimpleNamespace(returncode=1), FileNotFoundError(), subprocess.TimeoutExpired('lili', 1)):
             with patch.object(module.subprocess, 'run', side_effect=[answer]), patch.object(module.subprocess, 'Popen') as start:
                 self.assertEqual(module.spawn(env), 0)
                 self.assertEqual(start.call_args.args[0], ['emaki-session-wallpaper', '--force'])

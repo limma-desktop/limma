@@ -31,7 +31,7 @@ class CursorTests(unittest.TestCase):
         self.original = (ROOT / 'greetd/niri.kdl').read_bytes()
         self.base.write_bytes(self.original)
         self.env = patch.dict(os.environ, XDG_RUNTIME_DIR=str(self.runtime), NIRI_SOCKET='fixture',
-                              EMAKI_GREETER_COMPOSITOR='niri-emaki')
+                              EMAKI_GREETER_COMPOSITOR='lili')
         self.env.start()
         self.addCleanup(self.env.stop)
 
@@ -45,7 +45,7 @@ class CursorTests(unittest.TestCase):
                                  + json.dumps(theme) + '; }\n')
                 self.assertEqual(stat.S_IMODE(wrapper.stat().st_mode), 0o600)
                 self.assertEqual(self.base.read_bytes(), self.original)
-                run.assert_called_with(['niri-emaki', 'msg', 'action', 'load-config-file', '--path',
+                run.assert_called_with(['lili', 'msg', 'action', 'load-config-file', '--path',
                                         str(wrapper)], check=True, timeout=3, stdin=subprocess.DEVNULL,
                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 self.assertEqual(len(list(self.runtime.iterdir())), 1)

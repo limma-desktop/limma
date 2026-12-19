@@ -77,7 +77,7 @@ class Report(unittest.TestCase):
         self.assertIn(['lsblk', '-dn', '-o', 'TYPE,ROTA,TRAN'], self.calls)
 
     def test_part_specific_current_boot_logs(self):
-        expected = {'shell': {'emaki-shell.service', 'niri-emaki.service'},
+        expected = {'shell': {'emaki-shell.service', 'lili.service'},
                     'update': {'emaki-update.service'},
                     'install': {'emaki-programs-install.service'}}
         for part, units in expected.items():

@@ -3944,8 +3944,8 @@
       <translation>Registro del sistema</translation>
     </message>
     <message>
-      <source>Shell and service errors are in the system journal (emaki-shell.service and niri-emaki.service). This page does not collect or upload reports.</source>
-      <translation>Los errores del entorno de escritorio y los servicios están en el registro del sistema (emaki-shell.service y niri-emaki.service). Esta página no recopila ni sube informes.</translation>
+      <source>Shell and service errors are in the system journal (emaki-shell.service and lili.service). This page does not collect or upload reports.</source>
+      <translation>Los errores del entorno de escritorio y los servicios están en el registro del sistema (emaki-shell.service y lili.service). Esta página no recopila ni sube informes.</translation>
     </message>
   </context>
   <context>

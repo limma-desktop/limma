@@ -19,8 +19,8 @@ else
     exec >/dev/null 2>&1
 fi
 # Keep stock niri usable before the fork is installed and after its removal.
-if command -v niri-emaki >/dev/null 2>&1; then
-    export EMAKI_GREETER_COMPOSITOR=niri-emaki EMAKI_GREETER_KEEP_FRAME=1
+if command -v lili >/dev/null 2>&1; then
+    export EMAKI_GREETER_COMPOSITOR=lili EMAKI_GREETER_KEEP_FRAME=1
 else
     export EMAKI_GREETER_COMPOSITOR=niri
     unset EMAKI_GREETER_KEEP_FRAME
@@ -61,7 +61,7 @@ while [[ -n $interrupted ]] && kill -0 "$compositor" 2>/dev/null; do
 done
 ended=$(boot_seconds)
 
-# Failure = the fork's "no primary GPU renderer" status (niri-emaki patch 0006), or any other
+# Failure = the fork's "no primary GPU renderer" status (lili patch 0006), or any other
 # non-zero exit within 15 s of the start. Every other exit, and any exit after a signal from
 # greetd, ends this process with the compositor's status as before.
 if [[ -n $signalled ]] || ((status == 0)) || { ((status != 3)) && ((ended - started >= 15)); }; then

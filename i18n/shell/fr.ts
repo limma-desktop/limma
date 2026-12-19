@@ -3600,8 +3600,8 @@
             <translation>Journal système</translation>
         </message>
         <message>
-            <source>Shell and service errors are in the system journal (emaki-shell.service and niri-emaki.service). This page does not collect or upload reports.</source>
-            <translation>Les erreurs du bureau et des services se trouvent dans le journal système (emaki-shell.service et niri-emaki.service). Cette page ne collecte ni ne téléverse de rapports.</translation>
+            <source>Shell and service errors are in the system journal (emaki-shell.service and lili.service). This page does not collect or upload reports.</source>
+            <translation>Les erreurs du bureau et des services se trouvent dans le journal système (emaki-shell.service et lili.service). Cette page ne collecte ni ne téléverse de rapports.</translation>
         </message>
     </context>
     <context>

@@ -152,7 +152,7 @@ class ShellHealth(unittest.TestCase):
         self.assertTrue(any(Path(args[0]).name == 'emaki-shell-trusted' and args[1:] == ['restart']
                             for args in self.calls))
         show = next(args for args in self.calls if 'show' in args)
-        self.assertEqual(show[-1], 'niri-emaki.service')
+        self.assertEqual(show[-1], 'lili.service')
         query = next(args for args in self.calls if args[0] == 'journalctl')
         self.assertIn(f'_SYSTEMD_INVOCATION_ID={self.invocation}', query)
         self.assertIn('--since', query)

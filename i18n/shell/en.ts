@@ -3953,8 +3953,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>System journal</translation>
         </message>
         <message>
-            <source>Shell and service errors are in the system journal (emaki-shell.service and niri-emaki.service). This page does not collect or upload reports.</source>
-            <translation>Shell and service errors are in the system journal (emaki-shell.service and niri-emaki.service). This page does not collect or upload reports.</translation>
+            <source>Shell and service errors are in the system journal (emaki-shell.service and lili.service). This page does not collect or upload reports.</source>
+            <translation>Shell and service errors are in the system journal (emaki-shell.service and lili.service). This page does not collect or upload reports.</translation>
         </message>
     </context>
     <context>

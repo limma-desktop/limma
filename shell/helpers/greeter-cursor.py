@@ -41,7 +41,7 @@ def apply(theme, base):
         raise ValueError('compositor_unavailable')
     # The compositor executable is fixed; the wrapper chooses the installed variant.
     executable = os.environ.get('EMAKI_GREETER_COMPOSITOR', 'niri')
-    if executable not in ('niri', 'niri-emaki'):
+    if executable not in ('niri', 'lili'):
         raise ValueError('invalid_compositor')
     descriptor = private_runtime(runtime)
     target = 'emaki-greeter-cursor.kdl'

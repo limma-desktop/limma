@@ -37,8 +37,8 @@ with (Path(__file__).parent.parent / "operations.jsonl").open("a") as record:
 people = PEOPLE
 looks = {"alice": {"theme": "dark", "accent": "rose"}, "bob": {"theme": "light", "accent": "teal"}}
 user = request.get("user") or "alice"
-print(json.dumps(dict(version=1, ok=True, user=user, sessionId="niri-emaki.desktop",
-    command=["niri-emaki-session"], wallpaperRoot=str(Path(__file__).parent.parent.parent / "published" / user),
+print(json.dumps(dict(version=1, ok=True, user=user, sessionId="lili.desktop",
+    command=["lili-session"], wallpaperRoot=str(Path(__file__).parent.parent.parent / "published" / user),
     multipleUsers=len(people) > 1, message="", accounts=people if len(people) > 1 else [],
     look=looks[user])), flush=True)
 '''

@@ -303,7 +303,7 @@ Column {
             width: parent.width
             controlWidth: 0
             title: qsTranslate("SettingsPrivacyPage", "System journal")
-            explanation: qsTranslate("SettingsPrivacyPage", "Shell and service errors are in the system journal (emaki-shell.service and niri-emaki.service). This page does not collect or upload reports.")
+            explanation: qsTranslate("SettingsPrivacyPage", "Shell and service errors are in the system journal (emaki-shell.service and lili.service). This page does not collect or upload reports.")
         }
     }
 }

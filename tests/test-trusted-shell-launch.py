@@ -47,7 +47,7 @@ class TrustedLaunch(unittest.TestCase):
 
     def mock_compositor(self, configured=True, restart_status=0, query_status=0, stderr=''):
         self.env['NIRI_SOCKET'] = str(self.base / 'never-opened')
-        self.script('niri-emaki', f'''
+        self.script('lili', f'''
 import json, os, sys
 from pathlib import Path
 with Path(os.environ['CALLS']).open('a') as out: out.write(json.dumps(sys.argv[1:]) + '\\n')
@@ -177,8 +177,8 @@ sys.exit({restart_status})
         self.mock_compositor()
         hostile = self.base / 'hostile'
         hostile.mkdir()
-        (hostile / 'niri-emaki').write_text('#!/bin/sh\nexit 99\n')
-        (hostile / 'niri-emaki').chmod(0o700)
+        (hostile / 'lili').write_text('#!/bin/sh\nexit 99\n')
+        (hostile / 'lili').chmod(0o700)
         self.env['PATH'] = str(hostile)
         self.assertEqual(self.invoke('restart').returncode, 0)
         self.assertEqual(len(Path(self.env['CALLS']).read_text().splitlines()), 2)

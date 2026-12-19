@@ -839,7 +839,7 @@ class Authorization(unittest.TestCase):
         targets = tuple(line.removeprefix('Target = ') for line in hook.read_text().splitlines()
                         if line.startswith('Target = '))
         self.assertEqual(catalog.SESSION_TARGETS, targets)
-        for name in ('emaki-config', 'niri', 'niri-emaki', 'limma-quickshell', 'qt6-base', 'qt6-wayland'):
+        for name in ('emaki-config', 'niri', 'lili', 'limma-quickshell', 'qt6-base', 'qt6-wayland'):
             with self.subTest(name=name):
                 self.assertEqual(helper.changed({name: '1'}, {name: '2'}), (False, True))
                 self.assertTrue(any('sign out' in warning for warning in catalog.warnings_for([dict(name=name, aur=False)])))

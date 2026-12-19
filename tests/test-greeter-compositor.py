@@ -135,7 +135,7 @@ class Wrapper(unittest.TestCase):
         self.bin = self.base / 'bin'
         self.bin.mkdir()
         self.stub('dbus-run-session', '#!/bin/bash\nexec "$@"\n')
-        self.stub('niri-emaki', COMPOSITOR_STUB)
+        self.stub('lili', COMPOSITOR_STUB)
         self.stub('systemd-cat', '#!/bin/bash\n/usr/bin/cat >> "$JOURNAL"\n')
         self.stub('agreety', AGREETY_STUB)
         self.stub('agetty', AGETTY_STUB)
@@ -232,7 +232,7 @@ class Wrapper(unittest.TestCase):
         self.assertLessEqual(len(lines), 20)
         self.assertTrue(all(len(line) <= 78 for line in lines), lines)
         text = MESSAGE.read_text()
-        self.assertIn('journalctl -b -t emaki-greeter-compositor -t niri-emaki-session', text)
+        self.assertIn('journalctl -b -t emaki-greeter-compositor -t lili-session', text)
         self.assertNotIn('NVIDIA', text)
         # The other way in (getty on tty2) is named on one line; the last line stays the
         # instruction for the prompt right below it.
@@ -479,7 +479,7 @@ class TextSession(unittest.TestCase):
         self.assertEqual(lines[:3], [
             'Text session - the graphical desktop did not start.',
             'Type "exit" to try the graphical login again.',
-            'Details: journalctl -b -t emaki-greeter-compositor -t niri-emaki-session'])
+            'Details: journalctl -b -t emaki-greeter-compositor -t lili-session'])
         self.assertEqual(lines[3], 'shell=-/bin/bash login')
 
     def test_missing_shell_falls_back_to_bash(self):
@@ -522,7 +522,7 @@ class TextSession(unittest.TestCase):
     def test_never_starts_a_compositor(self):
         commands = [line for line in TEXT_SESSION.read_text().splitlines()
                     if line and not line.lstrip().startswith('#') and 'journalctl' not in line]
-        for word in ('niri-emaki-session', 'niri-session', 'systemctl', 'dbus-run-session', 'exec niri'):
+        for word in ('lili-session', 'niri-session', 'systemctl', 'dbus-run-session', 'exec niri'):
             self.assertFalse(any(word in line for line in commands), word)
         self.assertEqual([line for line in commands if line.startswith('exec')], ['exec -l "$shell"'])
 

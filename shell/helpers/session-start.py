@@ -218,7 +218,7 @@ def cover_context(token, environment):
     value = status(token, environment)
     queried_mono, queried_ms = time.monotonic(), time.time()*1000
     # Bound a stuck IPC peer; charge successful reply transit against expiry.
-    response = subprocess.run(['niri-emaki', 'msg', '--json', 'emaki-startup-cover'],
+    response = subprocess.run(['lili', 'msg', '--json', 'emaki-startup-cover'],
                               env=environment, capture_output=True, check=True, timeout=2)
     state = json.loads(response.stdout)
     if not state.get('active') or state.get('remaining_ms', 0) <= 250 or value.get('coverFinished'):
@@ -236,7 +236,7 @@ def niri_snapshot(environment):
         return None
     observations = []
     for request in ('layers', 'windows'):
-        response = subprocess.run(['niri-emaki', 'msg', '--json', request], env=environment,
+        response = subprocess.run(['lili', 'msg', '--json', request], env=environment,
                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=.25, check=False)
         if response.returncode or len(response.stdout) > 1024 * 1024:
             return None
@@ -250,7 +250,7 @@ def niri_snapshot(environment):
     wallpaper_mapped = bool(cover_outputs) and all((output, 'wpaperd-' + output) in namespaces for output in cover_outputs)
     if cover_outputs and not wallpaper_mapped:
         try:
-            response = subprocess.run(['niri-emaki', 'msg', '--json', 'emaki-wallpaper'],
+            response = subprocess.run(['lili', 'msg', '--json', 'emaki-wallpaper'],
                                       env=environment, capture_output=True, timeout=.25)
             if not response.returncode and len(response.stdout) <= 65536:
                 wallpaper = json.loads(response.stdout)

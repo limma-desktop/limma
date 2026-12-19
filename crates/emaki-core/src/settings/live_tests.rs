@@ -307,7 +307,7 @@ fn personal_defaults_follow_active_includes_and_preserve_unreadable_choices() {
     )
     .unwrap();
     assert!(!cursor::personal(&fixture.profile, &fixture.before));
-    let personal = fixture.profile.config.join("niri-emaki.kdl");
+    let personal = fixture.profile.config.join("lili.kdl");
     let included = fixture.profile.config.join("personal.kdl");
     let linked = fixture.profile.config.join("linked.kdl");
     fs::write(

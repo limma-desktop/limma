@@ -39,7 +39,7 @@ def populate(base):
     (base / 'passwd').write_text('root:x:0:0:root:/root:/bin/bash\nalice:x:1000:1000::/home/alice:/bin/bash\n')
     (base / 'login.defs').write_text('UID_MIN 1000\nUID_MAX 60000\n')
     (base / 'boot').write_text('fixture-boot\n')
-    (base / 'sessions/niri-emaki.desktop').write_text('[Desktop Entry]\nName=niri (Emaki)\nType=Application\nExec=niri-emaki-session\n')
+    (base / 'sessions/lili.desktop').write_text('[Desktop Entry]\nName=LIMMA\nType=Application\nExec=lili-session\n')
     (base / 'sessions/niri.desktop').write_text('[Desktop Entry]\nName=Niri\nType=Application\nExec=niri-session\n')
     return helper.Paths(state=base / 'state', users=base / 'users', passwd=base / 'passwd',
                         login_defs=base / 'login.defs', sessions=base / 'sessions',
@@ -65,12 +65,12 @@ class StateTests(unittest.TestCase):
         first.mkdir(parents=True)
         second.mkdir(parents=True)
         entry = '[Desktop Entry]\nType=Application\nName={name}\nExec={command}\n'
-        (first / 'niri-emaki.desktop').write_text(entry.format(name='First', command='first-session'))
-        (second / 'niri-emaki.desktop').write_text(entry.format(name='Second', command='second-session'))
+        (first / 'lili.desktop').write_text(entry.format(name='First', command='first-session'))
+        (second / 'lili.desktop').write_text(entry.format(name='Second', command='second-session'))
         (second / 'niri.desktop').write_text(entry.format(name='Fallback', command='fallback-session'))
         with patch.dict(os.environ, XDG_DATA_DIRS=':'.join(map(str, [first.parent, self.base / 'missing', second.parent]))):
             catalog = helper.session_catalog(replace(self.paths, sessions=None))
-        self.assertEqual(catalog['niri-emaki.desktop']['command'], ['first-session'])
+        self.assertEqual(catalog['lili.desktop']['command'], ['first-session'])
         self.assertEqual(catalog['niri.desktop']['command'], ['fallback-session'])
 
     def test_stock_session_override_is_hidden_without_replacing_system_entry(self):
@@ -94,7 +94,7 @@ class StateTests(unittest.TestCase):
                            'assert sys.argv[1:]==["-t","emaki-greeter"]\n'
                            'Path(os.environ["FIXTURE_JOURNAL"]).write_text(sys.stdin.read())\n')
         journal.chmod(0o755)
-        for name in ('qs', 'regreet', 'niri-emaki'):
+        for name in ('qs', 'regreet', 'lili'):
             executable = binary / name
             executable.write_text('#!/usr/bin/python3\nimport os,sys\nfrom pathlib import Path\n'
                                   'name=Path(sys.argv[0]).name\n'
@@ -104,13 +104,13 @@ class StateTests(unittest.TestCase):
                                   'print(name+"-output"); print(name+"-error",file=sys.stderr)\n'
                                   'if name=="qs" and os.environ.get("FIXTURE_ACCEPTED")=="1":\n'
                                   ' import subprocess; subprocess.run([os.environ["FIXTURE_WRAPPER"],"--success"],check=True)\n'
-                                  'if name=="niri-emaki" and os.environ.get("FIXTURE_ACCEPTED")=="1": assert Path(os.environ["EMAKI_GREETER_SUCCESS_FILE"]).read_text()=="accepted\\n"\n'
+                                  'if name=="lili" and os.environ.get("FIXTURE_ACCEPTED")=="1": assert Path(os.environ["EMAKI_GREETER_SUCCESS_FILE"]).read_text()=="accepted\\n"\n'
                                   'sys.exit(int(os.environ["FIXTURE_QS_EXIT"]) if name=="qs" else 0)\n')
             executable.chmod(0o755)
         command = str(ROOT / 'scripts/emaki-greeter-run')
         env = dict(os.environ, PATH=str(binary), FIXTURE_JOURNAL=str(self.base / 'journal'),
                    FIXTURE_COMMANDS=str(self.base / 'commands'), XDG_RUNTIME_DIR=str(self.base),
-                   EMAKI_GREETER_COMPOSITOR='niri-emaki', FIXTURE_WRAPPER=command, EMAKI_LANGUAGE='en_XA')
+                   EMAKI_GREETER_COMPOSITOR='lili', FIXTURE_WRAPPER=command, EMAKI_LANGUAGE='en_XA')
         for logger in (True, False):
             if not logger:
                 journal.unlink()
@@ -119,7 +119,7 @@ class StateTests(unittest.TestCase):
                 result = subprocess.run(['/bin/sh', '-c', command], env=dict(env, FIXTURE_QS_EXIT=str(code), FIXTURE_ACCEPTED=str(int(accepted))),
                                         capture_output=True, text=True, timeout=3)
                 self.assertEqual((result.returncode, result.stdout, result.stderr), (0, '', ''))
-                expected = ['qs', 'niri-emaki'] if accepted else (['qs', 'regreet', 'niri-emaki'] if code else ['qs', 'niri-emaki'])
+                expected = ['qs', 'lili'] if accepted else (['qs', 'regreet', 'lili'] if code else ['qs', 'lili'])
                 self.assertEqual((self.base / 'commands').read_text().splitlines(), expected)
                 if logger:
                     logged = (self.base / 'journal').read_text()
@@ -170,7 +170,7 @@ class StateTests(unittest.TestCase):
         stock = binary / 'niri'
         stock.write_text(compositor)
         stock.chmod(0o700)
-        fork = binary / 'niri-emaki'
+        fork = binary / 'lili'
         logger = binary / 'systemd-cat'
         log = self.base / 'journal'
         for installed in (True, False):
@@ -197,7 +197,7 @@ class StateTests(unittest.TestCase):
                                             capture_output=True, text=True, timeout=5)
                     self.assertEqual((result.returncode, result.stdout, result.stderr), (0, '', ''))
                     argv, keep, selected = json.loads((self.base / 'result').read_text())
-                    expected = 'niri-emaki' if installed else 'niri'
+                    expected = 'lili' if installed else 'niri'
                     self.assertEqual(Path(argv[0]).name, expected)
                     self.assertEqual(argv[1:], ['--config', '/usr/share/emaki/greetd/niri.kdl'])
                     self.assertEqual(selected, expected)
@@ -226,13 +226,13 @@ class StateTests(unittest.TestCase):
         with self.paths.passwd.open('a') as output:
             output.write('bob:x:1001:1001::/home/bob:/bin/bash\n')
 
-    def launch(self, session='niri-emaki.desktop', now=100):
+    def launch(self, session='lili.desktop', now=100):
         return self.op('launch', user='alice', session=session, now=now)
 
     def test_missing_single_account_defaults_and_private_state(self):
         result = self.op('load')
         self.assertEqual((result['user'], result['sessionId'], result['command']),
-                         ('alice', 'niri-emaki.desktop', ['niri-emaki-session']))
+                         ('alice', 'lili.desktop', ['lili-session']))
         self.assertFalse(result['multipleUsers'])
         self.assertEqual(result['wallpaperRoot'], str(self.paths.users / 'alice'))
         self.assertEqual(stat.S_IMODE((self.paths.state / 'state.json').stat().st_mode), 0o600)
@@ -255,7 +255,7 @@ class StateTests(unittest.TestCase):
             self.assertEqual([item['login'] for item in result['accounts']], ['alice', 'bob'])
             self.assertEqual(self.op('select', user='service')['message'], 'Unknown user')
             with self.assertRaisesRegex(ValueError, 'launch user unavailable'):
-                self.op('launch', user='service', session='niri-emaki.desktop')
+                self.op('launch', user='service', session='lili.desktop')
 
     def test_service_flags_only_enumerated_candidates_and_missing_objects(self):
         from gi.repository import Gio, GLib
@@ -372,7 +372,7 @@ class StateTests(unittest.TestCase):
         self.assertEqual(result['accounts'], [dict(login='alice', name='alice'), dict(login='ann', name='Ann Lee'),
                                               dict(login='bob', name='Bob Builder')])
         self.assertEqual(result['user'], 'alice')
-        self.op('launch', user='bob', session='niri-emaki.desktop')
+        self.op('launch', user='bob', session='lili.desktop')
         self.assertEqual(self.op('load', now=131)['user'], 'bob')
         self.assertEqual(self.op('select', user='ann')['accounts'], result['accounts'])
 
@@ -424,13 +424,13 @@ class StateTests(unittest.TestCase):
 
     def test_seed_regreet_once_and_remember_each_session(self):
         self.add_bob()
-        self.paths.regreet.write_text('last_user = "bob"\n[user_to_last_sess]\nbob = "Niri"\nalice = "niri (Emaki)"\n')
+        self.paths.regreet.write_text('last_user = "bob"\n[user_to_last_sess]\nbob = "Niri"\nalice = "LIMMA"\n')
         result = self.op('load')
         self.assertEqual((result['user'], result['sessionId']), ('bob', 'niri.desktop'))
-        self.assertEqual(self.op('select', user='alice')['sessionId'], 'niri-emaki.desktop')
+        self.assertEqual(self.op('select', user='alice')['sessionId'], 'lili.desktop')
         self.paths.regreet.write_text('last_user = "alice"\n')
         self.assertEqual(self.op('load')['user'], 'bob')
-        self.op('launch', user='alice', session='niri-emaki.desktop')
+        self.op('launch', user='alice', session='lili.desktop')
         self.assertEqual(self.op('load', now=131)['user'], 'alice')
 
     def test_bad_regreet_is_optional(self):
@@ -440,13 +440,13 @@ class StateTests(unittest.TestCase):
     def test_corrupt_state_recovers(self):
         self.op('load')
         (self.paths.state / 'state.json').write_text('{broken')
-        self.assertEqual(self.op('load')['sessionId'], 'niri-emaki.desktop')
+        self.assertEqual(self.op('load')['sessionId'], 'lili.desktop')
         self.assertEqual(self.state()['version'], 1)
 
     def test_deeply_nested_state_recovers(self):
         self.op('load')
         (self.paths.state / 'state.json').write_text('[' * 2000 + '0' + ']' * 2000)
-        self.assertEqual(self.op('load')['sessionId'], 'niri-emaki.desktop')
+        self.assertEqual(self.op('load')['sessionId'], 'lili.desktop')
 
     def test_no_local_account_requires_external_fallback(self):
         self.paths.passwd.write_text('root:x:0:0:root:/root:/bin/bash\n')
@@ -464,12 +464,12 @@ class StateTests(unittest.TestCase):
     def test_non_utf8_state_recovers(self):
         self.op('load')
         (self.paths.state / 'state.json').write_bytes(b'\xff\xfe')
-        self.assertEqual(self.op('load')['sessionId'], 'niri-emaki.desktop')
+        self.assertEqual(self.op('load')['sessionId'], 'lili.desktop')
         self.assertEqual(self.state()['version'], 1)
 
     def test_invalid_pending_schema_recovers(self):
         state = helper.empty_state()
-        state['pending_launch'] = dict(user='alice', session='niri-emaki.desktop', launched_at=float('nan'), boot_id='fixture-boot')
+        state['pending_launch'] = dict(user='alice', session='lili.desktop', launched_at=float('nan'), boot_id='fixture-boot')
         self.write_state(state)
         self.assertEqual(self.op('load')['user'], 'alice')
         self.assertIsNone(self.state()['pending_launch'])
@@ -481,7 +481,7 @@ class StateTests(unittest.TestCase):
         self.assertEqual(self.op('load')['user'], 'alice')
 
     def test_stock_default_when_emaki_missing_or_broken(self):
-        self.paths.sessions.joinpath('niri-emaki.desktop').write_text('broken')
+        self.paths.sessions.joinpath('lili.desktop').write_text('broken')
         self.assertEqual(self.op('load')['command'], ['niri-session'])
         self.paths.sessions.joinpath('niri.desktop').unlink()
         with self.assertRaises(ValueError):
@@ -491,24 +491,24 @@ class StateTests(unittest.TestCase):
         self.launch()
         result = self.op('load', now=129.999)
         self.assertEqual(result['sessionId'], 'niri.desktop')
-        self.assertEqual(self.state()['users']['alice']['failed_session'], 'niri-emaki.desktop')
+        self.assertEqual(self.state()['users']['alice']['failed_session'], 'lili.desktop')
         self.assertIsNone(self.state()['pending_launch'])
         self.assertEqual(self.op('load', now=150)['sessionId'], 'niri.desktop')
 
     def test_thirty_seconds_is_not_early(self):
         self.launch()
-        self.assertEqual(self.op('load', now=130)['sessionId'], 'niri-emaki.desktop')
+        self.assertEqual(self.op('load', now=130)['sessionId'], 'lili.desktop')
         self.assertEqual(self.state()['users']['alice']['failed_session'], '')
 
     def test_boot_change_and_clock_reversal_do_not_mark_failure(self):
         self.launch()
         self.paths.boot_id.write_text('other-boot')
-        self.assertEqual(self.op('load', now=101)['sessionId'], 'niri-emaki.desktop')
+        self.assertEqual(self.op('load', now=101)['sessionId'], 'lili.desktop')
         self.launch()
-        self.assertEqual(self.op('load', now=99)['sessionId'], 'niri-emaki.desktop')
+        self.assertEqual(self.op('load', now=99)['sessionId'], 'lili.desktop')
 
     def test_stock_fallback_is_one_authenticated_login(self):
-        self.assertEqual(self.op('load')['sessionId'], 'niri-emaki.desktop')
+        self.assertEqual(self.op('load')['sessionId'], 'lili.desktop')
         self.launch()
         self.assertEqual(self.op('load', now=101)['sessionId'], 'niri.desktop')
         # Reopening the greeter or changing the name without authenticating
@@ -517,18 +517,18 @@ class StateTests(unittest.TestCase):
         self.assertEqual(self.op('select', user='alice')['sessionId'], 'niri.desktop')
         self.launch('niri.desktop', now=110)
         self.assertEqual(self.state()['users']['alice'],
-                         dict(last_session='niri-emaki.desktop', failed_session=''))
+                         dict(last_session='lili.desktop', failed_session=''))
         result = self.op('load', now=500)
-        self.assertEqual(result['sessionId'], 'niri-emaki.desktop')
+        self.assertEqual(result['sessionId'], 'lili.desktop')
         self.launch(now=510)
-        self.assertEqual(self.op('load', now=600)['sessionId'], 'niri-emaki.desktop')
+        self.assertEqual(self.op('load', now=600)['sessionId'], 'lili.desktop')
         self.assertEqual(self.state()['users']['alice']['failed_session'], '')
 
     def test_short_stock_fallback_does_not_repeat_but_next_emaki_failure_does(self):
         self.launch()
         self.assertEqual(self.op('load', now=101)['sessionId'], 'niri.desktop')
         self.launch('niri.desktop', now=102)
-        self.assertEqual(self.op('load', now=103)['sessionId'], 'niri-emaki.desktop')
+        self.assertEqual(self.op('load', now=103)['sessionId'], 'lili.desktop')
         self.launch(now=104)
         self.assertEqual(self.op('load', now=105)['sessionId'], 'niri.desktop')
 
@@ -617,7 +617,7 @@ class StateTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0)
 
     def test_symlink_session_refused(self):
-        entry = self.paths.sessions / 'niri-emaki.desktop'
+        entry = self.paths.sessions / 'lili.desktop'
         entry.rename(self.base / 'desktop')
         entry.symlink_to(self.base / 'desktop')
         self.assertEqual(self.op('load')['sessionId'], 'niri.desktop')
@@ -632,7 +632,7 @@ class StateTests(unittest.TestCase):
             self.launch()
 
     def test_exec_preserves_argv_through_greetd_shell_join(self):
-        path = self.paths.sessions / 'niri-emaki.desktop'
+        path = self.paths.sessions / 'lili.desktop'
         path.write_text('[Desktop Entry]\nType=Application\nName=Emaki session\nExec=/usr/bin/session "two words" "literal;code" "literal$HOME" %% %c %k %f\n')
         result = self.op('load')
         actual = shlex.split(' '.join(result['command']))
@@ -640,7 +640,7 @@ class StateTests(unittest.TestCase):
         self.assertEqual(helper.exec_words('session ""'), ['session', ''])
 
     def test_unsafe_or_unsupported_exec_uses_stock(self):
-        path = self.paths.sessions / 'niri-emaki.desktop'
+        path = self.paths.sessions / 'lili.desktop'
         for value in ('session; evil', "session 'single quotes'", 'session %Z', 'session %fembedded', 'session "unclosed'):
             path.write_text('[Desktop Entry]\nType=Application\nExec=' + value + '\n')
             with self.subTest(value=value):

@@ -136,8 +136,8 @@ Path(os.environ['ACCENT_ACTIVATION_LOG']).write_text(json.dumps(sys.argv[1:]))
         self.kdeglobals = self.base / 'home/.local/state/emaki/defaults/kdeglobals'
 
     def config_dirs(self):
-        """XDG_CONFIG_DIRS exactly as scripts/niri-emaki-session builds it for the session."""
-        text = (ROOT / 'scripts/niri-emaki-session').read_text()
+        """XDG_CONFIG_DIRS exactly as scripts/lili-session builds it for the session."""
+        text = (ROOT / 'scripts/lili-session').read_text()
         start = text.index('case "${XDG_STATE_HOME:-}" in')
         block = text[start:text.index('export XDG_CONFIG_DIRS', start)]
         env = dict(self.env, XDG_CONFIG_DIRS=str(self.base / 'etc-xdg'), EMAKI_DATADIR=DATADIR)
@@ -398,7 +398,7 @@ class AccentAppsTests(unittest.TestCase):
                 self.assertEqual(session.qt6ct.read_text(), skel)  # the person's file: never written
                 self.assertTrue(session.scheme.read_text().startswith(HEADER))
                 self.assert_qt(session.qt(), ORANGE, theme)
-                # The session's layer is the one niri-emaki-session puts above the packaged file.
+                # The session's layer is the one lili-session puts above the packaged file.
                 self.assertEqual(session.config_dirs().split(':')[0], str(session.kdeglobals.parent))
 
     def test_qt_never_chosen_and_chosen_rose_follow_the_theme(self):

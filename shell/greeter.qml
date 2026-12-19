@@ -140,7 +140,7 @@ Scope {
             if (!lockSession.authenticated || lockSession.phase !== "handoff" || root.launching)
                 return;
             root.launching = true;
-            controller.handoffMarker = memory.sessionId === "niri-emaki.desktop" ? root.createHandoffMarker() : "";
+            controller.handoffMarker = memory.sessionId === "lili.desktop" ? root.createHandoffMarker() : "";
             if (controller.handoffMarker) {
                 captureLimit.start();
                 preparePicture.command = [Platform.python, "-I", "-B", Quickshell.shellPath("helpers/greeter-handoff.py"), "prepare", JSON.parse(controller.handoffMarker).token];

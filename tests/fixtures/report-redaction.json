@@ -3696,8 +3696,8 @@
       ],
       "user": "fixtureuser",
       "host": "laptop",
-      "source": "2026-10-13T09:42:11-05:00 laptop niri-emaki-session[1200]: \u001b[2m2026-10-13T14:42:11.758521Z\u001b[0m \u001b[34mDEBUG\u001b[0m \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m new connector: DP-3 \"Dell Inc. DELL U2723QE CN0SYNTH991\"",
-      "expected": "2026-10-13T09:42:11-05:00 [redacted host] niri-emaki-session[1200]: \u001b[2m2026-10-13T14:42:11.758521Z\u001b[0m \u001b[34mDEBUG\u001b[0m \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m new connector: DP-3 [redacted serial]",
+      "source": "2026-10-13T09:42:11-05:00 laptop lili-session[1200]: \u001b[2m2026-10-13T14:42:11.758521Z\u001b[0m \u001b[34mDEBUG\u001b[0m \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m new connector: DP-3 \"Dell Inc. DELL U2723QE CN0SYNTH991\"",
+      "expected": "2026-10-13T09:42:11-05:00 [redacted host] lili-session[1200]: \u001b[2m2026-10-13T14:42:11.758521Z\u001b[0m \u001b[34mDEBUG\u001b[0m \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m new connector: DP-3 [redacted serial]",
       "counts": {
         "serial": 1,
         "host": 1
@@ -3715,8 +3715,8 @@
       ],
       "user": "fixtureuser",
       "host": "laptop",
-      "source": "2026-10-13T09:42:11-05:00 laptop niri-emaki-session[1200]: \u001b[2m2026-10-13T14:42:11.758521Z\u001b[0m \u001b[34mDEBUG\u001b[0m \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m connector changed: DP-3 \"Dell Inc. DELL U2723QE CN0SYNTH991\"",
-      "expected": "2026-10-13T09:42:11-05:00 [redacted host] niri-emaki-session[1200]: \u001b[2m2026-10-13T14:42:11.758521Z\u001b[0m \u001b[34mDEBUG\u001b[0m \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m connector changed: DP-3 [redacted serial]",
+      "source": "2026-10-13T09:42:11-05:00 laptop lili-session[1200]: \u001b[2m2026-10-13T14:42:11.758521Z\u001b[0m \u001b[34mDEBUG\u001b[0m \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m connector changed: DP-3 \"Dell Inc. DELL U2723QE CN0SYNTH991\"",
+      "expected": "2026-10-13T09:42:11-05:00 [redacted host] lili-session[1200]: \u001b[2m2026-10-13T14:42:11.758521Z\u001b[0m \u001b[34mDEBUG\u001b[0m \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m connector changed: DP-3 [redacted serial]",
       "counts": {
         "serial": 1,
         "host": 1
@@ -3734,8 +3734,8 @@
       ],
       "user": "fixtureuser",
       "host": "laptop",
-      "source": "2026-10-13T09:42:11-05:00 laptop niri-emaki-session[1200]: DEBUG niri::backend::tty: connector changed: DP-3 \"Dell Inc. DELL U2723QE CN0SYNTH991\"",
-      "expected": "2026-10-13T09:42:11-05:00 [redacted host] niri-emaki-session[1200]: DEBUG niri::backend::tty: connector changed: DP-3 [redacted serial]",
+      "source": "2026-10-13T09:42:11-05:00 laptop lili-session[1200]: DEBUG niri::backend::tty: connector changed: DP-3 \"Dell Inc. DELL U2723QE CN0SYNTH991\"",
+      "expected": "2026-10-13T09:42:11-05:00 [redacted host] lili-session[1200]: DEBUG niri::backend::tty: connector changed: DP-3 [redacted serial]",
       "counts": {
         "serial": 1,
         "host": 1
@@ -3753,8 +3753,8 @@
       ],
       "user": "fixtureuser",
       "host": "laptop",
-      "source": "2026-10-13T09:42:11-05:00 laptop niri-emaki-session[1200]:  WARN quickshell.service.upower: UPower service sent removal signal for \"/org/freedesktop/UPower/devices/headset_dev_AA_BB_CC_DD_EE_FF\" which is not registered.",
-      "expected": "2026-10-13T09:42:11-05:00 [redacted host] niri-emaki-session[1200]:  WARN quickshell.service.upower: UPower service sent removal signal for \"/org/freedesktop/UPower/devices/headset_dev_[redacted mac]\" which is not registered.",
+      "source": "2026-10-13T09:42:11-05:00 laptop lili-session[1200]:  WARN quickshell.service.upower: UPower service sent removal signal for \"/org/freedesktop/UPower/devices/headset_dev_AA_BB_CC_DD_EE_FF\" which is not registered.",
+      "expected": "2026-10-13T09:42:11-05:00 [redacted host] lili-session[1200]:  WARN quickshell.service.upower: UPower service sent removal signal for \"/org/freedesktop/UPower/devices/headset_dev_[redacted mac]\" which is not registered.",
       "counts": {
         "mac": 1,
         "host": 1
@@ -3771,8 +3771,8 @@
       ],
       "user": "fixtureuser",
       "host": "laptop",
-      "source": "2026-10-13T09:42:11-05:00 laptop niri-emaki-session[1200]:  WARN quickshell.service.upower.device: Cannot create UPowerDevice for \"/org/freedesktop/UPower/devices/mouse_dev_AA_BB_CC_DD_EE_FF\"",
-      "expected": "2026-10-13T09:42:11-05:00 [redacted host] niri-emaki-session[1200]:  WARN quickshell.service.upower.device: Cannot create UPowerDevice for \"/org/freedesktop/UPower/devices/mouse_dev_[redacted mac]\"",
+      "source": "2026-10-13T09:42:11-05:00 laptop lili-session[1200]:  WARN quickshell.service.upower.device: Cannot create UPowerDevice for \"/org/freedesktop/UPower/devices/mouse_dev_AA_BB_CC_DD_EE_FF\"",
+      "expected": "2026-10-13T09:42:11-05:00 [redacted host] lili-session[1200]:  WARN quickshell.service.upower.device: Cannot create UPowerDevice for \"/org/freedesktop/UPower/devices/mouse_dev_[redacted mac]\"",
       "counts": {
         "mac": 1,
         "host": 1
@@ -3789,8 +3789,8 @@
       ],
       "user": "fixtureuser",
       "host": "laptop",
-      "source": "2026-10-13T09:42:11-05:00 laptop niri-emaki-session[1200]:  WARN quickshell.bluetooth.device: Could not create DBus interface for device at \"/org/bluez/hci0/dev_AA_BB_CC_DD_EE_FF\"",
-      "expected": "2026-10-13T09:42:11-05:00 [redacted host] niri-emaki-session[1200]:  WARN quickshell.bluetooth.device: Could not create DBus interface for device at \"/org/bluez/hci0/dev_[redacted mac]\"",
+      "source": "2026-10-13T09:42:11-05:00 laptop lili-session[1200]:  WARN quickshell.bluetooth.device: Could not create DBus interface for device at \"/org/bluez/hci0/dev_AA_BB_CC_DD_EE_FF\"",
+      "expected": "2026-10-13T09:42:11-05:00 [redacted host] lili-session[1200]:  WARN quickshell.bluetooth.device: Could not create DBus interface for device at \"/org/bluez/hci0/dev_[redacted mac]\"",
       "counts": {
         "mac": 1,
         "host": 1
@@ -3807,8 +3807,8 @@
       ],
       "user": "fixtureuser",
       "host": "laptop",
-      "source": "2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop niri-emaki-session[1200]:  WARN qt.qpa.wayland: Wayland does not support QWindow::requestActivate()\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: -----END OPENSSH PRIVATE KEY-----\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: done\n",
-      "expected": "[redacted secret]2026-10-13T09:42:11-05:00 [redacted host] niri-emaki-session[1200]:  WARN qt.qpa.wayland: Wayland does not support QWindow::requestActivate()\n[redacted secret]\n2026-10-13T09:42:11-05:00 [redacted host] emaki-update[900]: done\n",
+      "source": "2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop lili-session[1200]:  WARN qt.qpa.wayland: Wayland does not support QWindow::requestActivate()\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: -----END OPENSSH PRIVATE KEY-----\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: done\n",
+      "expected": "[redacted secret]2026-10-13T09:42:11-05:00 [redacted host] lili-session[1200]:  WARN qt.qpa.wayland: Wayland does not support QWindow::requestActivate()\n[redacted secret]\n2026-10-13T09:42:11-05:00 [redacted host] emaki-update[900]: done\n",
       "counts": {
         "secret": 2,
         "host": 2
@@ -3826,8 +3826,8 @@
       ],
       "user": "nobodyx",
       "host": "emaki",
-      "source": "2026-10-13T09:00:00-05:00 emaki niri-emaki-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 \"Dell Inc. DELL U2720Q ABC123XY\"",
-      "expected": "2026-10-13T09:00:00-05:00 emaki niri-emaki-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 [redacted serial]",
+      "source": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 \"Dell Inc. DELL U2720Q ABC123XY\"",
+      "expected": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 [redacted serial]",
       "counts": {
         "serial": 1
       },
@@ -3843,8 +3843,8 @@
       ],
       "user": "nobodyx",
       "host": "emaki",
-      "source": "2026-10-13T09:00:00-05:00 emaki niri-emaki-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: connector changed: HDMI-A-1 \"Dell Inc. DELL U2720Q ABC123XY\"",
-      "expected": "2026-10-13T09:00:00-05:00 emaki niri-emaki-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: connector changed: HDMI-A-1 [redacted serial]",
+      "source": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: connector changed: HDMI-A-1 \"Dell Inc. DELL U2720Q ABC123XY\"",
+      "expected": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: connector changed: HDMI-A-1 [redacted serial]",
       "counts": {
         "serial": 1
       },
@@ -3894,8 +3894,8 @@
       ],
       "user": "nobodyx",
       "host": "emaki",
-      "source": "2026-10-13T09:00:00-05:00 emaki niri-emaki-session[1500]: \u001b[2m2026-10-13T14:00:00.1Z\u001b[0m \u001b[34mDEBUG\u001b[0m \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m new connector: DP-3 \"Dell Inc. DELL U2720Q ABC123XY\"",
-      "expected": "2026-10-13T09:00:00-05:00 emaki niri-emaki-session[1500]: \u001b[2m2026-10-13T14:00:00.1Z\u001b[0m \u001b[34mDEBUG\u001b[0m \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m new connector: DP-3 [redacted serial]",
+      "source": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: \u001b[2m2026-10-13T14:00:00.1Z\u001b[0m \u001b[34mDEBUG\u001b[0m \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m new connector: DP-3 \"Dell Inc. DELL U2720Q ABC123XY\"",
+      "expected": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: \u001b[2m2026-10-13T14:00:00.1Z\u001b[0m \u001b[34mDEBUG\u001b[0m \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m new connector: DP-3 [redacted serial]",
       "counts": {
         "serial": 1
       },
@@ -3927,8 +3927,8 @@
       ],
       "user": "nobodyx",
       "host": "emaki",
-      "source": "2026-10-13T09:00:00-05:00 emaki niri-emaki-session[1500]:    5 │ output \"Dell Inc. DELL U2720Q ABC123XY\" {",
-      "expected": "2026-10-13T09:00:00-05:00 emaki niri-emaki-session[1500]:    5 │ output [redacted serial] {",
+      "source": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]:    5 │ output \"Dell Inc. DELL U2720Q ABC123XY\" {",
+      "expected": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]:    5 │ output [redacted serial] {",
       "counts": {
         "serial": 1
       },
@@ -3944,8 +3944,8 @@
       ],
       "user": "nobodyx",
       "host": "emaki",
-      "source": "2026-10-13T09:00:00-05:00 emaki niri-emaki-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 \"Acme 27\" Pro ABC123XY\"",
-      "expected": "2026-10-13T09:00:00-05:00 emaki niri-emaki-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 [redacted serial]",
+      "source": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 \"Acme 27\" Pro ABC123XY\"",
+      "expected": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 [redacted serial]",
       "counts": {
         "serial": 1
       },
@@ -3961,8 +3961,8 @@
       ],
       "user": "nobodyx",
       "host": "emaki",
-      "source": "2026-10-13T09:00:00-05:00 emaki niri-emaki-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 \"Acme Pro ABC123XY\\\"",
-      "expected": "2026-10-13T09:00:00-05:00 emaki niri-emaki-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 [redacted serial]",
+      "source": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 \"Acme Pro ABC123XY\\\"",
+      "expected": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 [redacted serial]",
       "counts": {
         "serial": 1
       },
@@ -3995,8 +3995,8 @@
       ],
       "user": "nobodyx",
       "host": "emaki",
-      "source": "2026-10-13T09:00:00-05:00 emaki niri-emaki-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: Virtual-1 \"Unknown Unknown Unknown\"",
-      "expected": "2026-10-13T09:00:00-05:00 emaki niri-emaki-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: Virtual-1 [redacted serial]",
+      "source": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: Virtual-1 \"Unknown Unknown Unknown\"",
+      "expected": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: Virtual-1 [redacted serial]",
       "counts": {
         "serial": 1
       },
@@ -4029,8 +4029,8 @@
       ],
       "user": "fixtureuser",
       "host": "laptop",
-      "source": "2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop niri-emaki-session[1200]:  WARN qt.qpa.wayland: Wayland does not support QWindow::requestActivate()\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: -----END OPENSSH PRIVATE KEY-----\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: done\n",
-      "expected": "[redacted secret]2026-10-13T09:42:11-05:00 [redacted host] niri-emaki-session[1200]:  WARN qt.qpa.wayland: Wayland does not support QWindow::requestActivate()\n[redacted secret]\n2026-10-13T09:42:11-05:00 [redacted host] emaki-update[900]: done\n",
+      "source": "2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop lili-session[1200]:  WARN qt.qpa.wayland: Wayland does not support QWindow::requestActivate()\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: -----END OPENSSH PRIVATE KEY-----\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: done\n",
+      "expected": "[redacted secret]2026-10-13T09:42:11-05:00 [redacted host] lili-session[1200]:  WARN qt.qpa.wayland: Wayland does not support QWindow::requestActivate()\n[redacted secret]\n2026-10-13T09:42:11-05:00 [redacted host] emaki-update[900]: done\n",
       "counts": {
         "secret": 2,
         "host": 2
@@ -11502,11 +11502,11 @@
       ]
     },
     {
-      "name": "probe5/p4mine/adv.py:r5 niri-emaki ident",
-      "source": "2026-10-13T09:42:11-05:00 zorkhost niri-emaki[1200]: connector changed: DP-3 \"Dell ZSER12\"",
+      "name": "probe5/p4mine/adv.py:r5 lili ident",
+      "source": "2026-10-13T09:42:11-05:00 zorkhost lili[1200]: connector changed: DP-3 \"Dell ZSER12\"",
       "user": "fixtureuser",
       "host": "zorkhost",
-      "expected": "2026-10-13T09:42:11-05:00 [redacted host] niri-emaki[1200]: connector changed: DP-3 [redacted serial]",
+      "expected": "2026-10-13T09:42:11-05:00 [redacted host] lili[1200]: connector changed: DP-3 [redacted serial]",
       "counts": {
         "host": 1,
         "serial": 1

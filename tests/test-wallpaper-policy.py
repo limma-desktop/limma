@@ -10,7 +10,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-PATCH = Path(os.environ.get("EMAKI_WALLPAPER_PATCH", ROOT / "packaging/niri-emaki/0005-emaki-wallpaper.patch"))
+PATCH = Path(os.environ.get("EMAKI_WALLPAPER_PATCH", ROOT / "packaging/lili/0005-emaki-wallpaper.patch"))
 
 
 def source(path):

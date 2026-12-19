@@ -88,7 +88,7 @@ def replacements(values):
         '/usr/libexec/emaki': values['LIBEXECDIR'],
         '/usr/lib/emaki': values['LIBDIR'],
         '/usr/bin/emaki': values['BINDIR'] + '/emaki',
-        '/usr/bin/niri-emaki-session': values['BINDIR'] + '/niri-emaki-session',
+        '/usr/bin/lili-session': values['BINDIR'] + '/lili-session',
         '/usr/share/doc/emaki': values['PREFIX'] + '/share/doc/emaki',
         '/usr/share/libalpm/scripts/emaki': values['PREFIX'] + '/share/libalpm/scripts/emaki',
     }

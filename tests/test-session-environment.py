@@ -13,7 +13,7 @@ import reaper
 reaper.guard()  # nothing this test starts outlives it
 
 ROOT = Path(__file__).resolve().parent.parent
-source = (ROOT / 'scripts/niri-emaki-session').read_text()
+source = (ROOT / 'scripts/lili-session').read_text()
 start = source.index('emaki-session-import-environment\n')
 end = source.index('systemctl --user set-environment', start)
 with tempfile.TemporaryDirectory() as tmp:
@@ -53,7 +53,7 @@ with tempfile.TemporaryDirectory() as tmp:
     unrelated.write_text('unrelated-setting\n')
     for tool in ('readlink', 'timeout', 'python3'):
         (base / tool).symlink_to('/usr/bin/' + tool)
-    compositor = base / 'niri-emaki'
+    compositor = base / 'lili'
     compositor.write_text('#!/usr/bin/python3\nimport json,os,sys\nfrom pathlib import Path\n'
                           'Path(os.environ["RESULT"] + ".args").write_text(json.dumps(sys.argv[1:]))\n'
                           'assert "NIRI_CONFIG" not in os.environ\n'
@@ -74,7 +74,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert actual.get('EMAKI_SESSION_TAKEOVER') == ('1' if png else None), actual
         assert actual.get('EMAKI_STARTUP_COVER') == (png or None), actual
     # Exercise both the direct fallback and the entry used by managed settings.
-    if binary := shutil.which('niri-emaki'):
+    if binary := shutil.which('lili'):
         for config in (ROOT / 'niri').glob('*.kdl'):
             with (base / config.name).open('w') as stream:
                 subprocess.run([sys.executable, str(ROOT / 'scripts/render-paths'), '--text', str(config)],

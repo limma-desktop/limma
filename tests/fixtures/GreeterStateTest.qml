@@ -20,7 +20,7 @@ Scope {
             root.check(root.mode === "success", "unexpected helper success");
             root.check(memory.ready && !memory.failed, "ready after completion");
             if (root.step === 0) {
-                root.check(memory.user === "alice" && memory.sessionId === "niri-emaki.desktop", "initial selection");
+                root.check(memory.user === "alice" && memory.sessionId === "lili.desktop", "initial selection");
                 root.step = 1;
                 memory.selectUser("");
             } else if (root.step === 1) {

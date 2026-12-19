@@ -153,7 +153,7 @@ class Refusals(unittest.TestCase):
         self.assertEqual(catalog.assess('x', 0, 'x\nx\n', '')['code'], 'failed')
 
     def test_desktop_and_host_dependencies_are_protected(self):
-        for name in ('emaki-config', 'emaki-desktop', 'niri-emaki', 'limma-quickshell'):
+        for name in ('emaki-config', 'emaki-desktop', 'lili', 'limma-quickshell'):
             self.assertTrue(catalog.is_emaki(name))
         for name in ('linux', 'glibc', 'systemd', 'pacman'):
             self.assertTrue(catalog.is_system(name))

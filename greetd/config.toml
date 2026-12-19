@@ -3,7 +3,7 @@
 # supplies this path to greetd. The general.service key exists in greetd 0.10.3
 # although its man page does not document it. libpam also searches /usr/lib/pam.d.
 #
-# The greeter runs under its own account and dedicated compositor (niri-emaki when installed, otherwise stock niri).
+# The greeter runs under its own account and dedicated compositor (lili when installed, otherwise stock niri).
 # niri.kdl launches our Quickshell screen, then ReGreet on a nonzero exit. It sets
 # private HOME/XDG roots; Quickshell uses only the published wallpaper copy.
 # QS's built-in crash restart/reporter is disabled so signal crashes reach ReGreet.
@@ -11,7 +11,7 @@
 # greetd uses greetd-greeter for its own process, falling back to emaki-greetd if
 # that separate service is absent.
 #
-# If the compositor cannot start (status 3 from niri-emaki = no primary renderer, or any
+# If the compositor cannot start (status 3 from lili = no primary renderer, or any
 # other non-zero exit within 15 s), emaki-greeter-compositor clears this VT, prints
 # /usr/share/emaki/greetd/graphics-failed.txt and runs agreety there in a loop; a login
 # opens emaki-text-session (a login shell, no compositor). Leaving that shell ends the

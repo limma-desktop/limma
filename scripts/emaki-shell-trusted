@@ -100,7 +100,7 @@ def query_status():
     """None means an older compositor; errors must not start a competing shell."""
     if not os.environ.get('NIRI_SOCKET'):
         return None
-    result = subprocess.run([str(BINDIR / 'niri-emaki'), 'msg', '-j', 'trusted-shell'],
+    result = subprocess.run([str(BINDIR / 'lili'), 'msg', '-j', 'trusted-shell'],
                             capture_output=True, text=True, timeout=5, check=False)
     if result.returncode:
         if ('error parsing request' in result.stderr
@@ -136,7 +136,7 @@ def restart():
         pass
     succeeded = False
     try:
-        result = subprocess.run([str(BINDIR / 'niri-emaki'), 'msg', 'restart-trusted-shell'],
+        result = subprocess.run([str(BINDIR / 'lili'), 'msg', 'restart-trusted-shell'],
                                 timeout=5, check=False)
         succeeded = result.returncode == 0
         return 0 if succeeded else 75

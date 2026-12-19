@@ -49,7 +49,7 @@ def explain(output):
     text = '\n'.join(lines)
     lower = text.lower()
     if ('breaks dependency' in lower or 'could not satisfy dependencies' in lower) and any(
-            name in lower for name in ('limma-quickshell', 'niri-emaki', 'emaki-desktop', 'required by emaki')):
+            name in lower for name in ('limma-quickshell', 'lili', 'emaki-desktop', 'required by emaki')):
         message = (_('The available packages do not yet match this Emaki release. Wait for matching packages, then try the full update again. Do not force this update.'))
     elif 'breaks dependency' in lower or 'could not satisfy dependencies' in lower or 'conflicting dependencies' in lower:
         message = _('Some packages need different versions of each other. Wait for matching packages, then try the full update again.')

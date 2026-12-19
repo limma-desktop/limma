@@ -538,10 +538,10 @@ Scope {
         mask: barInput
         BackgroundEffect.blurRegion: barBlur
     }
-    // Fullscreen inset marker for niri-emaki: while it is mapped, fullscreen windows on this
+    // Fullscreen inset marker for lili: while it is mapped, fullscreen windows on this
     // output start below its height, so the panel that stays visible over them never covers
     // their top rows. It draws nothing, takes no input and reserves nothing, so ordinary
-    // windows keep the panel's reserve above. niri-emaki honours it only from the trusted shell
+    // windows keep the panel's reserve above. lili honours it only from the trusted shell
     // connection; stock niri ignores it.
     PanelWindow {
         id: fullscreenInset

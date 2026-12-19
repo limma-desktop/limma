@@ -57,9 +57,14 @@ selects_login() {
     [[ $target == /usr/lib/systemd/system/limma-login.service ]]
 }
 
+added_login() {
+    [[ -f $state/added ]] && grep -Fxq limma-login "$state/added"
+}
+
 recovering_login() {
     [[ -f $state/login-pending ]] ||
-        { [[ -f $state/removing ]] && grep -Fxq limma-login "$state/removing"; }
+        { [[ -f $state/removing ]] && grep -Fxq limma-login "$state/removing"; } ||
+        { selects_login "$root/etc/systemd/system/display-manager.service" && added_login; }
 }
 
 has_display_manager() {
@@ -69,7 +74,7 @@ has_display_manager() {
     for directory in "$root"/{etc,run,usr/local/lib,usr/lib}/systemd/system; do
         alias=$directory/display-manager.service
         # Preserve masks and other managers' dangling links. A stale LIMMA
-        # alias can outlive the login package after an interrupted removal.
+        # alias can outlive the login package after a separate package removal.
         [[ -e $alias ]] && return 0
         if [[ -L $alias ]]; then
             selects_login "$alias" || return 0
@@ -295,7 +300,7 @@ finish_removal() {
             fail 'Could not mark retained applications. Retry with sudo packaging/desktop remove.'
     fi
     alias=$root/etc/systemd/system/display-manager.service
-    if selects_login "$alias" && grep -Fxq limma-login "$state/removing"; then
+    if selects_login "$alias" && { grep -Fxq limma-login "$state/removing" || added_login; }; then
         rm -- "$alias"
         systemctl daemon-reload
     fi

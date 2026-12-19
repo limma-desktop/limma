@@ -739,6 +739,36 @@ class DesktopInstall(unittest.TestCase):
         self.assertFalse(self.alias.is_symlink())
         self.assertFalse(self.state.exists())
 
+    def remove_login_package(self):
+        self.run_command('install', self.local)
+        self.run_command('pacman', '-R', 'limma-login')
+        (self.root / 'usr/lib/systemd/system/greetd.service').write_text(
+            '[Install]\nAlias=display-manager.service\n')
+        self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
+
+    def test_remove_after_separate_login_removal_clears_the_stale_alias(self):
+        before = self.packages()
+        self.remove_login_package()
+        result = self.run_command('remove', answer='yes\n')
+        self.assertEqual(result.stderr.count('[y/N]'), 1)
+        self.assertFalse(self.alias.is_symlink())
+        self.assertEqual(self.packages(), before)
+
+    def test_reinstall_after_separate_login_removal_restores_the_selected_manager(self):
+        self.remove_login_package()
+        self.run_command('install', self.local)
+        self.assertIn('limma-login', self.packages())
+        self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
+
+    def test_separate_login_removal_and_manager_switch_survive_reinstallation(self):
+        self.remove_login_package()
+        self.alias.unlink()
+        self.alias.symlink_to('replacement.service')
+        self.run_command('install', self.local)
+        self.assertNotIn('limma-login', self.packages())
+        self.run_command('remove', answer='yes\n')
+        self.assertEqual(self.alias.readlink(), Path('replacement.service'))
+
     def interrupt_after_login_removal(self, answer):
         self.run_command('install', self.local)
         flag = self.root / 'remove-subset'

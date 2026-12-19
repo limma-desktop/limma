@@ -18,6 +18,9 @@ msgstr "Eine Bauanleitung wird niemals als root ausgeführt."
 msgid "A repository update is already running. Waiting for its result…"
 msgstr "Eine Systemaktualisierung läuft bereits. Auf ihr Ergebnis wird gewartet…"
 
+msgid "A safety check stopped the update. Resolve the reported problem before trying again."
+msgstr "Eine Sicherheitsprüfung hat die Aktualisierung gestoppt. Beheben Sie das gemeldete Problem und versuchen Sie es erneut."
+
 msgid "A system restore is ready. Restart before making another change."
 msgstr "Eine Systemwiederherstellung ist bereit. Starten Sie vor einer weiteren Änderung neu."
 
@@ -63,6 +66,9 @@ msgstr "Alle Aktualisierungen sind installiert."
 msgid "Allows password-free administrator commands for a chosen session. Read the warning before granting access."
 msgstr "Erlaubt Administratorbefehle ohne Passwort für eine ausgewählte Sitzung. Lesen Sie die Warnung, bevor Sie den Zugriff gewähren."
 
+msgid "An installed file is in the way of this update. Resolve the file conflict before trying again."
+msgstr "Eine installierte Datei verhindert die Aktualisierung. Beheben Sie den Dateikonflikt und versuchen Sie es erneut."
+
 msgid "An update check is already running. Check again in a moment."
 msgstr "Eine Aktualisierungsprüfung läuft bereits. Prüfen Sie in einem Moment erneut."
 
@@ -72,6 +78,9 @@ msgstr "Eine Aktualisierung läuft bereits. Warten Sie, bis sie abgeschlossen is
 msgid "An update or restore is running. Wait for it to finish."
 msgstr "Eine Aktualisierung oder Wiederherstellung läuft. Warten Sie, bis sie abgeschlossen ist."
 
+msgid "An update step failed. Some packages may already have changed. Resolve the reported problem before updating again."
+msgstr "Ein Schritt der Aktualisierung ist fehlgeschlagen. Einige Pakete wurden möglicherweise bereits geändert. Beheben Sie das gemeldete Problem vor der nächsten Aktualisierung."
+
 msgid "Another package operation is running. Try again when it finishes."
 msgstr "Ein anderer Paketvorgang läuft. Versuchen Sie es erneut, sobald er abgeschlossen ist."
 
@@ -80,6 +89,9 @@ msgstr "Ein anderer Paketvorgang läuft. Warten Sie, bis er abgeschlossen ist, u
 
 msgid "Another package operation may be running. Wait for it to finish before checking again."
 msgstr "Möglicherweise läuft ein anderer Paketvorgang. Warten Sie vor einer erneuten Prüfung, bis er abgeschlossen ist."
+
+msgid "Another package operation may be running. Wait for it to finish before trying again."
+msgstr "Möglicherweise läuft ein anderer Paketvorgang. Warten Sie, bis er abgeschlossen ist, und versuchen Sie es erneut."
 
 msgid "Another package transaction is running."
 msgstr "Eine andere Pakettransaktion läuft."
@@ -408,9 +420,6 @@ msgstr "Transaktionsversion fehlt"
 msgid "NVIDIA support"
 msgstr "NVIDIA-Unterstützung"
 
-msgid "NVIDIA support has no Undo button because removing graphics drivers can leave a black screen. A restore point is made before installation. To go back, open Updates, choose the restore point dated just before this installation, select Restore, then restart."
-msgstr "NVIDIA-Unterstützung hat keine Schaltfläche zum Rückgängigmachen, da das Entfernen von Grafiktreibern zu einem schwarzen Bildschirm führen kann. Vor der Installation wird ein Wiederherstellungspunkt erstellt. Zum Zurücksetzen öffnen Sie „Aktualisierungen“, wählen den Wiederherstellungspunkt unmittelbar vor dieser Installation, klicken auf „Wiederherstellen“ und starten neu."
-
 #, python-brace-format
 msgid "No Flathub programs are available in the cached catalog: {scope}"
 msgstr "Im zwischengespeicherten Katalog sind keine Flathub-Programme verfügbar: {scope}"
@@ -624,6 +633,9 @@ msgstr "Softwareänderungen werden durch eine Sperre eines früheren Vorgangs bl
 msgid "Some packages from the failed install remain. Restore the pre-install snapshot before trying again."
 msgstr "Einige Pakete der fehlgeschlagenen Installation bleiben zurück. Stellen Sie vor einem erneuten Versuch den Schnappschuss vor der Installation wieder her."
 
+msgid "Some packages need different versions of each other. Wait for matching packages, then try the full update again."
+msgstr "Einige Pakete benötigen unterschiedliche Versionen voneinander. Warten Sie auf passende Versionen und versuchen Sie dann erneut, alle Pakete zu aktualisieren."
+
 msgid "Space exclusively held by retained snapshots, including their shared extents."
 msgstr "Ausschließlich von aufbewahrten Schnappschüssen belegter Speicher, einschließlich ihrer gemeinsamen Extents."
 
@@ -690,15 +702,15 @@ msgstr "Die Flatpak-Paketliste konnte nicht gelesen werden."
 msgid "The JSON service takes requests on standard input."
 msgstr "Der JSON-Dienst nimmt Anfragen über die Standardeingabe entgegen."
 
-msgid "The NVIDIA support packages are not available. Refresh repository updates and try again."
-msgstr "Die NVIDIA-Unterstützungspakete sind nicht verfügbar. Suchen Sie erneut nach Aktualisierungen und versuchen Sie es dann noch einmal."
-
 #, python-brace-format
 msgid "The LIMMA Store window could not be shown: {0}"
 msgstr "Das Fenster „LIMMA Store“ konnte nicht angezeigt werden: {0}"
 
 msgid "The available package list could not be read."
 msgstr "Die Liste verfügbarer Pakete konnte nicht gelesen werden."
+
+msgid "The available packages do not yet match this LIMMA release. Wait for matching packages, then try the full update again. Do not force this update."
+msgstr "Die verfügbaren Pakete passen noch nicht zu dieser LIMMA-Version. Warten Sie auf passende Pakete und wiederholen Sie dann die vollständige Aktualisierung. Erzwingen Sie die Aktualisierung nicht."
 
 #, python-brace-format
 msgid "The build of {package} did not produce: {missing}."
@@ -887,6 +899,18 @@ msgstr "Das Rückgängigmachen wurde nicht abgeschlossen. Es wurde nichts entfer
 msgid "The update connection ended. Reopen the window to check the result; a started update keeps running."
 msgstr "Die Aktualisierungsverbindung wurde beendet. Öffnen Sie das Fenster erneut, um das Ergebnis zu prüfen; eine gestartete Aktualisierung läuft weiter."
 
+msgid "The update could not check packages held after a rollback. Resolve the reported problem before trying again."
+msgstr "Die nach einer Wiederherstellung zurückgehaltenen Pakete konnten nicht geprüft werden. Beheben Sie das gemeldete Problem und versuchen Sie es erneut."
+
+msgid "The update could not finish. Resolve the reported problem before trying again."
+msgstr "Die Aktualisierung konnte nicht abgeschlossen werden. Beheben Sie das gemeldete Problem und versuchen Sie es erneut."
+
+msgid "The update could not reach a package source. Check your connection, then try again."
+msgstr "Eine Paketquelle war nicht erreichbar. Prüfen Sie die Verbindung und versuchen Sie es erneut."
+
+msgid "The update could not verify a download. Check the date and connection, then try again. Do not turn off signature checks."
+msgstr "Eine heruntergeladene Datei konnte nicht überprüft werden. Prüfen Sie das Datum und die Verbindung und versuchen Sie es erneut. Lassen Sie die Signaturprüfung aktiviert."
+
 msgid "The update did not finish. Open the update details with an administrator before trying again."
 msgstr "Die Aktualisierung wurde nicht abgeschlossen. Öffnen Sie vor einem erneuten Versuch die Aktualisierungsdetails mit Administratorrechten."
 
@@ -898,6 +922,9 @@ msgstr "Die Aktualisierung wurde nicht abgeschlossen. Einige Pakete wurden geän
 
 msgid "The update download list could not be read."
 msgstr "Die Downloadliste der Aktualisierung konnte nicht gelesen werden."
+
+msgid "The update includes a package held after a rollback. Review the held packages before trying again."
+msgstr "Die Aktualisierung enthält ein nach einer Wiederherstellung zurückgehaltenes Paket. Prüfen Sie die zurückgehaltenen Pakete und versuchen Sie es erneut."
 
 msgid "The update operation could not start. Check that the update manager is installed correctly."
 msgstr "Der Aktualisierungsvorgang konnte nicht gestartet werden. Prüfen Sie, ob die Aktualisierungsverwaltung korrekt installiert ist."
@@ -914,6 +941,9 @@ msgstr "Die Aktualisierung prüft die Paketquellen erneut. Ihre endgültige Pake
 msgid "There is no recorded install of this program to take back."
 msgstr "Für dieses Programm ist keine Installation zum Zurücknehmen aufgezeichnet."
 
+msgid "There is not enough free space for the update. Free some space, then try again."
+msgstr "Für die Aktualisierung ist nicht genügend Speicherplatz verfügbar. Geben Sie Speicherplatz frei und versuchen Sie es erneut."
+
 #, python-brace-format
 msgid "These installed packages were not found in AUR: {packages}."
 msgstr "Diese installierten Pakete wurden nicht im AUR gefunden: {packages}."
@@ -926,9 +956,6 @@ msgstr "Diese zusätzliche Flatpak-Installation ist in dieser Programmverwaltung
 
 msgid "This existing Flatpak program can be removed from your account without administrator authentication."
 msgstr "Dieses vorhandene Flatpak-Programm kann ohne Administratorauthentifizierung aus Ihrem Konto entfernt werden."
-
-msgid "This hardware uses the built-in graphics driver. NVIDIA support is not needed."
-msgstr "Diese Hardware verwendet den eingebauten Grafiktreiber. NVIDIA-Unterstützung ist nicht erforderlich."
 
 msgid "This change could not be protected from a shutdown. Nothing was changed."
 msgstr "Diese Änderung konnte nicht vor einem Herunterfahren geschützt werden. Es wurde nichts geändert."
@@ -1039,6 +1066,9 @@ msgstr "Ihr System kann in den Zustand vor dieser Installation zurückkehren. St
 
 msgid "open the update manager as a regular user"
 msgstr "Öffnen Sie die Aktualisierungsverwaltung als regulärer Benutzer"
+
+msgid "pacman returned no details"
+msgstr "pacman hat keine Einzelheiten zurückgegeben"
 
 #, python-brace-format
 msgid "{command} failed with status {status}"

@@ -12,7 +12,9 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT / 'update-manager'))
+import limma_update_errors as errors
 import storage_arch as storage
 
 
@@ -55,6 +57,31 @@ class DisplayMessages(unittest.TestCase):
                     self.assertIn(size, answer['reason'])
                     self.assertNotIn('Individual snapshots', answer['reason'])
                     self.assertEqual(answer['exclusive_bytes'], 5368709120)
+
+    def test_update_errors_translate_guidance_and_keep_details(self):
+        failures = ('breaks dependency required by limma-desktop', 'conflicting dependencies',
+                    'was rolled back (pacman)', 'package versions could not be checked',
+                    'failed to commit transaction (failed to run transaction hooks)',
+                    'command failed to execute correctly', 'unable to lock database',
+                    'invalid or corrupted package', 'conflicting files',
+                    'no space left on device', 'failed retrieving file', 'unexpected failure')
+        with tempfile.TemporaryDirectory(prefix='limma-update-messages-') as directory:
+            compiled = Path(directory) / 'programs.mo'
+            for language in ('es', 'pt_BR', 'de', 'fr', 'ru'):
+                source = ROOT / 'i18n/programs' / (language + '.po')
+                subprocess.run(['msgfmt', '--check-format', '-o', compiled, source], check=True)
+                with compiled.open('rb') as stream:
+                    translator = gettext.GNUTranslations(stream)
+                with patch.object(errors, '_', side_effect=translator.gettext):
+                    self.assertNotEqual(errors.details(''), '[pacman returned no details]')
+                    for failure in failures:
+                        with self.subTest(language=language, failure=failure):
+                            detail = 'error: ' + failure
+                            with patch.object(errors, '_', side_effect=lambda text: text):
+                                original = errors.explain(detail)
+                            translated = errors.explain(detail)
+                            self.assertNotEqual(translated, original)
+                            self.assertTrue(translated.endswith(' [' + detail + ']'), translated)
 
     def test_undo_requests_complete_numerus_message(self):
         script = r'''

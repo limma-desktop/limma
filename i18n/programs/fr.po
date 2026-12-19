@@ -13,6 +13,9 @@ msgstr "Une recette ne s’exécute jamais en tant que root."
 msgid "A repository update is already running. Waiting for its result…"
 msgstr "Une mise à jour des dépôts est déjà en cours. En attente du résultat…"
 
+msgid "A safety check stopped the update. Resolve the reported problem before trying again."
+msgstr "Un contrôle de sécurité a arrêté la mise à jour. Corrigez le problème signalé, puis réessayez."
+
 msgid "A system restore is ready. Restart before making another change."
 msgstr "Une restauration du système est prête. Redémarrez avant d’effectuer une autre modification."
 
@@ -58,6 +61,9 @@ msgstr "Toutes les mises à jour sont installées."
 msgid "Allows password-free administrator commands for a chosen session. Read the warning before granting access."
 msgstr "Permet d’exécuter des commandes administrateur sans mot de passe pour une session choisie. Lisez l’avertissement avant d’accorder l’accès."
 
+msgid "An installed file is in the way of this update. Resolve the file conflict before trying again."
+msgstr "Un fichier installé empêche cette mise à jour. Résolvez le conflit de fichiers, puis réessayez."
+
 msgid "An update check is already running. Check again in a moment."
 msgstr "Une recherche de mises à jour est déjà en cours. Vérifiez à nouveau dans un instant."
 
@@ -67,6 +73,9 @@ msgstr "Une mise à jour est déjà en cours. Attendez qu’elle se termine."
 msgid "An update or restore is running. Wait for it to finish."
 msgstr "Une mise à jour ou une restauration est en cours. Attendez qu’elle se termine."
 
+msgid "An update step failed. Some packages may already have changed. Resolve the reported problem before updating again."
+msgstr "Une étape de la mise à jour a échoué. Certains paquets ont peut-être déjà été modifiés. Corrigez le problème signalé avant de relancer la mise à jour."
+
 msgid "Another package operation is running. Try again when it finishes."
 msgstr "Une autre opération sur les paquets est en cours. Réessayez lorsqu’elle sera terminée."
 
@@ -75,6 +84,9 @@ msgstr "Une autre opération sur les paquets est en cours. Attendez qu’elle se
 
 msgid "Another package operation may be running. Wait for it to finish before checking again."
 msgstr "Une autre opération sur les paquets est peut-être en cours. Attendez qu’elle se termine avant de vérifier à nouveau."
+
+msgid "Another package operation may be running. Wait for it to finish before trying again."
+msgstr "Une autre opération sur les paquets est peut-être en cours. Attendez qu’elle se termine, puis réessayez."
 
 msgid "Another package transaction is running."
 msgstr "Une autre transaction sur les paquets est en cours."
@@ -403,9 +415,6 @@ msgstr "Version de transaction absente"
 msgid "NVIDIA support"
 msgstr "Prise en charge NVIDIA"
 
-msgid "NVIDIA support has no Undo button because removing graphics drivers can leave a black screen. A restore point is made before installation. To go back, open Updates, choose the restore point dated just before this installation, select Restore, then restart."
-msgstr "La prise en charge NVIDIA n’a pas de bouton Annuler, car la suppression des pilotes graphiques peut laisser un écran noir. Un point de restauration est créé avant l’installation. Pour revenir en arrière, ouvrez Mises à jour, choisissez le point de restauration datant de juste avant cette installation, sélectionnez Restaurer, puis redémarrez."
-
 #,  python-brace-format
 msgid "No Flathub programs are available in the cached catalog: {scope}"
 msgstr "Aucun programme Flathub disponible dans le catalogue en cache : {scope}"
@@ -619,6 +628,9 @@ msgstr "Les modifications de logiciels sont bloquées par un verrou laissé par 
 msgid "Some packages from the failed install remain. Restore the pre-install snapshot before trying again."
 msgstr "Certains paquets de l’installation échouée sont encore présents. Restaurez l’instantané d’avant installation avant de réessayer."
 
+msgid "Some packages need different versions of each other. Wait for matching packages, then try the full update again."
+msgstr "Certains paquets nécessitent des versions incompatibles de leurs dépendances. Attendez que des versions compatibles soient disponibles, puis relancez la mise à jour complète."
+
 msgid "Space exclusively held by retained snapshots, including their shared extents."
 msgstr "Espace occupé exclusivement par les instantanés conservés, y compris leurs blocs partagés."
 
@@ -685,15 +697,15 @@ msgstr "La liste des paquets Flatpak n’a pas pu être lue."
 msgid "The JSON service takes requests on standard input."
 msgstr "Le service JSON reçoit les demandes sur l’entrée standard."
 
-msgid "The NVIDIA support packages are not available. Refresh repository updates and try again."
-msgstr "Les paquets de prise en charge NVIDIA sont indisponibles. Actualisez les mises à jour des dépôts et réessayez."
-
 #,  python-brace-format
 msgid "The LIMMA Store window could not be shown: {0}"
 msgstr "La fenêtre LIMMA Store n’a pas pu être affichée : {0}"
 
 msgid "The available package list could not be read."
 msgstr "La liste des paquets disponibles n’a pas pu être lue."
+
+msgid "The available packages do not yet match this LIMMA release. Wait for matching packages, then try the full update again. Do not force this update."
+msgstr "Les paquets disponibles ne correspondent pas encore à cette version de LIMMA. Attendez que les bons paquets soient disponibles, puis relancez la mise à jour complète. Ne forcez pas cette mise à jour."
 
 #,  python-brace-format
 msgid "The build of {package} did not produce: {missing}."
@@ -882,6 +894,18 @@ msgstr "L’annulation n’a pas abouti. Rien n’a été supprimé."
 msgid "The update connection ended. Reopen the window to check the result; a started update keeps running."
 msgstr "La connexion de mise à jour s’est terminée. Rouvrez la fenêtre pour vérifier le résultat ; une mise à jour commencée continue de s’exécuter."
 
+msgid "The update could not check packages held after a rollback. Resolve the reported problem before trying again."
+msgstr "Impossible de vérifier les paquets bloqués après une restauration. Corrigez le problème signalé, puis réessayez."
+
+msgid "The update could not finish. Resolve the reported problem before trying again."
+msgstr "La mise à jour n’a pas pu se terminer. Corrigez le problème signalé, puis réessayez."
+
+msgid "The update could not reach a package source. Check your connection, then try again."
+msgstr "Impossible de joindre une source de paquets. Vérifiez votre connexion, puis réessayez."
+
+msgid "The update could not verify a download. Check the date and connection, then try again. Do not turn off signature checks."
+msgstr "Impossible de vérifier un téléchargement. Vérifiez la date et la connexion, puis réessayez. Ne désactivez pas la vérification des signatures."
+
 msgid "The update did not finish. Open the update details with an administrator before trying again."
 msgstr "La mise à jour n’a pas abouti. Ouvrez les détails de la mise à jour avec un administrateur avant de réessayer."
 
@@ -893,6 +917,9 @@ msgstr "La mise à jour n’a pas abouti. Certains paquets ont changé. Examinez
 
 msgid "The update download list could not be read."
 msgstr "La liste des téléchargements de mise à jour n’a pas pu être lue."
+
+msgid "The update includes a package held after a rollback. Review the held packages before trying again."
+msgstr "La mise à jour comprend un paquet bloqué après une restauration. Examinez les paquets bloqués avant de réessayer."
 
 msgid "The update operation could not start. Check that the update manager is installed correctly."
 msgstr "L’opération de mise à jour n’a pas pu démarrer. Vérifiez que le gestionnaire de mises à jour est correctement installé."
@@ -909,6 +936,9 @@ msgstr "La mise à niveau vérifie à nouveau les dépôts. Sa liste finale des 
 msgid "There is no recorded install of this program to take back."
 msgstr "Aucune installation enregistrée de ce programme à annuler."
 
+msgid "There is not enough free space for the update. Free some space, then try again."
+msgstr "Il n’y a pas assez d’espace libre pour la mise à jour. Libérez de l’espace, puis réessayez."
+
 #,  python-brace-format
 msgid "These installed packages were not found in AUR: {packages}."
 msgstr "Ces paquets installés n’ont pas été trouvés dans l’AUR : {packages}."
@@ -921,9 +951,6 @@ msgstr "Cette installation Flatpak supplémentaire est en lecture seule dans ce 
 
 msgid "This existing Flatpak program can be removed from your account without administrator authentication."
 msgstr "Ce programme Flatpak existant peut être supprimé de votre compte sans authentification administrateur."
-
-msgid "This hardware uses the built-in graphics driver. NVIDIA support is not needed."
-msgstr "Ce matériel utilise le pilote graphique intégré. La prise en charge NVIDIA n’est pas nécessaire."
 
 msgid "This change could not be protected from a shutdown. Nothing was changed."
 msgstr "Cette modification n’a pas pu être protégée contre un arrêt. Rien n’a été modifié."
@@ -1034,6 +1061,9 @@ msgstr "Votre système est prêt à retrouver son état d’avant cette installa
 
 msgid "open the update manager as a regular user"
 msgstr "ouvrez le gestionnaire de mises à jour en tant qu’utilisateur ordinaire"
+
+msgid "pacman returned no details"
+msgstr "pacman n’a fourni aucun détail"
 
 #,  python-brace-format
 msgid "{command} failed with status {status}"

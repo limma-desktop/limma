@@ -18,6 +18,9 @@ msgstr ""
 msgid "A repository update is already running. Waiting for its result…"
 msgstr ""
 
+msgid "A safety check stopped the update. Resolve the reported problem before trying again."
+msgstr ""
+
 msgid "A system restore is ready. Restart before making another change."
 msgstr ""
 
@@ -63,6 +66,9 @@ msgstr ""
 msgid "Allows password-free administrator commands for a chosen session. Read the warning before granting access."
 msgstr ""
 
+msgid "An installed file is in the way of this update. Resolve the file conflict before trying again."
+msgstr ""
+
 msgid "An update check is already running. Check again in a moment."
 msgstr ""
 
@@ -72,6 +78,9 @@ msgstr ""
 msgid "An update or restore is running. Wait for it to finish."
 msgstr ""
 
+msgid "An update step failed. Some packages may already have changed. Resolve the reported problem before updating again."
+msgstr ""
+
 msgid "Another package operation is running. Try again when it finishes."
 msgstr ""
 
@@ -79,6 +88,9 @@ msgid "Another package operation is running. Wait for it to finish, then try aga
 msgstr ""
 
 msgid "Another package operation may be running. Wait for it to finish before checking again."
+msgstr ""
+
+msgid "Another package operation may be running. Wait for it to finish before trying again."
 msgstr ""
 
 msgid "Another package transaction is running."
@@ -435,6 +447,9 @@ msgstr ""
 msgid "Invalid warning choice"
 msgstr ""
 
+msgid "LIMMA Store needs a user runtime directory"
+msgstr ""
+
 msgid "Missing package version"
 msgstr ""
 
@@ -445,9 +460,6 @@ msgid "Missing transaction version"
 msgstr ""
 
 msgid "NVIDIA support"
-msgstr ""
-
-msgid "NVIDIA support has no Undo button because removing graphics drivers can leave a black screen. A restore point is made before installation. To go back, open Updates, choose the restore point dated just before this installation, select Restore, then restart."
 msgstr ""
 
 #, python-brace-format
@@ -546,9 +558,6 @@ msgid "Program manager JSON protocol"
 msgstr ""
 
 msgid "Program metadata contains an invalid identifier."
-msgstr ""
-
-msgid "LIMMA Store needs a user runtime directory"
 msgstr ""
 
 msgid "Ratings could not be loaded. Check your connection."
@@ -678,6 +687,9 @@ msgstr ""
 msgid "Some packages from the failed install remain. Restore the pre-install snapshot before trying again."
 msgstr ""
 
+msgid "Some packages need different versions of each other. Wait for matching packages, then try the full update again."
+msgstr ""
+
 msgid "Space exclusively held by retained snapshots, including their shared extents."
 msgstr ""
 
@@ -744,9 +756,6 @@ msgstr ""
 msgid "The JSON service takes requests on standard input."
 msgstr ""
 
-msgid "The NVIDIA support packages are not available. Refresh repository updates and try again."
-msgstr ""
-
 #, python-brace-format
 msgid "The LIMMA Store window could not be shown: {0}"
 msgstr ""
@@ -755,6 +764,9 @@ msgid "The Rust toolchain must be installed as your user, not as administrator."
 msgstr ""
 
 msgid "The available package list could not be read."
+msgstr ""
+
+msgid "The available packages do not yet match this LIMMA release. Wait for matching packages, then try the full update again. Do not force this update."
 msgstr ""
 
 #, python-brace-format
@@ -963,6 +975,18 @@ msgstr ""
 msgid "The update connection ended. Reopen the window to check the result; a started update keeps running."
 msgstr ""
 
+msgid "The update could not check packages held after a rollback. Resolve the reported problem before trying again."
+msgstr ""
+
+msgid "The update could not finish. Resolve the reported problem before trying again."
+msgstr ""
+
+msgid "The update could not reach a package source. Check your connection, then try again."
+msgstr ""
+
+msgid "The update could not verify a download. Check the date and connection, then try again. Do not turn off signature checks."
+msgstr ""
+
 msgid "The update did not finish. Open the update details with an administrator before trying again."
 msgstr ""
 
@@ -973,6 +997,9 @@ msgid "The update did not finish. Some packages changed. Review the details befo
 msgstr ""
 
 msgid "The update download list could not be read."
+msgstr ""
+
+msgid "The update includes a package held after a rollback. Review the held packages before trying again."
 msgstr ""
 
 msgid "The update operation could not start. Check that the update manager is installed correctly."
@@ -996,6 +1023,9 @@ msgstr ""
 msgid "There is no recorded install of this program to take back."
 msgstr ""
 
+msgid "There is not enough free space for the update. Free some space, then try again."
+msgstr ""
+
 msgid "These development kit packages will be removed. Shared system packages stay installed."
 msgstr ""
 
@@ -1013,9 +1043,6 @@ msgid "This change could not be protected from a shutdown. Nothing was changed."
 msgstr ""
 
 msgid "This existing Flatpak program can be removed from your account without administrator authentication."
-msgstr ""
-
-msgid "This hardware uses the built-in graphics driver. NVIDIA support is not needed."
 msgstr ""
 
 msgid "This install can no longer be taken back as it was."
@@ -1090,11 +1117,11 @@ msgstr ""
 msgid "Updates always include the full system"
 msgstr ""
 
-msgid "Updating LIMMA"
-msgstr ""
-
 #, python-brace-format
 msgid "Updating Flatpak applications ({scope})…"
+msgstr ""
+
+msgid "Updating LIMMA"
 msgstr ""
 
 msgid "Updating all repository packages. You can hide this window; the update will keep running."
@@ -1141,6 +1168,9 @@ msgid "Your system is ready to return to its state before this install. Restart 
 msgstr ""
 
 msgid "open the update manager as a regular user"
+msgstr ""
+
+msgid "pacman returned no details"
 msgstr ""
 
 #, python-brace-format

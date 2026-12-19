@@ -18,6 +18,9 @@ msgstr "Рецепт никогда не выполняется от root."
 msgid "A repository update is already running. Waiting for its result…"
 msgstr "Обновление системы уже выполняется. Ожидание результата…"
 
+msgid "A safety check stopped the update. Resolve the reported problem before trying again."
+msgstr "Проверка безопасности остановила обновление. Устраните указанную проблему и повторите попытку."
+
 msgid "A system restore is ready. Restart before making another change."
 msgstr "Восстановление системы готово. Перезапустите компьютер перед следующим изменением."
 
@@ -63,6 +66,9 @@ msgstr "Все обновления установлены."
 msgid "Allows password-free administrator commands for a chosen session. Read the warning before granting access."
 msgstr "Разрешает команды администратора без пароля для выбранного сеанса. Прочитайте предупреждение перед предоставлением доступа."
 
+msgid "An installed file is in the way of this update. Resolve the file conflict before trying again."
+msgstr "Установленный файл мешает обновлению. Устраните конфликт файлов и повторите попытку."
+
 msgid "An update check is already running. Check again in a moment."
 msgstr "Проверка обновлений уже выполняется. Повторите чуть позже."
 
@@ -72,6 +78,9 @@ msgstr "Обновление уже выполняется. Дождитесь �
 msgid "An update or restore is running. Wait for it to finish."
 msgstr "Выполняется обновление или восстановление. Дождитесь завершения."
 
+msgid "An update step failed. Some packages may already have changed. Resolve the reported problem before updating again."
+msgstr "Один из этапов обновления завершился ошибкой. Некоторые пакеты могли уже измениться. Устраните указанную проблему перед следующим обновлением."
+
 msgid "Another package operation is running. Try again when it finishes."
 msgstr "Выполняется другая операция с пакетами. Повторите после её завершения."
 
@@ -80,6 +89,9 @@ msgstr "Выполняется другая операция с пакетами
 
 msgid "Another package operation may be running. Wait for it to finish before checking again."
 msgstr "Возможно, выполняется другая операция с пакетами. Дождитесь её завершения перед повторной проверкой."
+
+msgid "Another package operation may be running. Wait for it to finish before trying again."
+msgstr "Возможно, сейчас выполняется другая операция с пакетами. Дождитесь её завершения и повторите попытку."
 
 msgid "Another package transaction is running."
 msgstr "Выполняется другая транзакция пакетов."
@@ -408,9 +420,6 @@ msgstr "Отсутствует версия транзакции"
 msgid "NVIDIA support"
 msgstr "Поддержка NVIDIA"
 
-msgid "NVIDIA support has no Undo button because removing graphics drivers can leave a black screen. A restore point is made before installation. To go back, open Updates, choose the restore point dated just before this installation, select Restore, then restart."
-msgstr "У поддержки NVIDIA нет кнопки «Откатить установку»: удаление графических драйверов может оставить чёрный экран. Перед установкой создаётся точка восстановления. Для возврата откройте вкладку «Обновления», выберите точку восстановления, созданную непосредственно перед этой установкой, нажмите «Восстановить» и перезапустите компьютер."
-
 #, python-brace-format
 msgid "No Flathub programs are available in the cached catalog: {scope}"
 msgstr "В кэшированном каталоге нет программ Flathub: {scope}"
@@ -624,6 +633,9 @@ msgstr "Изменения программ заблокированы файл�
 msgid "Some packages from the failed install remain. Restore the pre-install snapshot before trying again."
 msgstr "Некоторые пакеты неудачной установки остались. Восстановите снимок до установки перед новой попыткой."
 
+msgid "Some packages need different versions of each other. Wait for matching packages, then try the full update again."
+msgstr "Некоторым пакетам нужны несовместимые версии зависимостей. Дождитесь появления подходящих версий и повторите полное обновление."
+
 msgid "Space exclusively held by retained snapshots, including their shared extents."
 msgstr "Место, занятое исключительно сохранёнными снимками, включая их общие экстенты."
 
@@ -690,15 +702,15 @@ msgstr "Не удалось прочитать список пакетов Flatp
 msgid "The JSON service takes requests on standard input."
 msgstr "Служба JSON принимает запросы через стандартный ввод."
 
-msgid "The NVIDIA support packages are not available. Refresh repository updates and try again."
-msgstr "Пакеты поддержки NVIDIA недоступны. Обновите данные репозиториев и повторите попытку."
-
 #, python-brace-format
 msgid "The LIMMA Store window could not be shown: {0}"
 msgstr "Не удалось показать окно «LIMMA Store»: {0}"
 
 msgid "The available package list could not be read."
 msgstr "Не удалось прочитать список доступных пакетов."
+
+msgid "The available packages do not yet match this LIMMA release. Wait for matching packages, then try the full update again. Do not force this update."
+msgstr "Доступные пакеты пока не подходят для этой версии LIMMA. Дождитесь подходящих пакетов и повторите полное обновление. Не запускайте обновление принудительно."
 
 #, python-brace-format
 msgid "The build of {package} did not produce: {missing}."
@@ -887,6 +899,18 @@ msgstr "Откат не завершился. Ничего не удалено."
 msgid "The update connection ended. Reopen the window to check the result; a started update keeps running."
 msgstr "Связь со службой обновления прервалась. Откройте окно заново, чтобы увидеть результат; запущенное обновление продолжит работу."
 
+msgid "The update could not check packages held after a rollback. Resolve the reported problem before trying again."
+msgstr "Не удалось проверить пакеты, заблокированные после отката. Устраните указанную проблему и повторите попытку."
+
+msgid "The update could not finish. Resolve the reported problem before trying again."
+msgstr "Не удалось завершить обновление. Устраните указанную проблему и повторите попытку."
+
+msgid "The update could not reach a package source. Check your connection, then try again."
+msgstr "Не удалось подключиться к источнику пакетов. Проверьте соединение и повторите попытку."
+
+msgid "The update could not verify a download. Check the date and connection, then try again. Do not turn off signature checks."
+msgstr "Не удалось проверить загруженный файл. Проверьте дату и подключение к сети, затем повторите попытку. Не отключайте проверку подписей."
+
 msgid "The update did not finish. Open the update details with an administrator before trying again."
 msgstr "Обновление не завершилось. Откройте подробности обновления вместе с администратором перед повтором."
 
@@ -898,6 +922,9 @@ msgstr "Обновление не завершилось. Некоторые п�
 
 msgid "The update download list could not be read."
 msgstr "Не удалось прочитать список загрузок обновления."
+
+msgid "The update includes a package held after a rollback. Review the held packages before trying again."
+msgstr "Обновление затрагивает пакет, заблокированный после отката. Проверьте список заблокированных пакетов перед повторной попыткой."
 
 msgid "The update operation could not start. Check that the update manager is installed correctly."
 msgstr "Операция обновления не запустилась. Проверьте правильность установки менеджера обновлений."
@@ -914,6 +941,9 @@ msgstr "Обновление проверяет репозитории зано�
 msgid "There is no recorded install of this program to take back."
 msgstr "Нет записи об установке этой программы, которую можно откатить."
 
+msgid "There is not enough free space for the update. Free some space, then try again."
+msgstr "Для обновления не хватает свободного места. Освободите место и повторите попытку."
+
 #, python-brace-format
 msgid "These installed packages were not found in AUR: {packages}."
 msgstr "Эти установленные пакеты не найдены в AUR: {packages}."
@@ -926,9 +956,6 @@ msgstr "Эта дополнительная установка Flatpak дост�
 
 msgid "This existing Flatpak program can be removed from your account without administrator authentication."
 msgstr "Эту установленную программу Flatpak можно удалить из вашей учётной записи без аутентификации администратора."
-
-msgid "This hardware uses the built-in graphics driver. NVIDIA support is not needed."
-msgstr "Это оборудование использует встроенный графический драйвер. Поддержка NVIDIA не нужна."
 
 msgid "This change could not be protected from a shutdown. Nothing was changed."
 msgstr "Не удалось защитить это изменение от выключения. Ничего не изменено."
@@ -1039,6 +1066,9 @@ msgstr "Система готова вернуться к состоянию д�
 
 msgid "open the update manager as a regular user"
 msgstr "откройте менеджер обновлений от имени обычного пользователя"
+
+msgid "pacman returned no details"
+msgstr "pacman не сообщил подробностей"
 
 #, python-brace-format
 msgid "{command} failed with status {status}"

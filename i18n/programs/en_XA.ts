@@ -118,7 +118,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Part of LIMMA</source>
-            <translation>[Þàŕţ öƒ Éɱàķî···]</translation>
+            <translation>[Þàŕţ öƒ ĻÎṀṀÀ···]</translation>
         </message>
         <message>
             <source>Needed by other software</source>
@@ -142,7 +142,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>part of LIMMA</source>
-            <translation>[þàŕţ öƒ Éɱàķî···]</translation>
+            <translation>[þàŕţ öƒ ĻÎṀṀÀ···]</translation>
         </message>
         <message>
             <source>you installed it yourself</source>
@@ -169,7 +169,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>This install can no longer be taken back as it was. It is now part of LIMMA.</source>
-            <translation>[Ţĥîš îñšţàļļ çàñ ñö ļöñĝéŕ ƀé ţàķéñ ƀàçķ àš îţ ŵàš. Îţ îš ñöŵ þàŕţ öƒ Éɱàķî.·························]</translation>
+            <translation>[Ţĥîš îñšţàļļ çàñ ñö ļöñĝéŕ ƀé ţàķéñ ƀàçķ àš îţ ŵàš. Îţ îš ñöŵ þàŕţ öƒ ĻÎṀṀÀ.·························]</translation>
         </message>
         <message>
             <source>This install can no longer be taken back as it was. You installed it yourself since.</source>
@@ -455,7 +455,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Made for LIMMA</source>
-            <translation>[Ṁàðé ƒöŕ Éɱàķî···]</translation>
+            <translation>[Ṁàðé ƒöŕ ĻÎṀṀÀ···]</translation>
         </message>
         <message>
             <source>The system and programs from Arch</source>
@@ -505,7 +505,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>LIMMA desktop settings</source>
-            <translation>[Éɱàķî ðéšķţöþ šéţţîñĝš······]</translation>
+            <translation>[ĻÎṀṀÀ ðéšķţöþ šéţţîñĝš······]</translation>
         </message>
         <message>
             <source>ddd d MMM yyyy, HH:mm</source>
@@ -530,7 +530,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Nothing to restore yet. LIMMA saves the system before every update.</source>
-            <translation>[Ñöţĥîñĝ ţö ŕéšţöŕé ÿéţ. Éɱàķî šàṽéš ţĥé šÿšţéɱ ƀéƒöŕé éṽéŕÿ ûþðàţé.······················]</translation>
+            <translation>[Ñöţĥîñĝ ţö ŕéšţöŕé ÿéţ. ĻÎṀṀÀ šàṽéš ţĥé šÿšţéɱ ƀéƒöŕé éṽéŕÿ ûþðàţé.······················]</translation>
         </message>
         <message>
             <source>AUR updates are not checked while the AUR is off.</source>
@@ -566,15 +566,15 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>What’s new in LIMMA %1</source>
-            <translation>[Ŵĥàţ’š ñéŵ îñ Éɱàķî %1······]</translation>
+            <translation>[Ŵĥàţ’š ñéŵ îñ ĻÎṀṀÀ %1······]</translation>
         </message>
         <message>
             <source>LIMMA %1 is installed.</source>
-            <translation>[Éɱàķî %1 îš îñšţàļļéð.······]</translation>
+            <translation>[ĻÎṀṀÀ %1 îš îñšţàļļéð.······]</translation>
         </message>
         <message>
             <source>LIMMA %1 is available. Update all installs it.</source>
-            <translation>[Éɱàķî %1 îš àṽàîļàƀļé. Ûþðàţé àļļ îñšţàļļš îţ.···············]</translation>
+            <translation>[ĻÎṀṀÀ %1 îš àṽàîļàƀļé. Ûþðàţé àļļ îñšţàļļš îţ.···············]</translation>
         </message>
         <message>
             <source>Read the release notes</source>
@@ -582,7 +582,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>See LIMMA releases</source>
-            <translation>[Šéé Éɱàķî ŕéļéàšéš·····]</translation>
+            <translation>[Šéé ĻÎṀṀÀ ŕéļéàšéš·····]</translation>
         </message>
         <message>
             <source>The notes for this release are not published yet.</source>
@@ -590,7 +590,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Updating LIMMA</source>
-            <translation>[Ûþðàţîñĝ Éɱàķî···]</translation>
+            <translation>[Ûþðàţîñĝ ĻÎṀṀÀ···]</translation>
         </message>
         <message>
             <source>Checking for updates…</source>
@@ -629,7 +629,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>You can close this window. The update goes on, and LIMMA tells you when it is done.</source>
-            <translation>[Ÿöû çàñ çļöšé ţĥîš ŵîñðöŵ. Ţĥé ûþðàţé ĝöéš öñ, àñð Éɱàķî ţéļļš ÿöû ŵĥéñ îţ îš ðöñé.····························]</translation>
+            <translation>[Ÿöû çàñ çļöšé ţĥîš ŵîñðöŵ. Ţĥé ûþðàţé ĝöéš öñ, àñð ĻÎṀṀÀ ţéļļš ÿöû ŵĥéñ îţ îš ðöñé.····························]</translation>
         </message>
         <message>
             <source>Hide details</source>
@@ -747,7 +747,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>LIMMA Store</source>
-            <translation>[Þŕöĝŕàɱš &amp; Ûþðàţéš·····]</translation>
+            <translation>[ĻÎṀṀÀ Šţöŕé··]</translation>
         </message>
         <message>
             <source>This window</source>
@@ -772,11 +772,11 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>This computer does not support system snapshots, so AUR installs are unavailable. LIMMA needs a snapshot before installing from the AUR. You can still browse.</source>
-            <translation>[Ţĥîš çöɱþûţéŕ ðöéš ñöţ šûþþöŕţ šÿšţéɱ šñàþšĥöţš, šö ÀÛŔ îñšţàļļš àŕé ûñàṽàîļàƀļé. Éɱàķî ñééðš à šñàþšĥöţ ƀéƒöŕé îñšţàļļîñĝ ƒŕöɱ ţĥé ÀÛŔ. Ÿöû çàñ šţîļļ ƀŕöŵšé.······················································]</translation>
+            <translation>[Ţĥîš çöɱþûţéŕ ðöéš ñöţ šûþþöŕţ šÿšţéɱ šñàþšĥöţš, šö ÀÛŔ îñšţàļļš àŕé ûñàṽàîļàƀļé. ĻÎṀṀÀ ñééðš à šñàþšĥöţ ƀéƒöŕé îñšţàļļîñĝ ƒŕöɱ ţĥé ÀÛŔ. Ÿöû çàñ šţîļļ ƀŕöŵšé.······················································]</translation>
         </message>
         <message>
             <source>Programs marked “Part of LIMMA” keep the system working and cannot be removed here.</source>
-            <translation>[Þŕöĝŕàɱš ɱàŕķéð “Þàŕţ öƒ Éɱàķî” ķééþ ţĥé šÿšţéɱ ŵöŕķîñĝ àñð çàññöţ ƀé ŕéɱöṽéð ĥéŕé.····························]</translation>
+            <translation>[Þŕöĝŕàɱš ɱàŕķéð “Þàŕţ öƒ ĻÎṀṀÀ” ķééþ ţĥé šÿšţéɱ ŵöŕķîñĝ àñð çàññöţ ƀé ŕéɱöṽéð ĥéŕé.····························]</translation>
         </message>
         <message>
             <source>Updates</source>
@@ -854,7 +854,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Open. Anyone can publish there and nobody checks it, neither LIMMA nor Arch.</source>
-            <translation>[Öþéñ. Àñÿöñé çàñ þûƀļîšĥ ţĥéŕé àñð ñöƀöðÿ çĥéçķš îţ, ñéîţĥéŕ Éɱàķî ñöŕ Àŕçĥ.·························]</translation>
+            <translation>[Öþéñ. Àñÿöñé çàñ þûƀļîšĥ ţĥéŕé àñð ñöƀöðÿ çĥéçķš îţ, ñéîţĥéŕ ĻÎṀṀÀ ñöŕ Àŕçĥ.·························]</translation>
         </message>
         <message>
             <source>What Arch and Flathub do not have, published by other people. Closed until you read what it means and open it.</source>
@@ -945,11 +945,11 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>From LIMMA</source>
-            <translation>[Ƒŕöɱ Éɱàķî··]</translation>
+            <translation>[Ƒŕöɱ ĻÎṀṀÀ··]</translation>
         </message>
         <message>
             <source>LIMMA’s own extras. Each installs with one button.</source>
-            <translation>[Éɱàķî’š öŵñ éẋţŕàš. Éàçĥ îñšţàļļš ŵîţĥ öñé ƀûţţöñ.················]</translation>
+            <translation>[ĻÎṀṀÀ’š öŵñ éẋţŕàš. Éàçĥ îñšţàļļš ŵîţĥ öñé ƀûţţöñ.················]</translation>
         </message>
         <message>
             <source>Installed</source>
@@ -1008,7 +1008,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Part of LIMMA</source>
-            <translation>[Þàŕţ öƒ Éɱàķî···]</translation>
+            <translation>[Þàŕţ öƒ ĻÎṀṀÀ···]</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -1052,7 +1052,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Nobody checked how these programs are built, neither LIMMA nor Arch. Their build instructions run on this computer while the program is built. Building also brings the system up to date first.</source>
-            <translation>[Ñöƀöðÿ çĥéçķéð ĥöŵ ţĥéšé þŕöĝŕàɱš àŕé ƀûîļţ, ñéîţĥéŕ Éɱàķî ñöŕ Àŕçĥ. Ţĥéîŕ ƀûîļð îñšţŕûçţîöñš ŕûñ öñ ţĥîš çöɱþûţéŕ ŵĥîļé ţĥé þŕöĝŕàɱ îš ƀûîļţ. Ɓûîļðîñĝ àļšö ƀŕîñĝš ţĥé šÿšţéɱ ûþ ţö ðàţé ƒîŕšţ.··································································]</translation>
+            <translation>[Ñöƀöðÿ çĥéçķéð ĥöŵ ţĥéšé þŕöĝŕàɱš àŕé ƀûîļţ, ñéîţĥéŕ ĻÎṀṀÀ ñöŕ Àŕçĥ. Ţĥéîŕ ƀûîļð îñšţŕûçţîöñš ŕûñ öñ ţĥîš çöɱþûţéŕ ŵĥîļé ţĥé þŕöĝŕàɱ îš ƀûîļţ. Ɓûîļðîñĝ àļšö ƀŕîñĝš ţĥé šÿšţéɱ ûþ ţö ðàţé ƒîŕšţ.··································································]</translation>
         </message>
         <message>
             <source>Reading the build instructions and what they need…</source>
@@ -1166,11 +1166,11 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Anyone can publish a program here and nobody checks it, neither LIMMA nor Arch. A program can fail to work, break your system, or contain malware — for example, code that steals passwords or files. You cannot tell a good one from a bad one in advance here.</source>
-            <translation>[Àñÿöñé çàñ þûƀļîšĥ à þŕöĝŕàɱ ĥéŕé àñð ñöƀöðÿ çĥéçķš îţ, ñéîţĥéŕ Éɱàķî ñöŕ Àŕçĥ. À þŕöĝŕàɱ çàñ ƒàîļ ţö ŵöŕķ, ƀŕéàķ ÿöûŕ šÿšţéɱ, öŕ çöñţàîñ ɱàļŵàŕé — ƒöŕ éẋàɱþļé, çöðé ţĥàţ šţéàļš þàššŵöŕðš öŕ ƒîļéš. Ÿöû çàññöţ ţéļļ à ĝööð öñé ƒŕöɱ à ƀàð öñé îñ àðṽàñçé ĥéŕé.························································································]</translation>
+            <translation>[Àñÿöñé çàñ þûƀļîšĥ à þŕöĝŕàɱ ĥéŕé àñð ñöƀöðÿ çĥéçķš îţ, ñéîţĥéŕ ĻÎṀṀÀ ñöŕ Àŕçĥ. À þŕöĝŕàɱ çàñ ƒàîļ ţö ŵöŕķ, ƀŕéàķ ÿöûŕ šÿšţéɱ, öŕ çöñţàîñ ɱàļŵàŕé — ƒöŕ éẋàɱþļé, çöðé ţĥàţ šţéàļš þàššŵöŕðš öŕ ƒîļéš. Ÿöû çàññöţ ţéļļ à ĝööð öñé ƒŕöɱ à ƀàð öñé îñ àðṽàñçé ĥéŕé.························································································]</translation>
         </message>
         <message>
             <source>WHAT LIMMA DOES</source>
-            <translation>[ŴĤÀŢ ÉṀÀĶÎ ÐÖÉŠ····]</translation>
+            <translation>[ŴĤÀŢ ĻÎṀṀÀ ÐÖÉŠ····]</translation>
         </message>
         <message>
             <source>A system snapshot before every install. If something broke, the install can be undone. A snapshot does not protect against stolen data.</source>
@@ -1221,7 +1221,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>When you press Add, LIMMA loads the page and its icon to read the site name and save its icon.</source>
-            <translation>[Ŵĥéñ ÿöû þŕéšš Àðð, Éɱàķî ļöàðš ţĥé þàĝé àñð îţš îçöñ ţö ŕéàð ţĥé šîţé ñàɱé àñð šàṽé îţš îçöñ.·······························]</translation>
+            <translation>[Ŵĥéñ ÿöû þŕéšš Àðð, ĻÎṀṀÀ ļöàðš ţĥé þàĝé àñð îţš îçöñ ţö ŕéàð ţĥé šîţé ñàɱé àñð šàṽé îţš îçöñ.·······························]</translation>
         </message>
         <message>
             <source>Adding…</source>
@@ -1384,7 +1384,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Something went wrong in LIMMA Store. Try again.</source>
-            <translation>[Šöɱéţĥîñĝ ŵéñţ ŵŕöñĝ îñ Þŕöĝŕàɱš &amp; Ûþðàţéš. Ţŕÿ àĝàîñ.·················]</translation>
+            <translation>[Šöɱéţĥîñĝ ŵéñţ ŵŕöñĝ îñ ĻÎṀṀÀ Šţöŕé. Ţŕÿ àĝàîñ.···············]</translation>
         </message>
         <message>
             <source>The install or removal could not finish. See the details below.</source>
@@ -1392,7 +1392,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>LIMMA Store could not start. Close the window and open it again.</source>
-            <translation>[Þŕöĝŕàɱš &amp; Ûþðàţéš çöûļð ñöţ šţàŕţ. Çļöšé ţĥé ŵîñðöŵ àñð öþéñ îţ àĝàîñ.·······················]</translation>
+            <translation>[ĻÎṀṀÀ Šţöŕé çöûļð ñöţ šţàŕţ. Çļöšé ţĥé ŵîñðöŵ àñð öþéñ îţ àĝàîñ.·····················]</translation>
         </message>
         <message>
             <source>The program could not open.</source>
@@ -1498,7 +1498,7 @@ The reminder could not be hidden. Press Later again.</source>
         </message>
         <message>
             <source>The update service could not start. Check that LIMMA updates are installed correctly.</source>
-            <translation>[Ţĥé ûþðàţé šéŕṽîçé çöûļð ñöţ šţàŕţ. Çĥéçķ ţĥàţ Éɱàķî ûþðàţéš àŕé îñšţàļļéð çöŕŕéçţļÿ.····························]</translation>
+            <translation>[Ţĥé ûþðàţé šéŕṽîçé çöûļð ñöţ šţàŕţ. Çĥéçķ ţĥàţ ĻÎṀṀÀ ûþðàţéš àŕé îñšţàļļéð çöŕŕéçţļÿ.····························]</translation>
         </message>
         <message>
             <source>The update service could not finish. Check the details and try again.</source>
@@ -1517,7 +1517,7 @@ The reminder could not be hidden. Press Later again.</source>
         <name>shell</name>
         <message>
             <source>LIMMA Store</source>
-            <translation>[Þŕöĝŕàɱš &amp; Ûþðàţéš·····]</translation>
+            <translation>[ĻÎṀṀÀ Šţöŕé··]</translation>
         </message>
     </context>
 </TS>

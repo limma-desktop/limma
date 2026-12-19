@@ -18,6 +18,9 @@ msgstr "A recipe never runs as root."
 msgid "A repository update is already running. Waiting for its result…"
 msgstr "A repository update is already running. Waiting for its result…"
 
+msgid "A safety check stopped the update. Resolve the reported problem before trying again."
+msgstr "A safety check stopped the update. Resolve the reported problem before trying again."
+
 msgid "A system restore is ready. Restart before making another change."
 msgstr "A system restore is ready. Restart before making another change."
 
@@ -63,6 +66,9 @@ msgstr "All updates are installed."
 msgid "Allows password-free administrator commands for a chosen session. Read the warning before granting access."
 msgstr "Allows password-free administrator commands for a chosen session. Read the warning before granting access."
 
+msgid "An installed file is in the way of this update. Resolve the file conflict before trying again."
+msgstr "An installed file is in the way of this update. Resolve the file conflict before trying again."
+
 msgid "An update check is already running. Check again in a moment."
 msgstr "An update check is already running. Check again in a moment."
 
@@ -72,6 +78,9 @@ msgstr "An update is already running. Wait for it to finish."
 msgid "An update or restore is running. Wait for it to finish."
 msgstr "An update or restore is running. Wait for it to finish."
 
+msgid "An update step failed. Some packages may already have changed. Resolve the reported problem before updating again."
+msgstr "An update step failed. Some packages may already have changed. Resolve the reported problem before updating again."
+
 msgid "Another package operation is running. Try again when it finishes."
 msgstr "Another package operation is running. Try again when it finishes."
 
@@ -80,6 +89,9 @@ msgstr "Another package operation is running. Wait for it to finish, then try ag
 
 msgid "Another package operation may be running. Wait for it to finish before checking again."
 msgstr "Another package operation may be running. Wait for it to finish before checking again."
+
+msgid "Another package operation may be running. Wait for it to finish before trying again."
+msgstr "Another package operation may be running. Wait for it to finish before trying again."
 
 msgid "Another package transaction is running."
 msgstr "Another package transaction is running."
@@ -435,6 +447,9 @@ msgstr "Invalid update status parameters"
 msgid "Invalid warning choice"
 msgstr "Invalid warning choice"
 
+msgid "LIMMA Store needs a user runtime directory"
+msgstr "LIMMA Store needs a user runtime directory"
+
 msgid "Missing package version"
 msgstr "Missing package version"
 
@@ -446,9 +461,6 @@ msgstr "Missing transaction version"
 
 msgid "NVIDIA support"
 msgstr "NVIDIA support"
-
-msgid "NVIDIA support has no Undo button because removing graphics drivers can leave a black screen. A restore point is made before installation. To go back, open Updates, choose the restore point dated just before this installation, select Restore, then restart."
-msgstr "NVIDIA support has no Undo button because removing graphics drivers can leave a black screen. A restore point is made before installation. To go back, open Updates, choose the restore point dated just before this installation, select Restore, then restart."
 
 #, python-brace-format
 msgid "No Flathub programs are available in the cached catalog: {scope}"
@@ -547,9 +559,6 @@ msgstr "Program manager JSON protocol"
 
 msgid "Program metadata contains an invalid identifier."
 msgstr "Program metadata contains an invalid identifier."
-
-msgid "LIMMA Store needs a user runtime directory"
-msgstr "LIMMA Store needs a user runtime directory"
 
 msgid "Ratings could not be loaded. Check your connection."
 msgstr "Ratings could not be loaded. Check your connection."
@@ -678,6 +687,9 @@ msgstr "Software changes are blocked by a lock left by an earlier operation. Clo
 msgid "Some packages from the failed install remain. Restore the pre-install snapshot before trying again."
 msgstr "Some packages from the failed install remain. Restore the pre-install snapshot before trying again."
 
+msgid "Some packages need different versions of each other. Wait for matching packages, then try the full update again."
+msgstr "Some packages need different versions of each other. Wait for matching packages, then try the full update again."
+
 msgid "Space exclusively held by retained snapshots, including their shared extents."
 msgstr "Space exclusively held by retained snapshots, including their shared extents."
 
@@ -744,9 +756,6 @@ msgstr "The Flatpak package list could not be read."
 msgid "The JSON service takes requests on standard input."
 msgstr "The JSON service takes requests on standard input."
 
-msgid "The NVIDIA support packages are not available. Refresh repository updates and try again."
-msgstr "The NVIDIA support packages are not available. Refresh repository updates and try again."
-
 #, python-brace-format
 msgid "The LIMMA Store window could not be shown: {0}"
 msgstr "The LIMMA Store window could not be shown: {0}"
@@ -756,6 +765,9 @@ msgstr "The Rust toolchain must be installed as your user, not as administrator.
 
 msgid "The available package list could not be read."
 msgstr "The available package list could not be read."
+
+msgid "The available packages do not yet match this LIMMA release. Wait for matching packages, then try the full update again. Do not force this update."
+msgstr "The available packages do not yet match this LIMMA release. Wait for matching packages, then try the full update again. Do not force this update."
 
 #, python-brace-format
 msgid "The build of {package} did not produce: {missing}."
@@ -963,6 +975,18 @@ msgstr "The undo did not finish. Nothing was removed."
 msgid "The update connection ended. Reopen the window to check the result; a started update keeps running."
 msgstr "The update connection ended. Reopen the window to check the result; a started update keeps running."
 
+msgid "The update could not check packages held after a rollback. Resolve the reported problem before trying again."
+msgstr "The update could not check packages held after a rollback. Resolve the reported problem before trying again."
+
+msgid "The update could not finish. Resolve the reported problem before trying again."
+msgstr "The update could not finish. Resolve the reported problem before trying again."
+
+msgid "The update could not reach a package source. Check your connection, then try again."
+msgstr "The update could not reach a package source. Check your connection, then try again."
+
+msgid "The update could not verify a download. Check the date and connection, then try again. Do not turn off signature checks."
+msgstr "The update could not verify a download. Check the date and connection, then try again. Do not turn off signature checks."
+
 msgid "The update did not finish. Open the update details with an administrator before trying again."
 msgstr "The update did not finish. Open the update details with an administrator before trying again."
 
@@ -974,6 +998,9 @@ msgstr "The update did not finish. Some packages changed. Review the details bef
 
 msgid "The update download list could not be read."
 msgstr "The update download list could not be read."
+
+msgid "The update includes a package held after a rollback. Review the held packages before trying again."
+msgstr "The update includes a package held after a rollback. Review the held packages before trying again."
 
 msgid "The update operation could not start. Check that the update manager is installed correctly."
 msgstr "The update operation could not start. Check that the update manager is installed correctly."
@@ -996,6 +1023,9 @@ msgstr "The website app folder is not safe to change."
 msgid "There is no recorded install of this program to take back."
 msgstr "There is no recorded install of this program to take back."
 
+msgid "There is not enough free space for the update. Free some space, then try again."
+msgstr "There is not enough free space for the update. Free some space, then try again."
+
 msgid "These development kit packages will be removed. Shared system packages stay installed."
 msgstr "These development kit packages will be removed. Shared system packages stay installed."
 
@@ -1014,9 +1044,6 @@ msgstr "This change could not be protected from a shutdown. Nothing was changed.
 
 msgid "This existing Flatpak program can be removed from your account without administrator authentication."
 msgstr "This existing Flatpak program can be removed from your account without administrator authentication."
-
-msgid "This hardware uses the built-in graphics driver. NVIDIA support is not needed."
-msgstr "This hardware uses the built-in graphics driver. NVIDIA support is not needed."
 
 msgid "This install can no longer be taken back as it was."
 msgstr "This install can no longer be taken back as it was."
@@ -1090,12 +1117,12 @@ msgstr "Updated"
 msgid "Updates always include the full system"
 msgstr "Updates always include the full system"
 
-msgid "Updating LIMMA"
-msgstr "Updating LIMMA"
-
 #, python-brace-format
 msgid "Updating Flatpak applications ({scope})…"
 msgstr "Updating Flatpak applications ({scope})…"
+
+msgid "Updating LIMMA"
+msgstr "Updating LIMMA"
 
 msgid "Updating all repository packages. You can hide this window; the update will keep running."
 msgstr "Updating all repository packages. You can hide this window; the update will keep running."
@@ -1142,6 +1169,9 @@ msgstr "Your system is ready to return to its state before this install. Restart
 
 msgid "open the update manager as a regular user"
 msgstr "open the update manager as a regular user"
+
+msgid "pacman returned no details"
+msgstr "pacman returned no details"
 
 #, python-brace-format
 msgid "{command} failed with status {status}"

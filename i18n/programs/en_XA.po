@@ -18,6 +18,9 @@ msgstr "[À ŕéçîþé ñéṽéŕ ŕûñš àš ŕööţ.········]"
 msgid "A repository update is already running. Waiting for its result…"
 msgstr "[À ŕéþöšîţöŕÿ ûþðàţé îš àļŕéàðÿ ŕûññîñĝ. Ŵàîţîñĝ ƒöŕ îţš ŕéšûļţ…·····················]"
 
+msgid "A safety check stopped the update. Resolve the reported problem before trying again."
+msgstr "[À šàƒéţÿ çĥéçķ šţöþþéð ţĥé ûþðàţé. Ŕéšöļṽé ţĥé ŕéþöŕţéð þŕöƀļéɱ ƀéƒöŕé ţŕÿîñĝ àĝàîñ.····························]"
+
 msgid "A system restore is ready. Restart before making another change."
 msgstr "[À šÿšţéɱ ŕéšţöŕé îš ŕéàðÿ. Ŕéšţàŕţ ƀéƒöŕé ɱàķîñĝ àñöţĥéŕ çĥàñĝé.·····················]"
 
@@ -63,6 +66,9 @@ msgstr "[Àļļ ûþðàţéš àŕé îñšţàļļéð.········]"
 msgid "Allows password-free administrator commands for a chosen session. Read the warning before granting access."
 msgstr "[Àļļöŵš þàššŵöŕð-ƒŕéé àðɱîñîšţŕàţöŕ çöɱɱàñðš ƒöŕ à çĥöšéñ šéššîöñ. Ŕéàð ţĥé ŵàŕñîñĝ ƀéƒöŕé ĝŕàñţîñĝ àççéšš.····································]"
 
+msgid "An installed file is in the way of this update. Resolve the file conflict before trying again."
+msgstr "[Àñ îñšţàļļéð ƒîļé îš îñ ţĥé ŵàÿ öƒ ţĥîš ûþðàţé. Ŕéšöļṽé ţĥé ƒîļé çöñƒļîçţ ƀéƒöŕé ţŕÿîñĝ àĝàîñ.·······························]"
+
 msgid "An update check is already running. Check again in a moment."
 msgstr "[Àñ ûþðàţé çĥéçķ îš àļŕéàðÿ ŕûññîñĝ. Çĥéçķ àĝàîñ îñ à ɱöɱéñţ.···················]"
 
@@ -72,6 +78,9 @@ msgstr "[Àñ ûþðàţé îš àļŕéàðÿ ŕûññîñĝ. Ŵàîţ ƒöŕ �
 msgid "An update or restore is running. Wait for it to finish."
 msgstr "[Àñ ûþðàţé öŕ ŕéšţöŕé îš ŕûññîñĝ. Ŵàîţ ƒöŕ îţ ţö ƒîñîšĥ.··················]"
 
+msgid "An update step failed. Some packages may already have changed. Resolve the reported problem before updating again."
+msgstr "[Àñ ûþðàţé šţéþ ƒàîļéð. Šöɱé þàçķàĝéš ɱàÿ àļŕéàðÿ ĥàṽé çĥàñĝéð. Ŕéšöļṽé ţĥé ŕéþöŕţéð þŕöƀļéɱ ƀéƒöŕé ûþðàţîñĝ àĝàîñ.······································]"
+
 msgid "Another package operation is running. Try again when it finishes."
 msgstr "[Àñöţĥéŕ þàçķàĝé öþéŕàţîöñ îš ŕûññîñĝ. Ţŕÿ àĝàîñ ŵĥéñ îţ ƒîñîšĥéš.·····················]"
 
@@ -80,6 +89,9 @@ msgstr "[Àñöţĥéŕ þàçķàĝé öþéŕàţîöñ îš ŕûññîñĝ. �
 
 msgid "Another package operation may be running. Wait for it to finish before checking again."
 msgstr "[Àñöţĥéŕ þàçķàĝé öþéŕàţîöñ ɱàÿ ƀé ŕûññîñĝ. Ŵàîţ ƒöŕ îţ ţö ƒîñîšĥ ƀéƒöŕé çĥéçķîñĝ àĝàîñ.·····························]"
+
+msgid "Another package operation may be running. Wait for it to finish before trying again."
+msgstr "[Àñöţĥéŕ þàçķàĝé öþéŕàţîöñ ɱàÿ ƀé ŕûññîñĝ. Ŵàîţ ƒöŕ îţ ţö ƒîñîšĥ ƀéƒöŕé ţŕÿîñĝ àĝàîñ.····························]"
 
 msgid "Another package transaction is running."
 msgstr "[Àñöţĥéŕ þàçķàĝé ţŕàñšàçţîöñ îš ŕûññîñĝ.············]"
@@ -292,7 +304,7 @@ msgid "Installing with a full repository update. Closing this window does not st
 msgstr "[Îñšţàļļîñĝ ŵîţĥ à ƒûļļ ŕéþöšîţöŕÿ ûþðàţé. Çļöšîñĝ ţĥîš ŵîñðöŵ ðöéš ñöţ šţöþ îţ.··························]"
 
 msgid "Installs the supported NVIDIA driver, graphics libraries and LIMMA's session settings."
-msgstr "[Îñšţàļļš ţĥé šûþþöŕţéð ÑṼÎÐÎÀ ðŕîṽéŕ, ĝŕàþĥîçš ļîƀŕàŕîéš àñð Éɱàķî'š šéššîöñ šéţţîñĝš.·····························]"
+msgstr "[Îñšţàļļš ţĥé šûþþöŕţéð ÑṼÎÐÎÀ ðŕîṽéŕ, ĝŕàþĥîçš ļîƀŕàŕîéš àñð ĻÎṀṀÀ'š šéššîöñ šéţţîñĝš.·····························]"
 
 msgid "Invalid AUR counters"
 msgstr "[Îñṽàļîð ÀÛŔ çöûñţéŕš·····]"
@@ -435,6 +447,9 @@ msgstr "[Îñṽàļîð ûþðàţé šţàţûš þàŕàɱéţéŕš····�
 msgid "Invalid warning choice"
 msgstr "[Îñṽàļîð ŵàŕñîñĝ çĥöîçé······]"
 
+msgid "LIMMA Store needs a user runtime directory"
+msgstr "[ĻÎṀṀÀ Šţöŕé ñééðš à ûšéŕ ŕûñţîɱé ðîŕéçţöŕÿ·············]"
+
 msgid "Missing package version"
 msgstr "[Ṁîššîñĝ þàçķàĝé ṽéŕšîöñ·······]"
 
@@ -446,9 +461,6 @@ msgstr "[Ṁîššîñĝ ţŕàñšàçţîöñ ṽéŕšîöñ········]
 
 msgid "NVIDIA support"
 msgstr "[ÑṼÎÐÎÀ šûþþöŕţ···]"
-
-msgid "NVIDIA support has no Undo button because removing graphics drivers can leave a black screen. A restore point is made before installation. To go back, open Updates, choose the restore point dated just before this installation, select Restore, then restart."
-msgstr "[ÑṼÎÐÎÀ šûþþöŕţ ĥàš ñö Ûñðö ƀûţţöñ ƀéçàûšé ŕéɱöṽîñĝ ĝŕàþĥîçš ðŕîṽéŕš çàñ ļéàṽé à ƀļàçķ šçŕééñ. À ŕéšţöŕé þöîñţ îš ɱàðé ƀéƒöŕé îñšţàļļàţîöñ. Ţö ĝö ƀàçķ, öþéñ Ûþðàţéš, çĥööšé ţĥé ŕéšţöŕé þöîñţ ðàţéð ĵûšţ ƀéƒöŕé ţĥîš îñšţàļļàţîöñ, šéļéçţ Ŕéšţöŕé, ţĥéñ ŕéšţàŕţ.························································································]"
 
 #, python-brace-format
 msgid "No Flathub programs are available in the cached catalog: {scope}"
@@ -486,7 +498,7 @@ msgid "Only a full repository update is accepted."
 msgstr "[Öñļÿ à ƒûļļ ŕéþöšîţöŕÿ ûþðàţé îš àççéþţéð.·············]"
 
 msgid "Open LIMMA Store as a regular user."
-msgstr "[Öþéñ Þŕöĝŕàɱš & Ûþðàţéš àš à ŕéĝûļàŕ ûšéŕ.·············]"
+msgstr "[Öþéñ ĻÎṀṀÀ Šţöŕé àš à ŕéĝûļàŕ ûšéŕ.···········]"
 
 msgid "Open the AUR section and accept its warning before installing."
 msgstr "[Öþéñ ţĥé ÀÛŔ šéçţîöñ àñð àççéþţ îţš ŵàŕñîñĝ ƀéƒöŕé îñšţàļļîñĝ.····················]"
@@ -519,7 +531,7 @@ msgid "Packages changed. Refresh the installation preview."
 msgstr "[Þàçķàĝéš çĥàñĝéð. Ŕéƒŕéšĥ ţĥé îñšţàļļàţîöñ þŕéṽîéŵ.················]"
 
 msgid "Packages from AUR are not checked by Arch or LIMMA. Where available, open the program’s page to build its update, or use your AUR tool."
-msgstr "[Þàçķàĝéš ƒŕöɱ ÀÛŔ àŕé ñöţ çĥéçķéð ƀÿ Àŕçĥ öŕ Éɱàķî. Ŵĥéŕé àṽàîļàƀļé, öþéñ ţĥé þŕöĝŕàɱ’š þàĝé ţö ƀûîļð îţš ûþðàţé, öŕ ûšé ÿöûŕ ÀÛŔ ţööļ.··············································]"
+msgstr "[Þàçķàĝéš ƒŕöɱ ÀÛŔ àŕé ñöţ çĥéçķéð ƀÿ Àŕçĥ öŕ ĻÎṀṀÀ. Ŵĥéŕé àṽàîļàƀļé, öþéñ ţĥé þŕöĝŕàɱ’š þàĝé ţö ƀûîļð îţš ûþðàţé, öŕ ûšé ÿöûŕ ÀÛŔ ţööļ.··············································]"
 
 msgid "Packages from Arch the build needs could not be installed."
 msgstr "[Þàçķàĝéš ƒŕöɱ Àŕçĥ ţĥé ƀûîļð ñééðš çöûļð ñöţ ƀé îñšţàļļéð.···················]"
@@ -548,9 +560,6 @@ msgstr "[Þŕöĝŕàɱ ɱàñàĝéŕ ĴŠÖÑ þŕöţöçöļ········
 msgid "Program metadata contains an invalid identifier."
 msgstr "[Þŕöĝŕàɱ ɱéţàðàţà çöñţàîñš àñ îñṽàļîð îðéñţîƒîéŕ.···············]"
 
-msgid "LIMMA Store needs a user runtime directory"
-msgstr "[Þŕöĝŕàɱš & Ûþðàţéš ñééðš à ûšéŕ ŕûñţîɱé ðîŕéçţöŕÿ················]"
-
 msgid "Ratings could not be loaded. Check your connection."
 msgstr "[Ŕàţîñĝš çöûļð ñöţ ƀé ļöàðéð. Çĥéçķ ÿöûŕ çöññéçţîöñ.················]"
 
@@ -558,7 +567,7 @@ msgid "Read the package list and notices before updating. These checks cannot gu
 msgstr "[Ŕéàð ţĥé þàçķàĝé ļîšţ àñð ñöţîçéš ƀéƒöŕé ûþðàţîñĝ. Ţĥéšé çĥéçķš çàññöţ ĝûàŕàñţéé ţĥàţ àñ ûþðàţé ŵîļļ ŵöŕķ.····································]"
 
 msgid "Reading what is new in LIMMA…"
-msgstr "[Ŕéàðîñĝ ŵĥàţ îš ñéŵ îñ Éɱàķî…·········]"
+msgstr "[Ŕéàðîñĝ ŵĥàţ îš ñéŵ îñ ĻÎṀṀÀ…·········]"
 
 msgid "Refresh the installation preview."
 msgstr "[Ŕéƒŕéšĥ ţĥé îñšţàļļàţîöñ þŕéṽîéŵ.··········]"
@@ -570,7 +579,7 @@ msgid "Removing packages added by the failed install. The completed system updat
 msgstr "[Ŕéɱöṽîñĝ þàçķàĝéš àððéð ƀÿ ţĥé ƒàîļéð îñšţàļļ. Ţĥé çöɱþļéţéð šÿšţéɱ ûþðàţé ŵîļļ šţàÿ.····························]"
 
 msgid "Removing this program would remove part of LIMMA, so it stays."
-msgstr "[Ŕéɱöṽîñĝ ţĥîš þŕöĝŕàɱ ŵöûļð ŕéɱöṽé þàŕţ öƒ Éɱàķî, šö îţ šţàÿš.····················]"
+msgstr "[Ŕéɱöṽîñĝ ţĥîš þŕöĝŕàɱ ŵöûļð ŕéɱöṽé þàŕţ öƒ ĻÎṀṀÀ, šö îţ šţàÿš.····················]"
 
 msgid "Removing this program would remove part of the system, so it stays."
 msgstr "[Ŕéɱöṽîñĝ ţĥîš þŕöĝŕàɱ ŵöûļð ŕéɱöṽé þàŕţ öƒ ţĥé šÿšţéɱ, šö îţ šţàÿš.······················]"
@@ -678,6 +687,9 @@ msgstr "[Šöƒţŵàŕé çĥàñĝéš àŕé ƀļöçķéð ƀÿ à ļöçķ 
 msgid "Some packages from the failed install remain. Restore the pre-install snapshot before trying again."
 msgstr "[Šöɱé þàçķàĝéš ƒŕöɱ ţĥé ƒàîļéð îñšţàļļ ŕéɱàîñ. Ŕéšţöŕé ţĥé þŕé-îñšţàļļ šñàþšĥöţ ƀéƒöŕé ţŕÿîñĝ àĝàîñ.·································]"
 
+msgid "Some packages need different versions of each other. Wait for matching packages, then try the full update again."
+msgstr "[Šöɱé þàçķàĝéš ñééð ðîƒƒéŕéñţ ṽéŕšîöñš öƒ éàçĥ öţĥéŕ. Ŵàîţ ƒöŕ ɱàţçĥîñĝ þàçķàĝéš, ţĥéñ ţŕÿ ţĥé ƒûļļ ûþðàţé àĝàîñ.······································]"
+
 msgid "Space exclusively held by retained snapshots, including their shared extents."
 msgstr "[Šþàçé éẋçļûšîṽéļÿ ĥéļð ƀÿ ŕéţàîñéð šñàþšĥöţš, îñçļûðîñĝ ţĥéîŕ šĥàŕéð éẋţéñţš.·························]"
 
@@ -744,18 +756,18 @@ msgstr "[Ţĥé Ƒļàţþàķ þàçķàĝé ļîšţ çöûļð ñöţ ƀé ŕ
 msgid "The JSON service takes requests on standard input."
 msgstr "[Ţĥé ĴŠÖÑ šéŕṽîçé ţàķéš ŕéǫûéšţš öñ šţàñðàŕð îñþûţ.················]"
 
-msgid "The NVIDIA support packages are not available. Refresh repository updates and try again."
-msgstr "[Ţĥé ÑṼÎÐÎÀ šûþþöŕţ þàçķàĝéš àŕé ñöţ àṽàîļàƀļé. Ŕéƒŕéšĥ ŕéþöšîţöŕÿ ûþðàţéš àñð ţŕÿ àĝàîñ.·····························]"
-
 #, python-brace-format
 msgid "The LIMMA Store window could not be shown: {0}"
-msgstr "[Ţĥé Þŕöĝŕàɱš & Ûþðàţéš ŵîñðöŵ çöûļð ñöţ ƀé šĥöŵñ: {0}·················]"
+msgstr "[Ţĥé ĻÎṀṀÀ Šţöŕé ŵîñðöŵ çöûļð ñöţ ƀé šĥöŵñ: {0}···············]"
 
 msgid "The Rust toolchain must be installed as your user, not as administrator."
 msgstr "[Ţĥé Ŕûšţ ţööļçĥàîñ ɱûšţ ƀé îñšţàļļéð àš ÿöûŕ ûšéŕ, ñöţ àš àðɱîñîšţŕàţöŕ.························]"
 
 msgid "The available package list could not be read."
 msgstr "[Ţĥé àṽàîļàƀļé þàçķàĝé ļîšţ çöûļð ñöţ ƀé ŕéàð.··············]"
+
+msgid "The available packages do not yet match this LIMMA release. Wait for matching packages, then try the full update again. Do not force this update."
+msgstr "[Ţĥé àṽàîļàƀļé þàçķàĝéš ðö ñöţ ÿéţ ɱàţçĥ ţĥîš ĻÎṀṀÀ ŕéļéàšé. Ŵàîţ ƒöŕ ɱàţçĥîñĝ þàçķàĝéš, ţĥéñ ţŕÿ ţĥé ƒûļļ ûþðàţé àĝàîñ. Ðö ñöţ ƒöŕçé ţĥîš ûþðàţé.·················································]"
 
 #, python-brace-format
 msgid "The build of {package} did not produce: {missing}."
@@ -963,6 +975,18 @@ msgstr "[Ţĥé ûñðö ðîð ñöţ ƒîñîšĥ. Ñöţĥîñĝ ŵàš ŕé�
 msgid "The update connection ended. Reopen the window to check the result; a started update keeps running."
 msgstr "[Ţĥé ûþðàţé çöññéçţîöñ éñðéð. Ŕéöþéñ ţĥé ŵîñðöŵ ţö çĥéçķ ţĥé ŕéšûļţ; à šţàŕţéð ûþðàţé ķééþš ŕûññîñĝ.·································]"
 
+msgid "The update could not check packages held after a rollback. Resolve the reported problem before trying again."
+msgstr "[Ţĥé ûþðàţé çöûļð ñöţ çĥéçķ þàçķàĝéš ĥéļð àƒţéŕ à ŕöļļƀàçķ. Ŕéšöļṽé ţĥé ŕéþöŕţéð þŕöƀļéɱ ƀéƒöŕé ţŕÿîñĝ àĝàîñ.····································]"
+
+msgid "The update could not finish. Resolve the reported problem before trying again."
+msgstr "[Ţĥé ûþðàţé çöûļð ñöţ ƒîñîšĥ. Ŕéšöļṽé ţĥé ŕéþöŕţéð þŕöƀļéɱ ƀéƒöŕé ţŕÿîñĝ àĝàîñ.··························]"
+
+msgid "The update could not reach a package source. Check your connection, then try again."
+msgstr "[Ţĥé ûþðàţé çöûļð ñöţ ŕéàçĥ à þàçķàĝé šöûŕçé. Çĥéçķ ÿöûŕ çöññéçţîöñ, ţĥéñ ţŕÿ àĝàîñ.····························]"
+
+msgid "The update could not verify a download. Check the date and connection, then try again. Do not turn off signature checks."
+msgstr "[Ţĥé ûþðàţé çöûļð ñöţ ṽéŕîƒÿ à ðöŵñļöàð. Çĥéçķ ţĥé ðàţé àñð çöññéçţîöñ, ţĥéñ ţŕÿ àĝàîñ. Ðö ñöţ ţûŕñ öƒƒ šîĝñàţûŕé çĥéçķš.········································]"
+
 msgid "The update did not finish. Open the update details with an administrator before trying again."
 msgstr "[Ţĥé ûþðàţé ðîð ñöţ ƒîñîšĥ. Öþéñ ţĥé ûþðàţé ðéţàîļš ŵîţĥ àñ àðɱîñîšţŕàţöŕ ƀéƒöŕé ţŕÿîñĝ àĝàîñ.·······························]"
 
@@ -974,6 +998,9 @@ msgstr "[Ţĥé ûþðàţé ðîð ñöţ ƒîñîšĥ. Šöɱé þàçķàĝé
 
 msgid "The update download list could not be read."
 msgstr "[Ţĥé ûþðàţé ðöŵñļöàð ļîšţ çöûļð ñöţ ƀé ŕéàð.··············]"
+
+msgid "The update includes a package held after a rollback. Review the held packages before trying again."
+msgstr "[Ţĥé ûþðàţé îñçļûðéš à þàçķàĝé ĥéļð àƒţéŕ à ŕöļļƀàçķ. Ŕéṽîéŵ ţĥé ĥéļð þàçķàĝéš ƀéƒöŕé ţŕÿîñĝ àĝàîñ.·································]"
 
 msgid "The update operation could not start. Check that the update manager is installed correctly."
 msgstr "[Ţĥé ûþðàţé öþéŕàţîöñ çöûļð ñöţ šţàŕţ. Çĥéçķ ţĥàţ ţĥé ûþðàţé ɱàñàĝéŕ îš îñšţàļļéð çöŕŕéçţļÿ.······························]"
@@ -996,6 +1023,9 @@ msgstr "[Ţĥé ŵéƀšîţé àþþ ƒöļðéŕ îš ñöţ šàƒé ţö ç�
 msgid "There is no recorded install of this program to take back."
 msgstr "[Ţĥéŕé îš ñö ŕéçöŕðéð îñšţàļļ öƒ ţĥîš þŕöĝŕàɱ ţö ţàķé ƀàçķ.···················]"
 
+msgid "There is not enough free space for the update. Free some space, then try again."
+msgstr "[Ţĥéŕé îš ñöţ éñöûĝĥ ƒŕéé šþàçé ƒöŕ ţĥé ûþðàţé. Ƒŕéé šöɱé šþàçé, ţĥéñ ţŕÿ àĝàîñ.··························]"
+
 msgid "These development kit packages will be removed. Shared system packages stay installed."
 msgstr "[Ţĥéšé ðéṽéļöþɱéñţ ķîţ þàçķàĝéš ŵîļļ ƀé ŕéɱöṽéð. Šĥàŕéð šÿšţéɱ þàçķàĝéš šţàÿ îñšţàļļéð.·····························]"
 
@@ -1014,9 +1044,6 @@ msgstr "[Ţĥîš çĥàñĝé çöûļð ñöţ ƀé þŕöţéçţéð ƒŕö�
 
 msgid "This existing Flatpak program can be removed from your account without administrator authentication."
 msgstr "[Ţĥîš éẋîšţîñĝ Ƒļàţþàķ þŕöĝŕàɱ çàñ ƀé ŕéɱöṽéð ƒŕöɱ ÿöûŕ àççöûñţ ŵîţĥöûţ àðɱîñîšţŕàţöŕ àûţĥéñţîçàţîöñ.·································]"
-
-msgid "This hardware uses the built-in graphics driver. NVIDIA support is not needed."
-msgstr "[Ţĥîš ĥàŕðŵàŕé ûšéš ţĥé ƀûîļţ-îñ ĝŕàþĥîçš ðŕîṽéŕ. ÑṼÎÐÎÀ šûþþöŕţ îš ñöţ ñééðéð.··························]"
 
 msgid "This install can no longer be taken back as it was."
 msgstr "[Ţĥîš îñšţàļļ çàñ ñö ļöñĝéŕ ƀé ţàķéñ ƀàçķ àš îţ ŵàš.················]"
@@ -1082,7 +1109,7 @@ msgid "Untrusted receipt file"
 msgstr "[Ûñţŕûšţéð ŕéçéîþţ ƒîļé······]"
 
 msgid "Update service failed; details: journalctl -u limma-update.service"
-msgstr "[Ûþðàţé šéŕṽîçé ƒàîļéð; ðéţàîļš: ĵöûŕñàļçţļ -û éɱàķî-ûþðàţé.šéŕṽîçé······················]"
+msgstr "[Ûþðàţé šéŕṽîçé ƒàîļéð; ðéţàîļš: ĵöûŕñàļçţļ -û ļîɱɱà-ûþðàţé.šéŕṽîçé······················]"
 
 msgid "Updated"
 msgstr "[Ûþðàţéð·]"
@@ -1090,24 +1117,24 @@ msgstr "[Ûþðàţéð·]"
 msgid "Updates always include the full system"
 msgstr "[Ûþðàţéš àļŵàÿš îñçļûðé ţĥé ƒûļļ šÿšţéɱ············]"
 
-msgid "Updating LIMMA"
-msgstr "[Ûþðàţîñĝ Éɱàķî···]"
-
 #, python-brace-format
 msgid "Updating Flatpak applications ({scope})…"
 msgstr "[Ûþðàţîñĝ Ƒļàţþàķ àþþļîçàţîöñš ({scope})…············]"
+
+msgid "Updating LIMMA"
+msgstr "[Ûþðàţîñĝ ĻÎṀṀÀ···]"
 
 msgid "Updating all repository packages. You can hide this window; the update will keep running."
 msgstr "[Ûþðàţîñĝ àļļ ŕéþöšîţöŕÿ þàçķàĝéš. Ÿöû çàñ ĥîðé ţĥîš ŵîñðöŵ; ţĥé ûþðàţé ŵîļļ ķééþ ŕûññîñĝ.······························]"
 
 msgid "Usage: limma-programs list|preview PACKAGE|remove PACKAGE TOKEN --json"
-msgstr "[Ûšàĝé: éɱàķî-þŕöĝŕàɱš ļîšţ|þŕéṽîéŵ ÞÀÇĶÀĜÉ|ŕéɱöṽé ÞÀÇĶÀĜÉ ŢÖĶÉÑ --ĵšöñ·······················]"
+msgstr "[Ûšàĝé: ļîɱɱà-þŕöĝŕàɱš ļîšţ|þŕéṽîéŵ ÞÀÇĶÀĜÉ|ŕéɱöṽé ÞÀÇĶÀĜÉ ŢÖĶÉÑ --ĵšöñ·······················]"
 
 msgid "Usage: limma-programs ratings ID... | reviews ID... | review JSON"
-msgstr "[Ûšàĝé: éɱàķî-þŕöĝŕàɱš ŕàţîñĝš ÎÐ... | ŕéṽîéŵš ÎÐ... | ŕéṽîéŵ ĴŠÖÑ·····················]"
+msgstr "[Ûšàĝé: ļîɱɱà-þŕöĝŕàɱš ŕàţîñĝš ÎÐ... | ŕéṽîéŵš ÎÐ... | ŕéṽîéŵ ĴŠÖÑ·····················]"
 
 msgid "Usage: limma-store [--status|--check|--updates]"
-msgstr "[Ûšàĝé: éɱàķî-ûþðàţé-ɱàñàĝéŕ [--šţàţûš|--çĥéçķ|--ûþðàţéš]··················]"
+msgstr "[Ûšàĝé: ļîɱɱà-šţöŕé [--šţàţûš|--çĥéçķ|--ûþðàţéš]···············]"
 
 msgid "Waiting for permission to update…"
 msgstr "[Ŵàîţîñĝ ƒöŕ þéŕɱîššîöñ ţö ûþðàţé…··········]"
@@ -1142,6 +1169,9 @@ msgstr "[Ÿöûŕ šÿšţéɱ îš ŕéàðÿ ţö ŕéţûŕñ ţö îţš š�
 
 msgid "open the update manager as a regular user"
 msgstr "[öþéñ ţĥé ûþðàţé ɱàñàĝéŕ àš à ŕéĝûļàŕ ûšéŕ·············]"
+
+msgid "pacman returned no details"
+msgstr "[þàçɱàñ ŕéţûŕñéð ñö ðéţàîļš········]"
 
 #, python-brace-format
 msgid "{command} failed with status {status}"

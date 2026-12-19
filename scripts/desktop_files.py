@@ -1,0 +1,146 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Install just the requested desktop component into its own package root."""
+from pathlib import Path
+import os
+import re
+
+ROOT = Path(__file__).resolve().parent.parent
+COMPONENTS = ('session', 'shell')
+
+
+class Payload:
+    def __init__(self, values, args):
+        self.paths = values
+        self.args = args
+        self.files = {}
+        self.prefix = Path(values['PREFIX'])
+        self.bin = Path(values['BINDIR'])
+        self.data = Path(values['DATADIR'])
+        self.lib = Path(values['LIBEXECDIR'])
+        self.share = self.prefix / 'share'
+        self.units = self.prefix / 'lib/systemd'
+        self.apps = self.share / 'applications'
+        self.icons = self.share / 'icons/hicolor/scalable/apps'
+        self.actions = self.share / 'polkit-1/actions'
+        self.hooks = self.share / 'libalpm/hooks'
+
+    def add(self, source, destination, mode=0o644):
+        destination = Path(destination)
+        if not destination.is_absolute() or '..' in destination.parts:
+            raise ValueError(f'Invalid package path: {destination}')
+        if destination in self.files:
+            raise ValueError(f'Duplicate package path: {destination}')
+        if not isinstance(source, bytes):
+            source = ROOT / source
+        self.files[destination] = (source, mode)
+
+    def copy(self, folder, names, destination, mode=0o644):
+        for name in names.split():
+            self.add(Path(folder) / name, destination / name, mode)
+
+    def scripts(self, names):
+        self.copy('scripts', names, self.bin, 0o755)
+
+    def session(self):
+        self.scripts('lili-session limma-session-import-environment limma-session-wallpaper')
+        self.add('niri/lili.desktop', self.share / 'wayland-sessions/lili.desktop')
+        self.add('systemd/lili.service', self.units / 'user/lili.service')
+        self.copy('niri', 'default.kdl theme.kdl shell.kdl fork.kdl fork-system.kdl fork-rules.kdl',
+                  self.data / 'niri')
+        self.add('packaging/limma-sudo-key/sudo-key.kdl', self.data / 'niri/sudo-key.kdl')
+        self.add('packaging/limma-nvidia/session.sh', self.data / 'nvidia/session.sh')
+        self.copy('packaging/limma-nvidia', 'graphics.py runtime.py', Path(self.paths['LIBDIR']) / 'nvidia')
+        xdg = self.data / 'xdg'
+        self.copy('packaging/limma-config', 'kdeglobals mimeapps.list', xdg)
+        self.add('packaging/limma-config/limma-applications.menu', xdg / 'menus/limma-applications.menu')
+        self.add('etc-skel/.config/qt6ct/qt6ct.conf', xdg / 'qt6ct/qt6ct.conf')
+        self.add('hypr/hyprlock.conf', xdg / 'hypr/hyprlock.conf')
+        self.add('fuzzel/fuzzel.ini', self.data / 'fuzzel/fuzzel.ini')
+        self.add('etc-skel/.config/wpaperd/config.toml', self.data / 'wpaperd/config.toml')
+
+    def shell(self):
+        self.add(self.args.core_bin, self.bin / 'limma', 0o755)
+        self.scripts('limma-autostart limma-config-path limma-idle limma-lock limma-machine-settings '
+                     'limma-power limma-qt-check limma-report limma-session-files limma-session-update '
+                     'limma-shell limma-shell-generations limma-shell-health limma-shell-trusted '
+                     'limma-sleep-guard limma-terminal limma-transaction-inhibit')
+        self.scripts('limma-settings-about limma-settings-apps limma-settings-network '
+                     'limma-settings-power limma-settings-privacy limma-settings-storage '
+                     'limma-settings-users limma-settings-wallpaper')
+        self.copy('scripts', 'limma_session_state.py limma_session_arch.py limma_shell_tree.py '
+                  'limma_lock_fallback.py limma_storage.py limma_report_redact.py '
+                  'limma_privacy_portals.py users_home.py', self.lib)
+        self.copy('scripts', 'limma-charge-limit limma-settings-users-root limma-wifi-password',
+                  self.lib, 0o755)
+        self.add('scripts/limma-wifi-recover', Path(self.paths['LIBDIR']) / 'limma-wifi-recover', 0o755)
+        self.copy('update-manager', 'storage_arch.py limma_package_lock.py limma_redaction.py', self.lib)
+        self.copy('polkit', 'org.limma.charge-limit.policy org.limma.settings-users.policy '
+                  'org.limma.storage.policy org.limma.wifi-password.policy org.limma.wifi-recovery.policy',
+                  self.actions)
+        self.copy('systemd', 'limma-shell.service limma-shell-heal.service limma-shell-recovery.service '
+                  'limma-sleep-guard.service limma-idle.service', self.units / 'user')
+        self.copy('systemd', 'limma-charge-limit.service', self.units / 'system')
+        self.copy('systemd', '90-limma-charge-limit.rules', self.prefix / 'lib/udev/rules.d')
+        self.copy('packaging/limma-config', 'zzz-limma-session-update.hook 99-limma-qt-check.hook', self.hooks)
+        self.add('packaging/limma-desktop/limma-lock.pam', '/etc/pam.d/limma-lock')
+        self.copy('shell', 'limma-welcome.desktop limma-report.desktop', self.apps)
+        self.copy('art/icons', 'limma-welcome.svg limma-report.svg', self.icons)
+        self.copy('art/wallpaper', 'ring.png fallback.png ring-front.png train-frames.png train.json',
+                  self.data / 'wallpaper')
+        self.add('themes/catalog.json', self.data / 'themes/catalog.json')
+        for preview in sorted((ROOT / 'themes/previews').glob('*.jpg')):
+            self.add(preview, self.data / 'themes/previews' / preview.name)
+        self.add('gtk/LIMMA/gtk-3.0/gtk.css', self.share / 'themes/LIMMA/gtk-3.0/gtk.css')
+        self.add('kitty/theme.conf', self.data / 'kitty/theme.conf')
+        self.add('qt6ct/limma.conf', self.data / 'qt6ct/limma.conf')
+        # Keep build output and Python caches out of the retained shell tree.
+        for path in sorted((ROOT / 'shell').rglob('*')):
+            relative = path.relative_to(ROOT)
+            if relative.as_posix() in ('shell/Platform.qml', 'shell/helpers/limma_paths.py',
+                                       'shell/helpers/limma_i18n.py'):
+                continue
+            if path.name == 'qmldir' or path.suffix in ('.qml', '.js', '.py', '.json', '.png', '.svg', '.frag'):
+                self.add(path, self.data / relative)
+        for shader in sorted((ROOT / 'shell/shaders').glob('*.frag')):
+            name = shader.name + '.qsb'
+            self.add('.cache/shell-shaders/' + name, self.data / 'shell/shaders' / name)
+        self.copy(self.args.capture_build, 'limma-capture-recorder', self.lib, 0o755)
+        self.copy(self.args.capture_build, 'dmabuf.py', self.lib)
+        self.copy(self.args.sudo_build, 'limma-sudo', self.bin, 0o755)
+        plugin = self.data / 'shell/LIMMA/Sudo'
+        self.copy(self.args.sudo_build / 'qml/LIMMA/Sudo', 'liblimmasudoplugin.so', plugin)
+        self.copy('sudo', 'qmldir plugins.qmltypes', plugin)
+
+    def stage(self, root, substitute):
+        for absolute, (source, mode) in self.files.items():
+            if isinstance(source, bytes):
+                data = source
+            else:
+                data = source.read_bytes()
+                if b'\0' not in data:
+                    text = substitute(data.decode('utf-8'), self.paths)
+                    if re.search(r'@LIMMA_[A-Z_]+@', text):
+                        raise ValueError(f'Unresolved install path in {source}')
+                    data = text.encode('utf-8')
+            destination = root / absolute.relative_to('/')
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if destination.is_symlink():
+                raise ValueError(f'Unexpected symlink in package root: {destination}')
+            destination.write_bytes(data)
+            destination.chmod(mode)
+
+
+def install(args, values, substitute, modules):
+    payload = Payload(values, args)
+    getattr(payload, args.component.replace('-', '_'))()
+    if args.component == 'shell':
+        python, shell, qml = modules(values)
+        payload.add(python.encode(), payload.lib / 'limma_paths.py')
+        payload.add(shell.encode(), payload.lib / 'paths')
+        payload.add(python.encode(), payload.data / 'shell/helpers/limma_paths.py')
+        payload.add(qml.encode(), payload.data / 'shell/Platform.qml')
+    old_mask = os.umask(0o022)
+    try:
+        payload.stage(args.install, substitute)
+    finally:
+        os.umask(old_mask)

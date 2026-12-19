@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Stage the desktop packages separately and check the installed paths."""
+import configparser
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+COMPONENTS = ('session', 'shell')
+
+
+class StageTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory(prefix='limma-stage-')
+        cls.addClassCleanup(temp.cleanup)
+        cls.work = Path(temp.name)
+        cls.owners = {}
+        for component in COMPONENTS:
+            stage = cls.work / component
+            sentinel = stage / 'usr/share/limma/foreign.conf'
+            sentinel.parent.mkdir(parents=True)
+            sentinel.write_text('@LIMMA_BINDIR@')
+            subprocess.run(['make', '-j1', '--no-print-directory', 'install-' + component,
+                            f'DESTDIR={stage}', 'PREFIX=/usr'], cwd=ROOT, check=True,
+                           stdout=subprocess.DEVNULL)
+            if sentinel.read_text() != '@LIMMA_BINDIR@':
+                raise AssertionError('Installation rewrote an unrelated file')
+            sentinel.unlink()
+            for path in stage.rglob('*'):
+                if not (path.is_file() or path.is_symlink()):
+                    continue
+                name = '/' + path.relative_to(stage).as_posix()
+                if name in cls.owners:
+                    raise AssertionError(f'{name} is owned by both {cls.owners[name]} and {component}')
+                cls.owners[name] = component
+
+    def installed(self, component, name):
+        self.assertEqual(self.owners.get(name), component, name)
+        return self.work / component / name.lstrip('/')
+
+    def test_session_entry(self):
+        entry = self.installed('session', '/usr/share/wayland-sessions/lili.desktop')
+        desktop = configparser.ConfigParser(interpolation=None)
+        desktop.read(entry)
+        fields = desktop['Desktop Entry']
+        self.assertEqual(fields['Name'], 'LIMMA')
+        self.assertEqual(fields['DesktopNames'], 'limma')
+        self.assertEqual(fields['Exec'], 'lili-session')
+        unit = self.installed('session', '/usr/lib/systemd/user/lili.service')
+        self.assertIn('ExecStart=/usr/bin/lili-session --compositor', unit.read_text())
+        self.installed('session', '/usr/bin/lili-session')
+        self.installed('session', '/usr/share/limma/xdg/mimeapps.list')
+        self.installed('session', '/usr/share/limma/niri/sudo-key.kdl')
+
+    def test_runtime(self):
+        binary = self.installed('shell', '/usr/bin/limma')
+        help_text = subprocess.check_output([binary, '--help'], text=True, env=dict(os.environ, LC_ALL='C'))
+        self.assertIn('Usage: limma', help_text)
+        self.installed('shell', '/usr/share/limma/shell/Platform.qml')
+        self.installed('shell', '/usr/libexec/limma/limma_paths.py')
+        paths = self.installed('shell', '/usr/libexec/limma/paths')
+        self.assertIn('LIMMA_QS=/usr/lib/limma/qs', paths.read_text())
+        self.installed('shell', '/usr/share/limma/shell/LIMMA/Sudo/liblimmasudoplugin.so')
+        self.installed('shell', '/usr/lib/qt6/qml/LIMMA/I18n/liblimmai18nplugin.so')
+        self.installed('shell', '/usr/share/limma/shell/shaders/dock.frag.qsb')
+        self.installed('shell', '/usr/share/limma/themes/catalog.json')
+        self.installed('shell', '/usr/bin/limma-sudo')
+        for name in ('limma-welcome', 'limma-report'):
+            self.installed('shell', f'/usr/share/applications/{name}.desktop')
+            self.installed('shell', f'/usr/share/icons/hicolor/scalable/apps/{name}.svg')
+
+    def test_only_desktop_files(self):
+        for name, owner in self.owners.items():
+            path = self.installed(owner, name)
+            if not name.startswith('/usr/'):
+                self.assertEqual(name, '/etc/pam.d/limma-lock')
+            self.assertFalse(name.startswith(('/usr/lib/initcpio/', '/usr/lib/environment.d/')), name)
+            self.assertNotIn('__pycache__', name)
+            self.assertNotIn('.wants/', name)
+            if path.is_symlink():
+                self.assertFalse(os.path.isabs(os.readlink(path)), name)
+                self.assertTrue(path.is_file(), name)
+                continue
+            if name.startswith('/usr/bin/'):
+                self.assertTrue(os.access(path, os.X_OK), name)
+            data = path.read_bytes()
+            if b'\0' not in data:
+                self.assertIsNone(re.search(rb'@LIMMA_[A-Z_]+@', data), name)
+                self.assertNotIn(os.fsencode(ROOT), data, name)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

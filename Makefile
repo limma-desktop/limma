@@ -187,3 +187,15 @@ check-sudo-build: $(SUDO_ARTIFACTS)
 	@if [ "$$(cat $(SUDO_BUILD)/install-paths 2>/dev/null)" != '$(PREFIX)|$(DATADIR)|$(LIBEXECDIR)' ]; then \
 		$(NOT_ROOT); $(MAKE) build-sudo; fi
 
+
+# Every component can be staged into its own package directory.
+STAGE = python3 scripts/render-paths $(PATH_ARGS) --install "$(or $(DESTDIR),/)" \
+	--core-bin "$(CORE_BIN)" --capture-build "$(CAPTURE_BUILD)" --sudo-build "$(SUDO_BUILD)" \
+	--component $(patsubst install-%,%,$@)
+
+.PHONY: install-session install-shell
+install-session:
+	$(STAGE)
+
+install-shell: $(CORE_BIN) $(SHADERS) check-sudo-build build-capture install-i18n install-cursors
+	$(STAGE)

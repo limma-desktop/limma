@@ -11,6 +11,7 @@ controlling terminal.
 """
 import os
 import pty
+import select
 import shlex
 import signal
 import subprocess
@@ -139,7 +140,7 @@ class Wrapper(unittest.TestCase):
         self.stub('agreety', AGREETY_STUB)
         self.stub('agetty', AGETTY_STUB)
         self.agetty_log = self.base / 'agetty'
-        for name in ('sleep', 'cat', 'stty', 'python3', 'readlink'):
+        for name in ('sleep', 'cat', 'stty', 'python3', 'readlink', 'setsid'):
             (self.bin / name).symlink_to('/usr/bin/' + name)
         self.journal = self.base / 'journal'
         self.result = self.base / 'result'
@@ -378,6 +379,35 @@ class Wrapper(unittest.TestCase):
         self.assertTrue(self.result.read_text().endswith('TERM'), self.result.read_text())
         self.assertEqual(self.agreety_runs(), [])
         self.assertEqual(self.screen(process), '')
+
+    def test_stopping_the_greeter_releases_its_private_bus(self):
+        self.check_private_bus_stop(signal.SIGTERM)
+
+    def test_hangup_releases_the_private_bus(self):
+        self.check_private_bus_stop(signal.SIGHUP)
+
+    def test_interrupt_releases_the_private_bus(self):
+        self.check_private_bus_stop(signal.SIGINT)
+
+    def check_private_bus_stop(self, sig):
+        (self.bin / 'dbus-run-session').unlink()
+        for name in ('dbus-run-session', 'dbus-daemon'):
+            (self.bin / name).symlink_to('/usr/bin/' + name)
+        self.stub('lili', '#!/bin/bash\necho $$ > "$RESULT"\nexec /usr/bin/sleep 30\n')
+        process = self.start()
+        self.assertTrue(wait_for(lambda: self.result.exists() and self.result.read_text().strip().isdigit()))
+        client = os.pidfd_open(int(self.result.read_text()))
+        self.addCleanup(os.close, client)
+        buses = [pid for pid in reaper.descendants(process.pid)
+                 if Path(f'/proc/{pid}/comm').read_text().strip() == 'dbus-daemon']
+        self.assertEqual(len(buses), 1)
+        daemon = os.pidfd_open(buses[0])
+        self.addCleanup(os.close, daemon)
+        process.send_signal(sig)
+        process.wait(timeout=5)
+        self.assertTrue(select.select([daemon], [], [], 2)[0], 'private session bus survived')
+        self.assertTrue(select.select([client], [], [], 2)[0], 'compositor survived')
+        self.assertEqual(self.agreety_runs(), [])
 
     def agreety_waiting(self):
         return wait_for(lambda: self.agreety_log.exists()

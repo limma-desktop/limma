@@ -22,15 +22,20 @@ fi
 export LIMMA_GREETER_KEEP_FRAME=1
 
 # The compositor runs as a child, so this process can show a text screen when it fails.
-# greetd's signals arrive here and are forwarded, as they reached the compositor before.
-# bash gives a background command /dev/null as stdin and ignores SIGINT/SIGQUIT in it; the
-# subshell undoes both so the compositor starts exactly as it did with exec.
+# Give the private bus and its clients a separate process group. Terminating
+# dbus-run-session alone can leave the bus holding the old login session open.
+# Preserve the login terminal on stdin and reset the background signal dispositions.
 signalled=
 interrupted=
-forward() { signalled=1 interrupted=1; kill -s "$1" "$compositor" 2>/dev/null; }
-trap 'forward TERM' TERM
+forward() {
+    signalled=$1 interrupted=1
+    [[ -n ${compositor:-} ]] || return 0
+    # A signal may arrive before setsid establishes the group.
+    kill -s "$1" -- "-$compositor" 2>/dev/null || kill -s "$1" "$compositor" 2>/dev/null
+}
+# The bus reloads on HUP, but a login terminal hangup must end the session.
+trap 'forward TERM' TERM HUP
 trap 'forward INT' INT
-trap 'forward HUP' HUP
 # Whole seconds since boot from /proc/uptime (the kernel's boot clock). bash's SECONDS follows
 # the wall clock, which NTP may step while the system boots.
 boot_seconds() {
@@ -46,9 +51,10 @@ started=$(boot_seconds)
     # The compositor initializes its renderer before applying the child environment.
     # The login account may have / as its home directory.
     export XDG_CACHE_HOME=/var/lib/limma-greeter/cache
-    exec dbus-run-session lili --config "$LIMMA_DATADIR/greetd/niri.kdl"
+    exec setsid dbus-run-session lili --config "$LIMMA_DATADIR/greetd/niri.kdl"
 ) <&0 3>&- &
 compositor=$!
+if [[ -n $signalled ]]; then forward "$signalled"; fi
 wait "$compositor"
 status=$?
 # A trapped signal interrupts wait before the child is gone: wait again for its real status.

@@ -158,6 +158,7 @@ class StateTests(unittest.TestCase):
         binary.mkdir()
         (binary / 'cat').symlink_to('/usr/bin/cat')
         (binary / 'readlink').symlink_to('/usr/bin/readlink')
+        (binary / 'setsid').symlink_to('/usr/bin/setsid')
         dbus = binary / 'dbus-run-session'
         dbus.write_text('#!/usr/bin/python3\nimport os,sys\n'
                         'print("dbus-output",flush=True); print("dbus-error",file=sys.stderr,flush=True)\n'

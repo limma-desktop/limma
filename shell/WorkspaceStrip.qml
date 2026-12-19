@@ -12,6 +12,7 @@ Item {
     id: strip
     required property NiriService niri
     required property string outputName
+    required property real availableWidth
     property color ink: LiquidPalette.inkOnDark
     property color dim: LiquidPalette.dimOnDark
     property color faint: LiquidPalette.faintOnDark
@@ -22,6 +23,12 @@ Item {
     readonly property int activePosition: entries.findIndex(w => w.is_active)
     readonly property int pitch: Metrics.workspacePitch
     readonly property int cell: Metrics.workspaceCell
+    // Keep the active cell in view without narrowing the click targets. Wheel
+    // navigation still uses the full list, including workspaces off either end.
+    readonly property int capacity: Math.max(1, 1 + Math.floor((availableWidth - cell) / pitch))
+    readonly property int firstVisible: Math.max(0, Math.min(entries.length - capacity, activePosition - Math.floor(capacity / 2)))
+    readonly property var visibleEntries: entries.slice(firstVisible, firstVisible + capacity)
+    readonly property int activeCell: activePosition - firstVisible
     property double lastWheel: 0
     // Device-pixel snapping: at scale 1.25 logical integers land on half pixels, so cells,
     // digits and marks are placed on whole device pixels. LeftIslands puts the strip's own
@@ -35,13 +42,17 @@ Item {
     function snapSize(value: real): real {
         return (Math.round(value * dpr) - 0.01) / dpr;
     }
-    // Left edge of cell `position` (index in entries), in strip coordinates.
+    // Left edge of a visible cell, in strip coordinates.
     function cellX(position: int): real {
         return snap(position * pitch);
     }
     // Until the core's first answer the island is one empty cell; offline it says so.
     readonly property bool connecting: niri.connection === "connecting"
-    implicitWidth: niri.connected ? Math.max(cell, entries.length * pitch - (pitch - cell)) : connecting ? cell : offline.implicitWidth + 12
+    implicitWidth: {
+        if (niri.connected)
+            return cell + Math.max(0, visibleEntries.length - 1) * pitch;
+        return connecting ? cell : Math.max(cell, Math.min(availableWidth, offline.implicitWidth + 12));
+    }
     implicitHeight: Metrics.islandHeight
     function choose(position: int): bool {
         const entry = entries.find(w => w.idx === position);
@@ -60,6 +71,8 @@ Item {
     Text {
         id: offline
         anchors.centerIn: parent
+        width: Math.max(0, strip.width - 12)
+        elide: Text.ElideRight
         visible: !strip.niri.connected && !strip.connecting
         text: qsTranslate("WorkspaceStrip", "Workspaces unavailable")
         textFormat: Text.PlainText
@@ -68,7 +81,7 @@ Item {
         color: strip.dim
     }
     Repeater {
-        model: strip.niri.connected ? strip.entries : []
+        model: strip.niri.connected ? strip.visibleEntries : []
         Item {
             id: cell
             required property int index

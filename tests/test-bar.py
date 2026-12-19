@@ -119,6 +119,15 @@ with (root/'qs.log').open('w') as log:
         ipc('open');s=wait(lambda s:s['drawer']=='open' and s['clock_head']==1)
         ipc('close');s=wait(lambda s:s['drawer']=='closing' and 0<s['clock_head']<1)
         wait(lambda s:s['drawer']=='closed' and s['clock_head']==0)
+        for width, active in ((683, 1), (683, 7), (683, 12), (910, 10), (1536, 12)):
+            layout = json.loads(ipc('barLayout', width, 12, active))
+            digits = layout['digits']
+            assert layout['count'] == 12 and layout['selection'] == [active], layout
+            assert digits == list(range(digits[0], digits[-1] + 1)), layout
+            assert layout['activeCell'] == digits.index(active), layout
+            assert layout['workspaceRight'] + 7 <= layout['clockLeft'], layout
+            if width == 1536:
+                assert digits == list(range(1, 13)), layout
     finally:
         p.terminate()
         try:p.wait(timeout=3)

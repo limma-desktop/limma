@@ -154,6 +154,7 @@ Item {
         height: bar.height
         niri: bar.niri
         outputName: bar.outputName
+        workspaceRight: clockIsland.islandRect.x - 8
         policy: bar.policy
         tip: bar.tip
         backdrop: bar.backdrop

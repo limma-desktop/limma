@@ -17,6 +17,7 @@ Item {
     property bool skipIntro: false
     required property NiriService niri
     required property string outputName
+    required property real workspaceRight
     required property BarPolicy policy
     property HoverTip tip: null
     // Surfaces hands in the top surface's backdrop on Wayland; headless it stays null.
@@ -99,7 +100,7 @@ Item {
         let active = false;
         // The active workspace is a drop 32 × 42 that stands 3 px proud of the island and
         // 2 px beside its cell; hovering does not move it, only a real switch does.
-        const position = stripObject.activePosition;
+        const position = stripObject.activeCell;
         if (niri.connected && position >= 0)
             active = Liquid.place(workspaceBubble, [stripObject.x - workspaceRect.x + stripObject.cellX(position) - 2, -3, Metrics.workspaceCell + 4, Metrics.islandHeight + 6], radius, now) || active;
         else
@@ -125,7 +126,7 @@ Item {
     }
     Connections {
         target: leftObject.strip
-        function onActivePositionChanged(): void {
+        function onActiveCellChanged(): void {
             leftObject.wake();
         }
         function onEntriesChanged(): void {
@@ -238,6 +239,7 @@ Item {
             opacity: leftObject.workspaceOpacity
             niri: leftObject.niri
             outputName: leftObject.outputName
+            availableWidth: leftObject.workspaceRight - Metrics.workspaceX - 2 * Metrics.workspaceInset
             ink: leftObject.ink
             dim: leftObject.dim
             faint: leftObject.faint

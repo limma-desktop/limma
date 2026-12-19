@@ -502,6 +502,33 @@ ShellRoot {
         function environment(overview: bool, full: bool): void {
             root.publish(overview, full);
         }
+        function barLayout(width: int, count: int, active: int): string {
+            scene.testWidth = width;
+            const workspaces = {};
+            for (let idx = 1; idx <= count; ++idx)
+                workspaces[idx] = {
+                    id: idx,
+                    idx: idx,
+                    output: scene.outputName,
+                    is_active: idx === active
+                };
+            niri.model = Object.assign({}, niri.model, {
+                workspaces: workspaces
+            });
+            const bar = scene.bar;
+            const strip = bar.workspaceStrip;
+            const cells = strip.children.filter(child => child.position !== undefined);
+            return JSON.stringify({
+                count: strip.entries.length,
+                digits: cells.map(cell => cell.position),
+                selection: cells.filter(cell => cell.current).map(cell => cell.position),
+                activeCell: strip.activeCell,
+                workspaceRight: bar.workspaces.x + bar.workspaces.width,
+                clockLeft: bar.clock.x,
+                clockRight: bar.clock.x + bar.clock.width,
+                systemLeft: bar.systemIsland.x
+            });
+        }
         function expand(): void {
             const g = scene.notifications.groups().find(g => g.count > 1);
             if (g)

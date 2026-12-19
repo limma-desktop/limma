@@ -25,8 +25,7 @@ Scope {
         announced = pending;
         if (shownId !== 0 && store.entries.some(entry => entry.id === shownId))
             store.dismiss([shownId]);
-        // Transient like the Secure Boot notices: never saved with the history, since the next login raises it
-        // again while updates are waiting; a saved copy would only pile up as an inert card per login.
+        // Recheck pending updates at login instead of keeping old copies in history.
         shownId = store.transientLocal("LIMMA Store", qsTranslate("UpdatesNotice", "Updates available"), Translation.englishPlural(qsTranslate("UpdatesNotice", "%n update(s) are ready to install.", "", pending), pending), [
             {
                 id: action,

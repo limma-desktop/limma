@@ -2089,10 +2089,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ļàûñçĥéŕ·]</translation>
         </message>
         <message>
-            <source>Secure Boot</source>
-            <translation>[Šéçûŕé Ɓööţ··]</translation>
-        </message>
-        <message>
             <source>Clocks</source>
             <translation>[Çļöçķš·]</translation>
         </message>

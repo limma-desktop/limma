@@ -426,12 +426,8 @@ Item {
     readonly property bool pairingPeekOpen: peekIds.some(id => notes.entries.some(e => e.id === id && e.critical === true && !e.batteryWarning && e.object))
     readonly property bool batteryPeekOpen: peekIds.some(id => notes.entries.some(e => e.id === id && e.batteryWarning === true))
     readonly property bool modalOpen: launcherOpen || drawerOpen || systemOpen || privacyOpen || pinnedNotesOpen || shortcutsOpen || switcherOpen
-    // A held notice (NotificationStore.hold: the Secure Boot notices) stays until the person
-    // chooses its action or dismisses it. Its preview has no timer, and whenever the preview is
-    // free again it comes back: nothing else previewed, no drawer or panel open, no
-    // authentication prompt and no first-run window (Welcome). It never covers Welcome: it
-    // waits and appears when Welcome closes. Like the battery warning it ignores Do not disturb,
-    // the overview and full screen; the drawer shows its whole text meanwhile.
+    // A held notice stays until the user chooses its action or dismisses it.
+    // Defer its preview while another surface or Welcome is open.
     property bool firstRunPresent: false
     readonly property bool heldPeekOpen: peekIds.some(id => isHeld(id))
     function isHeld(id: int): bool {

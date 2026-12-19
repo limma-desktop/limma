@@ -178,10 +178,8 @@ Item {
             font.weight: Font.Medium
         }
     }
-    // Every body wraps to the card's width. A critical notice (a battery warning, a pairing
-    // request, the desktop update, the held Secure Boot notices) shows all of it; any other at
-    // most bodyLines lines, the last one elided, its spaces and line breaks run together. A body
-    // that fits on one line keeps the one-line row it always had.
+    // Critical notices show their entire body. Other messages wrap up to
+    // bodyLines lines, with extra whitespace collapsed and the last line elided.
     readonly property int bodyLines: 3
     function bodyText(note: var): string {
         return note.critical ? (note.body || "") : (note.body || "").replace(/\s+/g, " ");

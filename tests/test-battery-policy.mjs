@@ -103,15 +103,14 @@ const saved = {version: 1, applications: [
     {id: 'name:Battery low', name: 'Battery low'},
     {id: 'name:Battery critical', name: 'Battery critical'},
     {id: 'name:Desktop update', name: 'Desktop update'},
-    {id: 'name:Secure Boot', name: 'Secure Boot'},
     {id: 'desktop:mail', name: 'Mail'}
-], entries: [{app: 'Secure Boot', summary: "This computer's Secure Boot key is not confirmed.", time: 1100},
+], entries: [{app: 'Mail', summary: 'Held warning', time: 1150, held: true},
+    {app: 'Mail', summary: 'Transient warning', time: 1100, transient: true},
     {app: 'Desktop update', summary: 'Sign out and sign in again to finish updating the desktop.', time: 1050},
     {app: 'Battery low', summary: 'Low battery.', time: 1000}]};
-// Held notices (the Secure Boot ones) are never saved; an older cache's copies are dropped.
+// Held and transient notices must not reappear from a stale cache.
 // A finished-update notice from an older history (text only, no flag) is not restored either.
-const restored = vm.createContext({stateFile: {text: () => JSON.stringify(saved)}, systemId: -1,
-    heldApps: ['Secure Boot']});
+const restored = vm.createContext({stateFile: {text: () => JSON.stringify(saved)}, systemId: -1});
 restored.store = restored;
 restored.sessionUpdateEntry = entry => vm.runInContext('(function(entry){' +
     body('NotificationStore.qml', 'sessionUpdateEntry') + '})', restored)(entry);

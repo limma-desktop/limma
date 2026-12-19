@@ -1748,10 +1748,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Меню запуска</translation>
         </message>
         <message>
-            <source>Secure Boot</source>
-            <translation>Secure Boot</translation>
-        </message>
-        <message>
             <source>Clocks</source>
             <translation>Часы</translation>
         </message>

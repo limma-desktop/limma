@@ -9,9 +9,6 @@ import Quickshell.Io
 // Only text is stored; restored entries are inert (no actions). Never returned in IPC diagnostics.
 Scope {
     id: store
-    // The apps whose notices are held (hold()): never saved, and dropped from an older cache.
-    // SecureBoot.js `title`; tests/test-secureboot-notice.py checks that they match.
-    readonly property var heldApps: ["Secure Boot"]
     property bool dnd: false
     property var catalog: null
     property bool dndMigrated: false
@@ -161,14 +158,13 @@ Scope {
             store.scheduleSuppressedUntil = typeof saved.scheduleSuppressedUntil === "number" && Number.isFinite(saved.scheduleSuppressedUntil) ? saved.scheduleSuppressedUntil : 0;
             store.suppressedSchedule = typeof saved.suppressedSchedule === "string" ? saved.suppressedSchedule : "";
             // Older caches listed internal warnings even though their rules never apply.
-            store.applications = (Array.isArray(saved.applications) ? saved.applications : []).filter(a => a && typeof a.id === "string" && a.id.length <= 512 && typeof a.name === "string" && !["name:Battery low", "name:Battery critical", "name:Desktop update"].concat(store.heldApps.map(app => "name:" + app)).includes(a.id)).slice(-256).map(a => ({
+            store.applications = (Array.isArray(saved.applications) ? saved.applications : []).filter(a => a && typeof a.id === "string" && a.id.length <= 512 && typeof a.name === "string" && !["name:Battery low", "name:Battery critical", "name:Desktop update"].includes(a.id)).slice(-256).map(a => ({
                         id: a.id,
                         name: a.name.slice(0, 128)
                     }));
-            // Held notices are never saved; a cache from before they were held may still hold
-            // their old copies, which would show a stale warning or a second card.
+            // Session-only warnings and temporary messages do not belong in history.
             // The update observer recreates its notice only if this session still needs it.
-            store.entries = (Array.isArray(saved.entries) ? saved.entries : []).filter(e => e && typeof e.summary === "string" && typeof e.time === "number" && !store.heldApps.includes(String(e.app || "")) && !store.sessionUpdateEntry(e)).slice(0, 200).map(e => ({
+            store.entries = (Array.isArray(saved.entries) ? saved.entries : []).filter(e => e && typeof e.summary === "string" && typeof e.time === "number" && e.held !== true && e.transient !== true && !store.sessionUpdateEntry(e)).slice(0, 200).map(e => ({
                         id: store.systemId--,
                         app: String(e.app || "Application").slice(0, 128),
                         summary: e.summary.slice(0, 512),
@@ -262,8 +258,6 @@ Scope {
             return qsTranslate("NotificationStore", "LIMMA Store");
         case "Launcher":
             return qsTranslate("NotificationStore", "Launcher");
-        case "Secure Boot":
-            return qsTranslate("NotificationStore", "Secure Boot");
         case "Clocks":
             return qsTranslate("NotificationStore", "Clocks");
         default:
@@ -407,12 +401,8 @@ Scope {
             }
         ]);
     }
-    // A local notice that stays (the Secure Boot notices): critical, so its preview ignores quiet
-    // rules and its card shows the whole body, and held, so the shell shows its preview again
-    // until the person chooses its action or dismisses it (ShellScene.showHeld). It lives only in
-    // memory and is never saved with the history: the part that raised it raises it again at the
-    // next login while the problem remains, so a stale copy never outlives the fix. The
-    // 200-entry limit never drops it.
+    // Critical previews return until dismissed. Held notices stay in memory
+    // and are excluded from the history limit.
     function hold(app: string, summary: string, body: string, action: string, label: string): int {
         const id = systemId--;
         entries = [

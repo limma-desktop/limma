@@ -2079,10 +2079,6 @@
       <translation>Lanzador</translation>
     </message>
     <message>
-      <source>Secure Boot</source>
-      <translation>Secure Boot</translation>
-    </message>
-    <message>
       <source>Clocks</source>
       <translation>Relojes</translation>
     </message>

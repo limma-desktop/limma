@@ -2079,10 +2079,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Iniciador</translation>
         </message>
         <message>
-            <source>Secure Boot</source>
-            <translation>Secure Boot</translation>
-        </message>
-        <message>
             <source>Clocks</source>
             <translation>Relógios</translation>
         </message>

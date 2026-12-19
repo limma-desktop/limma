@@ -106,7 +106,7 @@ class LargeWallpaper(unittest.TestCase):
 
     def compositor(self, endpoint, request):
         self.assertEqual(endpoint, 'fixture-only')
-        if request == 'LIMMAWallpaper':
+        if request == 'LimmaWallpaper':
             return {'mode': 'strip', 'load_state': 'ready', 'files': {'ring': str(self.selected)}}
         self.assertEqual(request, 'Outputs')
         return self.outputs

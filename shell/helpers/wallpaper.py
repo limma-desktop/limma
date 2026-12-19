@@ -277,7 +277,7 @@ def compositor_query(endpoint, request):
 
 def compositor_wallpaper(endpoint):
     """The compositor's wallpaper status; OSError when it does not answer."""
-    return compositor_query(endpoint, 'LIMMAWallpaper')
+    return compositor_query(endpoint, 'LimmaWallpaper')
 
 
 def publication_geometry():

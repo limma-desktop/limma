@@ -540,7 +540,7 @@ def current_selection_checks(base):
     connection = MagicMock()
     connection.__enter__.return_value = connection
     def response():
-        connection.recv.return_value = (json.dumps({'Ok': {'LIMMAWallpaper': status}}) + '\n').encode()
+        connection.recv.return_value = (json.dumps({'Ok': {'LimmaWallpaper': status}}) + '\n').encode()
     response()
     environment = dict(XDG_CONFIG_HOME=str(source), XDG_CACHE_HOME=str(source / 'cache'), HOME=str(source),
                        NIRI_SOCKET=str(source / 'socket'), LIMMA_GREETER_WALLPAPER_ROOT='')

@@ -29,12 +29,12 @@ fn wallpaper_at(socket: &Path, path: &str, timeout: Duration) -> Result<()> {
     loop {
         let mut stream = transport::connect(socket, deadline).map_err(wallpaper_failure)?;
         // This extension is absent from the upstream typed IPC crate.
-        let bytes = transport::exchange(&mut stream, b"\"LIMMAWallpaper\"\n", deadline)
+        let bytes = transport::exchange(&mut stream, b"\"LimmaWallpaper\"\n", deadline)
             .map_err(wallpaper_failure)?;
         let reply: std::result::Result<serde_json::Value, String> =
             serde_json::from_slice(&bytes).map_err(|_| err("wallpaper_reply_invalid"))?;
         let reply = reply.map_err(|_| err("wallpaper_request_rejected"))?;
-        if wallpaper_ready(&reply["LIMMAWallpaper"], path)? {
+        if wallpaper_ready(&reply["LimmaWallpaper"], path)? {
             return Ok(());
         }
         let left = transport::remaining(deadline).map_err(|_| err("wallpaper_load_timeout"))?;
@@ -165,7 +165,7 @@ mod tests {
             let (stream, _) = listener.accept().unwrap();
             let mut request = String::new();
             BufReader::new(&stream).read_line(&mut request).unwrap();
-            assert_eq!(request.trim(), "\"LIMMAWallpaper\"");
+            assert_eq!(request.trim(), "\"LimmaWallpaper\"");
             std::thread::sleep(Duration::from_millis(150));
         });
         let started = Instant::now();

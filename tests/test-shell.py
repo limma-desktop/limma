@@ -329,8 +329,8 @@ def smoke_with_runtime(width, height, scale, exclusive_zone, runtime):
                     continue
                 # The wallpaper helper's read-only status query (45f4bc0): the same
                 # deterministic image-mode answer as tests/fixtures/niri_server.py.
-                if request == b'"LIMMAWallpaper"\n':
-                    conn.sendall((json.dumps({'Ok': {'LIMMAWallpaper': dict(
+                if request == b'"LimmaWallpaper"\n':
+                    conn.sendall((json.dumps({'Ok': {'LimmaWallpaper': dict(
                         mode='image', load_state='image', error=None,
                         files=dict(ring='', front='', train_frames='', train=''),
                         trains_enabled=False, train_gap=[20.0, 60.0], outputs=[], workspaces=[])}}) + '\n').encode())

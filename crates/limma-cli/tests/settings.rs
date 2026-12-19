@@ -3446,12 +3446,12 @@ fn failed_theme_strip_does_not_block_other_settings_and_reset_restores_default()
                         .write_all(b"{\"Ok\":\"Handled\"}\n{\"ConfigLoaded\":{\"failed\":false}}\n")
                         .unwrap();
                     events = Some(stream);
-                } else if request == "LIMMAWallpaper" {
+                } else if request == "LimmaWallpaper" {
                     strip_requests += 1;
                     let status = if clearing {
-                        serde_json::json!({"Ok":{"LIMMAWallpaper":{"mode":"strip","files":{"ring":default_wallpaper},"load_state":"ready","error":null}}})
+                        serde_json::json!({"Ok":{"LimmaWallpaper":{"mode":"strip","files":{"ring":default_wallpaper},"load_state":"ready","error":null}}})
                     } else {
-                        serde_json::json!({"Ok":{"LIMMAWallpaper":{"mode":"strip","files":{"ring":"/tmp/missing-strip.png"},"load_state":"failed","error":"missing"}}})
+                        serde_json::json!({"Ok":{"LimmaWallpaper":{"mode":"strip","files":{"ring":"/tmp/missing-strip.png"},"load_state":"failed","error":"missing"}}})
                     };
                     writeln!(stream, "{status}").unwrap();
                 } else {

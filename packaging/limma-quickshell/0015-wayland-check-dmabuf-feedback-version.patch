@@ -1,0 +1,42 @@
+Subject: [PATCH] Fall back to shared memory without DMA-BUF feedback
+SPDX-License-Identifier: LGPL-3.0-only
+
+Request default feedback only when the bound protocol supports it.
+Older versions disconnect the whole client on this request. Without
+feedback, let the buffer manager become ready for shared memory as
+soon as the scene graph is ready. Set the flags after construction
+of all manager members.
+
+diff --git a/src/wayland/buffer/dmabuf.cpp b/src/wayland/buffer/dmabuf.cpp
+--- a/src/wayland/buffer/dmabuf.cpp
++++ b/src/wayland/buffer/dmabuf.cpp
+@@ -312,5 +311,0 @@
+-
+-	if (this->isActive()) {
+-		qCDebug(logDmabuf) << "Requesting default dmabuf feedback...";
+-		new LinuxDmabufFeedback(this->get_default_feedback());
+-	}
+diff --git a/src/wayland/buffer/manager.cpp b/src/wayland/buffer/manager.cpp
+--- a/src/wayland/buffer/manager.cpp
++++ b/src/wayland/buffer/manager.cpp
+@@ -78,3 +78 @@
+-	auto success = this->p->dmabuf.initRenderFormats(window);
+-
+-	if (!success) {
++	if (!this->p->mRenderFormatsFailed && !this->p->dmabuf.initRenderFormats(window)) {
+@@ -138 +136,14 @@
+-    , dmabuf(this) {}
++    , dmabuf(this) {
++	// A compositor without v4 feedback can still provide shared memory buffers.
++	if (!this->dmabuf.isActive()
++	    || this->dmabuf.QtWayland::zwp_linux_dmabuf_v1::version()
++	           < ZWP_LINUX_DMABUF_V1_GET_DEFAULT_FEEDBACK_SINCE_VERSION)
++	{
++		this->mDmabufFormatsReady = true;
++		this->mRenderFormatsFailed = true;
++		return;
++	}
++
++	qCDebug(logBuffer) << "Requesting default dmabuf feedback...";
++	new dmabuf::LinuxDmabufFeedback(this->dmabuf.get_default_feedback());
++}

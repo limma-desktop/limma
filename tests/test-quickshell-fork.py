@@ -14,7 +14,8 @@ Probed offscreen: 0005 (no WAYLAND_SOCKET in children), 0006 (OnlyShowIn/NotShow
 (Quickshell.queryKeyboardModifiers), 0010 (completed-frame damage API), 0012 (desktop command availability),
 0013 (local file imports), 0014 (explicit configuration selection). Not observable here:
 0001 (needs a compositor's screencopy), 0002 (needs NetworkManager), 0003 (a build fix),
-0004 (needs polkitd), 0011 (needs controlled wall time; tested separately)."""
+0004 (needs polkitd), 0011 (needs controlled wall time; tested separately),
+0015 (needs a compositor without DMA-BUF feedback)."""
 import os
 from pathlib import Path
 import queue
@@ -61,6 +62,8 @@ REVIEWED = (
      '83f82176559755cc51107d8b00c0c122341b384797317f5739c4cd6a5d50f22d'),
     ('0014-launch-isolate-config-selection.patch',
      'd453d63d1d1ff8e2fb40589a8408bfe60e21da87ee744802d854d7e085828ef9'),
+    ('0015-wayland-check-dmabuf-feedback-version.patch',
+     '3d25e401aac6f6626adafdc6952dbc4ad46017c3fc871e5cde07c73d946e0abf'),
 )
 # tests/build-quickshell-fork.sh installs qs into <directory>/bin.
 REMEDY = 'tests/build-quickshell-fork.sh <directory>, then PATH=<directory>/bin:$PATH'

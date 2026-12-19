@@ -112,7 +112,7 @@ if p.name == 'config.kdl':
 "#,
             source = self.source().to_str().unwrap()
         );
-        let path = self.root.join("bin/niri");
+        let path = self.root.join("bin/lili");
         write_executable(&path, script).unwrap();
         fs::set_permissions(path, fs::Permissions::from_mode(0o700)).unwrap();
         let mut c = self.command();
@@ -1354,7 +1354,7 @@ if sys.argv[1] == 'snapshot':
 }
 
 #[test]
-fn real_niri_validates_two_settings_generations_are_immutable_and_noop_is_read_only() {
+fn real_lili_validates_two_settings_generations_are_immutable_and_noop_is_read_only() {
     let f = Fixture::new();
     let a = f.set("appearance.gaps", "4");
     let first = PathBuf::from(a["generation_path"].as_str().unwrap());
@@ -2324,7 +2324,7 @@ fn failed_first_change_preserves_migrated_legacy_deviations() {
 }
 
 #[test]
-fn input_controls_validate_real_niri_and_keep_machine_layouts_out() {
+fn input_controls_validate_real_lili_and_keep_machine_layouts_out() {
     let f = Fixture::new();
     f.set("windows.focus_follows_mouse", "true");
     for (key, value) in [

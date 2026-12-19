@@ -388,7 +388,7 @@ fn write_generation(dir: &Path, files: &[(&str, String)]) -> Result<Temporary> {
 }
 fn validate(profile: &Profile, stage: &Path, timeout: Duration) -> Result<()> {
     let deadline = Instant::now() + timeout;
-    let niri = option_env!("LIMMA_NIRI").unwrap_or("niri");
+    let niri = option_env!("LIMMA_NIRI").unwrap_or("lili");
     let call = |args: &[&str]| {
         if profile.installed {
             helper_with_lock(niri, args, deadline, &profile.state.join("helper.lock"))

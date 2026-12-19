@@ -19,7 +19,7 @@ fn keyboard_menu_edits_resets_and_undoes_through_core() {
         fs::create_dir_all(root.join(dir)).unwrap();
         fs::set_permissions(root.join(dir), fs::Permissions::from_mode(0o700)).unwrap();
     }
-    let niri = root.join("bin/niri");
+    let niri = root.join("bin/lili");
     write_executable(
         &niri,
         "#!/bin/sh\nif [ \"$1\" = --version ]; then echo 'niri 26.04 (test)'; fi\nexit 0\n",
@@ -127,7 +127,7 @@ with tempfile.TemporaryDirectory(prefix='limma-settings-pty-') as directory:
     root = pathlib.Path(directory)
     for name in ('config', 'state', 'runtime', 'bin'):
         (root / name).mkdir(mode=0o700)
-    niri = root / 'bin/niri'
+    niri = root / 'bin/lili'
     niri.write_text('#!/bin/sh\n# Copyright (C) 2026 Artur Yakymenko\n# SPDX-License-Identifier: GPL-3.0-or-later\nif [ "$1" = --version ]; then echo "niri 26.04 (test)"; fi\nexit 0\n')
     niri.chmod(0o700)
     env = dict(os.environ, XDG_CONFIG_HOME=str(root / 'config'),

@@ -340,7 +340,7 @@ for session in (False, True):
         base = Path(temporary)
         env = setup(base)
         for tool, body in (('limma-shell', SHELL), ('limma-machine-settings', 'raise SystemExit(1)\n'),
-                           ('niri', "import sys\nif sys.argv[1] == '--version':\n"
+                           ('lili', "import sys\nif sys.argv[1] == '--version':\n"
                                     "    print('niri 26.04 (fixture)')\n")):
             path = base / 'bin' / tool
             path.write_text(body if body.startswith('#!') else '#!/usr/bin/env python3\n' + body)

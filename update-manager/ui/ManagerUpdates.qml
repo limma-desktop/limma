@@ -375,10 +375,11 @@ ColumnLayout {
             }
         }
     }
-    Muted { text: qsTranslate("ManagerUpdates", "IF SOMETHING BROKE"); font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.8; Layout.topMargin: 12 }
+    Muted { objectName: "restore-heading"; visible: root.controller.restoreSupported !== false || !!root.controller.restoreError; text: qsTranslate("ManagerUpdates", "IF SOMETHING BROKE"); font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.8; Layout.topMargin: 12 }
     Muted { visible: !!root.controller.restoreError; text: root.controller.restoreError || "" }
     Card {
-        visible: !root.controller.restoreError || !!root.point
+        objectName: "restore-card"
+        visible: root.controller.restoreSupported !== false && (!root.controller.restoreError || !!root.point)
         implicitHeight: restoreRow.implicitHeight + 32
         GridLayout {
             id: restoreRow

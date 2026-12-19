@@ -26,6 +26,16 @@ ShellRoot {
             test.settle();
             test.check(controller.phase === "idle" && controller.received, "initial result received");
             const scenario = Quickshell.env("TEST_SCENARIO");
+            if (scenario === "no-snapshots") {
+                controller.loadRestorePoints(); test.settle();
+                test.check(!controller.restoreSupported && !controller.restoreError && !controller.restoreOpen, "unsupported recovery is silent");
+                test.check(controller.restorePoints.length === 0 && !controller.restorePending, "no stale restore state");
+                controller.apply();
+                test.check(controller.busy, "repository updates are available without snapshots");
+                test.settle();
+                if (!test.failed) console.log("CONTROLLER_OK");
+                Qt.quit(); return;
+            }
             if (scenario.startsWith("index-")) {
                 input.wait(100);
                 test.check(controller.restorePoints.length === 0 && !!controller.restoreError, "restore index failure is distinguished from no snapshots");

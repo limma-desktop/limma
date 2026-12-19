@@ -30,6 +30,7 @@ Item {
     property bool restart: false
     property bool reminder: false
     property var restartPackages: []
+    property bool restoreSupported: false
     property var restorePoints: []
     property string restoreError: ""
     property int restoreRefreshes: 0
@@ -81,6 +82,17 @@ Item {
     function check(): void { start("--refresh"); }
     function apply(): void { if (managedCount > 0 && !data.error && !restorePending && !countRefreshing) start("--apply"); }
     function reboot(): void { if (restart) start("--restart"); }
+    function acceptRestorePoints(event: var): void {
+        restoreSupported = event.restoreSupported !== false;
+        restorePoints = restoreSupported ? event.points || [] : [];
+        restorePending = restorePending || event.restorePending === true;
+        if (restorePending) restart = true;
+        restoreError = event.error || "";
+        if (!restoreSupported) {
+            selectedRestore = null;
+            restoreOpen = false;
+        }
+    }
     function loadRestorePoints(): void {
         if (busy || restorePending) return;
         restoreOpen = true;
@@ -91,7 +103,7 @@ Item {
     function selectRestore(point: var): void { if (!busy && !restorePending) selectedRestore = point; }
     function cancelRestore(): void { if (!busy) { selectedRestore = null; restoreOpen = false; } }
     function restore(): void {
-        if (selectedRestore && !restorePending) start("--restore", String(selectedRestore.id));
+        if (restoreSupported && selectedRestore && !restorePending) start("--restore", String(selectedRestore.id));
     }
     function refreshRestorePoints(): void {
         if (!restoreIndex.running) {
@@ -145,10 +157,7 @@ Item {
                 updateReminder(data);
             } else if (event.type === "restorePoints") {
                 received = true;
-                restorePoints = event.points || [];
-                restorePending = restorePending || event.restorePending === true;
-                if (restorePending) restart = true;
-                restoreError = event.error || "";
+                acceptRestorePoints(event);
                 message = restoreError;
             } else if (event.type === "restoreFinished") {
                 received = true;
@@ -244,10 +253,7 @@ Item {
                     const event = JSON.parse(line);
                     if (event.type === "restorePoints" && Array.isArray(event.points)) {
                         restoreIndex.received = true;
-                        root.restoreError = event.error || "";
-                        root.restorePoints = event.points;
-                        root.restorePending = root.restorePending || event.restorePending === true;
-                        if (root.restorePending) root.restart = true;
+                        root.acceptRestorePoints(event);
                     }
                 } catch (_) { root.restoreError = qsTranslate("UpdateController", "The restore dates could not be loaded. Try again."); }
             }

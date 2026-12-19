@@ -44,6 +44,8 @@ elif operation == '--dismiss-restart':
 elif operation == '--notify-restart':
     emit(dict(type='restartNotification', ok=True, notified=True))
 elif operation == '--restore-points':
+    if scenario == 'no-snapshots':
+        emit(dict(type='restorePoints', points=[], error='', restoreSupported=False)); sys.exit(0)
     if scenario == 'index-error':
         emit(dict(type='restorePoints', points=[], error='Restore index is unavailable.')); sys.exit(0)
     if scenario == 'index-malformed':
@@ -198,7 +200,7 @@ def run(scenario):
         assert result.returncode == 0 and 'CONTROLLER_OK' in log, log
         assert not any(word in log for word in ('ASSERTION_FAILED', 'ReferenceError', 'TypeError', 'Unable to assign', 'Binding loop')), log
         expected = ['--check', '--refresh', '--apply'] + (['--dismiss-restart', '--restart'] if scenario == 'success' else [])
-        if scenario == 'flatpak':
+        if scenario in ('flatpak', 'no-snapshots'):
             expected = ['--check', '--apply']
         elif scenario == 'long-log':
             expected = ['--check', '--refresh', '--apply', '--refresh']
@@ -218,5 +220,5 @@ def run(scenario):
 
 if __name__ == '__main__':
     rendered_window()
-    for scenario in sys.argv[1:] or ('success', 'long-log', 'delayed-index', 'failure', 'empty', 'malformed', 'nonzero', 'cancelled', 'flatpak', 'aur', 'reminder', 'restore-success', 'restore-refused', 'restore-partial', 'index-error', 'index-malformed'):
+    for scenario in sys.argv[1:] or ('success', 'long-log', 'delayed-index', 'failure', 'empty', 'malformed', 'nonzero', 'cancelled', 'flatpak', 'aur', 'reminder', 'restore-success', 'restore-refused', 'restore-partial', 'no-snapshots', 'index-error', 'index-malformed'):
         run(scenario)

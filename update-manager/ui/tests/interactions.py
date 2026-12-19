@@ -23,6 +23,7 @@ QtObject {
     property bool externalBusy: false
     property var restartPackages: []
     property int notifications: 0
+    property bool restoreSupported: true
     property string restoreError: ""
     property string countError: ""
     function notifyRestart() { notifications++ }

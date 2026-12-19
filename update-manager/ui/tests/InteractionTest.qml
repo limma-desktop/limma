@@ -533,6 +533,10 @@ ShellRoot {
             updates.data = Object.assign({}, updates.data, {release: undefined});
             const restorePage = test.find(view, item => typeof item.restoreTitle === "function");
             const initialPoints = updates.restorePoints;
+            updates.restoreSupported = false;
+            test.check(!test.named("restore-card").visible && !test.named("restore-heading").visible, "no restore promise without snapshot support");
+            updates.restoreSupported = true;
+            test.check(test.named("restore-card").visible && test.named("restore-heading").visible, "configured recovery remains available");
             updates.restorePoints = [{id:"43:automatic",timestamp:"2026-10-12T12:00:00Z"}].concat(initialPoints);
             input.wait(30);
             test.check(restorePage.point.id === "43:automatic", "automatic restore default follows newest point without a user choice");

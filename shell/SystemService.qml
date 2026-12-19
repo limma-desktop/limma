@@ -149,12 +149,15 @@ Item {
     }
     // Wheel steps: one target at a time; a step during a pending action replaces the queued target.
     // Steps count from the target in flight, so fast scrolling never loses ticks or re-reads a stale value.
+    // A job becomes pending before its process starts and may report the
+    // result before the process exits. Keep both transitions in the queue.
+    readonly property bool actionInProgress: !!pendingCheck || action.state === "pending" || action.busy
     property var queuedStep: null
     property var inflightStep: null
     function step(page: string, delta: int): bool {
         if (page !== "sound" && page !== "light")
             return false;
-        const last = queuedStep && queuedStep.page === page ? queuedStep : inflightStep && inflightStep.page === page && (pendingCheck || action.busy) ? inflightStep : null;
+        const last = queuedStep && queuedStep.page === page ? queuedStep : inflightStep && inflightStep.page === page && actionInProgress ? inflightStep : null;
         const base = last ? last.value : page === "sound" ? (sinkVolume >= 0 ? Math.round(sinkVolume * 100) : -1) : (brightness.state === "ready" && brightness.percent !== null ? Number(brightness.percent) : -1);
         if (base < 0)
             return false;
@@ -167,15 +170,17 @@ Item {
         return true;
     }
     function flushStep(): void {
-        if (!queuedStep || pendingCheck || action.busy)
+        if (!queuedStep || actionInProgress)
             return;
         const next = queuedStep;
         queuedStep = null;
         inflightStep = act(next.page === "sound" ? "volume-step" : "brightness", next.value) ? next : null;
     }
-    onActionStateChanged: {
-        if (actionState !== "pending" && actionState !== "busy")
+    onActionInProgressChanged: {
+        if (!actionInProgress) {
+            inflightStep = null;
             Qt.callLater(flushStep);
+        }
     }
     readonly property int batteryPercent: backend?.battery ? Math.round(backend.battery.percentage * 100) : -1
     readonly property string batteryLabel: batteryPercent < 0 ? "—" : (backend.charging ? "+ " : "") + batteryPercent + "%"
@@ -264,7 +269,7 @@ Item {
         }
         // Authorization has its own process; unrelated panel actions remain available.
         const wifiAction = kind.startsWith("wifi-") || kind === "hidden";
-        if (pendingCheck || action.busy || (wifiAction && (wifiRestartRunning || wifiRestart.running))) {
+        if (actionInProgress || (wifiAction && (wifiRestartRunning || wifiRestart.running))) {
             actionState = "busy";
             return false;
         }

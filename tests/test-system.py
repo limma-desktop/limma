@@ -221,6 +221,14 @@ def no_password_argv(before):
     new=(root/'commands').read_text()[len(before):]
     return not any(x in new for x in ('fixture-password','PRIVATE_HIDDEN','PRIVATE_OPEN','"connect"'))
 try:
+    # Four wheel events in one turn arrive before the process reports it has started.
+    wheel = scenario('wheel-burst', [
+        '[() => { svc.helpersEnabled = true; }, () => svc.brightness.state === "ready"]',
+        '[() => { for (let i = 0; i < 4; ++i) svc.step("light", -5); }, () => svc.actionState === "confirmed" && svc.queuedStep === null && svc.brightness.percent === 50]'
+    ])
+    wheel()
+    assert (root/'brightness').read_text() == '50'
+    (root/'brightness').write_text('70')
     account_expected = helper(dict(op='account-read'))
     account_identity = scenario('account-identity', [
         '[() => {}, () => ++root.mark > 5]',

@@ -30,6 +30,7 @@ ICONS   = $(DESTDIR)$(PREFIX)/share/icons
 CURSOR_THEMES = LIMMA-White LIMMA-Dark
 SYSTEMD = $(DESTDIR)$(PREFIX)/lib/systemd
 QSB      ?= $(or $(shell command -v qsb),/usr/lib/qt6/bin/qsb)
+CMAKE_JOBS = $(or $(CMAKE_BUILD_PARALLEL_LEVEL),2)
 # Make splits targets at spaces even when the recipe quotes its arguments.
 empty :=
 space := $(empty) $(empty)
@@ -101,7 +102,7 @@ build-i18n:
 	@$(NOT_ROOT)
 	cmake -S i18n/native -B "$(I18N_BUILD)" -DCMAKE_BUILD_TYPE=Release \
 		-DCMAKE_INSTALL_PREFIX="$(PREFIX)" -DLIMMA_LOCALE_DIR="$(DATADIR)/locale"
-	cmake --build "$(I18N_BUILD)" --parallel 2
+	cmake --build "$(I18N_BUILD)" --parallel "$(CMAKE_JOBS)"
 	python3 i18n/catalogues.py compile
 
 I18N_ARTIFACTS = $(addprefix $(call target_path,$(I18N_BUILD))/qml/LIMMA/I18n/,liblimmai18nplugin.so qmldir)
@@ -184,7 +185,7 @@ build-sudo:
 		-DCMAKE_INSTALL_PREFIX="$(PREFIX)" -DLIMMA_DATADIR="$(DATADIR)" -DLIMMA_LIBEXECDIR="$(LIBEXECDIR)" \
 		-DQUICKSHELL_EXECUTABLE="$(LIMMA_QS)" -DNIRI_EXECUTABLE="$(PREFIX)/bin/lili" \
 		-DLIMMA_PAM_MODULE="$(PREFIX)/lib/security/pam_limma_sudo.so"
-	cmake --build "$(SUDO_BUILD)" --parallel 2
+	cmake --build "$(SUDO_BUILD)" --parallel "$(CMAKE_JOBS)"
 	touch $(foreach file,$(SUDO_FILES),"$(SUDO_BUILD)/$(file)")
 
 $(SUDO_ARTIFACTS) &: $(SUDO_SRC)

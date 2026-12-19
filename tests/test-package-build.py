@@ -3,6 +3,7 @@
 """Check the package build entry point without installing build dependencies."""
 import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import tempfile
@@ -81,6 +82,15 @@ if [[ ${FAIL_RECIPE:-} == "${PWD##*/}" ]]; then exit 9; fi
         self.env['LIMMA_JOBS'] = '0'
         self.build('lili', success=False)
         self.assertFalse(self.log.exists())
+
+    def test_native_builds_respect_the_package_job_limit(self):
+        env = dict(self.env, CMAKE_BUILD_PARALLEL_LEVEL='1')
+        plan = subprocess.check_output(['make', '--no-print-directory', '-j1', '-n', 'build-i18n', 'build-sudo'],
+                                       cwd=ROOT, env=env, text=True)
+        commands = [shlex.split(line) for line in plan.splitlines() if line.startswith('cmake --build ')]
+        self.assertEqual(len(commands), 2)
+        for command in commands:
+            self.assertEqual(command[command.index('--parallel') + 1], '1')
 
     def test_missing_build_tools(self):
         (self.work / 'dirname').symlink_to('/usr/bin/dirname')

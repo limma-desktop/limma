@@ -196,8 +196,8 @@ systemctl --user start --job-mode=replace-irreversibly limma-shutdown.target
 if hash dbus-update-activation-environment 2>/dev/null; then
     dbus-update-activation-environment "XDG_CONFIG_DIRS=${limma_previous_dirs:-/etc/xdg}" \
         "XDG_DATA_DIRS=${limma_previous_data_dirs:-$LIMMA_XDG_DATA_DIRS_DEFAULT}" \
-        XDG_CURRENT_DESKTOP= XDG_SESSION_DESKTOP= XDG_SESSION_TYPE= "XDG_MENU_PREFIX=$limma_previous_menu" LIMMA_SOFTWARE_RENDERING= \
-        "XCURSOR_THEME=${XCURSOR_THEME-}"
+        XDG_CURRENT_DESKTOP= XDG_SESSION_DESKTOP= XDG_SESSION_TYPE= "XDG_MENU_PREFIX=$limma_previous_menu" \
+        WAYLAND_DISPLAY= DISPLAY= NIRI_SOCKET= LIMMA_SOFTWARE_RENDERING= "XCURSOR_THEME=${XCURSOR_THEME-}"
 fi
 if [[ $limma_had_dirs ]]; then
     systemctl --user set-environment "XDG_CONFIG_DIRS=$limma_previous_dirs"

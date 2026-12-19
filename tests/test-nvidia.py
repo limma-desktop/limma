@@ -188,10 +188,12 @@ if name in ('systemctl', 'dbus-update-activation-environment', 'limma-session-im
         for args in updates:
             if args != ['--all']:
                 # Logout may clear desktop variables, never send empty driver settings.
-                self.assertIn('LIMMA_SOFTWARE_RENDERING=', args)
-                self.assertIn('XCURSOR_THEME=', args)
-                self.assertTrue(all(arg.startswith('XDG_') or arg in ('LIMMA_SOFTWARE_RENDERING=', 'XCURSOR_THEME=')
-                                    for arg in args), args)
+                self.assertEqual({arg for arg in args if not arg.startswith('XDG_')},
+                                 {'WAYLAND_DISPLAY=', 'DISPLAY=', 'NIRI_SOCKET=',
+                                  'LIMMA_SOFTWARE_RENDERING=', 'XCURSOR_THEME='})
+        for name in ('WAYLAND_DISPLAY', 'DISPLAY', 'NIRI_SOCKET'):
+            self.assertNotIn(name, manager)
+            self.assertEqual(dbus[name], '')
 
     def test_profile_overrides_survive_compositor_and_manager_import(self):
         self.gpu(0, active=True)

@@ -204,10 +204,10 @@ exit 0
             assert len(menu_events) == 1 and 'unset-environment' in menu_events[0], menu_events
         else:
             assert menu_events == ['systemctl --user set-environment XDG_MENU_PREFIX=' + menu], menu_events
-        assert any('unset-environment' in line and 'NIRI_SOCKET' in line for line in events[stop:])
-        assert any('unset-environment' in line and 'LIMMA_SOFTWARE_RENDERING' in line for line in events[stop:])
-        assert any(line.startswith('dbus-update-activation-environment ') and
-                   'LIMMA_SOFTWARE_RENDERING=' in line.split() for line in events[stop:])
+        for name in ('NIRI_SOCKET', 'WAYLAND_DISPLAY', 'DISPLAY', 'LIMMA_SOFTWARE_RENDERING'):
+            assert any('unset-environment' in line and name in line.split() for line in events[stop:]), name
+            assert any(line.startswith('dbus-update-activation-environment ') and
+                       name + '=' in line.split() for line in events[stop:]), name
         assert any(line.startswith('dbus-update-activation-environment ') and
                    line.endswith('XCURSOR_THEME=' + (cursor or '')) for line in events[stop:]), events
         cursor_events = [line for line in events[stop:] if line.startswith('systemctl ') and 'XCURSOR_THEME' in line]

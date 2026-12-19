@@ -21,11 +21,10 @@ from limma_report_redact import Redactor
 
 about = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name('limma-settings-about'))))
 PARTS = ('shell', 'update', 'install', 'other')
-IDS = ('limma', 'channel', 'kernel', 'hardware', 'logs')
+IDS = ('limma', 'kernel', 'hardware', 'logs')
 UNAVAILABLE = 'Unavailable'
 LABELS = {
     'limma': 'LIMMA version',
-    'channel': 'Update channel',
     'kernel': 'Linux kernel',
     'hardware': 'Hardware',
 }
@@ -48,8 +47,7 @@ def logs(part):
     outputs = []
     if part in ('shell', 'other'):
         args = [*base, '--user']
-        for unit in ('limma-shell.service', 'lili.service', 'niri.service',
-                     'limma-shell-heal.service'):
+        for unit in ('limma-shell.service', 'lili.service', 'limma-shell-heal.service'):
             args.extend(['-u', unit])
         outputs.append(about.command(args))
     filters = []
@@ -89,9 +87,7 @@ def compose(part, since_boot=True):
     # boots are never read, including when the option is absent.
     info = about.details()
     values = {
-        'limma': ' '.join(str(value) for value in (info.get('version') or UNAVAILABLE,
-                                                 info.get('label')) if value),
-        'channel': info.get('channel') or UNAVAILABLE,
+        'limma': info.get('version') or UNAVAILABLE,
         'kernel': info.get('kernel') or UNAVAILABLE,
         'hardware': hardware(info),
         'logs': logs(part),

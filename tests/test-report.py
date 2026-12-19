@@ -22,7 +22,7 @@ from urllib.parse import parse_qs, quote, urlencode, urlsplit
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'https://github.com/limma-desktop/limma/issues/new'
-IDS = ['limma', 'channel', 'kernel', 'hardware', 'logs']
+IDS = ['limma', 'kernel', 'hardware', 'logs']
 INFO = dict(version='0.8.0', label='alpha', channel='testing', kernel='6.17-fixture',
             processor='Fixture CPU', graphics='Fixture GPU', memory='16 GiB',
             computer='Fixture computer', firmware='Fixture firmware',
@@ -70,14 +70,16 @@ class Report(unittest.TestCase):
             self.assertIs(item['default'], True)
             self.assertIsInstance(item['text'], str)
         self.assertEqual(set(result['removed']), {'user', 'host', 'email', 'ip', 'mac', 'serial', 'secret', 'lines'})
-        hardware = result['items'][3]['text']
+        fields = {item['id']: item['text'] for item in result['items']}
+        self.assertEqual(fields['limma'], INFO['version'])
+        hardware = fields['hardware']
         for value in ('Fixture CPU', 'Fixture GPU', '16 GiB'):
             self.assertIn(value, hardware)
         self.assertNotIn('PRIVATE_BUILD_HASH', json.dumps(result))
         self.assertIn(['lsblk', '-dn', '-o', 'TYPE,ROTA,TRAN'], self.calls)
 
     def test_part_specific_current_boot_logs(self):
-        expected = {'shell': {'limma-shell.service', 'lili.service'},
+        expected = {'shell': {'limma-shell.service', 'lili.service', 'limma-shell-heal.service'},
                     'update': {'limma-update.service'},
                     'install': {'limma-programs-install.service'}}
         for part, units in expected.items():
@@ -89,8 +91,7 @@ class Report(unittest.TestCase):
                 selected = {args[i + 1] for args in journals for i, arg in enumerate(args) if arg == '-u'}
                 selected.update(arg.split('=', 1)[1] for args in journals for arg in args
                                 if arg.startswith('_SYSTEMD_UNIT='))
-                self.assertTrue(units <= selected)
-                self.assertFalse((set().union(*expected.values()) - units) & selected)
+                self.assertEqual(units, selected)
                 for args in journals:
                     self.assertIn('-b', args)
                     self.assertIn('--no-pager', args)
@@ -433,7 +434,6 @@ class Report(unittest.TestCase):
             dict(id=name, label=label, text=text, default=True)
             for name, label, text in (
                 ('limma', 'LIMMA version', '0.8.0 x'),
-                ('channel', 'Update channel', 'testing'),
                 ('kernel', 'Linux kernel', '6.0'),
                 ('hardware', 'Hardware', 'CPU: x'),
                 ('logs', 'Recent logs', 'line ``` with fence\n## heading'))])
@@ -450,7 +450,7 @@ class Report(unittest.TestCase):
             ['url', '--what', 'x'], ['url', '--items', 'logs']))
         cases.extend((base + [items], valid, 'invalid_items') for items in (
             'logs,bogus', 'logs,logs'))
-        cases.append((base + ['logs'], json.dumps(dict(document, items=document['items'][:4])),
+        cases.append((base + ['logs'], json.dumps(dict(document, items=document['items'][:-1])),
                       'invalid_items'))
         cases.extend((base + [''], json.dumps(bad), 'invalid_report') for bad in (
             dict(document, items=document['items'] + document['items'][:1]),
@@ -458,8 +458,8 @@ class Report(unittest.TestCase):
             dict(document, version=2), []))
         cases.extend((base + [''], text, 'invalid_report') for text in (
             '', '{not json', '[' * 100000))
-        cases.append((base + ['logs'], json.dumps(dict(document, items=document['items'][:4] +
-                      [dict(document['items'][4], text=5)])), 'invalid_report'))
+        cases.append((base + ['logs'], json.dumps(dict(document, items=document['items'][:-1] +
+                      [dict(document['items'][-1], text=5)])), 'invalid_report'))
         cases.append((base + [''], ' ' * (32 * 1024 * 1024 + 1), 'report_too_large'))
         self.assertEqual(len(cases), 23)
         for args, stdin, error in cases:

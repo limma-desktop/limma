@@ -136,6 +136,41 @@ class StageTests(unittest.TestCase):
         self.assertIn('system-local-login', auth)
         self.assertNotIn('expose_authtok', auth)
 
+    def test_login_restart_waits_only_for_the_previous_greeter(self):
+        unit = self.installed('login', '/usr/lib/systemd/system/limma-login.service')
+        helper = self.installed('login', '/usr/libexec/limma/limma-login-wait')
+        self.assertIn('ExecStopPost=-/usr/bin/timeout 3s /usr/libexec/limma/limma-login-wait',
+                      unit.read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            stub = Path(tmp) / 'loginctl'
+            log = Path(tmp) / 'calls'
+            stub.write_text("""#!/bin/bash
+case "$*" in
+    *"show-user greeter")
+        echo user >> "$LOG"
+        [[ $MODE != absent ]] || exit 1
+        echo '5 7' ;;
+    *"show-session 5 7")
+        echo session >> "$LOG"
+        echo systemd-user
+        if [[ $MODE == closing && ! -e $LOG.done ]]; then
+            touch "$LOG.done"
+            echo limma-greetd
+        else
+            echo unrelated
+        fi ;;
+    *) echo unexpected >> "$LOG"; exit 1 ;;
+esac
+""")
+            stub.chmod(0o755)
+            for mode, expected in (('closing', 'user session user session'),
+                                   ('other', 'user session'), ('absent', 'user')):
+                with self.subTest(mode=mode):
+                    log.write_text('')
+                    subprocess.run([helper], check=True, timeout=3,
+                                   env={'PATH': tmp + ':/usr/bin', 'MODE': mode, 'LOG': str(log)})
+                    self.assertEqual(log.read_text().split(), expected.split())
+
     def test_lock_authentication_file(self):
         service = self.installed('shell', '/etc/pam.d/limma-lock')
         self.assertEqual(service.read_bytes(),

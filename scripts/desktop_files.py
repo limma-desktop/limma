@@ -153,6 +153,7 @@ class Payload:
 
     def login(self):
         self.scripts('limma-greeter-compositor limma-greeter-provision limma-greeter-run limma-text-session')
+        self.add('scripts/limma-login-wait', self.lib / 'limma-login-wait', 0o755)
         self.copy('greetd', 'config.toml niri.kdl graphics-failed.txt',
                   self.data / 'greetd')
         self.add('greetd/pam', '/usr/lib/pam.d/limma-greetd')

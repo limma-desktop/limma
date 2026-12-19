@@ -1,0 +1,10 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The greeter lives in its own logind scope. Starting a new instance before
+# that scope releases its terminal can strand the next worker in VT_WAITACTIVE.
+while read -r -a sessions < <(loginctl --no-pager -P Sessions show-user greeter 2>/dev/null); do
+    ((${#sessions[@]})) || break
+    loginctl --no-pager -P Service show-session "${sessions[@]}" 2>/dev/null |
+        grep -Fxq limma-greetd || break
+    sleep .05
+done

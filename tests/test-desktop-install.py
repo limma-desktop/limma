@@ -14,14 +14,18 @@ source "$1"
 root=$2
 shift 2
 pacman() {
+    local -a confirm=(--noconfirm)
+    if [[ $1 == -U && -f $root/interactive ]]; then confirm=(); fi
     if [[ $1 == -Qqd && -f $root/query-error ]]; then return 1; fi
     command pacman --config "$root/pacman.conf" --root "$root" --dbpath "$root/db" \
-        --hookdir "$root/hooks" --noconfirm "$@"
+        --hookdir "$root/hooks" "${confirm[@]}" "$@"
 }
 systemctl() {
     case "$*" in
         'is-active --quiet display-manager.service') test -e "$root/active" ;;
-        'enable limma-login.service') ln -s limma-login.service "$root/etc/systemd/system/display-manager.service" ;;
+        'enable limma-login.service')
+            if [[ -e $root/enable-error ]]; then return 1; fi
+            ln -s limma-login.service "$root/etc/systemd/system/display-manager.service" ;;
         'daemon-reload') : ;;
         *) fail "Unexpected service operation: $*" ;;
     esac
@@ -169,6 +173,37 @@ class DesktopInstall(unittest.TestCase):
         self.assertNotIn('sudo systemctl start', result.stdout)
         self.assertNotIn('limma-login', self.packages())
         self.assertFalse(self.alias.is_symlink())
+
+    def test_declining_install_or_upgrade_preserves_previous_state(self):
+        baseline = self.packages()
+        (self.root / 'interactive').touch()
+        self.run_command('install', self.local, answer='n\n', success=False)
+        self.assertEqual(self.packages(), baseline)
+        self.assertFalse(self.state.exists())
+        self.assertFalse(self.alias.is_symlink())
+        self.run_command('install', self.local, answer='y\n')
+        installed = self.packages()
+        receipt = (self.state / 'added').read_bytes()
+        self.run_command('install', self.local, answer='n\n', success=False)
+        self.assertEqual(self.packages(), installed)
+        self.assertEqual((self.state / 'added').read_bytes(), receipt)
+        self.assertEqual(self.alias.readlink(), Path('limma-login.service'))
+        self.run_command('remove', answer='y\n')
+        self.assertEqual(self.packages(), baseline)
+
+    def test_retry_when_enabling_login_fails(self):
+        before = self.packages()
+        failure = self.root / 'enable-error'
+        failure.touch()
+        self.run_command('install', self.local, success=False)
+        self.assertTrue((self.state / 'login-pending').is_file())
+        self.assertFalse(self.alias.is_symlink())
+        failure.unlink()
+        self.run_command('install', self.local)
+        self.assertFalse((self.state / 'login-pending').exists())
+        self.assertEqual(self.alias.readlink(), Path('limma-login.service'))
+        self.run_command('remove', answer='yes\n')
+        self.assertEqual(self.packages(), before)
 
     def test_running_manager(self):
         (self.root / 'active').touch()

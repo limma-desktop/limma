@@ -30,7 +30,8 @@ From a text console, open a newly enabled LIMMA Login with
 
     sudo systemctl start limma-login.service
 
-To uninstall LIMMA, run
+To uninstall LIMMA, sign out of LIMMA first. From a text console or
+another desktop, run
 
     sudo packaging/desktop remove
 
@@ -268,6 +269,26 @@ finish_removal() {
     printf 'LIMMA has been removed.\n'
 }
 
+check_sessions() {
+    local sessions id properties
+    [[ -d $root/run/systemd/system ]] || return 0
+    sessions=$(loginctl list-sessions --no-pager --no-legend) ||
+        fail 'Cannot check active sessions. Retry removal when the login service is available.'
+    while read -r id _; do
+        [[ -n $id ]] || continue
+        properties=$(loginctl show-session "$id" --no-pager -p Name -p Class -p Service -p Desktop) ||
+            fail 'Cannot check all sessions. Retry removal when the session list is stable.'
+        if grep -Fxq Service=limma-greetd <<< "$properties"; then
+            if grep -Fxq Class=greeter <<< "$properties" && grep -Fxq Name=greeter <<< "$properties"; then
+                continue
+            fi
+        elif ! grep -Eq '^Desktop=(limma|lili)$' <<< "$properties"; then
+            continue
+        fi
+        fail 'Sign out of LIMMA before removing it. Retry from a text console or another desktop.'
+    done <<< "$sessions"
+}
+
 remove_desktop() {
     local name answer
     local -a packages=() apps=() candidates=() keep=() plan=()
@@ -285,6 +306,7 @@ remove_desktop() {
         return 0
     fi
 
+    check_sessions
     if [[ -f $state/added ]]; then
         for name in firefox kitty luciole; do
             if installed "$name" && grep -Fxq "$name" "$state/added"; then
@@ -324,6 +346,8 @@ remove_desktop() {
         grep -Fxq "$name" "$work/plan" || fail "$name is required by another package."
     done
     mapfile -t plan < "$work/plan"
+    # A user may have signed in while the applications question was open.
+    check_sessions
     # The transaction can finish before we promote retained applications
     # or remove the login alias. Keep the original answer for a retry.
     printf '%s\n' "${packages[@]}" "${keep[@]}" > "$state/removing.new"

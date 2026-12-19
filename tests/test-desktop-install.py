@@ -24,6 +24,9 @@ pacman() {
     if [[ $1 == -D && -f $root/reason-error ]]; then return 1; fi
     command pacman --config "$root/pacman.conf" --root "$root" --dbpath "$root/db" \
         --hookdir "$root/hooks" "${confirm[@]}" "$@" || return $?
+    if [[ $1 == -Ru && -e $root/new-session ]]; then
+        cp "$root/new-session" "$root/sessions/2"
+    fi
     if [[ $1 == -U && -f $root/interrupted ]]; then return 130; fi
     if [[ $1 == -U && -f $root/stop-after-install ]]; then exit 130; fi
     if [[ $1 == -R && -f $root/stop-after-remove ]]; then exit 130; fi
@@ -31,6 +34,18 @@ pacman() {
 pactree() {
     if [[ -f $root/tree-unavailable ]]; then return 1; fi
     command pactree --config "$root/pacman.conf" --dbpath "$root/db" "$@"
+}
+loginctl() {
+    if [[ -e $root/session-error ]]; then return 1; fi
+    case $1 in
+        list-sessions)
+            local session
+            for session in "$root"/sessions/*; do
+                if [[ -f $session ]]; then printf '%s 1000 account\n' "${session##*/}"; fi
+            done ;;
+        show-session) cat "$root/sessions/$2" ;;
+        *) fail "Unexpected session operation: $*" ;;
+    esac
 }
 systemctl() {
     case "$*" in
@@ -113,6 +128,13 @@ class DesktopInstall(unittest.TestCase):
 
     def packages(self, query='-Qq'):
         return set(self.run_command('pacman', query).stdout.splitlines())
+
+    def sessions(self, *entries):
+        (self.root / 'run/systemd/system').mkdir(parents=True, exist_ok=True)
+        directory = self.root / 'sessions'
+        directory.mkdir(exist_ok=True)
+        for index, entry in enumerate(entries, 1):
+            (directory / str(index)).write_text(entry)
 
     def test_help_before_privileged_operations(self):
         result = subprocess.run([INSTALLER, '--help'], cwd=self.root, text=True,
@@ -263,6 +285,48 @@ class DesktopInstall(unittest.TestCase):
         self.assertNotIn('Start your display manager', result.stdout)
         self.assertNotIn('sudo systemctl start', result.stdout)
         self.assertNotIn('limma-login', self.packages())
+
+    def test_removal_requires_signing_out_of_a_user_session(self):
+        self.run_command('install', self.local)
+        before = self.packages()
+        self.sessions('Name=account\nClass=user\nService=limma-greetd\nDesktop=\n')
+        result = self.run_command('remove', answer='yes\n', success=False)
+        self.assertIn('Sign out', result.stderr)
+        self.assertNotIn('[y/N]', result.stderr)
+        self.assertEqual(self.packages(), before)
+        self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
+
+    def test_removal_checks_the_desktop_even_with_a_different_login_service(self):
+        self.alias.symlink_to('existing.service')
+        self.run_command('install', self.local)
+        before = self.packages()
+        for desktop in ('limma', 'lili'):
+            self.sessions(f'Name=account\nClass=user\nService=existing\nDesktop={desktop}\n')
+            result = self.run_command('remove', success=False)
+            self.assertIn('Sign out', result.stderr)
+            self.assertEqual(self.packages(), before)
+        self.sessions('Name=account\nClass=user\nService=existing\nDesktop=other\n')
+        self.run_command('remove', answer='y\n')
+        self.assertEqual(self.alias.readlink(), Path('existing.service'))
+
+    def test_removal_rechecks_for_logins_during_the_prompt(self):
+        self.run_command('install', self.local)
+        before = self.packages()
+        self.sessions('Name=account\nClass=user\nService=login\nDesktop=\n')
+        (self.root / 'new-session').write_text('Name=account\nClass=user\nService=limma-greetd\n')
+        result = self.run_command('remove', answer='y\n', success=False)
+        self.assertIn('Sign out', result.stderr)
+        self.assertEqual(self.packages(), before)
+        self.assertFalse((self.state / 'removing').exists())
+
+    def test_removal_stops_if_session_status_is_unavailable(self):
+        self.run_command('install', self.local)
+        before = self.packages()
+        self.sessions()
+        (self.root / 'session-error').touch()
+        result = self.run_command('remove', success=False)
+        self.assertIn('sessions', result.stderr)
+        self.assertEqual(self.packages(), before)
 
     def stop_after_install(self):
         flag = self.root / 'stop-after-install'

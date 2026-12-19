@@ -338,8 +338,16 @@ def hold_versions(path):
 def cache_inventory():
     """Call under package_guard for both the preview and its consumption."""
     configuration()
-    status = json.loads(command([str(Path(BINDIR) / 'limma-rollback'), 'status', '--json']))
-    require(status.get('mode') in ('normal', 'unsupported'))
+    provider = Path(BINDIR) / 'limma-rollback'
+    try:
+        provider.lstat()
+    except FileNotFoundError:
+        # A standalone desktop has no restore provider. Still check every
+        # installed, held and retained version before selecting archives.
+        pass
+    else:
+        status = json.loads(command([str(provider), 'status', '--json']))
+        require(isinstance(status, dict) and status.get('mode') in ('normal', 'unsupported'))
     installed = read_versions(DATABASE / 'local')
     protected = set(installed.items()) | set(hold_versions(HOLDS).items())
     snapshots = snapshot_paths()

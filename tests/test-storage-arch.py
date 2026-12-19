@@ -26,6 +26,10 @@ class Retention(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         root = Path(self.temporary.name)
+        self.provider = root / 'bin/limma-rollback'
+        self.provider.parent.mkdir()
+        self.provider.touch()
+        self.enterContext(patch.object(backend, 'BINDIR', str(self.provider.parent)))
         self.database = root / 'database'
         self.cache = root / 'cache'
         self.holds = root / 'holds.json'
@@ -86,6 +90,26 @@ class Retention(unittest.TestCase):
         self.assertIn('app 2-1', answer['protected_versions'])
         self.assertIn('app 3-1', answer['protected_versions'])
         json.dumps(answer['state'])
+
+    def test_desktop_without_restore_provider_still_checks_retention(self):
+        self.provider.unlink()
+        paths = [self.archive(f'{n}-1') for n in range(1, 8)]
+        self.holds.write_text(json.dumps({'holds': {'app': '3-1'}}))
+        answer = backend.cache_inventory()
+        self.assertFalse(any(args[0] == str(self.provider) for args in self.calls))
+        self.assertEqual(answer['candidates'], [paths[0], paths[3]])
+        self.assertEqual(answer['protected_versions'], ['app 2-1', 'app 3-1', 'app 5-1', 'app 6-1', 'app 7-1'])
+        self.assertTrue(all(path.exists() for path in paths))
+
+    def test_invalid_restore_status_never_allows_cache_removal(self):
+        with patch.object(backend, 'command', return_value='[]'):
+            with self.assertRaises(backend.Refused):
+                backend.cache_inventory()
+        self.provider.unlink()
+        self.provider.symlink_to('missing')
+        with patch.object(backend, 'command', side_effect=FileNotFoundError):
+            with self.assertRaises(FileNotFoundError):
+                backend.cache_inventory()
 
     def test_snapshot_versions_survive_regardless_of_age(self):
         for n in range(1, 7):

@@ -1,0 +1,43 @@
+Subject: [PATCH] Handle completion output errors without panicking
+
+Buffer the generated script before writing to stdout. Some generators
+panic on a write failure even with the fallible interface. Accept an
+early reader exit and report all other errors to the caller.
+
+diff --git a/src/main.rs b/src/main.rs
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -123,21 +123,21 @@
+             Sub::Panic => cause_panic(),
+             Sub::Completions { shell } => {
++                // Some generators panic on a write error even in try_generate.
++                // Give them an in-memory buffer and handle stdout ourselves.
++                let mut script = Vec::new();
++                let mut command = Cli::command();
+                 match shell {
+                     CompletionShell::Nushell => {
+-                        clap_complete::generate(
+-                            Nushell,
+-                            &mut Cli::command(),
+-                            "lili",
+-                            &mut io::stdout(),
+-                        );
++                        clap_complete::generate(Nushell, &mut command, "lili", &mut script);
+                     }
+                     other => {
+                         let generator = Shell::try_from(other).unwrap();
+-                        clap_complete::generate(
+-                            generator,
+-                            &mut Cli::command(),
+-                            "lili",
+-                            &mut io::stdout(),
+-                        );
++                        clap_complete::generate(generator, &mut command, "lili", &mut script);
++                    }
++                }
++                let mut output = io::stdout().lock();
++                if let Err(err) = output.write_all(&script).and_then(|()| output.flush()) {
++                    if err.kind() != io::ErrorKind::BrokenPipe {
++                        return Err(err.into());
+                     }
+                 }

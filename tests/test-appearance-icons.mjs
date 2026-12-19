@@ -9,6 +9,15 @@ const icons = {};
 vm.createContext(icons);
 vm.runInContext(read('shell/SystemIcons.js').replace(/^\.pragma library\s*/, ''), icons);
 const svg = uri => decodeURIComponent(uri.split(',').slice(1).join(','));
+// Settings and launcher results use the same information symbol for About.
+const about = read('shell/settings/icons/about.svg').match(/<svg[^>]*>([\s\S]*?)<\/svg>/)[1].trim();
+assert.match(about, /<circle /);
+for (const name of ['about', 'help-about-symbolic']) {
+    const icon = svg(icons.launcherSvg(name, '#123456'));
+    assert.ok(icon.includes(about), name);
+    assert.match(icon, /stroke="#123456"/);
+}
+
 // The shipped Settings icon is the pixel gear (proposal 2) in one ink: no tile, no
 // gradient, no stroke, and no other drawing left behind a switch.
 const gear = svg(icons.settingsSvg('#123456'));

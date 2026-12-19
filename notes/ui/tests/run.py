@@ -39,11 +39,48 @@ with tempfile.TemporaryDirectory(prefix='limma-notes-ui-') as temporary:
     assert result.returncode == 0 and 'NOTES_TEST_PASS' in output and 'NOTES_RESULT 2 0' in output, output
     assert not any(error in output for error in ('TypeError:', 'ReferenceError:', 'Binding loop')), output
     app = (ROOT / 'notes/ui/shell.qml').read_text().replace('@LIMMA_DATADIR@', str(base))
-    app = app.replace('id: root', 'id: root\n    Timer { interval: 500; running: true; onTriggered: Qt.quit() }', 1)
+    # A second click can reach the existing window before the first snapshot arrives.
+    home = Path(env['HOME'])
+    (home / 'Notes').mkdir(exist_ok=True)
+    (home / 'Notes/first.md').write_text('First')
+    (home / 'Notes/second note.md').write_text('Second')
+    env['LIMMA_NOTES_ID'] = 'first'
+    app = app.replace('target: "notes"', 'id: notesIpc\n        target: "notes"', 1)
+    app = app.replace('id: root', '''id: root
+    QtObject {
+        Component.onCompleted: {
+            if (Shell.NotesService.ready)
+                Qt.exit(1);
+            notesIpc.present("second note");
+            notesIpc.present("");
+        }
+    }
+    Timer {
+        interval: 40
+        running: true
+        repeat: true
+        onTriggered: {
+            if (!Shell.NotesService.ready)
+                return;
+            if (view.selectedId !== "second note" || view.draft !== "Second") {
+                console.log("Wrong note after loading", view.selectedId);
+                Qt.exit(2);
+                return;
+            }
+            view.draft = "Keep my changes";
+            notesIpc.present("first");
+            if (view.selectedId !== "second note" || view.draft !== "Keep my changes") {
+                Qt.exit(3);
+                return;
+            }
+            console.log("NOTES_PRESENT_PASS");
+            Qt.quit();
+        }
+    }''', 1)
     (base / 'app.qml').write_text(app)
     result = subprocess.run(['qs', '-p', str(base / 'app.qml'), '--no-color'], env=env, capture_output=True, text=True, timeout=20)
     output = result.stdout + result.stderr
-    assert result.returncode == 0 and 'Failed to load' not in output, output
+    assert result.returncode == 0 and 'NOTES_PRESENT_PASS' in output and 'Failed to load' not in output, output
     assert not any(error in output for error in ('TypeError:', 'ReferenceError:', 'Binding loop')), output
 print('PASS: notes QML, create/save, live conflict and save-copy, pinned visibility and morph')
 

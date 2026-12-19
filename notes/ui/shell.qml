@@ -11,7 +11,7 @@ import "file:@LIMMA_DATADIR@/shell" as Shell
 ShellRoot {
     id: root
     readonly property bool translationsReady: Shell.Translation.initialize()
-    property string initialNote: Quickshell.env("LIMMA_NOTES_ID") || ""
+    property string pendingNote: Quickshell.env("LIMMA_NOTES_ID") || ""
     Component.onCompleted: Quickshell.watchFiles = false
     Shell.SettingsCatalog { active: false; helper: Shell.Platform.dataDir + "/shell/helpers/launcher-tools.py" }
     FloatingWindow {
@@ -28,14 +28,22 @@ ShellRoot {
     Connections {
         target: Shell.NotesService
         function onReadyChanged(): void {
-            if (Shell.NotesService.ready && root.initialNote) { view.select(root.initialNote); root.initialNote = ""; }
+            if (Shell.NotesService.ready && root.pendingNote) {
+                view.select(root.pendingNote);
+                root.pendingNote = "";
+            }
         }
     }
     IpcHandler {
         target: "notes"
         function present(noteId: string): string {
             window.visible = false; window.visible = true; window.minimized = false;
-            if (noteId) view.select(noteId);
+            if (noteId) {
+                if (Shell.NotesService.ready)
+                    view.select(noteId);
+                else
+                    root.pendingNote = noteId;
+            }
             return "presented";
         }
     }

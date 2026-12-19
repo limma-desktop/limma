@@ -204,6 +204,21 @@ if name in ('systemctl', 'dbus-update-activation-environment', 'limma-session-im
                 self.assertEqual({name: entry[2][name] for name in NAMES}, overrides)
         launched = json.loads((self.base / 'launched').read_text())
         self.assertEqual({name: launched[name] for name in NAMES}, overrides)
+        manager = json.loads((self.base / 'manager').read_text())
+        self.assertEqual({name: manager.get(name) for name in NAMES}, overrides)
+
+    def test_logout_drops_automatic_settings_but_keeps_profile_values(self):
+        self.gpu(0, active=True)
+        wrapper, env = self.session_fixture()
+        env.update(LIBVA_DRIVER_NAME='nvidia', NVD_BACKEND='')
+        subprocess.run(['/bin/bash', str(wrapper)], env=env, check=True, timeout=5)
+        launched = json.loads((self.base / 'launched').read_text())
+        self.assertEqual(launched['__GLX_VENDOR_LIBRARY_NAME'], 'nvidia')
+        manager = json.loads((self.base / 'manager').read_text())
+        self.assertNotIn('__GLX_VENDOR_LIBRARY_NAME', manager)
+        self.assertFalse(any(key.startswith('LIMMA_NVIDIA_AUTO_') for key in manager))
+        self.assertEqual(manager.get('LIBVA_DRIVER_NAME'), 'nvidia')
+        self.assertEqual(manager.get('NVD_BACKEND'), '')
 
     def test_inherited_policy_refreshes_but_changed_profile_value_survives(self):
         _, connector = self.gpu(0, active=True)

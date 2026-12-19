@@ -8,6 +8,7 @@ pkgdesc="Wayland compositor for LIMMA"
 arch=(x86_64)
 url="https://github.com/niri-wm/niri"
 license=(GPL-3.0-or-later)
+provides=(wayland-compositor)
 depends=(
   cairo
   glib2
@@ -53,6 +54,7 @@ source=("$_pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
         0013-fullscreen-panel-reservation.patch
         0014-report-tiled-window-positions.patch
         0015-set-session-desktop.patch
+        limma-shutdown.target
         rust_notices.py
         check-assumptions.py)
 sha512sums=('ae30446fbf529155907726cf2cba7402bcfc5be2032370d66f9f980efb257f29353b47d495f1218b81ac32c643f15bbb74834dc35882849a4479021b4b9fa97f'
@@ -71,6 +73,7 @@ sha512sums=('ae30446fbf529155907726cf2cba7402bcfc5be2032370d66f9f980efb257f29353
         'eeb89d244ca593aa6b03128c2cbeecfe22e8c5b9a30583fc778a41b6f0e405fb8133766b92062e3affe7a3913d8a977299611f23087882d262e76e310e11fe4d'
         'a5357d326210c61cf40bab16ed0b78b8b32c6981ca8fe864f21c8ccad63fa1be74024d03f5e00c21f1bddb774f3b0a74eb65d28907eac19c3679166ce584a565'
         '030339af55b306692f99ae2d4b1af5f55f108d9abdc0e8898091f490717eec9e38bc6d4bfc4dc658d910c331de179273fa7bcb25d7964c3d3fd4b6a2ae81492c'
+        '6d6899ef3b80d07dea751d0cbcb4e3b5f3845738e40468c99890d3277148b480a2b8c2199b624b3e07f944f8fa3b65b6885b4945e6c0c7cf51bec378a2639174'
         'aae0f02e02ba1ca6292574f321843796387ec3c4cd3e51d4d0f2d0c6345e2e34317af944e3cb1a5fd4d47410296e15d47a4441179b8e7ee6cd603df2158156c5'
         'b2956f92164ef1765495cbd236a3a7cd74a677bf0a55c4bb89f7188b71ffa325159cc966a92542f3071afecba5e7d1f8f49714070ada1ecee8258a98be6a38a1')
 b2sums=('65fc4df85ab40c1a7a82900a9812c542a8a00467a0f1742f2dede50c0e323bd8957149e91b181a6c71ad077735f6a4db53451bbad0deb768f7d4840ebe798a20'
@@ -89,6 +92,7 @@ b2sums=('65fc4df85ab40c1a7a82900a9812c542a8a00467a0f1742f2dede50c0e323bd8957149e
         'bfa81a159fe4f3bd0213bdbaf3d620c076a82c1c68245c58ff9ad22c3628c45af7681ace06fc392fd321b0ad69480e137b6639095c4dc6f9d79ff99c211846cd'
         'a05d910a24d48b2f28bba364a44f318bb8cd231e829b9a88883dd201bd67d89b6a893879b7371ad17882901ff94a2fa8ff6248971dcb3c17b56d6143fa9a7d68'
         '75a5f2c5cdc2996b21bba7c3976722abf00e6bf8d6e18ea4f023ff78f7eb74b990942f5c93106062beb1eb7c98839e34a192fca522b3fe6ae0b9a6615dea3f31'
+        'f6e88b20af2d77014c7174e547f44a63060d56265341a3b84227475c460242aad2a4f0684da84c028e87584eb9144528db2a13a73baa1d5717c22081b6d2814b'
         '41bf58404f34d93113cee83acf4222c4a47183c4dbd9817a8d95a3824a7f8bc9beffa279d4f68e90e14065013025edba53f1125f5762a1c9def2e2459cf1d5f8'
         '20639b84da45e63c10ecea86024764d175bbf46c1b19bdc1ee0dafb7d9f0cd126716d245d032629720a7297bd213ee608af1281ebbdbdf7ef60cd10ab8724428')
 
@@ -166,5 +170,6 @@ check() {
 package() {
   cd $_pkgname-$pkgver
   install -vDm 755 target/release/$_pkgname "$pkgdir/usr/bin/lili"
+  install -Dm644 "$srcdir/limma-shutdown.target" "$pkgdir/usr/lib/systemd/user/limma-shutdown.target"
   install -Dm644 "$srcdir/THIRD-PARTY-NOTICES" "$pkgdir/usr/share/licenses/$pkgname/THIRD-PARTY-NOTICES"
 }

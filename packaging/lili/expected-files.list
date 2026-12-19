@@ -1,4 +1,5 @@
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
 /usr/bin/lili
+/usr/lib/systemd/user/limma-shutdown.target
 /usr/share/licenses/lili/THIRD-PARTY-NOTICES

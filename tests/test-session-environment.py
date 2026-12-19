@@ -132,12 +132,29 @@ for state in ('', '/fixture/state', 'relative-state'):
             env['XDG_CONFIG_DIRS'] = result.stdout
 print('PASS managed and packaged layers keep their order once, preserving custom directories')
 
+# The shell starts through the user manager and the session wrapper, in either
+# order. Repeated entry must leave every existing data directory in place.
+with tempfile.TemporaryDirectory(prefix='session data ') as tmp:
+    private = Path(tmp) / 'desktop'
+    (private / 'applications').mkdir(parents=True)
+    for original in ('', '/custom:/usr/share', f'/first:{private}:/last'):
+        env = dict(PATH='/usr/bin', HOME=tmp, LIMMA_DATADIR=tmp, XDG_DATA_DIRS=original,
+                   LIMMA_XDG_DATA_DIRS_DEFAULT='/local:/system')
+        expected = original if str(private) in original.split(':') else f"{original or '/local:/system'}:{private}"
+        for _ in range(2):
+            result = subprocess.run(['/bin/bash', '-c', source[xdg_start:xdg_end] + '\nprintf %s "$XDG_DATA_DIRS"'],
+                                    env=env, text=True, capture_output=True, check=True)
+            assert result.stdout == expected, result.stdout
+            env['XDG_DATA_DIRS'] = result.stdout
+print('PASS shell launchers use a single session data directory after existing entries')
+
 # A failed compositor still needs cleanup. Keep failures in unrelated user units intact.
 with tempfile.TemporaryDirectory() as tmp:
     base = Path(tmp)
     wrapper = base / 'session'
     wrapper.write_text(source)
-    (base / 'paths').write_text('LIMMA_DATADIR=/fixture/data\n')
+    (base / 'desktop/applications').mkdir(parents=True)
+    (base / 'paths').write_text('LIMMA_DATADIR="$HOME"\nLIMMA_XDG_DATA_DIRS_DEFAULT=/local:/system\n')
     (base / 'readlink').symlink_to('/usr/bin/readlink')
     (base / 'limma-session-import-environment').symlink_to(ROOT / 'scripts/limma-session-import-environment')
     for tool in ('systemctl', 'dbus-update-activation-environment'):
@@ -157,6 +174,7 @@ exit 0
         env = dict(HOME=tmp, PATH=tmp, SHELL='', CALLS=str(calls), RESULT=str(code))
         if original:
             env['XDG_CONFIG_DIRS'] = original
+            env['XDG_DATA_DIRS'] = '/custom:/system'
         if cursor is not None:
             env['XCURSOR_THEME'] = cursor
         calls.write_text('')
@@ -172,6 +190,11 @@ exit 0
         stop = events.index('systemctl --user start --job-mode=replace-irreversibly limma-shutdown.target')
         restore = ('set-environment XDG_CONFIG_DIRS=' + original if original else 'unset-environment XDG_CONFIG_DIRS')
         assert start < stop < events.index('systemctl --user ' + restore), events
+        data = env.get('XDG_DATA_DIRS')
+        reset = 'set-environment XDG_DATA_DIRS=' + data if data else 'unset-environment XDG_DATA_DIRS'
+        assert 'systemctl --user ' + reset in events[stop:], events
+        assert any(line.startswith('dbus-update-activation-environment ') and
+                   'XDG_DATA_DIRS=' + (data or '/local:/system') in line.split() for line in events[stop:]), events
         assert any('unset-environment' in line and 'NIRI_SOCKET' in line for line in events[stop:])
         assert any('unset-environment' in line and 'LIMMA_SOFTWARE_RENDERING' in line for line in events[stop:])
         assert any(line.startswith('dbus-update-activation-environment ') and

@@ -304,11 +304,6 @@ def operation(r):
             # Never sleep before the compositor confirms the lock and the pour completes.
             locked = lock(prepare_sleep=True)
             if locked['state'] != 'locked': return locked
-        if value in ('logout', 'reboot', 'poweroff'):
-            try:
-                run('timeout', ['--kill-after=1s', '3s', os.environ.get('LIMMA_LIMMA_WALLET_START', 'limma-wallet-start'), '--flush'])
-            except (shared.Refused, OSError, subprocess.TimeoutExpired):
-                pass
         if value == 'logout':
             run('lili', ['msg', 'action', 'quit', '--skip-confirmation'])
         else:

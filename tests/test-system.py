@@ -64,10 +64,6 @@ elif n=='busctl':
 elif n=='lili':
  if a != ['msg','action','quit','--skip-confirmation']: sys.exit(9)
  (r/'session').write_text('logout')
-elif n=='limma-wallet-start':
- if a != ['--flush']: sys.exit(9)
- if (r/'wallet-fail').exists(): sys.exit(1)
- (r/'wallet-flushed').write_text('1')
 elif n=='limma-lock':
  import time
  if (r/'lock-fail').exists(): sys.exit(1)
@@ -86,10 +82,10 @@ elif n=='nmcli':
 ''')
 fixture.chmod(0o700)
 (root/'brightness').write_text('70'); (root/'profile').write_text('balanced')
-for name in ('brightnessctl','powerprofilesctl','systemctl','nmcli','limma-lock','busctl','lili','limma-wallet-start'): (root/name).symlink_to(fixture)
+for name in ('brightnessctl','powerprofilesctl','systemctl','nmcli','limma-lock','busctl','lili'): (root/name).symlink_to(fixture)
 # Fake wlsunset: records pid/argv and waits for SIGTERM (the guard's stdin pipe or a stop).
 (root/'wlsunset').write_text('#!/usr/bin/python3\nimport os,sys,time,json\nfrom pathlib import Path\nPath('+repr(str(root/'wlsunset.json'))+').write_text(json.dumps([os.getpid(),sys.argv[1:]]))\nwhile True: time.sleep(1)\n');(root/'wlsunset').chmod(0o700)
-os.environ.update(LIMMA_LIMMA_WALLET_START=str(root/'limma-wallet-start'), LIMMA_BUSCTL=str(root/'busctl'), LIMMA_LILI=str(root/'lili'), LIMMA_SYSTEM_TEST=str(root), LIMMA_BRIGHTNESSCTL=str(root/'brightnessctl'), LIMMA_POWERPROFILESCTL=str(root/'powerprofilesctl'), LIMMA_SYSTEMCTL=str(root/'systemctl'), LIMMA_NMCLI=str(root/'nmcli'), LIMMA_LOCK=str(root/'limma-lock'), LIMMA_WLSUNSET=str(root/'wlsunset'))
+os.environ.update(LIMMA_BUSCTL=str(root/'busctl'), LIMMA_LILI=str(root/'lili'), LIMMA_SYSTEM_TEST=str(root), LIMMA_BRIGHTNESSCTL=str(root/'brightnessctl'), LIMMA_POWERPROFILESCTL=str(root/'powerprofilesctl'), LIMMA_SYSTEMCTL=str(root/'systemctl'), LIMMA_NMCLI=str(root/'nmcli'), LIMMA_LOCK=str(root/'limma-lock'), LIMMA_WLSUNSET=str(root/'wlsunset'))
 # Portal sign-in opens the default http handler through GIO: a fixture browser, never a real one.
 (root/'data/applications').mkdir()
 web=root/'web.py';web.write_text('import sys,json\nfrom pathlib import Path\nPath('+repr(str(root/'web.json'))+').write_text(json.dumps(sys.argv[1:]))\n')
@@ -301,16 +297,14 @@ try:
     (root/'hibernate').write_text('challenge')
     assert helper({'op':'session','value':'hibernate','confirmed':True})['state'] == 'hibernate_unavailable'
     assert not (root/'session').exists()
-    assert helper({'op':'session','value':'logout'})['state'] == 'confirmation_required'
-    assert helper({'op':'session','value':'logout','confirmed':True})['state'] == 'requested'
-    assert (root/'session').read_text() == 'logout'
-    assert (root/'wallet-flushed').exists()
-    (root/'wallet-fail').touch()
     for session_action in ('logout', 'reboot', 'poweroff'):
-        assert helper({'op':'session','value':session_action,'confirmed':True})['state'] == 'requested'
-        assert (root/'session').read_text() == session_action
-    (root/'wallet-fail').unlink()
-    (root/'session').unlink()
+        session_request = {'op': 'session', 'value': session_action}
+        assert helper(session_request)['state'] == 'confirmation_required'
+        assert helper(dict(session_request, confirmed=False))['state'] == 'confirmation_required'
+        assert not (root / 'session').exists()
+        assert helper(dict(session_request, confirmed=True))['state'] == 'requested'
+        assert (root / 'session').read_text() == session_action
+        (root / 'session').unlink()
     (root/'hibernate').write_text('yes')
     assert helper({'op':'brightness-set','value':'40; touch x'})['state']=='invalid_brightness'
     assert helper({'op':'profile-set','value':'bad'})['state']=='invalid_profile'

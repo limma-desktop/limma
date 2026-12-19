@@ -7049,6 +7049,10 @@ Las extensiones compartidas o comprimidas pueden reducir el espacio recuperado. 
   <context>
     <name>SudoKeySettingsPage</name>
     <message>
+      <source>Hide</source>
+      <translation>Ocultar</translation>
+    </message>
+    <message>
       <source>System rules</source>
       <translation>Reglas del sistema</translation>
     </message>
@@ -7057,24 +7061,32 @@ Las extensiones compartidas o comprimidas pueden reducir el espacio recuperado. 
       <translation>Plantilla de reglas</translation>
     </message>
     <message>
-      <source>Read the system rules and choose whether to add them to your assistant. Opening instructions changes no configuration.</source>
-      <translation>Lee las reglas del sistema y elige si las agregas a tu asistente. Abrir las instrucciones no cambia ninguna configuración.</translation>
+      <source>You can copy these rules into your custom instructions. LIMMA leaves your configuration unchanged.</source>
+      <translation>Puedes copiar estas reglas en tus instrucciones personalizadas. LIMMA no modifica tu configuración.</translation>
     </message>
     <message>
-      <source>Setup instructions</source>
-      <translation>Instrucciones de configuración</translation>
+      <source>Show rules</source>
+      <translation>Ver reglas</translation>
+    </message>
+    <message>
+      <source>Ask before changing my settings. Use limma map to check who manages each file. Use limma settings to change desktop preferences. Leave my personal configuration files untouched.</source>
+      <translation>Pregúntame antes de cambiar mis ajustes. Usa limma map para comprobar quién gestiona cada archivo. Usa limma settings para cambiar las preferencias del escritorio. Deja intactos mis archivos personales de configuración.</translation>
     </message>
     <message>
       <source>System map</source>
       <translation>Mapa del sistema</translation>
     </message>
     <message>
-      <source>See components, file zones and commands for asking the system state.</source>
-      <translation>Mira los componentes, las zonas de archivos y los comandos para consultar el estado del sistema.</translation>
+      <source>Run limma map to see the expected locations and owners of desktop files.</source>
+      <translation>Ejecuta limma map para ver dónde deberían estar los archivos del escritorio y quién los gestiona.</translation>
     </message>
     <message>
       <source>Open map</source>
       <translation>Abrir mapa</translation>
+    </message>
+    <message>
+      <source>Could not load the map. Try running limma map in a terminal.</source>
+      <translation>No se pudo cargar el mapa. Prueba a ejecutar limma map en una terminal.</translation>
     </message>
     <message>
       <source>Sudo key</source>
@@ -7085,8 +7097,8 @@ Las extensiones compartidas o comprimidas pueden reducir el espacio recuperado. 
       <translation>Notificación de turnos</translation>
     </message>
     <message>
-      <source>Let the agent tell LIMMA when each turn ends, so a key can count turns.</source>
-      <translation>Permite que el agente le indique a LIMMA cuándo termina cada turno, para que una llave pueda contar turnos.</translation>
+      <source>A turn limit is available only when the program reports completed turns. Otherwise, you can choose a time limit.</source>
+      <translation>Solo puedes limitar el número de turnos si el programa notifica cada turno completado. Si no lo hace, puedes elegir un límite de tiempo.</translation>
     </message>
   </context>
   <context>

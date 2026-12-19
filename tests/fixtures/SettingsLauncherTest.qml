@@ -147,8 +147,24 @@ SettingsIpcHarness {
             equal(loader.item.sudoKeyInstalled, false);
             equal(row.visible, false);
             equal(named("settings-sudo-turn-reporting").visible, false);
-            equal(named("settings-agent-rules").visible, true);
+            equal(named("settings-rules-example").visible, true);
             equal(named("settings-system-map").visible, true);
+            const rules = named("settings-rules-text");
+            const map = named("settings-map-text");
+            check(rules.readOnly && map.readOnly && !rules.visible && !map.visible);
+            named("settings-rules-example").controlItem.clicked();
+            check(rules.visible && rules.text.includes("limma settings"));
+            named("settings-rules-example").controlItem.clicked();
+            check(!rules.visible);
+            const button = named("settings-system-map").controlItem;
+            button.clicked();
+            tryVerify(() => map.visible && map.text === "Desktop <map>");
+            equal(map.textFormat, TextEdit.PlainText);
+            button.clicked();
+            check(!map.visible && !loader.item.mapText);
+            button.clicked();
+            tryVerify(() => map.visible && map.text.includes("limma map"));
+            button.clicked();
             SudoKeySupport.installed = true;
             equal(loader.item.sudoKeyInstalled, true);
             equal(row.visible, true);
@@ -156,7 +172,7 @@ SettingsIpcHarness {
             SudoKeySupport.installed = false;
             equal(row.visible, false);
             equal(named("settings-sudo-turn-reporting").visible, false);
-            equal(named("settings-agent-rules").visible, true);
+            equal(named("settings-rules-example").visible, true);
             check(harness.controller.availablePages.includes("assistants"));
         }
         function test_keyboard_traversal() {

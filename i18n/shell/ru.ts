@@ -6675,6 +6675,10 @@ Shared or compressed extents can make returned space smaller. Only these exact e
     <context>
         <name>SudoKeySettingsPage</name>
         <message>
+            <source>Hide</source>
+            <translation>Скрыть</translation>
+        </message>
+        <message>
             <source>System rules</source>
             <translation>Правила системы</translation>
         </message>
@@ -6683,24 +6687,32 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Шаблон правил</translation>
         </message>
         <message>
-            <source>Read the system rules and choose whether to add them to your assistant. Opening instructions changes no configuration.</source>
-            <translation>Прочитайте правила системы и выберите, добавлять ли их своему помощнику. Открытие инструкций не меняет конфигурацию.</translation>
+            <source>You can copy these rules into your custom instructions. LIMMA leaves your configuration unchanged.</source>
+            <translation>Эти правила можно скопировать в свои инструкции. LIMMA не меняет ваши настройки.</translation>
         </message>
         <message>
-            <source>Setup instructions</source>
-            <translation>Инструкции по настройке</translation>
+            <source>Show rules</source>
+            <translation>Показать правила</translation>
+        </message>
+        <message>
+            <source>Ask before changing my settings. Use limma map to check who manages each file. Use limma settings to change desktop preferences. Leave my personal configuration files untouched.</source>
+            <translation>Прежде чем менять настройки, спроси моего согласия. Узнай через limma map, кто управляет каждым файлом. Для настройки рабочего стола используй limma settings. Оставь мои личные файлы конфигурации без изменений.</translation>
         </message>
         <message>
             <source>System map</source>
             <translation>Карта системы</translation>
         </message>
         <message>
-            <source>See components, file zones and commands for asking the system state.</source>
-            <translation>Компоненты, зоны файлов и команды, которые показывают состояние системы.</translation>
+            <source>Run limma map to see the expected locations and owners of desktop files.</source>
+            <translation>Команда limma map показывает, где должны находиться файлы рабочего стола и кто ими управляет.</translation>
         </message>
         <message>
             <source>Open map</source>
             <translation>Открыть карту</translation>
+        </message>
+        <message>
+            <source>Could not load the map. Try running limma map in a terminal.</source>
+            <translation>Не удалось загрузить карту. Попробуйте выполнить limma map в терминале.</translation>
         </message>
         <message>
             <source>Sudo key</source>
@@ -6711,8 +6723,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Учёт ходов</translation>
         </message>
         <message>
-            <source>Let the agent tell LIMMA when each turn ends, so a key can count turns.</source>
-            <translation>Разрешить агенту сообщать LIMMA об окончании каждого хода, чтобы ключ мог считать ходы.</translation>
+            <source>A turn limit is available only when the program reports completed turns. Otherwise, you can choose a time limit.</source>
+            <translation>Ограничить число ходов можно, только если программа сообщает о завершении каждого хода. В остальных случаях можно ограничить время.</translation>
         </message>
     </context>
     <context>

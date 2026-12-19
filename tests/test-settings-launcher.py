@@ -34,6 +34,13 @@ with tempfile.TemporaryDirectory(prefix='settings-launcher-') as temporary:
         helper = helpers / name
         helper.write_text('#!/bin/sh\nexit 1\n')
         helper.chmod(0o700)
+    # Return a map once, then fail so the fallback can be checked after reopening.
+    helper = helpers / 'limma'
+    helper.write_text("""#!/bin/sh
+[ "$*" = map ] && mkdir "$XDG_RUNTIME_DIR/map-read" 2>/dev/null || exit 1
+echo 'Desktop <map>'
+""")
+    helper.chmod(0o700)
     for name in ('SettingsLauncherTest.qml', 'SettingsIpcHarness.qml'):
         shutil.copyfile(ROOT / 'tests/fixtures' / name, base / 'shell' / name)
     with (base / 'shell/qmldir').open('a') as stream:

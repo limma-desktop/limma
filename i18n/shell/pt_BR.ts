@@ -7049,6 +7049,10 @@ Blocos de dados (extents) compartilhados ou compactados podem reduzir o espaço 
     <context>
         <name>SudoKeySettingsPage</name>
         <message>
+            <source>Hide</source>
+            <translation>Ocultar</translation>
+        </message>
+        <message>
             <source>System rules</source>
             <translation>Regras do sistema</translation>
         </message>
@@ -7057,24 +7061,32 @@ Blocos de dados (extents) compartilhados ou compactados podem reduzir o espaço 
             <translation>Modelo de regras</translation>
         </message>
         <message>
-            <source>Read the system rules and choose whether to add them to your assistant. Opening instructions changes no configuration.</source>
-            <translation>Leia as regras do sistema e escolha se deseja adicioná-las ao seu assistente. Abrir as instruções não altera nenhuma configuração.</translation>
+            <source>You can copy these rules into your custom instructions. LIMMA leaves your configuration unchanged.</source>
+            <translation>Você pode copiar estas regras para as suas instruções personalizadas. O LIMMA não altera sua configuração.</translation>
         </message>
         <message>
-            <source>Setup instructions</source>
-            <translation>Instruções de configuração</translation>
+            <source>Show rules</source>
+            <translation>Ver regras</translation>
+        </message>
+        <message>
+            <source>Ask before changing my settings. Use limma map to check who manages each file. Use limma settings to change desktop preferences. Leave my personal configuration files untouched.</source>
+            <translation>Peça minha permissão antes de mudar minhas configurações. Use limma map para verificar quem gerencia cada arquivo. Use limma settings para mudar as preferências da área de trabalho. Mantenha meus arquivos pessoais de configuração intactos.</translation>
         </message>
         <message>
             <source>System map</source>
             <translation>Mapa do sistema</translation>
         </message>
         <message>
-            <source>See components, file zones and commands for asking the system state.</source>
-            <translation>Veja componentes, zonas de arquivos e comandos para consultar o estado do sistema.</translation>
+            <source>Run limma map to see the expected locations and owners of desktop files.</source>
+            <translation>Execute limma map para ver onde devem ficar os arquivos da área de trabalho e quem os gerencia.</translation>
         </message>
         <message>
             <source>Open map</source>
             <translation>Abrir mapa</translation>
+        </message>
+        <message>
+            <source>Could not load the map. Try running limma map in a terminal.</source>
+            <translation>Não foi possível carregar o mapa. Tente executar limma map em um terminal.</translation>
         </message>
         <message>
             <source>Sudo key</source>
@@ -7085,8 +7097,8 @@ Blocos de dados (extents) compartilhados ou compactados podem reduzir o espaço 
             <translation>Aviso de fim de turno</translation>
         </message>
         <message>
-            <source>Let the agent tell LIMMA when each turn ends, so a key can count turns.</source>
-            <translation>Permita que o agente informe ao LIMMA quando cada turno termina, para que uma chave possa contar turnos.</translation>
+            <source>A turn limit is available only when the program reports completed turns. Otherwise, you can choose a time limit.</source>
+            <translation>Você só pode limitar o número de turnos se o programa informar o fim de cada turno. Caso contrário, pode definir um limite de tempo.</translation>
         </message>
     </context>
     <context>

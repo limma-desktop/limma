@@ -7161,6 +7161,10 @@ Shared or compressed extents can make returned space smaller. Only these exact e
     <context>
         <name>SudoKeySettingsPage</name>
         <message>
+            <source>Hide</source>
+            <translation>[Ĥîðé]</translation>
+        </message>
+        <message>
             <source>System rules</source>
             <translation>[Šÿšţéɱ ŕûļéš···]</translation>
         </message>
@@ -7169,24 +7173,32 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>[Ŕûļéš ţéɱþļàţé···]</translation>
         </message>
         <message>
-            <source>Read the system rules and choose whether to add them to your assistant. Opening instructions changes no configuration.</source>
-            <translation>[Ŕéàð ţĥé šÿšţéɱ ŕûļéš àñð çĥööšé ŵĥéţĥéŕ ţö àðð ţĥéɱ ţö ÿöûŕ àššîšţàñţ. Öþéñîñĝ îñšţŕûçţîöñš çĥàñĝéš ñö çöñƒîĝûŕàţîöñ.········································]</translation>
+            <source>You can copy these rules into your custom instructions. LIMMA leaves your configuration unchanged.</source>
+            <translation>[Ÿöû çàñ çöþÿ ţĥéšé ŕûļéš îñţö ÿöûŕ çûšţöɱ îñšţŕûçţîöñš. ĻÎṀṀÀ ļéàṽéš ÿöûŕ çöñƒîĝûŕàţîöñ ûñçĥàñĝéð.·································]</translation>
         </message>
         <message>
-            <source>Setup instructions</source>
-            <translation>[Šéţûþ îñšţŕûçţîöñš·····]</translation>
+            <source>Show rules</source>
+            <translation>[Šĥöŵ ŕûļéš··]</translation>
+        </message>
+        <message>
+            <source>Ask before changing my settings. Use limma map to check who manages each file. Use limma settings to change desktop preferences. Leave my personal configuration files untouched.</source>
+            <translation>[Àšķ ƀéƒöŕé çĥàñĝîñĝ ɱÿ šéţţîñĝš. Ûšé ļîɱɱà ɱàþ ţö çĥéçķ ŵĥö ɱàñàĝéš éàçĥ ƒîļé. Ûšé ļîɱɱà šéţţîñĝš ţö çĥàñĝé ðéšķţöþ þŕéƒéŕéñçéš. Ļéàṽé ɱÿ þéŕšöñàļ çöñƒîĝûŕàţîöñ ƒîļéš ûñţöûçĥéð.····························································]</translation>
         </message>
         <message>
             <source>System map</source>
             <translation>[Šÿšţéɱ ɱàþ··]</translation>
         </message>
         <message>
-            <source>See components, file zones and commands for asking the system state.</source>
-            <translation>[Šéé çöɱþöñéñţš, ƒîļé žöñéš àñð çöɱɱàñðš ƒöŕ àšķîñĝ ţĥé šÿšţéɱ šţàţé.······················]</translation>
+            <source>Run limma map to see the expected locations and owners of desktop files.</source>
+            <translation>[Ŕûñ ļîɱɱà ɱàþ ţö šéé ţĥé éẋþéçţéð ļöçàţîöñš àñð öŵñéŕš öƒ ðéšķţöþ ƒîļéš.························]</translation>
         </message>
         <message>
             <source>Open map</source>
             <translation>[Öþéñ ɱàþ·]</translation>
+        </message>
+        <message>
+            <source>Could not load the map. Try running limma map in a terminal.</source>
+            <translation>[Çöûļð ñöţ ļöàð ţĥé ɱàþ. Ţŕÿ ŕûññîñĝ ļîɱɱà ɱàþ îñ à ţéŕɱîñàļ.···················]</translation>
         </message>
         <message>
             <source>Sudo key</source>
@@ -7197,8 +7209,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>[Ţûŕñ ŕéþöŕţîñĝ···]</translation>
         </message>
         <message>
-            <source>Let the agent tell LIMMA when each turn ends, so a key can count turns.</source>
-            <translation>[Ļéţ ţĥé àĝéñţ ţéļļ ĻÎṀṀÀ ŵĥéñ éàçĥ ţûŕñ éñðš, šö à ķéÿ çàñ çöûñţ ţûŕñš.·······················]</translation>
+            <source>A turn limit is available only when the program reports completed turns. Otherwise, you can choose a time limit.</source>
+            <translation>[À ţûŕñ ļîɱîţ îš àṽàîļàƀļé öñļÿ ŵĥéñ ţĥé þŕöĝŕàɱ ŕéþöŕţš çöɱþļéţéð ţûŕñš. Öţĥéŕŵîšé, ÿöû çàñ çĥööšé à ţîɱé ļîɱîţ.······································]</translation>
         </message>
     </context>
     <context>

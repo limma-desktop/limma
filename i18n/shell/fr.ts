@@ -6647,6 +6647,10 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
     <context>
         <name>SudoKeySettingsPage</name>
         <message>
+            <source>Hide</source>
+            <translation>Masquer</translation>
+        </message>
+        <message>
             <source>System rules</source>
             <translation>Règles du système</translation>
         </message>
@@ -6655,24 +6659,32 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Modèle de règles</translation>
         </message>
         <message>
-            <source>Read the system rules and choose whether to add them to your assistant. Opening instructions changes no configuration.</source>
-            <translation>Lisez les règles du système et choisissez de les ajouter ou non à votre assistant. Ouvrir les instructions ne modifie aucune configuration.</translation>
+            <source>You can copy these rules into your custom instructions. LIMMA leaves your configuration unchanged.</source>
+            <translation>Vous pouvez copier ces règles dans vos consignes personnalisées. LIMMA ne modifie pas votre configuration.</translation>
         </message>
         <message>
-            <source>Setup instructions</source>
-            <translation>Instructions de configuration</translation>
+            <source>Show rules</source>
+            <translation>Voir les règles</translation>
+        </message>
+        <message>
+            <source>Ask before changing my settings. Use limma map to check who manages each file. Use limma settings to change desktop preferences. Leave my personal configuration files untouched.</source>
+            <translation>Demande mon accord avant de changer mes réglages. Utilise limma map pour vérifier qui gère chaque fichier. Utilise limma settings pour modifier les préférences du bureau. Laisse mes fichiers de configuration personnels intacts.</translation>
         </message>
         <message>
             <source>System map</source>
             <translation>Plan du système</translation>
         </message>
         <message>
-            <source>See components, file zones and commands for asking the system state.</source>
-            <translation>Consultez les composants, les zones des fichiers et les commandes pour interroger l’état du système.</translation>
+            <source>Run limma map to see the expected locations and owners of desktop files.</source>
+            <translation>Exécutez limma map pour connaître l’emplacement prévu des fichiers du bureau et savoir qui les gère.</translation>
         </message>
         <message>
             <source>Open map</source>
             <translation>Ouvrir le plan</translation>
+        </message>
+        <message>
+            <source>Could not load the map. Try running limma map in a terminal.</source>
+            <translation>Impossible de charger la carte. Essayez d’exécuter limma map dans un terminal.</translation>
         </message>
         <message>
             <source>Sudo key</source>
@@ -6683,8 +6695,8 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Suivi des tours</translation>
         </message>
         <message>
-            <source>Let the agent tell LIMMA when each turn ends, so a key can count turns.</source>
-            <translation>Permettez à l’agent d’indiquer à LIMMA la fin de chaque tour, afin qu’une clé puisse les compter.</translation>
+            <source>A turn limit is available only when the program reports completed turns. Otherwise, you can choose a time limit.</source>
+            <translation>Vous ne pouvez limiter le nombre de tours que si le programme signale la fin de chaque tour. Sinon, vous pouvez définir une limite de temps.</translation>
         </message>
     </context>
     <context>

@@ -28,10 +28,11 @@ ShellRoot {
   QtObject {
    id: catalog
    property bool writing: false
+   property bool modified: false
    property var history: []
    property string lastStatus: ""
    function value(key) { return key === "appearance.accent" ? "rose" : "dark"; }
-   function row(key) { return {value:value(key),default:value(key),editable:true}; }
+   function row(key) { return {value:value(key),default:modified && key==="appearance.theme" ? "light" : value(key),editable:true}; }
   }
   SystemService { id: service; live: false; helpersEnabled: false }
   NiriService { id: niri; binary: "" }
@@ -47,6 +48,32 @@ ShellRoot {
    name: "SettingsNavigation"
    when: window.visible
    function init() { view.search.text = ""; verify(waitForPolish(window)); }
+   function test_compact_header() {
+    const reset = findChild(view,"settings-reset-page");
+    const heading = reset.parent.children.find(item => item.title !== undefined);
+    const wide = window.width;
+    try {
+     for (const width of [556,524,wide]) {
+      window.width = width;
+      tryCompare(view,"width",width);
+      for (const changed of [false,true]) {
+       catalog.modified = changed;
+       tryCompare(reset,"visible",changed);
+       verify(waitForPolish(window));
+       verify(heading.width > 0);
+       for (const line of heading.children)
+        verify(line.contentWidth <= line.width + 1,line.text);
+       if (changed) {
+        verify(reset.x >= 0 && reset.y + reset.height <= reset.parent.height);
+        verify(heading.x + heading.width <= reset.x || heading.y + heading.height <= reset.y);
+       }
+      }
+     }
+    } finally {
+     catalog.modified = false;
+     window.width = wide;
+    }
+   }
    function test_no_dead_accessibility() {
     const button = findChild(view,"section-accessibility");
     verify(!button || !button.visible,"Unavailable Accessibility must not appear in the sidebar");
@@ -82,5 +109,5 @@ ShellRoot {
     result = subprocess.run(['qs', '-p', str(base / 'shell/test.qml'), '--no-color'],
                             env=env, capture_output=True, text=True, timeout=30)
     output = result.stdout + result.stderr
-    assert result.returncode == 0 and 'SETTINGS_NAVIGATION_RESULT 4 0' in output, output
-    print('PASS: unavailable Accessibility is hidden and search describes existing controls')
+    assert result.returncode == 0 and 'SETTINGS_NAVIGATION_RESULT 5 0' in output, output
+    print('PASS: compact page titles and reset actions, hidden unavailable pages and search descriptions')

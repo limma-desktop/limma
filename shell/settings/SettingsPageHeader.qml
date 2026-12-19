@@ -13,9 +13,9 @@ Column {
         text: parent.title
         color: SettingsTheme.ink
         font.family: SettingsTheme.fontFamily
-        font.pixelSize: 30
+        font.pixelSize: width < 300 ? 24 : 30
         font.weight: Font.DemiBold
-        wrapMode: Text.WordWrap
+        wrapMode: Text.Wrap
     }
     Text {
         textFormat: Text.PlainText
@@ -24,6 +24,6 @@ Column {
         color: SettingsTheme.dim
         font.family: SettingsTheme.fontFamily
         font.pixelSize: 14
-        wrapMode: Text.WordWrap
+        wrapMode: Text.Wrap
     }
 }

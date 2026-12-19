@@ -614,10 +614,13 @@ FocusScope {
                 width: Math.min(820, scroll.width - 2 * x)
                 spacing: 26
                 Item {
+                    id: pageHeading
+                    readonly property bool compact: width < 300 + resetPage.implicitWidth
                     width: parent.width
-                    implicitHeight: Math.max(52, heading.implicitHeight, resetPage.visible ? resetPage.height : 0)
+                    implicitHeight: Math.max(52, heading.implicitHeight, resetPage.visible ? resetPage.y + resetPage.height : 0)
                     Rectangle {
-                        visible: !root.searching && !root.historyShown && !!root.section
+                        id: pageIcon
+                        visible: !pageHeading.compact && !root.searching && !root.historyShown && !!root.section
                         width: 52
                         height: 52
                         anchors.verticalCenter: parent.verticalCenter
@@ -645,8 +648,8 @@ FocusScope {
                     }
                     SettingsPageHeader {
                         id: heading
-                        x: root.searching || root.historyShown ? 0 : 68
-                        width: parent.width - x - (resetPage.visible ? resetPage.width + 18 : 26)
+                        x: pageIcon.visible ? 68 : 0
+                        width: pageHeading.compact ? parent.width : parent.width - x - (resetPage.visible ? resetPage.width + 18 : 26)
                         title: root.searching ? Translation.englishPlural(qsTranslate("SettingsView", "%n result(s) for “%1”", "", root.results.length), root.results.length).arg(search.text.trim()) : root.historyShown ? qsTranslate("SettingsView", "History") : root.section?.title ?? qsTranslate("SettingsView", "Settings")
                         explanation: root.searching ? qsTranslate("SettingsView", "Find a setting by its name or what it does.") : root.historyShown ? qsTranslate("SettingsView", "Changes to your settings can be undone here.") : pageRegistry.definition(root.page)?.description || root.section?.description || ""
                     }
@@ -654,7 +657,8 @@ FocusScope {
                         id: resetPage
                         objectName: "settings-reset-page"
                         anchors.right: parent.right
-                        y: 4
+                        width: Math.min(implicitWidth, parent.width)
+                        y: pageHeading.compact ? heading.implicitHeight + 12 : 4
                         visible: !root.searching && !root.historyShown && root.pageModified
                         enabled: !root.catalog.writing
                         text: qsTranslate("SettingsView", "Reset this page")

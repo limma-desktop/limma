@@ -281,6 +281,27 @@ impl Profile {
     pub(super) fn source(&self) -> PathBuf {
         self.config.join("settings.toml")
     }
+    pub(super) fn home_lili() -> Option<PathBuf> {
+        let home = PathBuf::from(std::env::var_os("HOME")?);
+        home.is_absolute()
+            .then(|| home.join(".config/limma/lili.kdl"))
+    }
+    // Use the existing home override only when the XDG file is absent.
+    // A new profile watches the same path that limma map reports.
+    pub(super) fn personal_lili(&self) -> PathBuf {
+        let path = self.config.join("lili.kdl");
+        if self.installed
+            && let Some(home) = Self::home_lili()
+            && path != home
+            && path
+                .symlink_metadata()
+                .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
+            && home.symlink_metadata().is_ok()
+        {
+            return home;
+        }
+        path
+    }
     pub(super) fn generations(&self) -> PathBuf {
         self.state.join("generations")
     }

@@ -129,7 +129,6 @@ pub(super) fn defaults() -> Style {
 // These files remain owned by the person; managed defaults never rewrite them.
 pub(super) fn personal_node(profile: Option<&storage::Profile>, node: &str) -> bool {
     let Some(profile) = profile else { return false };
-    let mut paths = vec![profile.config.join("lili.kdl")];
     let home = if profile.installed {
         std::env::var_os("HOME").map(PathBuf::from)
     } else {
@@ -139,14 +138,7 @@ pub(super) fn personal_node(profile: Option<&storage::Profile>, node: &str) -> b
             .and_then(Path::parent)
             .map(|root| root.join("home"))
     };
-    if profile.installed {
-        if let Some(home) = &home {
-            paths.push(home.join(".config/limma/lili.kdl"));
-        }
-    }
-    paths
-        .into_iter()
-        .any(|path| personal_file_node(&path, node, home.as_deref(), 0, true))
+    personal_file_node(&profile.personal_lili(), node, home.as_deref(), 0, true)
 }
 
 fn same_config_file(path: &Path, packaged: &Path) -> bool {

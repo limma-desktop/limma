@@ -2947,6 +2947,68 @@ fn function_keys_can_be_used_without_modifiers() {
 }
 
 #[test]
+fn managed_session_loads_the_mapped_personal_config_before_the_fixed_rules() {
+    let f = Fixture::new();
+    let config = f.root.join("config \"custom\"");
+    let home = f.root.join("home");
+    let personal = config.join("limma/lili.kdl");
+    let other = config.join("niri/config.kdl");
+    let fallback = home.join(".config/limma/lili.kdl");
+    for file in [&personal, &other, &fallback] {
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+    }
+    fs::write(&personal, "// personal overrides\n").unwrap();
+    fs::write(&other, "unrelated setting\n").unwrap();
+    fs::write(&fallback, "limma-wallpaper { mode \"image\"; }\n").unwrap();
+    let run = |args: &[&str]| {
+        let out = f
+            .command()
+            .env("XDG_CONFIG_HOME", &config)
+            .env("HOME", &home)
+            .env("NIRI_CONFIG", &other)
+            .args(args)
+            .guarded_output()
+            .unwrap();
+        assert!(out.status.success(), "{out:?}");
+        String::from_utf8(out.stdout).unwrap()
+    };
+    let map: Value = serde_json::from_str(&run(&["map", "--json"])).unwrap();
+    let mapped = map["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|entry| entry["id"] == "personal_lili")
+        .unwrap();
+    assert_eq!(mapped["path"], json!(personal));
+    let session = || fs::read_to_string(run(&["settings", "session-config"]).trim()).unwrap();
+    let settings = || serde_json::from_str::<Value>(&run(&["settings", "list", "--json"])).unwrap();
+    let text = session();
+    let include = format!(
+        "include optional=true {}",
+        serde_json::to_string(&personal).unwrap()
+    );
+    let (before, after) = text
+        .split_once(&include)
+        .expect("missing personal overrides");
+    assert!(before.contains("/niri/fork-defaults.kdl"));
+    assert!(after.contains("/niri/fork-rules.kdl"));
+    assert!(!text.contains("/niri/config.kdl") && !text.contains("/niri/fork.kdl"));
+    let view = settings();
+    assert_eq!(row(&view, "shortcuts.Mod+D")["editable"], true);
+    assert!(!row(&view, "appearance.wallpaper")["value"].is_null());
+    assert_eq!(fs::read_to_string(&other).unwrap(), "unrelated setting\n");
+    assert_eq!(
+        fs::read_to_string(&personal).unwrap(),
+        "// personal overrides\n"
+    );
+    fs::remove_file(&personal).unwrap();
+    assert!(session().contains("/niri/fork.kdl"));
+    let view = settings();
+    assert_eq!(row(&view, "shortcuts.Mod+D")["editable"], false);
+    assert!(row(&view, "appearance.wallpaper")["value"].is_null());
+}
+
+#[test]
 fn later_personal_configuration_keeps_stored_device_and_shortcut_overrides_inert() {
     let f = Fixture::new();
     f.set("keyboard.repeat_delay", "450");

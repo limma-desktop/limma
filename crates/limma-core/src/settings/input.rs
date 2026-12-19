@@ -555,18 +555,13 @@ pub(super) fn validate(doc: &Document) -> Result<()> {
 // Personal configuration may include arbitrary files. Refuse rather than replacing
 // a device block whose complete effective contents cannot be recovered safely.
 fn personal_config(profile: &Profile) -> bool {
-    let mut paths = vec![profile.config.join("lili.kdl")];
-    if profile.installed {
-        if let Some(home) = std::env::var_os("HOME") {
-            paths.push(PathBuf::from(home).join(".config/limma/lili.kdl"));
-        }
-    }
-    paths.iter().any(|path| match fs::read_to_string(path) {
+    let path = profile.personal_lili();
+    match fs::read_to_string(&path) {
         Ok(text) => !safe_package_entry(&text),
         Err(error) => {
             error.kind() != std::io::ErrorKind::NotFound || fs::symlink_metadata(path).is_ok()
         }
-    })
+    }
 }
 // Recognize package includes and the installer's output-scale grammar only.
 // Unknown includes or declarations remain personal; no general KDL is rewritten.

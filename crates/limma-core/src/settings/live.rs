@@ -109,7 +109,7 @@ pub(super) fn config(profile: &Profile, doc: &Document) -> Result<PathBuf> {
     if let Err(error) = accent::publish_qt(profile, doc) {
         eprintln!("Qt windows keep their previous accent ({}).", error.reason);
     }
-    let base = data_dir().join("niri/fork.kdl");
+    let directory = data_dir().join("niri");
     let mut text = "// LIMMA managed session configuration.\n".to_owned();
     if profile.installed {
         // Output blocks use first-match precedence, unlike layout overrides.
@@ -123,7 +123,21 @@ pub(super) fn config(profile: &Profile, doc: &Document) -> Result<PathBuf> {
             serde_json::to_string(displays).unwrap()
         ));
     }
-    text.push_str(&format!("include {base:?}\n"));
+    let personal = profile.personal_lili();
+    if profile.installed && Profile::home_lili().as_ref() != Some(&personal) {
+        // Match fork.kdl's order while keeping the personal include under XDG_CONFIG_HOME.
+        let personal = personal
+            .to_str()
+            .ok_or_else(|| err("invalid_config_path"))?;
+        text.push_str(&format!(
+            "include {:?}\ninclude optional=true {}\ninclude {:?}\n",
+            directory.join("fork-defaults.kdl"),
+            serde_json::to_string(personal).unwrap(),
+            directory.join("fork-rules.kdl"),
+        ));
+    } else {
+        text.push_str(&format!("include {:?}\n", directory.join("fork.kdl")));
+    }
     {
         let id = doc.generation.as_deref().unwrap_or("manual");
         // Re-derive from current package defaults after an update, retaining only overrides.

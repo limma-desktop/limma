@@ -32,6 +32,10 @@ Column {
     function bytes(value): string {
         return value === null || value === undefined ? qsTranslate("SettingsStoragePage", "Unknown") : qsTranslate("SettingsStoragePage", "%1 B").arg(value.toLocaleString(Qt.locale().name === "C" || Qt.locale().name.startsWith("en_") ? Qt.locale("en_US") : Qt.locale(), "f", 0));
     }
+    // Keep exact bytes in the cleanup preview and the list of selected files.
+    function summarySize(value): string {
+        return number(value) && value >= 1024 ? Qt.locale().formattedDataSize(value, 1) : bytes(value);
+    }
     function unsharedBytes(details): string {
         if (details.reclaimable_bytes === null && number(details.reclaimable_lower_bound_bytes) && number(details.reclaimable_unknown_files))
             return Translation.englishPlural(qsTranslate("SettingsStoragePage", "At least %1; %n file(s) unknown", "", details.reclaimable_unknown_files), details.reclaimable_unknown_files).arg(bytes(details.reclaimable_lower_bound_bytes));
@@ -196,7 +200,7 @@ Column {
                 required property var modelData
                 width: parent.width
                 title: modelData.path + " (" + modelData.filesystem + ")"
-                explanation: qsTranslate("SettingsStoragePage", "Used: %1\nAvailable: %2\nTotal: %3").arg(root.bytes(modelData.used_bytes)).arg(root.bytes(modelData.available_bytes)).arg(root.bytes(modelData.total_bytes)) + (modelData.shared_with ? qsTranslate("SettingsStoragePage", "\nShared pool with: %1").arg(modelData.shared_with) : "")
+                explanation: qsTranslate("SettingsStoragePage", "Used: %1\nAvailable: %2\nTotal: %3").arg(root.summarySize(modelData.used_bytes)).arg(root.summarySize(modelData.available_bytes)).arg(root.summarySize(modelData.total_bytes)) + (modelData.shared_with ? qsTranslate("SettingsStoragePage", "\nShared pool with: %1").arg(modelData.shared_with) : "")
                 controlWidth: 0
             }
         }
@@ -229,7 +233,7 @@ Column {
                 objectName: "settings-storage-" + modelData
                 width: parent.width
                 title: root.labels[modelData]
-                explanation: details.supported === false ? qsTranslate("SettingsStoragePage", "Unavailable") : root.bytes(details.bytes) + (details.reason ? "\n" + details.reason : "") + (modelData === "snapshots" ? qsTranslate("SettingsStoragePage", "\nRead only. Cleanup never deletes snapshots.") : "")
+                explanation: details.supported === false ? qsTranslate("SettingsStoragePage", "Unavailable") : root.summarySize(details.bytes) + (details.reason ? "\n" + details.reason : "") + (modelData === "snapshots" ? qsTranslate("SettingsStoragePage", "\nRead only. Cleanup never deletes snapshots.") : "")
                 busy: root.pending
                 readonly property bool previewable: root.canPreview(modelData)
                 controlWidth: previewable ? 180 : 0

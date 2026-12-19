@@ -24,6 +24,12 @@ ShellRoot {
             tryVerify(() => !page.pending && page.inventory.filesystems.length === 2);
             compare(findChild(page, "settings-storage-snapshots").controlItem, null);
             compare(page.inventory.filesystems[1].shared_with, "/");
+            const logs = findChild(page, "settings-storage-logs");
+            compare(logs.explanation, Qt.locale().formattedDataSize(3 * 1024 ** 3, 1));
+            compare(page.summarySize(null), "Unknown");
+            compare(page.summarySize(100), "100 B");
+            compare(page.summarySize(1024 ** 4), Qt.locale().formattedDataSize(1024 ** 4, 1));
+            verify(page.bytes(3 * 1024 ** 3) !== logs.explanation);
             if (mode === "generic") {
                 const cache = findChild(page, "settings-storage-cache");
                 compare(cache.controlItem, null);

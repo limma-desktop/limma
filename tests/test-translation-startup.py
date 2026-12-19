@@ -35,6 +35,24 @@ class TranslationStartup(unittest.TestCase):
         self.assertNotIn('Binding loop', result.stdout)
         return result.stdout
 
+    def test_staged_catalogues_are_readable_under_a_private_build_umask(self):
+        installer = self.work / 'install.py'
+        shutil.copyfile(ROOT / 'i18n/install.py', installer)
+        source = self.work / 'locale'
+        destination = self.work / 'stage/locale'
+        catalogues = ('shell_de.qm', 'de/LC_MESSAGES/cli.mo')
+        for name in catalogues:
+            path = source / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(name)
+        subprocess.run(['python3', installer, '--destination', destination], check=True, umask=0o077)
+        self.assertEqual(self.work.stat().st_mode & 0o777, 0o700)
+        for directory in (destination.parent, destination, destination / 'de', destination / 'de/LC_MESSAGES'):
+            self.assertEqual(directory.stat().st_mode & 0o777, 0o755, directory)
+        for name in catalogues:
+            self.assertEqual((destination / name).read_text(), name)
+            self.assertEqual((destination / name).stat().st_mode & 0o777, 0o644, name)
+
     def test_binding_that_loads_the_plugin_receives_the_selected_language(self):
         source = """import QtQuick
 import Quickshell

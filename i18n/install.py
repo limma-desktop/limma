@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Copy compiled catalogues with predictable package permissions."""
 import argparse
+import os
 from pathlib import Path
 import shutil
 
@@ -31,6 +32,8 @@ if args.check_built:
     raise SystemExit(0)
 if args.destination is None:
     parser.error('--destination is required when copying catalogues')
+# Other accounts must be able to traverse newly staged catalogue directories.
+os.umask(0o022)
 for path in sorted(source.rglob('*')):
     if path.suffix not in ('.mo', '.qm'):
         continue

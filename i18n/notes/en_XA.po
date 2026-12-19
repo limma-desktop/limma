@@ -74,6 +74,12 @@ msgstr "[Öþéñ ĻÎṀṀÀ Ñöţéš àš à ŕéĝûļàŕ ûšéŕ.···
 msgid "Reminder must be minutes before the event."
 msgstr "[Ŕéɱîñðéŕ ɱûšţ ƀé ɱîñûţéš ƀéƒöŕé ţĥé éṽéñţ.·············]"
 
+msgid "Rename this file using a UTF-8 name to open it."
+msgstr "[Ŕéñàɱé ţĥîš ƒîļé ûšîñĝ à ÛŢƑ-8 ñàɱé ţö öþéñ îţ.···············]"
+
+msgid "Save this file as UTF-8 text to open it."
+msgstr "[Šàṽé ţĥîš ƒîļé àš ÛŢƑ-8 ţéẋţ ţö öþéñ îţ.············]"
+
 msgid "Symbolic links cannot be edited as events."
 msgstr "[Šÿɱƀöļîç ļîñķš çàññöţ ƀé éðîţéð àš éṽéñţš.·············]"
 

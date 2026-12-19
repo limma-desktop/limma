@@ -64,8 +64,25 @@ def atomic_write(path, data):
             os.unlink(temporary)
 
 
+def file_error(path, error):
+    name = os.fsencode(path.name).decode('utf-8', 'backslashreplace')
+    return name + ': ' + str(error)
+
+
+def decode_text(raw):
+    try:
+        return raw.decode('utf-8')
+    except UnicodeDecodeError:
+        raise ValueError(_('Save this file as UTF-8 text to open it.')) from None
+
+
 def read_file(path):
     """Read a regular file of at most MAX_FILE bytes; never follow a symlink or block on a FIFO."""
+    # A filesystem name can contain bytes that cannot be sent as a JSON identifier.
+    try:
+        path.name.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError(_('Rename this file using a UTF-8 name to open it.')) from None
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
     with os.fdopen(fd, 'rb') as stream:
         info = os.fstat(fd)
@@ -129,7 +146,7 @@ def event_bytes(event):
 
 
 def parse_event(raw, identity):
-    text = re.sub(r'\r?\n[ \t]', '', raw.decode('utf-8'))
+    text = re.sub(r'\r?\n[ \t]', '', decode_text(raw))
     props = {}
     # Only CRLF/LF end content lines; str.splitlines() also splits on U+2028, \x0b and others.
     for line in re.split(r'\r?\n', text):
@@ -229,7 +246,7 @@ class Store:
 
     def note(self, path, metadata):
         raw, updated = read_file(path)
-        body = raw.decode('utf-8')
+        body = decode_text(raw)
         # The revision covers the text only: pinning elsewhere never invalidates a draft.
         first = body.split('\n')[0]
         return dict(id=path.stem, title=first.lstrip('# ').strip() or _('Untitled note'), body=body,
@@ -243,7 +260,7 @@ class Store:
             try:
                 events.append(read_event(path))
             except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
-                errors.append(path.name + ': ' + str(exc))
+                errors.append(file_error(path, exc))
         events.sort(key=lambda e: (e['date'], e['start'], e['id']))
         return events, errors
 
@@ -268,7 +285,7 @@ class Store:
             try:
                 notes.append(self.note(path, metadata))
             except (OSError, ValueError) as exc:
-                errors.append(path.name + ': ' + str(exc))
+                errors.append(file_error(path, exc))
         notes.sort(key=lambda n: (not n['pinned'], metadata.get(n['id'], {}).get('order', 0), -n['updated'], n['id']))
         return notes, errors
 

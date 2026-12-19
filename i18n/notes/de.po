@@ -17,6 +17,12 @@ msgstr "%(path)s: Der Ordner ist eine ungültige symbolische Verknüpfung."
 msgid "LIMMA Notes needs a folder at %(path)s. Move or rename the existing file and try again."
 msgstr "LIMMA Notes benötigt einen Ordner unter %(path)s. Verschieben Sie die vorhandene Datei oder benennen Sie sie um und versuchen Sie es erneut."
 
+msgid "Rename this file using a UTF-8 name to open it."
+msgstr "Benennen Sie die Datei zum Öffnen mit einem UTF-8-Dateinamen um."
+
+msgid "Save this file as UTF-8 text to open it."
+msgstr "Speichern Sie die Datei zum Öffnen als UTF-8-Text."
+
 msgid "A note cannot be larger than 1 MiB."
 msgstr "Eine Notiz darf nicht größer als 1 MiB sein."
 

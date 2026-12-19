@@ -17,6 +17,12 @@ msgstr "%(path)s: la carpeta es un enlace simbólico roto."
 msgid "LIMMA Notes needs a folder at %(path)s. Move or rename the existing file and try again."
 msgstr "LIMMA Notes necesita una carpeta en %(path)s. Mueve el archivo existente o cámbiale el nombre y vuelve a intentarlo."
 
+msgid "Rename this file using a UTF-8 name to open it."
+msgstr "Para abrir este archivo, asígnele un nombre en UTF-8."
+
+msgid "Save this file as UTF-8 text to open it."
+msgstr "Para abrir este archivo, guárdelo como texto en UTF-8."
+
 msgid "A note cannot be larger than 1 MiB."
 msgstr "Una nota no puede superar 1 MiB."
 

@@ -214,6 +214,33 @@ class StorageTests(unittest.TestCase):
         self.assertEqual(store.snapshot()['notes'][0]['body'], 'Draft')
         self.assertEqual((root / 'Original').read_text(), 'Existing content')
 
+    def test_legacy_files_leave_the_snapshot_readable(self):
+        good = self.store.notes / 'readable.md'
+        good.write_text('Readable')
+        bad_name = self.store.notes / os.fsdecode(b'old-\xff.md')
+        bad_name.write_text('Keep this content')
+        old = self.store.notes / 'old.md'
+        old.write_bytes(b'\xff\xfeO\x00')
+        event = self.store.calendar / 'old.ics'
+        event.write_bytes(b'\xfe')
+        snapshot = self.store.snapshot()
+        json.dumps(snapshot, ensure_ascii=False).encode('utf-8')
+        self.assertEqual([n['id'] for n in snapshot['notes']], ['readable'])
+        self.assertEqual(len(snapshot['errors']), 3)
+        for error in snapshot['errors']:
+            self.assertIn('UTF-8', error)
+            self.assertNotIn('codec', error)
+        failed = self.store.request(dict(id=1, action='notes.save', noteId='old', revision='x', body='New'))
+        self.assertFalse(failed['ok'])
+        self.assertIn('UTF-8', failed['error'])
+        self.assertEqual(old.read_bytes(), b'\xff\xfeO\x00')
+        bad_name.rename(self.store.notes / 'renamed.md')
+        old.write_text('Converted')
+        event.unlink()
+        recovered = self.store.snapshot()
+        self.assertFalse(recovered['errors'])
+        self.assertEqual({n['body'] for n in recovered['notes']}, {'Keep this content', 'Readable', 'Converted'})
+
     def test_large_notes_are_listed_as_errors(self):
         (self.store.notes / 'big.md').write_bytes(b'x' * (backend.MAX_FILE + 1))
         note = self.create('Small\n')

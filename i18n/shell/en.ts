@@ -2562,6 +2562,10 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Version %1</translation>
         </message>
         <message>
+            <source>Unavailable</source>
+            <translation>Unavailable</translation>
+        </message>
+        <message>
             <source>This computer</source>
             <translation>This computer</translation>
         </message>
@@ -2612,10 +2616,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         <message>
             <source>The firmware vendor and version.</source>
             <translation>The firmware vendor and version.</translation>
-        </message>
-        <message>
-            <source>Unavailable</source>
-            <translation>Unavailable</translation>
         </message>
         <message>
             <source>Software</source>
@@ -2744,12 +2744,12 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
     <context>
         <name>SettingsAppsPage</name>
         <message>
-            <source>System default: %1</source>
-            <translation>System default: %1</translation>
-        </message>
-        <message>
             <source>unavailable</source>
             <translation>unavailable</translation>
+        </message>
+        <message>
+            <source>System default: %1</source>
+            <translation>System default: %1</translation>
         </message>
         <message>
             <source>Apps could not be read. Try again.</source>

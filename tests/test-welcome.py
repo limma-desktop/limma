@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Welcome input, renders, persistence and real IPC in private offscreen profiles."""
 from runtime_fixture import runtime_path
+from desktop_payload import files
 import configparser
 import importlib.util
 import json
@@ -16,12 +17,12 @@ import tempfile
 import time
 import tomllib
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageColor, ImageOps
 import reaper
 reaper.guard()  # nothing this test starts outlives it
 
 ROOT = Path(__file__).resolve().parent.parent
-SHOTS = ROOT / '.cache/evidence/welcome-shots'
+SHOTS = Path(os.environ.get('WELCOME_SHOTS', ROOT / '.cache/evidence/welcome-shots'))
 SHOTS.mkdir(parents=True, exist_ok=True)
 
 
@@ -52,10 +53,10 @@ def content_contract():
     shown = {}
     for page in pages:
         for binding, command in page['allBinds'].items():
-            assert binding in binds, ('Welcome shows a key niri does not bind', binding)
+            assert binding in binds, ('Welcome shows a key lili does not bind', binding)
             assert binds[binding].startswith(command), (binding, command, binds.get(binding))
             shown[binding] = page['id']
-    # The keys the tour must teach, the 0.9 ones among them.
+    # The shortcuts covered by the tour.
     for binding in ('Mod+Left', 'Mod+Right', 'Mod+Up', 'Mod+Down', 'Mod+O', 'Mod+D', 'Mod+Return', 'Mod+Q',
                     'Mod+E', 'Mod+Slash', 'Mod+Ctrl+H'):
         assert binding in shown, binding
@@ -70,7 +71,7 @@ def content_contract():
     assert 'enabled: root.valid && !root.headless' in main
     assert 'ready: !startupObject.coverActive' in main
     assert 'onOpening: outputsObject.closeAll()' in main
-    # All shortcuts opens the list Super + / opens, not niri's overlay.
+    # All shortcuts opens the list Super + / opens, not the compositor overlay.
     assert 'openShortcutList: () => root.scene?.openKeyboard("shortcuts") ?? false' in main
     assert binds['Mod+Slash'] == 'spawn "limma-shell" "call" "keyboard" "open" "shortcuts";'
     assert 'show-hotkey-overlay' not in (ROOT / 'shell/WelcomeController.qml').read_text()
@@ -85,10 +86,9 @@ def no_demo_logo():
             assert mark not in text, (path.name, mark)
     welcome = (ROOT / 'shell/Welcome.qml').read_text()
     assert 'import "LockWordmarkData.js" as Data' in welcome and 'objectName: "welcome-wordmark"' in welcome
-    makefile = (ROOT / 'Makefile').read_text()
-    assert 'install -Dm644 art/icons/limma-welcome.svg $(ICONS)/hicolor/scalable/apps/limma-welcome.svg' in makefile
-    assert 'art/logo/mark.svg $(ICONS)/hicolor/scalable/apps/limma-welcome.svg' not in makefile
-    icon = (ROOT / 'art/icons/limma-welcome.svg').read_text()
+    path = files('shell')['/usr/share/icons/hicolor/scalable/apps/limma-welcome.svg']
+    assert path == ROOT / 'art/icons/limma-welcome.svg'
+    icon = path.read_text()
     for mark in DEMO_MARK:
         assert mark not in icon, mark
     # The installed icon is the shell's live drawing in the default accent.
@@ -108,26 +108,24 @@ def prepare(base, scale):
         (base / 'shell' / fixture).write_text(text)
     for name in ('home', 'config', 'data', 'cache', 'state', 'runtime', 'bin'):
         (base / name).mkdir(mode=0o700)
-    # Welcome navigation is independent of the installed release's news pages.
-    # The separate What's New suite exercises releases that provide those pages.
-    (base / 'release').write_text('VERSION=0.9.0\n')
     (base / 'data/applications').mkdir()
     shutil.copyfile(ROOT / 'shell/limma-welcome.desktop', base / 'data/applications/limma-welcome.desktop')
-    fake = base / 'bin/niri'
+    fake = base / 'bin/lili'
     fake.write_text('#!/usr/bin/python3\nimport json,os,sys\nfrom pathlib import Path\n'
                     'p=Path(os.environ["WELCOME_PROFILE"])\n'
-                    '(p/"niri-args.json").write_text(json.dumps(sys.argv[1:]))\n'
+                    '(p/"lili-args.json").write_text(json.dumps(sys.argv[1:]))\n'
                     'sys.exit(1 if (p/"fail-shortcuts").exists() else 0)\n')
     fake.chmod(0o700)
-    env = dict(os.environ, LIMMA_LIVE_SESSION='0', HOME=str(base / 'home'), XDG_CONFIG_HOME=str(base / 'config'),
+    env = dict(os.environ, WELCOME_ENABLED='1', HOME=str(base / 'home'), XDG_CONFIG_HOME=str(base / 'config'),
                XDG_CONFIG_DIRS=str(base / 'config'), XDG_DATA_HOME=str(base / 'data'),
                XDG_DATA_DIRS=str(base / 'data'), XDG_CACHE_HOME=str(base / 'cache'),
                XDG_STATE_HOME=str(base / 'state'), XDG_RUNTIME_DIR=str(runtime_path(base)),
                QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
+               QML_IMPORT_PATH=str(ROOT / '.cache/i18n-native/qml'),
+               LIMMA_LANGUAGE='en', LIMMA_LOCALE_DIR=str(ROOT / 'i18n/locale'),
                QT_QUICK_CONTROLS_STYLE='Basic', QT_SCALE_FACTOR=str(scale),
                QML_DISABLE_DISK_CACHE='1', QS_DISABLE_CRASH_HANDLER='1',
                WELCOME_SHOTS=str(SHOTS), WELCOME_PROFILE=str(base),
-               WELCOME_RELEASE=str(base / 'release'),
                PATH=str(base / 'bin') + os.pathsep + os.environ['PATH'],
                DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
                DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
@@ -153,7 +151,7 @@ def wait_for(test):
     raise AssertionError('Welcome condition timed out')
 
 
-def ipc_cases(base, env, *, expected_seen, expected_opened, save_failed=False, queued=False, live=False):
+def ipc_cases(base, env, *, expected_seen, expected_opened, save_failed=False, queued=False, disabled=False):
     entry = base / 'shell/WelcomeIpcHarness.qml'
     with (base / 'ipc.log').open('w+') as log:
         proc = subprocess.Popen(['qs', '-p', str(entry), '--no-color'], env=env, stdout=log, stderr=log)
@@ -171,7 +169,7 @@ def ipc_cases(base, env, *, expected_seen, expected_opened, save_failed=False, q
             if save_failed:
                 wait_for(lambda: status()['saveFailed'])
             reply = call('welcome', 'present')
-            if live:
+            if disabled:
                 assert reply == 'unavailable', reply
                 assert not status()['opened']
                 assert not (base / 'state/limma/welcome.json').exists()
@@ -206,6 +204,31 @@ def content_regions(output):
     return {record['name']: record['regions'] for record in
             (json.loads(line.split('WELCOME_CONTENT ', 1)[1])
              for line in output.splitlines() if 'WELCOME_CONTENT ' in line)}
+
+
+def rendered_wordmarks(output, scale):
+    """Measure the final letter outlines against the shared lock and login pixels."""
+    data = (ROOT / 'shell/LockWordmarkData.js').read_text()
+    colors = {ImageColor.getrgb(value) for value in json.loads(data.split('var HOT = ')[1].split(';')[0])}
+    pixels = json.loads(data.split('var PIXELS = ')[1].split(';')[0])
+    letters = [{(x, y) for x, y, group, *_ in pixels if group == index} for index in range(5)]
+    assert all(letters)
+    seen = set()
+    for line in output.splitlines():
+        if 'WELCOME_WORDMARK ' not in line:
+            continue
+        mark = json.loads(line.split('WELCOME_WORDMARK ', 1)[1])
+        seen.add(mark['name'])
+        path = SHOTS / f"{mark['name']}@{scale}x.png"
+        with Image.open(path) as frame:
+            image = frame.convert('RGB')
+            for index, letter in enumerate(letters):
+                # White sparks briefly cover a few pixels of an otherwise solid letter.
+                count = sum(image.getpixel((int((mark['x'] + (x + .5) * mark['cell']) * scale),
+                                            int((mark['y'] + (y + .5) * mark['cell']) * scale))) in colors
+                            for x, y in letter)
+                assert count >= .95 * len(letter), (path, 'LIMMA'[index], count, len(letter))
+    assert seen == {'page-1', '1366x768-1', 'small-1-top'}, seen
 
 
 def rendered_copy(path, dimensions, scale, regions):
@@ -267,7 +290,7 @@ def glass_renders(cache, regions_by_scale):
             output = renderer.render(
                 ROOT / 'shell/Welcome.qml', png=target,
                 stats=SHOTS / f'glass-{page + 1}@{scale}x.json',
-                width=800, height=660, scale=scale, warmup=100, milliseconds=100,
+                width=800, height=660, scale=scale, warmup=650 if page == 0 else 100, milliseconds=100,
                 properties={'page': page, 'wallpaperTexture': texture.as_uri(), 'dpr': scale},
                 shader_dir=ROOT / '.cache/shell-shaders', ready_property='glassReady')
             clean_log(output)
@@ -290,6 +313,7 @@ def content_only():
             output = result.stdout + result.stderr
             (SHOTS / f'content@{scale}x.log').write_text(output)
             assert result.returncode == 0 and 'WELCOME_TEST_RESULT 2 0' in output, output
+            rendered_wordmarks(output, scale)
             regions = content_regions(output)
             assert len(regions) == 20, regions.keys()
             for name, copy in regions.items():
@@ -318,8 +342,8 @@ def main():
         with tempfile.TemporaryDirectory(prefix='ew-', dir='/tmp') as temporary:
             base = Path(temporary)
             env = prepare(base, scale)
-            ipc_cases(base, dict(env, LIMMA_LIVE_SESSION="1"), expected_seen=False, expected_opened=False, live=True)
-            print(f"PASS: {scale}x live session neither opens welcome nor writes progress, including explicit IPC")
+            ipc_cases(base, dict(env, WELCOME_ENABLED="0"), expected_seen=False, expected_opened=False, disabled=True)
+            print(f"PASS: {scale}x disabled controller neither opens Welcome nor writes progress, including explicit IPC")
             result = subprocess.run(['qs', '-p', str(base / 'shell/WelcomeTest.qml'), '--no-color'],
                                     env=env, capture_output=True, text=True, timeout=45)
             output = result.stdout + result.stderr
@@ -328,7 +352,8 @@ def main():
             clean_log(output)
             state_file = base / 'state/limma/welcome.json'
             assert json.loads(state_file.read_text()) == {'version': 1, 'seen': True}
-            assert not (base / 'niri-args.json').exists(), 'All shortcuts must not start niri\'s overlay'
+            assert not (base / 'lili-args.json').exists(), 'All shortcuts must not start the compositor overlay'
+            rendered_wordmarks(output, scale)
             regions_by_scale[scale] = content_regions(output)
             for size, dimensions in (('page', (800, 660)), ('1366x768', (800, 648)), ('small', (560, 420))):
                 for page in range(1, 6):
@@ -345,7 +370,7 @@ def main():
             ipc_cases(base, env, expected_seen=True, expected_opened=True)
             assert json.loads(state_file.read_text())['seen'] is True
             ipc_cases(base, dict(env, WELCOME_READY='0'), expected_seen=True, expected_opened=False, queued=True)
-            # A file written by a newer shell (kept in /home across a system rollback) counts as
+            # A file written by a newer shell in a restored profile counts as
             # seen, whatever it holds, and is never rewritten.
             state_file.write_text(json.dumps({'version': 2, 'tour': 'future'}) + '\n')
             newer = state_file.read_bytes()

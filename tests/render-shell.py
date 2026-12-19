@@ -152,7 +152,8 @@ ShellRoot {
                    XDG_DATA_DIRS=str(profile / 'data'), TMPDIR=str(profile / 'tmp'),
                    FONTCONFIG_FILE=str(font_config),
                    QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='rhi', QML_DISABLE_DISK_CACHE='1',
-                   QML_IMPORT_PATH=str(imports), EGL_PLATFORM='surfaceless', LIBGL_ALWAYS_SOFTWARE='1',
+                   QML_IMPORT_PATH=os.pathsep.join([str(imports), str(ROOT / '.cache/i18n-native/qml')]),
+                   EGL_PLATFORM='surfaceless', LIBGL_ALWAYS_SOFTWARE='1',
                    GALLIUM_DRIVER='llvmpipe', LP_NUM_THREADS='1', QS_DISABLE_CRASH_HANDLER='1',
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(profile / 'none-session-bus'),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(profile / 'none-system-bus'))

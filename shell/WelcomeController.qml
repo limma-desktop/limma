@@ -8,14 +8,12 @@ import "WhatsNewContent.js" as ReleaseContent
 
 Scope {
     id: controller
-    readonly property bool liveSession: Quickshell.env("LIMMA_LIVE_SESSION") === "1"
     property bool enabled: true
     property bool ready: false
     property bool loadWallpaper: true
     property bool pending: false
     property bool presentedThisRun: false
     property string shortcutError: ""
-    property alias releasePath: whatsNewStoreObject.releasePath
     property bool showingWhatsNew: false
     readonly property bool hasWhatsNew: whatsNewStoreObject.available
     readonly property alias whatsNewStore: whatsNewStoreObject
@@ -28,7 +26,7 @@ Scope {
     signal opening
     signal languageRequested
     function maybePresent(): void {
-        if (!enabled || !ready || liveSession || !storeObject.restored || !whatsNewStoreObject.restored)
+        if (!enabled || !ready || !storeObject.restored || !whatsNewStoreObject.restored)
             return;
         whatsNewStoreObject.initialize(storeObject.seen);
         if (pending || (!storeObject.seen && !presentedThisRun))
@@ -37,7 +35,7 @@ Scope {
             presentWhatsNew();
     }
     function present(): string {
-        if (!enabled || liveSession)
+        if (!enabled)
             return "unavailable";
         if (!ready) {
             pending = true;
@@ -54,7 +52,7 @@ Scope {
         return window ? "presented" : "unavailable";
     }
     function presentWhatsNew(): string {
-        if (!enabled || liveSession || !ready || !hasWhatsNew)
+        if (!enabled || !ready || !hasWhatsNew)
             return "unavailable";
         whatsNewStoreObject.initialize(storeObject.seen);
         if (!showingWhatsNew)

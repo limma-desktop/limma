@@ -8,7 +8,6 @@ import "WhatsNewContent.js" as Content
 
 Scope {
     id: store
-    property string releasePath: Platform.prefix + "/lib/limma-release"
     readonly property string stateRoot: (Quickshell.env("XDG_STATE_HOME") || "").startsWith("/") ? Quickshell.env("XDG_STATE_HOME") : Quickshell.env("HOME") + "/.local/state"
     readonly property string statePath: stateRoot + "/limma/whatsnew.json"
     property string installedVersion: ""
@@ -52,22 +51,12 @@ Scope {
     }
     Component.onCompleted: {
         try {
-            const match = releaseFile.text().match(/^VERSION=["']?([0-9]+\.[0-9]+(?:\.[0-9]+)?)["']?\s*$/m);
-            installedVersion = match ? match[1] : "";
-        } catch (_) {}
-        try {
             const saved = JSON.parse(stateFile.text());
             futureState = saved.version !== undefined && saved.version !== 1;
             if (saved.version === 1 && typeof saved.seenVersion === "string" && /^[0-9]+\.[0-9]+(?:\.[0-9]+)?$/.test(saved.seenVersion))
                 seenVersion = saved.seenVersion;
         } catch (_) {}
         restored = true;
-    }
-    FileView {
-        id: releaseFile
-        path: store.releasePath
-        blockLoading: true
-        printErrors: false
     }
     FileView {
         id: stateFile

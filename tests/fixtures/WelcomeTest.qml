@@ -11,7 +11,6 @@ ShellRoot {
     Shell.WelcomeController {
         id: controller
         loadWallpaper: false
-        releasePath: Quickshell.env("WELCOME_RELEASE")
     }
     TestCase {
         id: test
@@ -145,6 +144,16 @@ ShellRoot {
             }
         }
         function shot(name) {
+            // Let the half-second ribbon finish before testing the five letters.
+            const mark = control("wordmark");
+            if (view().page === 0 && !name.endsWith("-bottom")) {
+                check(mark !== undefined && shown(mark), "Welcome wordmark is visible");
+                tryVerify(() => mark.age >= .55, 3000);
+                const point = mark.mapToItem(view(), mark.originX * mark.cell, mark.originY * mark.cell);
+                console.log("WELCOME_WORDMARK " + JSON.stringify({
+                    name: name, x: point.x, y: point.y, cell: mark.cell
+                }));
+            }
             const regions = [];
             const body = control("body");
             for (const copy of expectedCopy()) {

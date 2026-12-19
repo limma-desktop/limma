@@ -57,6 +57,35 @@ class ServicePackage(unittest.TestCase):
         self.assertIn('retained journals need administrator attention', result.stderr)
         self.assertIn('generation remove', result.stdout)
 
+    def test_remove_only_installation_records(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            script = SCRIPT.read_text().replace('/var/lib/limma-sudo', 'state').replace(
+                '/usr/share/limma/sudo-key.installed', 'marker')
+            (root / 'install').write_text(script)
+            (root / 'marker').touch(mode=0o644)
+            subprocess.run(['fakeroot', 'bash', '-ec', '''
+                source ./install
+                post_remove
+                test ! -e state
+                post_install
+                test -s state/installation
+                cp state/installation state/1000.warning
+                touch state/1001.warning.new state/installation.new state/other
+                ln -s ../marker state/1002.warning
+                pre_upgrade
+                cmp state/1000.warning state/installation
+                post_remove
+                test -f state/other
+                test -L state/1002.warning
+                test -f marker
+                rm state/other state/1002.warning
+                rmdir state
+                post_install
+                post_remove
+                test ! -e state
+            '''], cwd=root, check=True)
+
 
 if __name__ == '__main__':
     unittest.main()

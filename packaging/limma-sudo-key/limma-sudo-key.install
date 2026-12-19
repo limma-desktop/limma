@@ -5,28 +5,48 @@
 # Before the first upgrade, retain the old marker identity used by existing records.
 _warning_generation() {
     python3 -I - "$1" <<'PYTHON'
+import errno
 import os
+import re
 import stat
 import sys
 
 state = '/var/lib/limma-sudo'
 marker = '/usr/share/limma/sudo-key.installed'
+if sys.argv[1] != 'remove':
+    try:
+        os.mkdir(state, 0o700)
+    except FileExistsError:
+        pass
 try:
-    os.mkdir(state, 0o700)
-except FileExistsError:
-    pass
-fd = os.open(state, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    fd = os.open(state, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+except FileNotFoundError:
+    if sys.argv[1] == 'remove':
+        sys.exit(0)
+    raise
 identity = os.fstat(fd)
 if identity.st_uid != 0 or stat.S_IMODE(identity.st_mode) != 0o700:
     raise RuntimeError('unsafe warning state directory')
-if sys.argv[1] in ('new', 'remove'):
+if sys.argv[1] == 'remove':
+    # These records apply only to this installation. Keep unrelated files.
+    for name in os.listdir(fd):
+        if re.fullmatch(r'(installation|[0-9]+\.warning)(\.new)?', name):
+            entry = os.stat(name, dir_fd=fd, follow_symlinks=False)
+            if stat.S_ISREG(entry.st_mode) and entry.st_uid == 0:
+                os.unlink(name, dir_fd=fd)
+    os.fsync(fd)
+    try:
+        os.rmdir(state)
+    except OSError as error:
+        if error.errno != errno.ENOTEMPTY:
+            raise
+    sys.exit(0)
+if sys.argv[1] == 'new':
     try:
         os.unlink('installation', dir_fd=fd)
     except FileNotFoundError:
         pass
     os.fsync(fd)
-    if sys.argv[1] == 'remove':
-        sys.exit(0)
 if sys.argv[1] == 'keep':
     try:
         os.stat('installation', dir_fd=fd, follow_symlinks=False)

@@ -17,10 +17,10 @@ import json
 import os
 from pathlib import Path
 import re
+import select
 import signal
 import stat
 import sys
-import time
 import warnings
 
 ACCOUNTS = 'org.freedesktop.Accounts'
@@ -296,6 +296,10 @@ def main(argv=None):
     except Exception:
         lookup = lambda: None  # noqa: E731 - no system bus: the silhouette stays.
     watcher = Watcher(lookup, pictures)
+    # A stable picture produces no writes. Watch the reader as well so that
+    # closing the login screen cannot keep its session alive indefinitely.
+    reader = select.poll()
+    reader.register(sys.stdout, select.POLLERR | select.POLLHUP)
     try:
         first = True
         while True:
@@ -303,8 +307,15 @@ def main(argv=None):
             if path is not None or first:
                 emit(watcher.path or '', args.user)
             first = False
-            time.sleep(INTERVAL)
-    except (BrokenPipeError, KeyboardInterrupt):
+            if reader.poll(round(INTERVAL * 1000)):
+                return 0
+    except BrokenPipeError:
+        # The shell may have gone away while the first lookup was in progress.
+        # Prevent a second flush of that reply during interpreter shutdown.
+        with open(os.devnull, 'wb') as sink:
+            os.dup2(sink.fileno(), sys.stdout.fileno())
+        return 0
+    except KeyboardInterrupt:
         return 0
     finally:
         pictures.clear()

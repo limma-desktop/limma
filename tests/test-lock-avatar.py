@@ -14,6 +14,7 @@ import io
 import json
 import os
 from pathlib import Path
+import select
 import shutil
 import socket
 import stat
@@ -58,6 +59,26 @@ def decoded(data):
 
 
 class LookupRecovery(unittest.TestCase):
+    def test_watcher_exits_when_the_shell_closes_its_pipe(self):
+        for ready in (True, False):
+            with self.subTest(ready=ready), tempfile.TemporaryDirectory() as runtime:
+                environment = dict(os.environ, XDG_RUNTIME_DIR=runtime,
+                                   DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + runtime + '/absent')
+                with subprocess.Popen([sys.executable, '-I', '-B', helper.__file__, '--user', 'fixture'],
+                                      env=environment, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                      stderr=subprocess.PIPE) as worker:
+                    try:
+                        if ready:
+                            self.assertTrue(select.select([worker.stdout], [], [], 5)[0])
+                            self.assertEqual(json.loads(worker.stdout.readline()),
+                                             dict(version=1, user='fixture', path=''))
+                            self.assertIsNone(worker.poll())
+                        worker.stdout.close()
+                        self.assertEqual(worker.wait(timeout=4), 0, worker.stderr.read())
+                    finally:
+                        if worker.poll() is None:
+                            worker.kill()
+
     def bus(self, icon, uid, failure):
         from gi.repository import GLib
         bus = Mock()

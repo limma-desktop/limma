@@ -23,6 +23,7 @@ pacman() {
     if [[ $1 == -Qqd && -f $root/query-error ]]; then return 1; fi
     if [[ $1 == -D && -f $root/reason-error ]]; then return 1; fi
     if [[ $1 == -R && -f $root/remove-error ]]; then return 1; fi
+    if [[ $1 == -R && -f $root/partial-remove ]]; then set -- -R limma-login; fi
     command pacman --config "$root/pacman.conf" --root "$root" --dbpath "$root/db" \
         --hookdir "$root/hooks" "${confirm[@]}" "$@" || return $?
     if [[ $1 == -Ru && -e $root/new-session ]]; then
@@ -30,7 +31,7 @@ pacman() {
     fi
     if [[ $1 == -U && -f $root/interrupted ]]; then return 130; fi
     if [[ $1 == -U && -f $root/stop-after-install ]]; then exit 130; fi
-    if [[ $1 == -R && -f $root/stop-after-remove ]]; then exit 130; fi
+    if [[ $1 == -R && ( -f $root/stop-after-remove || -f $root/partial-remove ) ]]; then exit 130; fi
 }
 pactree() {
     if [[ -f $root/tree-unavailable ]]; then return 1; fi
@@ -680,6 +681,40 @@ class DesktopInstall(unittest.TestCase):
         self.assertEqual(self.packages(), before | apps | {'common'})
         self.assertTrue(apps <= self.packages('-Qqe'))
         self.assertFalse(self.alias.is_symlink())
+        self.assertFalse(self.state.exists())
+
+    def interrupt_after_login_removal(self, answer):
+        self.run_command('install', self.local)
+        flag = self.root / 'partial-remove'
+        flag.touch()
+        result = self.run_command('remove', answer=answer, success=False)
+        self.assertEqual(result.returncode, 130)
+        self.assertEqual(result.stderr.count('[y/N]'), 1)
+        flag.unlink()
+        self.assertNotIn('limma-login', self.packages())
+        self.assertIn('limma-desktop', self.packages())
+        self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
+
+    def test_partial_removal_retains_the_original_application_choice(self):
+        before = self.packages()
+        self.interrupt_after_login_removal('\n')
+        result = self.run_command('remove', answer='yes\n')
+        self.assertNotIn('[y/N]', result.stderr)
+        apps = {'firefox', 'kitty', 'luciole'}
+        self.assertEqual(self.packages(), before | apps | {'common'})
+        self.assertTrue(apps <= self.packages('-Qqe'))
+        self.assertFalse(self.alias.is_symlink())
+        self.assertFalse(self.state.exists())
+
+    def test_partial_removal_finishes_without_replacing_a_new_manager(self):
+        before = self.packages()
+        self.interrupt_after_login_removal('yes\n')
+        self.alias.unlink()
+        self.alias.symlink_to('replacement.service')
+        result = self.run_command('remove')
+        self.assertNotIn('[y/N]', result.stderr)
+        self.assertEqual(self.packages(), before)
+        self.assertEqual(self.alias.readlink(), Path('replacement.service'))
         self.assertFalse(self.state.exists())
 
     def test_retry_after_marking_applications_fails_respects_replacement_manager(self):

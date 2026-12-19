@@ -347,11 +347,13 @@ stop_login() {
 }
 
 remove_desktop() {
-    local name answer login_session login_tty login_stopped=false status=0
+    local name answer login_session login_tty login_stopped=false partial=false status=0
     local -a packages=() apps=() candidates=() keep=() plan=()
     for name in "${components[@]}" limma-login limma-sudo-key; do
         if installed "$name"; then
             packages+=("$name")
+        elif [[ -f $state/removing ]] && grep -Fxq "$name" "$state/removing"; then
+            partial=true
         fi
     done
     if (( ${#packages[@]} == 0 )); then
@@ -386,7 +388,15 @@ remove_desktop() {
             esac
         done < "$work/candidates"
     fi
-    if (( ${#apps[@]} )); then
+    if "$partial"; then
+        # Only resume removals that were explicitly approved. An incomplete
+        # receipt must not turn a missing answer into permission to remove.
+        for name in "${apps[@]}"; do
+            if grep -Fxq "remove $name" "$state/removing"; then
+                candidates+=("$name")
+            fi
+        done
+    elif (( ${#apps[@]} )); then
         printf 'Remove the applications installed with LIMMA (%s) too? [y/N] ' "${apps[*]}" >&2
         read -r answer || answer=
         case "${answer,,}" in
@@ -407,8 +417,15 @@ remove_desktop() {
     check_sessions
     # The transaction can finish before we promote retained applications
     # or remove the login alias. Keep the original answer for a retry.
-    printf '%s\n' "${packages[@]}" "${keep[@]}" > "$state/removing.new"
-    mv -f "$state/removing.new" "$state/removing"
+    if ! "$partial"; then
+        # Keep the original list until all components are gone. In particular
+        # the login package may disappear before its alias can be removed.
+        printf '%s\n' "${packages[@]}" "${keep[@]}" > "$state/removing.new"
+        if (( ${#apps[@]} && ! ${#keep[@]} )); then
+            printf 'remove %s\n' "${apps[@]}" >> "$state/removing.new"
+        fi
+        mv -f "$state/removing.new" "$state/removing"
+    fi
     stop_login
     pacman -R --noconfirm -- "${plan[@]}" || status=$?
     if (( status )); then

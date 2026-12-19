@@ -187,15 +187,12 @@ class AutostartTests(unittest.TestCase):
                 self.assertNotIn(tokens[2], actual)
                 actual[tokens[2]] = tokens[3:]
         self.assertEqual(actual, COMMANDS)
-        self.assertIn('scripts/limma-autostart', (ROOT / 'Makefile').read_text())
-        self.assertIn('/usr/bin/limma-autostart\n',
-                      (ROOT / 'packaging/limma-config/expected-files.list').read_text())
 
     def test_documented_no_action_shortcut_validates(self):
         config = Path(self.temp.name) / 'personal.kdl'
         config.write_text(f'include "{ROOT}/niri/default.kdl"\n'
                           'binds { Mod+V { spawn-sh "true"; }; }\n')
-        result = subprocess.run(['niri', 'validate', '-c', str(config)],
+        result = subprocess.run(['lili', 'validate', '-c', str(config)],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
 

@@ -30,10 +30,10 @@ for name in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET'):
     env.pop(name, None)
 install(root, env)
 # The guard must allow the settings core's real validator, while refusing session IPC.
-subprocess.run(['niri', '--version'], env=env, check=True, capture_output=True)
-subprocess.run(['niri', 'validate', '--config', str(ROOT / 'niri/default.kdl')],
+subprocess.run(['lili', '--version'], env=env, check=True, capture_output=True)
+subprocess.run(['lili', 'validate', '--config', str(ROOT / 'niri/default.kdl')],
                env=env, check=True, capture_output=True)
-assert subprocess.run(['niri', 'msg', 'action', 'spawn', '--', 'false'],
+assert subprocess.run(['lili', 'msg', 'action', 'spawn', '--', 'false'],
                       env=env, capture_output=True).returncode != 0
 app = root / 'app.py'
 app.write_text('''import json, os, sys, time

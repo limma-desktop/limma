@@ -59,6 +59,8 @@ class StageTests(unittest.TestCase):
         self.installed('session', '/usr/share/limma/niri/sudo-key.kdl')
 
     def test_runtime(self):
+        autostart = self.installed('shell', '/usr/bin/limma-autostart')
+        self.assertTrue(os.access(autostart, os.X_OK))
         binary = self.installed('shell', '/usr/bin/limma')
         help_text = subprocess.check_output([binary, '--help'], text=True, env=dict(os.environ, LC_ALL='C'))
         self.assertIn('Usage: limma', help_text)

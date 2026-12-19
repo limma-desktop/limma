@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""A fake user manager: no test launch can reach the host systemd or niri."""
+"""A fake user manager: no test launch can reach the host systemd or lili."""
 import json
 import os
 from pathlib import Path
@@ -9,7 +9,7 @@ import shutil
 
 
 def install(root, env):
-    real_niri = shutil.which('niri', path=env['PATH'])
+    real_lili = shutil.which('lili', path=env['PATH'])
     folder = root / 'scope-bin'
     folder.mkdir()
     runner = folder / 'systemd-run'
@@ -35,13 +35,13 @@ os.environ['LIMMA_TEST_SCOPE'] = next(a[7:] for a in args if a.startswith('--uni
 os.execvp(command[0], command)
 ''')
     runner.chmod(0o700)
-    niri = folder / 'niri'
-    niri.write_text('#!/usr/bin/env python3\nimport os, sys\n'
+    lili = folder / 'lili'
+    lili.write_text('#!/usr/bin/env python3\nimport os, sys\n'
                     'args = sys.argv[1:]\n'
                     'if args[:1] == ["--version"] or args[:1] == ["validate"]:\n'
-                    f'    os.execv({real_niri!r}, [{real_niri!r}, *args])\n'
-                    'sys.exit("unexpected niri IPC in scope fixture")\n')
-    niri.chmod(0o700)
+                    f'    os.execv({real_lili!r}, [{real_lili!r}, *args])\n'
+                    'sys.exit("unexpected lili IPC in scope fixture")\n')
+    lili.chmod(0o700)
     # URL tests stay inside their private desktop registry, never the host browser.
     opener = folder / 'xdg-open'
     opener.write_text('''#!/usr/bin/env python3

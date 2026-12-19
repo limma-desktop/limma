@@ -474,7 +474,7 @@ class FailurePolicy(FlagCase):
 class ShutdownRegression(FlagCase):
     """A fake clock, delayed lockers and user-manager jobs; never touches a session."""
     SHUTDOWN = ['systemctl', '--user', 'start', '--no-block',
-                '--job-mode=replace-irreversibly', 'niri-shutdown.target']
+                '--job-mode=replace-irreversibly', 'limma-shutdown.target']
     SHOW = ['systemctl', '--user', 'show', '--property=ActiveState', '--value',
             'lili.service', 'niri.service', 'graphical-session.target']
 

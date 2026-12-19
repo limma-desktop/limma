@@ -95,6 +95,8 @@ elif args == ['--user', '--wait', 'start', 'lili.service']:
     Path(str(manager) + '.status').write_text(str(result.returncode))
     result.check_returncode()
     sys.exit(0)
+elif args[:2] == ['--user', 'start']:
+    Path(str(manager) + '.shutdown').write_text(json.dumps(args[2:]))
 elif args[:2] == ['--user', 'import-environment']:
     values.update({key: os.environ[key] for key in args[2:]})
 elif args[:2] == ['--user', 'unset-environment']:
@@ -225,6 +227,8 @@ fn main() {
         subprocess.run(['/bin/bash', str(self.bin / 'lili-session')],
                        env=env, check=True, timeout=20)
         self.assertEqual((self.base / 'manager.status').read_text(), '0')
+        self.assertEqual(json.loads((self.base / 'manager.shutdown').read_text()),
+                         ['--job-mode=replace-irreversibly', 'limma-shutdown.target'])
         service = json.loads((self.base / 'manager.service').read_text())
         self.assertEqual(service.get('LIMMA_LOGIN_HANDOFF'), marker)
         self.assertEqual((self.base / 'niri-marker').read_text(), marker or '')

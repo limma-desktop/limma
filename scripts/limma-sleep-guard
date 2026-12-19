@@ -245,7 +245,7 @@ class SleepGuard:
             # never runs after logind kills it; stop the user session units explicitly.
             # Do not wait for the target job: it also stops this guard.
             shutdown = run([SYSTEMCTL, '--user', 'start', '--no-block',
-                            '--job-mode=replace-irreversibly', 'niri-shutdown.target'],
+                            '--job-mode=replace-irreversibly', 'limma-shutdown.target'],
                            self.remaining() * 0.25) == 'ok'
             gone = self.wait_for_session_exit()
             if terminated and shutdown and gone:

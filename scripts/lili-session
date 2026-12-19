@@ -151,8 +151,8 @@ fi
 
 systemctl --user --wait start lili.service
 
-# Force stop of graphical-session.target (niri-shutdown.target comes with the niri package).
-systemctl --user start --job-mode=replace-irreversibly niri-shutdown.target
+# Stop all units bound to the graphical session, including autostart applications.
+systemctl --user start --job-mode=replace-irreversibly limma-shutdown.target
 
 systemctl --user unset-environment PAM_KWALLET5_LOGIN WAYLAND_DISPLAY DISPLAY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP XDG_MENU_PREFIX XCURSOR_THEME NIRI_SOCKET LIMMA_SHELL_DOCK_BACKDROP LIMMA_LOGIN_HANDOFF
 if declare -F limma_nvidia_clear_activation >/dev/null; then

@@ -25,6 +25,11 @@ pass it after check or install.
 
 Choose LIMMA in the session menu at the next login. An existing display
 manager is preserved. Otherwise LIMMA Login is enabled for graphical startup.
+From a text console, open a newly enabled LIMMA Login with
+
+    sudo systemctl start limma-login.service
+
+To uninstall LIMMA, run
 
     sudo packaging/desktop remove
 
@@ -64,7 +69,7 @@ installed() {
 }
 
 install_desktop() {
-    local directory name file recipe user action=$2 enable_login=false
+    local directory name file recipe user target action=$2 enable_login=false
     local -a packages=("${components[@]}") files=() matches
     [[ -d $1 ]] || fail "No package directory at $1. Run packaging/build.sh --syncdeps first."
     directory=$(realpath -e -- "$1") || fail 'Cannot access the package directory.'
@@ -145,7 +150,16 @@ install_desktop() {
         systemctl enable limma-login.service
     fi
     rm -f -- "$state/login-pending"
-    printf 'LIMMA is installed. Choose LIMMA at the next login.\n'
+    printf 'LIMMA is installed.\n'
+    if ! systemctl is-active --quiet display-manager.service; then
+        target=$(readlink -- "$root/etc/systemd/system/display-manager.service") || target=
+        if [[ ${target##*/} == limma-login.service ]]; then
+            printf 'To open LIMMA Login now from a text console, run\n    sudo systemctl start limma-login.service\n'
+        else
+            printf 'Start your display manager when you are ready to sign in.\n'
+        fi
+    fi
+    printf 'Choose LIMMA in the session menu at login.\n'
 }
 
 remove_desktop() {

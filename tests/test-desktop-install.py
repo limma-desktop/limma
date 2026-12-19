@@ -164,18 +164,24 @@ class DesktopInstall(unittest.TestCase):
     def test_disabled_manager(self):
         unit = self.root / 'usr/lib/systemd/system/other.service'
         unit.write_text('[Install]\nAlias=display-manager.service\n')
-        self.run_command('install', self.local)
+        result = self.run_command('install', self.local)
+        self.assertIn('Start your display manager', result.stdout)
+        self.assertNotIn('sudo systemctl start', result.stdout)
         self.assertNotIn('limma-login', self.packages())
         self.assertFalse(self.alias.is_symlink())
 
     def test_running_manager(self):
         (self.root / 'active').touch()
-        self.run_command('install', self.local)
+        result = self.run_command('install', self.local)
+        self.assertIn('Choose LIMMA in the session menu', result.stdout)
+        self.assertNotIn('Start your display manager', result.stdout)
+        self.assertNotIn('sudo systemctl start', result.stdout)
         self.assertNotIn('limma-login', self.packages())
 
     def test_install_login_once(self):
         for _ in range(2):
-            self.run_command('install', self.local)
+            result = self.run_command('install', self.local)
+            self.assertIn('sudo systemctl start limma-login.service', result.stdout)
             self.assertEqual(self.alias.readlink(), Path('limma-login.service'))
             self.assertIn('limma-login', self.packages())
             self.assertTrue((self.root / 'usr/bin/provisioned').exists())

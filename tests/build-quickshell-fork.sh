@@ -15,8 +15,9 @@ RECIPE=$ROOT/packaging/quickshell-emaki
 mkdir -p "$1"
 OUT=$(cd "$1" && pwd)
 pkgver=$(sed -n 's/^pkgver=//p' "$RECIPE/PKGBUILD")
-url=$(sed -n 's/^url="\(.*\)"$/\1/p' "$RECIPE/PKGBUILD" | sed 's/\$_pkgname/quickshell/g')
+url=$(sed -n 's/^url="\(.*\)"$/\1/p' "$RECIPE/PKGBUILD")
 sum=$(sed -n "s/^sha256sums=('\([0-9a-f]*\)'$/\1/p" "$RECIPE/PKGBUILD")
+# shellcheck disable=SC2016
 mapfile -t patches < <(sed -n 's/^\s*patch -Np1 -i "\$srcdir\/\(.*\)"$/\1/p' "$RECIPE/PKGBUILD")
 [ -n "$pkgver" ] && [ -n "$url" ] && [ -n "$sum" ] && [ ${#patches[@]} -gt 0 ] ||
 	{ echo "cannot read pkgver, url, sha256 or patches from $RECIPE/PKGBUILD" >&2; exit 1; }
@@ -24,14 +25,14 @@ if [ $# -ge 2 ]; then
 	tarball=$2
 	[ -f "$tarball" ] || { echo "no such tarball: $tarball" >&2; exit 1; }
 else
-	tarball=$OUT/quickshell-$pkgver.tar.gz
+	tarball=$OUT/quickshell-mirror-$pkgver.tar.gz
 	[ -e "$tarball" ] || curl -fL --proto '=https' -o "$tarball" "$url/archive/v$pkgver.tar.gz"
 fi
 echo "$sum  $tarball" | sha256sum -c --quiet
-rm -rf "$OUT/src" "$OUT/build" "$OUT/bin"
+rm -rf "${OUT:?}/src" "${OUT:?}/build" "${OUT:?}/bin"
 mkdir -p "$OUT/src"
 tar -xzf "$tarball" -C "$OUT/src"
-cd "$OUT/src/quickshell"
+cd "$OUT/src/quickshell-$pkgver"
 for patch in "${patches[@]}"; do patch -Np1 -i "$RECIPE/$patch"; done
 # The PKGBUILD's options, installed into the directory instead of the system prefix.
 cmake -G Ninja -B "$OUT/build" -W no-dev -D CMAKE_BUILD_TYPE=RelWithDebInfo \

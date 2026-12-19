@@ -13,7 +13,7 @@ pkgver=0.3.1
 pkgrel=15
 pkgdesc='Flexible toolkit for making desktop shells with QtQuick (Emaki patched build)'
 arch=(x86_64 aarch64)
-url="https://git.outfoxxed.me/$_pkgname/$_pkgname"
+url="https://github.com/quickshell-mirror/quickshell"
 license=(LGPL-3.0-only)
 depends=(glibc # libc.so libm.so
          hicolor-icon-theme
@@ -42,7 +42,7 @@ makedepends=(cli11
 _qtver=6.12.0
 provides=("quickshell=$pkgver" "emaki-quickshell-qt-build=$_qtver")
 conflicts=(quickshell)
-_archive="$_pkgname-$pkgver"
+_archive="$_pkgname-mirror-$pkgver"
 source=("$_archive.tar.gz::$url/archive/v$pkgver.tar.gz"
         0001-wlr-screencopy-raw-wl_output-for-transform.patch
         0002-network-nm-name-the-activation-a-connection-failure.patch
@@ -56,7 +56,7 @@ source=("$_archive.tar.gz::$url/archive/v$pkgver.tar.gz"
         0010-screencopy-completed-frame-damage.patch
         0011-core-clock-preserve-dst-occurrence.patch
         expected-files.list)
-sha256sums=('d60592622f1aa1cbb853d4814f605dfde827bc692befbfecffaccf4c90e352d8'
+sha256sums=('218f6327293928bcb1f9b25728b336c4ab125f67fe1babd7d47313f890a16c99'
             'b32f0be7920e0dd10cf89bb0fecdd0a7c0ac73f0f113fc93e3b235ad36e894c7'
             'a01afe049a5eec79752ecbb57b705fb672a34bb7b5eff20c43e68c544f70ea65'
             '4cb3b5acc94e0c9546568a782540ab01c1ad06946c8c7b7e290e2b9ffc21b7a2'
@@ -71,7 +71,7 @@ sha256sums=('d60592622f1aa1cbb853d4814f605dfde827bc692befbfecffaccf4c90e352d8'
             'e6d94b7b429509ef67f81f56e69aef932307cb984705267bc89e13ea0f7efd7b')
 
 prepare() {
-	cd "$_pkgname" || return 1
+	cd "$_pkgname-$pkgver" || return 1
 	patch -Np1 -i "$srcdir/0001-wlr-screencopy-raw-wl_output-for-transform.patch"
 	patch -Np1 -i "$srcdir/0002-network-nm-name-the-activation-a-connection-failure.patch"
 	patch -Np1 -i "$srcdir/0003-qt-6.12-moc-includes.patch"
@@ -110,7 +110,7 @@ _qt_build_version() {
 build() {
 	local qt_build_version
 	qt_build_version=$(_qt_build_version) || return 1
-	cd "$_pkgname" || return 1
+	cd "$_pkgname-$pkgver" || return 1
 	local cmake_options=(
 		-D CMAKE_BUILD_TYPE=RelWithDebInfo
 		-D DISTRIBUTOR='Emaki (Arch Linux package + patches)'
@@ -125,7 +125,7 @@ build() {
 }
 
 package() {
-	cd "$_pkgname" || return 1
+	cd "$_pkgname-$pkgver" || return 1
 	local qt_build_version current_qt_version
 	[[ -s build/emaki-qt-build-version ]] || return 1
 	qt_build_version=$(<build/emaki-qt-build-version) || return 1

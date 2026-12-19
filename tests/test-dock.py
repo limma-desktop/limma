@@ -187,7 +187,9 @@ def first(call, state, wait, center):
     assert s['dock']['popup'] == 'closed'
     # A dotted ID (org.fixture.desktop) reaches gtk-launch with its full file name.
     assert call('dock', 'pin', 'org.fixture.desktop') == 'true'
-    s = wait(lambda s: s['dock_keys'][:2] == ['fixture-files', 'org.fixture.desktop'])
+    # Order changes before the next frame updates the centered plate.
+    s = wait(lambda s: s['dock_keys'][:2] == ['fixture-files', 'org.fixture.desktop']
+             and s['dock']['rect']['width'] == width + 54)
     call('test', 'click', *center(s, 'org.fixture.desktop'))
     s = wait(lambda s: json.loads((profile / 'launch.json').read_text()) == ['--', 'org.fixture.desktop.desktop'] and not s['search']['launch_busy'])
     assert call('dock', 'unpin', 'org.fixture.desktop') == 'true'
@@ -197,7 +199,8 @@ def first(call, state, wait, center):
     # but reported as busy (the catalog runs one launch at a time).
     notes_before = s['notifications']['count']
     assert call('dock', 'pin', 'fixture-slow') == 'true' and call('dock', 'pin', 'fixture-fail') == 'true'
-    s = wait(lambda s: s['dock_keys'][:3] == ['fixture-files', 'fixture-slow', 'fixture-fail'])
+    s = wait(lambda s: s['dock_keys'][:3] == ['fixture-files', 'fixture-slow', 'fixture-fail']
+             and s['dock']['rect']['width'] == width + 2 * 54)
     call('test', 'click', *center(s, 'fixture-slow'))
     try:
         wait(lambda s: s['dock']['launching'] == 'fixture-slow' and s['search']['launch'] == 'pending')
@@ -213,7 +216,8 @@ def first(call, state, wait, center):
     call('test', 'click', *center(s, 'fixture-slow'))
     s = wait(lambda s: s['search']['launch'] == 'requested' and not s['search']['launch_busy'])
     assert call('dock', 'unpin', 'fixture-slow') == 'true' and call('dock', 'unpin', 'fixture-fail') == 'true'
-    s = wait(lambda s: s['dock_keys'][:2] == ['fixture-files', 'sep'])
+    s = wait(lambda s: s['dock_keys'][:2] == ['fixture-files', 'sep']
+             and s['dock']['rect']['width'] == width)
     call('test', 'click', *center(s, 'fixture-browser'))
     s = wait(lambda s: s['niri']['action'] == 'confirmed')
     assert server.actions[-1] == {'FocusWindow': {'id': 1}}, server.actions
@@ -239,6 +243,7 @@ def first(call, state, wait, center):
     call('test', 'click', 700, 300)
     assert state()['dock']['popup'] == 'closed'
     # Context menu: New window, Pin, Close all N windows.
+    s = wait(lambda s: s['dock']['popup_rect']['y'] == PLATE_Y + DOCK_H)
     call('test', 'rightClick', *center(s, 'fixture-editor'))
     s = wait(lambda s: s['dock']['popup'] == 'menu' and s['dock']['popup_ready'])
     assert s['dock_rows'] == ['new', 'pin', 'line', 'closeall'], s['dock_rows']

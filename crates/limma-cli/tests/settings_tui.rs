@@ -94,7 +94,7 @@ fn keyboard_menu_edits_resets_and_undoes_through_core() {
             .contains("gaps = 22")
     );
     let complete = menu("");
-    assert!(complete.contains("keyboard menu"));
+    assert!(complete.starts_with("Settings\n"));
     assert!(complete.contains("appearance.overview_still"));
     assert!(!complete.contains('\x1b'));
     assert!(menu("e\n").contains("value>"));

@@ -45,8 +45,8 @@ msgstr "Идентификатор изменения для отмены (пу�
 msgid "Could not open the report window. Try again in a LIMMA session."
 msgstr "Не удалось открыть окно отчёта. Повторите попытку в сеансе LIMMA."
 
-msgid "LIMMA settings — draft keyboard menu"
-msgstr "Настройки LIMMA — черновая версия клавиатурного меню"
+msgid "Settings"
+msgstr "Настройки"
 
 #, python-brace-format
 msgid "LIMMA {limma_version} — map format {schema_version} (expected paths, not an installed-file inventory)\n"

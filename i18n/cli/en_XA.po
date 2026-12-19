@@ -54,9 +54,6 @@ msgstr "[ĤĤ:ṀṀ ļöçàļ ţîɱé, ðîšţîñçţ ƒŕöɱ ðàŕķ_ţ�
 msgid "HH:MM local time, distinct from light_time; empty unsets"
 msgstr "[ĤĤ:ṀṀ ļöçàļ ţîɱé, ðîšţîñçţ ƒŕöɱ ļîĝĥţ_ţîɱé; éɱþţÿ ûñšéţš··················]"
 
-msgid "LIMMA settings — draft keyboard menu"
-msgstr "[ĻÎṀṀÀ šéţţîñĝš — ðŕàƒţ ķéÿƀöàŕð ɱéñû···········]"
-
 #, python-brace-format
 msgid "LIMMA {limma_version} — map format {schema_version} (expected paths, not an installed-file inventory)\n"
 msgstr "[ĻÎṀṀÀ {limma_version} — ɱàþ ƒöŕɱàţ {schema_version} (éẋþéçţéð þàţĥš, ñöţ àñ îñšţàļļéð-ƒîļé îñṽéñţöŕÿ)··································]\n"
@@ -70,6 +67,9 @@ msgstr "[Ṁöð + öþţîöñàļ Çţŕļ/Àļţ/Šĥîƒţ + öñé ẊĶƁ 
 
 msgid "Number: select; j/k: next/previous; e: edit; r: reset; h: history; u: undo; q: quit. Press Enter after each command."
 msgstr "[Ñûɱƀéŕ: šéļéçţ; ĵ/ķ: ñéẋţ/þŕéṽîöûš; é: éðîţ; ŕ: ŕéšéţ; ĥ: ĥîšţöŕÿ; û: ûñðö; ǫ: ǫûîţ. Þŕéšš Éñţéŕ àƒţéŕ éàçĥ çöɱɱàñð.·······································]"
+
+msgid "Settings"
+msgstr "[Šéţţîñĝš·]"
 
 msgid "Sign in to LIMMA and try changing this setting again.\n"
 msgstr "[Šîĝñ îñ ţö ĻÎṀṀÀ àñð ţŕÿ çĥàñĝîñĝ ţĥîš šéţţîñĝ àĝàîñ.·················]\n"

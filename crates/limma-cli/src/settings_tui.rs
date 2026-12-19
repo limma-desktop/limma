@@ -293,7 +293,7 @@ fn menu(
     timeout: Duration,
     interactive: bool,
 ) -> io::Result<u8> {
-    writeln!(writer, "{}", tr("LIMMA settings — draft keyboard menu"))?;
+    writeln!(writer, "{}", tr("Settings"))?;
     let mut selected: usize = 0;
     loop {
         let list = settings(Operation::List, root, timeout);

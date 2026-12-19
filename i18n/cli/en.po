@@ -54,9 +54,6 @@ msgstr "HH:MM local time, distinct from dark_time; empty unsets"
 msgid "HH:MM local time, distinct from light_time; empty unsets"
 msgstr "HH:MM local time, distinct from light_time; empty unsets"
 
-msgid "LIMMA settings — draft keyboard menu"
-msgstr "LIMMA settings — draft keyboard menu"
-
 #, python-brace-format
 msgid "LIMMA {limma_version} — map format {schema_version} (expected paths, not an installed-file inventory)\n"
 msgstr "LIMMA {limma_version} — map format {schema_version} (expected paths, not an installed-file inventory)\n"
@@ -70,6 +67,9 @@ msgstr "Mod + optional Ctrl/Alt/Shift + one XKB keysym; <=80 ASCII bytes"
 
 msgid "Number: select; j/k: next/previous; e: edit; r: reset; h: history; u: undo; q: quit. Press Enter after each command."
 msgstr "Number: select; j/k: next/previous; e: edit; r: reset; h: history; u: undo; q: quit. Press Enter after each command."
+
+msgid "Settings"
+msgstr "Settings"
 
 msgid "Sign in to LIMMA and try changing this setting again.\n"
 msgstr "Sign in to LIMMA and try changing this setting again.\n"

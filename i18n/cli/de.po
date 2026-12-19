@@ -45,8 +45,8 @@ msgstr "Änderungs-ID zum Rückgängigmachen (leer bricht ab)> "
 msgid "Could not open the report window. Try again in a LIMMA session."
 msgstr "Das Berichtsfenster konnte nicht geöffnet werden. Versuchen Sie es in einer LIMMA-Sitzung erneut."
 
-msgid "LIMMA settings — draft keyboard menu"
-msgstr "LIMMA-Einstellungen — vorläufiges Tastaturmenü"
+msgid "Settings"
+msgstr "Einstellungen"
 
 #, python-brace-format
 msgid "LIMMA {limma_version} — map format {schema_version} (expected paths, not an installed-file inventory)\n"

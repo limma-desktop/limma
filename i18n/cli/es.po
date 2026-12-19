@@ -45,8 +45,8 @@ msgstr "ID del cambio que quieres deshacer (vacío cancela)> "
 msgid "Could not open the report window. Try again in a LIMMA session."
 msgstr "No se pudo abrir la ventana del informe. Inténtalo de nuevo en una sesión de LIMMA."
 
-msgid "LIMMA settings — draft keyboard menu"
-msgstr "Configuración de LIMMA — menú de teclado preliminar"
+msgid "Settings"
+msgstr "Configuración"
 
 #, python-brace-format
 msgid "LIMMA {limma_version} — map format {schema_version} (expected paths, not an installed-file inventory)\n"

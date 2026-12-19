@@ -40,8 +40,8 @@ msgstr "Identifiant de modification à annuler (vide pour abandonner)> "
 msgid "Could not open the report window. Try again in a LIMMA session."
 msgstr "Impossible d’ouvrir la fenêtre de signalement. Réessayez dans une session LIMMA."
 
-msgid "LIMMA settings — draft keyboard menu"
-msgstr "Paramètres LIMMA — menu clavier provisoire"
+msgid "Settings"
+msgstr "Paramètres"
 
 #,  python-brace-format
 msgid "LIMMA {limma_version} — map format {schema_version} (expected paths, not an installed-file inventory)\n"

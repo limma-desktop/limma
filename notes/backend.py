@@ -280,7 +280,8 @@ class Store:
         notes, errors = [], []
         metadata = self.metadata(errors)
         for path in sorted(self.notes.glob('*.md')):
-            if path.is_symlink() or not path.is_file():
+            # The glob also matches a file named .md, whose stem would point to .md.md.
+            if path.suffix != '.md' or path.stem in ('.', '..') or path.is_symlink() or not path.is_file():
                 continue
             try:
                 notes.append(self.note(path, metadata))

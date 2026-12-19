@@ -214,6 +214,22 @@ class StorageTests(unittest.TestCase):
         self.assertEqual(store.snapshot()['notes'][0]['body'], 'Draft')
         self.assertEqual((root / 'Original').read_text(), 'Existing content')
 
+    def test_extensionless_dotfiles_do_not_alias_notes(self):
+        bare = self.store.notes / '.md'
+        bare.write_text('Keep this file')
+        actual = self.store.notes / '.md.md'
+        actual.write_text('A note')
+        (self.store.notes / '.draft.md').write_text('A hidden draft')
+        snapshot = self.store.snapshot()
+        self.assertEqual(len(snapshot['notes']), 2)
+        self.assertFalse(snapshot['errors'])
+        for note in snapshot['notes']:
+            self.assertEqual(self.store.note_path(note['id']).read_text(), note['body'])
+        selected = next(n for n in snapshot['notes'] if n['id'] == '.md')
+        self.request('notes.save', noteId=selected['id'], revision=selected['revision'], body='Edited')
+        self.assertEqual(actual.read_text(), 'Edited')
+        self.assertEqual(bare.read_text(), 'Keep this file')
+
     def test_legacy_files_leave_the_snapshot_readable(self):
         good = self.store.notes / 'readable.md'
         good.write_text('Readable')

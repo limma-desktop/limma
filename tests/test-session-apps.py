@@ -175,6 +175,47 @@ printf '%s\\n' "$LIMMA_FILE_MANAGER_ID" "$XDG_CONFIG_DIRS"
         self.run_apps('--clear')
         self.assertFalse(self.layer.exists())
 
+    def test_other_sessions_keep_their_folder_handler_without_importing_defaults(self):
+        self.activation_fixture()
+        self.run_apps('--clear')
+        self.env.update(XDG_CURRENT_DESKTOP='other', XDG_CONFIG_DIRS='/fixture/custom')
+        personal = self.config / 'mimeapps.list'
+        saved = '[Default Applications]\ninode/directory=personal.desktop;\n'
+        personal.write_text(saved)
+        self.run_apps('--preserve')
+        self.assertTrue(self.override.samefile(self.services / BUS_FILE))
+        self.assertFalse(self.layer.exists())
+        self.assertEqual(personal.read_text(), saved)
+        self.run_apps('--release')
+        self.assertFalse(self.override.is_symlink())
+        self.assertEqual(list(self.runtime.iterdir()), [self.runtime / 'dbus-1'])
+        self.assertEqual(len(self.reloads.read_text().splitlines()), 2)
+
+    def test_preserving_the_host_does_not_claim_personal_or_session_activation(self):
+        self.activation_fixture()
+        for desktop in ('', 'limma', 'other:limma'):
+            self.run_apps('--preserve', XDG_CURRENT_DESKTOP=desktop)
+            self.assertFalse(self.override.is_symlink())
+        self.run_apps('--bind')
+        self.run_apps('--release')
+        self.assertTrue(self.override.samefile(self.services / ('vendor.' + BUS_FILE)))
+        self.run_apps('--clear')
+        self.override.symlink_to(self.services / BUS_FILE)
+        self.run_apps('--preserve', XDG_CURRENT_DESKTOP='other')
+        self.run_apps('--release')
+        self.assertEqual(self.override.readlink(), self.services / BUS_FILE)
+        self.assertFalse(self.layer.exists())
+
+    def test_host_without_a_conflict_needs_no_runtime_files(self):
+        self.activation_fixture()
+        self.run_apps('--clear')
+        self.override.parent.rmdir()
+        (self.services / ('vendor.' + BUS_FILE)).unlink()
+        self.run_apps('--preserve', XDG_CURRENT_DESKTOP='other')
+        self.assertFalse(self.override.parent.exists())
+        self.assertFalse((self.runtime / 'limma-folder-handler').exists())
+        self.assertFalse(self.reloads.exists())
+
     def test_disconnected_bus_does_not_leave_session_defaults(self):
         self.activation_fixture()
         self.run_apps('--bind')

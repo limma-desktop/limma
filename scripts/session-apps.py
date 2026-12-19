@@ -78,7 +78,7 @@ def reload_bus():
     return True
 
 
-def activation(layer, *, clear=False):
+def activation(layer, *, clear=False, preserve=False):
     runtime = layer.parent
     info = runtime.stat()
     directory = runtime / 'dbus-1/services'
@@ -97,8 +97,13 @@ def activation(layer, *, clear=False):
         if owned and os.environ.get('DBUS_SESSION_BUS_ADDRESS'):
             reload_bus()
         return
-    if (os.environ.get('XDG_CURRENT_DESKTOP') != 'limma' or not os.environ.get('DBUS_SESSION_BUS_ADDRESS')
-            or not (layer / 'mimeapps.list').is_file() or link.exists() or link.is_symlink()):
+    desktop = os.environ.get('XDG_CURRENT_DESKTOP')
+    if not desktop or not os.environ.get('DBUS_SESSION_BUS_ADDRESS') or link.exists() or link.is_symlink():
+        return
+    if preserve:
+        if 'limma' in desktop.split(':'):
+            return
+    elif desktop != 'limma' or not (layer / 'mimeapps.list').is_file():
         return
 
     # Multiple packages can register the same name. Directory enumeration
@@ -119,6 +124,7 @@ def activation(layer, *, clear=False):
         return
 
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    layer.mkdir(mode=0o700, exist_ok=True)
     anchor.symlink_to(source)
     try:
         link.symlink_to(anchor)
@@ -135,18 +141,25 @@ def main():
     runtime = os.environ.get('XDG_RUNTIME_DIR', '')
     if not Path(runtime).is_absolute() or ':' in runtime:
         return
-    layer = Path(runtime) / 'limma-applications'
+    # Other desktops must keep their chosen handler without inheriting our
+    # associations. Separate ownership also keeps their logout paths independent.
+    action = sys.argv[1] if len(sys.argv) == 2 else None
+    preserve = action in ('--preserve', '--release')
+    layer = Path(runtime) / ('limma-folder-handler' if preserve else 'limma-applications')
     if layer.is_symlink():
         return
-    if sys.argv[1:] == ['--clear']:
+    if action in ('--clear', '--release'):
         if layer.is_dir():
             activation(layer, clear=True)
-            (layer / 'mimeapps.list').unlink(missing_ok=True)
+            if not preserve:
+                (layer / 'mimeapps.list').unlink(missing_ok=True)
             layer.rmdir()
         return
-    if sys.argv[1:] == ['--bind']:
-        activation(layer)
+    if action in ('--bind', '--preserve'):
+        activation(layer, preserve=preserve)
         return
+    if sys.argv[1:]:
+        sys.exit('Unknown session application action')
     resolved = file_manager()
     if not resolved:
         return

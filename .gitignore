@@ -1,0 +1,9 @@
+# Build output and local test machines never belong in the repository.
+/build/
+/target/
+*.qcow2
+*.img
+*.iso
+*.raw
+*.pkg.tar.zst
+*.log

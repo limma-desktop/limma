@@ -1,0 +1,27 @@
+# Copyright (C) 2026 Artur Yakymenko
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Publication check
+on:
+  push:
+    branches: ['**']
+permissions:
+  contents: read
+jobs:
+  publication-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Baseline from the published Emaki 1.1.0
+        run: git clone --quiet --depth 1 --branch v1.1.0 https://github.com/emakish/emaki.git "$RUNNER_TEMP/emaki"
+      - name: Check every new commit
+        env:
+          LIMMA_GUARD_RULES: ${{ secrets.LIMMA_GUARD_RULES }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        run: |
+          printf '%s' "$LIMMA_GUARD_RULES" | base64 -d > "$RUNNER_TEMP/rules.json"
+          python3 tools/publication-check/limma_guard.py --build-baseline "$RUNNER_TEMP/emaki" > "$RUNNER_TEMP/baseline.txt"
+          python3 tools/publication-check/limma_guard.py --repo . --base "$BEFORE" --head "$AFTER" \
+            --rules "$RUNNER_TEMP/rules.json" --baseline "$RUNNER_TEMP/baseline.txt" --no-lines

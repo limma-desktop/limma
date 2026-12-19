@@ -83,7 +83,7 @@ assert.deepEqual(lookupWindow('limma-report', 'Translated title'), lookup('limma
         installed = files('shell')
         icon = installed['/usr/share/icons/hicolor/scalable/apps/limma-report.svg']
         self.assertEqual(icon, ROOT / 'art/icons/limma-report.svg')
-        self.assertEqual(installed['/usr/share/applications/limma-report.desktop'],
+        self.assertEqual(installed['/usr/share/limma/desktop/applications/limma-report.desktop'],
                          ROOT / 'shell/limma-report.desktop')
 
     def test_release_card_shows_the_real_logo(self):

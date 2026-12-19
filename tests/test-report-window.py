@@ -40,7 +40,7 @@ def entries():
     about = (ROOT / 'shell/SettingsAboutPage.qml').read_text()
     assert 'ReportBridge.open("other")' in about and 'xdg-open' not in about.split('id: viewer')[0]
     installed = files('shell')
-    assert installed['/usr/share/applications/limma-report.desktop'] == ROOT / 'shell/limma-report.desktop'
+    assert installed['/usr/share/limma/desktop/applications/limma-report.desktop'] == ROOT / 'shell/limma-report.desktop'
     assert installed['/usr/bin/limma-report'] == ROOT / 'scripts/limma-report'
     assert "['limma-shell', 'call', 'report', 'offer', part]" in (ROOT / 'update-manager/reminder.py').read_text()
     assert '["limma-shell", "call", "report", "offer", "install"]' in (ROOT / 'update-manager/ui/ProgramsController.qml').read_text()

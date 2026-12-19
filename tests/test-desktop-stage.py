@@ -95,7 +95,8 @@ class StageTests(unittest.TestCase):
         self.installed('shell', '/usr/share/limma/themes/catalog.json')
         self.installed('shell', '/usr/bin/limma-sudo')
         for name in ('limma-welcome', 'limma-report'):
-            self.installed('shell', f'/usr/share/applications/{name}.desktop')
+            self.installed('shell', f'/usr/share/limma/desktop/applications/{name}.desktop')
+            self.assertNotIn(f'/usr/share/applications/{name}.desktop', self.owners)
             self.installed('shell', f'/usr/share/icons/hicolor/scalable/apps/{name}.svg')
 
     def test_apps(self):

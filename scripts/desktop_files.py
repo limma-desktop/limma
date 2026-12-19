@@ -82,7 +82,7 @@ class Payload:
         self.copy('systemd', 'limma-charge-limit.service', self.units / 'system')
         self.copy('systemd', '90-limma-charge-limit.rules', self.prefix / 'lib/udev/rules.d')
         self.add('packaging/limma-desktop/limma-lock.pam', '/etc/pam.d/limma-lock')
-        self.copy('shell', 'limma-welcome.desktop limma-report.desktop', self.apps)
+        self.copy('shell', 'limma-welcome.desktop limma-report.desktop', self.data / 'desktop/applications')
         self.copy('art/icons', 'limma-welcome.svg limma-report.svg', self.icons)
         self.copy('art/wallpaper', 'ring.png fallback.png ring-front.png train-frames.png train.json',
                   self.data / 'wallpaper')

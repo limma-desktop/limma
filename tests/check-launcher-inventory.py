@@ -182,7 +182,8 @@ def self_test():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--baseline', action='append', type=Path, default=[])
-    parser.add_argument('--applications', action='append', type=Path)
+    parser.add_argument('--applications', action='append', type=Path,
+                        help='an application directory, repeat for the system and session directories')
     parser.add_argument('--catalog', type=Path, default=ROOT / 'shell/AppCatalog.qml')
     parser.add_argument('--self-test', action='store_true')
     args = parser.parse_args()
@@ -192,7 +193,8 @@ def main():
         hidden = hidden_ids(args.catalog)
         existing, _ = inventory(args.baseline, hidden)
         try:
-            directories = args.applications or [Path('/usr/share/applications')]
+            directories = args.applications or [Path('/usr/share/applications'),
+                                                 Path('/usr/share/limma/desktop/applications')]
             actual = check(directories, hidden, expected_applications(directories) | existing)
         except ValueError as error:
             parser.exit(1, str(error) + '\n')

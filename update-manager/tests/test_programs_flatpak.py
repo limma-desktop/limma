@@ -2,7 +2,11 @@
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Offline Flathub discovery and transaction boundary tests."""
+import gzip
+import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tempfile
 from types import SimpleNamespace
@@ -131,6 +135,52 @@ class Transaction:
             raise RuntimeError('deployment failed')
         self.committed = True
         return True
+
+
+@unittest.skipUnless(shutil.which('flatpak') and shutil.which('ostree'), 'Flatpak export tools unavailable')
+class LocalCatalogTests(unittest.TestCase):
+    def test_read_exported_metadata_without_a_configured_remote(self):
+        try:
+            backend.programs_appstream._library()
+        except (ImportError, ValueError) as error:
+            self.skipTest(str(error))
+        with tempfile.TemporaryDirectory(prefix='local catalog ') as directory:
+            root = Path(directory)
+            env = dict(PATH=os.environ['PATH'], HOME=directory, LC_ALL='C.UTF-8',
+                       XDG_CONFIG_HOME=str(root / 'config'), XDG_DATA_HOME=str(root / 'data'),
+                       XDG_CACHE_HOME=str(root / 'cache'), XDG_RUNTIME_DIR=directory,
+                       DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(root / 'no-session'))
+
+            def run(*args):
+                return subprocess.check_output(args, cwd=root, env=env, text=True, timeout=30).strip()
+
+            arch = run('flatpak', '--default-arch')
+            app = 'org.example.Editor'
+            xml = root / 'build/files/share/app-info/xmls' / (app + '.xml.gz')
+            xml.parent.mkdir(parents=True)
+            (root / 'build/export').mkdir()
+            (root / 'build/metadata').write_text(
+                f'[Application]\nname={app}\nruntime=org.example.Platform/{arch}/1\n'
+                f'sdk=org.example.Sdk/{arch}/1\ncommand=editor\n')
+            xml.write_bytes(gzip.compress((
+                f'<components version="0.16"><component type="desktop-application"><id>{app}</id>'
+                '<name>Sample Editor</name><summary>Edit local files</summary>'
+                '<metadata_license>CC0-1.0</metadata_license><project_license>MIT</project_license>'
+                f'<launchable type="desktop-id">{app}.desktop</launchable></component></components>').encode()))
+            run('flatpak', 'build-export', '--update-appstream', 'repo', 'build', 'stable')
+            refs = set(run('ostree', '--repo=repo', 'refs').splitlines())
+            catalogs = refs & {f'appstream/{arch}', f'appstream2/{arch}'}
+            self.assertTrue(catalogs, refs)
+            for ref in sorted(catalogs):
+                with self.subTest(ref=ref):
+                    checkout = root / ref.split('/')[0]
+                    run('ostree', '--repo=repo', 'checkout', '--user-mode', ref, checkout)
+                    warnings = []
+                    by_ref, by_id, path = backend._metadata(remote(checkout), arch, {}, warnings)
+                    self.assertEqual(warnings, [])
+                    self.assertEqual(Path(path).parent, checkout)
+                    self.assertEqual(by_ref[f'app/{app}/{arch}/stable']['name'], 'Sample Editor')
+                    self.assertEqual(by_id[app]['summary'], 'Edit local files')
 
 
 class FlatpakTests(unittest.TestCase):

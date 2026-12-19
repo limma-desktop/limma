@@ -57,7 +57,7 @@ def command(argv, *, data=None, timeout=8):
 
 def niri(*args):
     try:
-        return json.loads(command(['niri', 'msg', '--json', *args]))
+        return json.loads(command(['lili', 'msg', '--json', *args]))
     except (ValueError, TypeError) as error:
         raise CaptureError('compositor_unavailable') from error
 
@@ -336,7 +336,7 @@ def picture(selected):
         partial = reserve('picture')
         submitted = False
         try:
-            command(['niri', 'msg', 'action', 'screenshot-window', '--id', str(selected['window_id']),
+            command(['lili', 'msg', 'action', 'screenshot-window', '--id', str(selected['window_id']),
                      '--show-pointer', 'false', '--path', str(partial)])
             submitted = True
             png_ready(partial, time.monotonic() + 8)
@@ -646,7 +646,7 @@ class Recorder:
         if self.selected['target'] != 'window':
             return True
         try:
-            windows = json.loads(command(['niri', 'msg', '--json', 'windows'], timeout=2))
+            windows = json.loads(command(['lili', 'msg', '--json', 'windows'], timeout=2))
             return any(item.get('id') == self.selected['window_id'] for item in windows)
         except (CaptureError, ValueError, TypeError, AttributeError):
             return False

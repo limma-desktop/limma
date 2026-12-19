@@ -42,7 +42,7 @@ class Failure(Exception):
 
 def run(args):
     try:
-        result = subprocess.run(['niri', *args], stdin=subprocess.DEVNULL,
+        result = subprocess.run(['lili', *args], stdin=subprocess.DEVNULL,
                                 capture_output=True, text=True, timeout=2)
     except (OSError, subprocess.TimeoutExpired):
         raise Failure(gettext('The display service is unavailable.')) from None
@@ -58,7 +58,7 @@ def run(args):
 def reload_config():
     """Wait for the reload result, not merely the asynchronous action receipt."""
     try:
-        events = subprocess.Popen(['niri', 'msg', '--json', 'event-stream'],
+        events = subprocess.Popen(['lili', 'msg', '--json', 'event-stream'],
                                   stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                   stderr=subprocess.DEVNULL)
     except OSError:
@@ -463,7 +463,7 @@ class Displays:
                     elif key == 'mode':
                         okay = mode_text(item['modes'][item['current_mode']]) == value
                     elif key == 'scale':
-                        # niri rounds fractional scale to multiples of 1/120.
+                        # lili rounds fractional scale to multiples of 1/120.
                         okay = abs(logical.get('scale', 0) - value) <= 1 / 120 + 0.00001
                     elif key == 'rotation':
                         okay = transform(logical.get('transform')) == value

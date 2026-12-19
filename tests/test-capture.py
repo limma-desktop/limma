@@ -153,7 +153,7 @@ class CaptureTests(unittest.TestCase):
         calls = []
         def fake_command(argv, **_):
             calls.append(argv)
-            if argv[0] == 'niri':
+            if argv[0] == 'lili':
                 self.assertTrue(Path(argv[-1]).name.startswith('.Screenshot-'))
                 self.assertTrue(argv[-1].endswith('.part'))
                 Image.new('RGB', (72, 55), 'blue').save(argv[-1], format='PNG')
@@ -162,7 +162,7 @@ class CaptureTests(unittest.TestCase):
             return b''
         with patch.object(C, 'command', side_effect=fake_command), patch.object(C, 'guard'), patch.object(C, 'save_directory', return_value=self.base):
             result = C.picture(dict(target='window', window_id=17))
-        self.assertEqual(calls[0][:6], ['niri', 'msg', 'action', 'screenshot-window', '--id', '17'])
+        self.assertEqual(calls[0][:6], ['lili', 'msg', 'action', 'screenshot-window', '--id', '17'])
         self.assertFalse(result['clipboard'])
         with Image.open(result['path']) as saved:
             self.assertEqual(saved.size, (72, 55))

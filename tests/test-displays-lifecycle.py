@@ -120,8 +120,8 @@ with tempfile.TemporaryDirectory(prefix='displays-lifecycle-') as temporary:
     (base / 'shell/DisplaysLifecycleTest.qml').write_text(QML)
     helpers = base / 'bin'
     helpers.mkdir()
-    shutil.copyfile(ROOT / 'tests/fixtures/displays-niri.py', helpers / 'niri')
-    (helpers / 'niri').chmod(0o700)
+    shutil.copyfile(ROOT / 'tests/fixtures/displays-niri.py', helpers / 'lili')
+    (helpers / 'lili').chmod(0o700)
     for name in ('limma-settings-apps', 'limma-machine-settings', 'limma-settings-about',
                  'limma-settings-power', 'limma-update-channel'):
         helper = helpers / name
@@ -141,8 +141,8 @@ with tempfile.TemporaryDirectory(prefix='displays-lifecycle-') as temporary:
     (base / 'outputs').write_text(json.dumps(initial))
     (base / 'flags').write_text('{}')
     (base / 'focus').write_text('DP-1')
-    validator = shutil.which('niri')
-    assert validator, 'niri is required for real configuration validation'
+    validator = shutil.which('lili')
+    assert validator, 'lili is required for real configuration validation'
     env = dict(os.environ, HOME=str(base / 'home'), USER='LIMMA',
                PATH=str(helpers) + os.pathsep + os.environ.get('PATH', ''),
                XDG_CONFIG_HOME=str(base / 'config'), XDG_CONFIG_DIRS=str(base / 'config'),

@@ -21,7 +21,7 @@ HELPER = Path(os.environ.get('DISPLAY_TEST_HELPER', ROOT / 'shell/helpers/displa
 spec = importlib.util.spec_from_file_location('display_backend', HELPER)
 backend = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(backend)
-VALIDATOR = shutil.which('niri')
+VALIDATOR = shutil.which('lili')
 
 
 class DisplaysTest(unittest.TestCase):
@@ -30,8 +30,8 @@ class DisplaysTest(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         bindir = self.root / 'bin'; bindir.mkdir()
-        shutil.copy(ROOT / 'tests/fixtures/displays-niri.py', bindir / 'niri')
-        (bindir / 'niri').chmod(0o700)
+        shutil.copy(ROOT / 'tests/fixtures/displays-niri.py', bindir / 'lili')
+        (bindir / 'lili').chmod(0o700)
         self.env = dict(os.environ, PATH=str(bindir) + os.pathsep + os.environ['PATH'],
                         DISPLAY_TEST_ROOT=str(self.root), DISPLAY_TEST_VALIDATOR=VALIDATOR or '',
                         XDG_CONFIG_HOME=str(self.root / 'different-config'),
@@ -573,5 +573,5 @@ class DisplaysTest(unittest.TestCase):
 
 if __name__ == '__main__':
     if not VALIDATOR:
-        raise SystemExit('niri is required to validate generated display KDL')
+        raise SystemExit('lili is required to validate generated display KDL')
     unittest.main()

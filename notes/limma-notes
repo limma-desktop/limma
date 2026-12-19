@@ -25,6 +25,10 @@ translate() {
 }
 export LIMMA_NOTES_ID=''
 if (( $# )); then
+    if (( $# == 1 )) && [[ $1 == --help || $1 == -h ]]; then
+        translate 'Usage: limma-notes [--note ID]'
+        exit 0
+    fi
     if (( $# == 2 )) && [[ $1 == --note ]]; then
         export LIMMA_NOTES_ID="$2"
     else

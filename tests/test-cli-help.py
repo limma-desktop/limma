@@ -5,6 +5,8 @@
 from configparser import ConfigParser
 import gettext
 from pathlib import Path
+import runpy
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -23,7 +25,36 @@ def help_text(language, *args):
     return reply.stdout.removesuffix('\n')
 
 
+def application_help(root, source, domain, usage):
+    render = runpy.run_path(str(ROOT / 'scripts/render-paths'))
+    values = render['paths'](str(root))
+    helpers = Path(values['LIBEXECDIR'])
+    helpers.mkdir(parents=True, exist_ok=True)
+    (helpers / 'paths').write_text(render['modules'](values)[1])
+    shutil.copyfile(ROOT / 'scripts/limma_i18n.py', helpers / 'limma_i18n.py')
+    app = root / source.name
+    app.write_text(render['substitute'](source.read_text(), values))
+    for translation in sorted((ROOT / 'i18n' / domain).glob('*.po')):
+        language = translation.stem
+        output = root / language / 'LC_MESSAGES' / (domain + '.mo')
+        output.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(['msgfmt', '--check-format', translation, '-o', output], check=True)
+        with output.open('rb') as stream:
+            expected = gettext.GNUTranslations(stream).gettext(usage) + '\n'
+        env = {'LIMMA_LANGUAGE': language, 'LIMMA_LOCALE_DIR': str(root), 'PATH': '/usr/bin'}
+        # Help must work before login without a runtime directory or a window.
+        for args, status in [(['--help'], 0), (['-h'], 0), (['--help', 'extra'], 2)]:
+            result = subprocess.run(['bash', app, *args], env=env, text=True, capture_output=True, timeout=5)
+            assert result.returncode == status, (app.name, args, result)
+            assert (result.stdout, result.stderr) == (('', expected) if status else (expected, ''))
+    print(f'PASS: {app.name} help without a session')
+
+
 with TemporaryDirectory() as directory:
+    application_help(Path(directory) / 'apps', ROOT / 'notes/limma-notes', 'notes',
+                     'Usage: limma-notes [--note ID]')
+    application_help(Path(directory) / 'apps', ROOT / 'update-manager/limma-store', 'programs',
+                     'Usage: limma-store [--status|--check|--updates]')
     for source in sorted((ROOT / 'i18n/cli').glob('*.po')):
         language = source.stem
         output = Path(directory, language, 'LC_MESSAGES/cli.mo')

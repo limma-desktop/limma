@@ -26,6 +26,10 @@ translate() {
 manager_action=present
 export LIMMA_MANAGER_PAGE=browse
 if (( $# )); then
+    if (( $# == 1 )) && [[ $1 == --help || $1 == -h ]]; then
+        translate 'Usage: limma-store [--status|--check|--updates]'
+        exit 0
+    fi
     if (( $# == 1 )) && [[ $1 == --status || $1 == --check ]]; then
         exec "$LIMMA_LIBEXECDIR/update-manager-backend" "$1"
     fi

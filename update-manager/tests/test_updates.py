@@ -128,7 +128,7 @@ class Checking(unittest.TestCase):
     def test_language_change_discards_translated_update_cache(self):
         with tempfile.TemporaryDirectory() as directory:
             cache = Path(directory)
-            previous = dict(language='en_US.UTF-8', checkedAt=datetime.now(timezone.utc).isoformat(),
+            previous = dict(language='en_US.UTF-8', updates=[], checkedAt=datetime.now(timezone.utc).isoformat(),
                             databaseStamp='same', warnings=['English warning'])
             backend.save_json(cache / 'updates.json', previous)
             with patch.dict(os.environ, LIMMA_LANGUAGE='pt_BR'), \
@@ -668,6 +668,46 @@ with patch.object(backend, 'package_paths', return_value=(root / 'system', root 
                 data = backend.check(cache, True)
             self.assertEqual(data['updates'], old['updates'])
             self.assertIn('previous check', data['error'])
+
+    def test_invalid_cached_rows_do_not_break_status_or_survive_an_offline_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cache = Path(directory)
+            for rows in (None, {}, [None], [{}], [{'name': []}],
+                         [{'name': 'app', 'kind': 'flatpak', 'ref': []}]):
+                with self.subTest(rows=rows):
+                    backend.save_json(cache / 'updates.json',
+                                      dict(updates=rows, checkedAt=datetime.now(timezone.utc).isoformat()))
+                    with patch.object(backend, 'command', return_value=''), \
+                            patch.object(backend, 'package_paths', return_value=(cache, cache)), \
+                            patch.object(backend, 'discover', side_effect=RuntimeError('offline')):
+                        self.assertEqual(backend.status(cache)['pending'], 0)
+                        data = backend.check(cache, True)
+                    self.assertEqual(data['updates'], [])
+                    self.assertNotIn('previous check', data['error'])
+
+    def test_missing_or_invalid_cached_time_triggers_a_new_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cache = Path(directory)
+            for fields in ({}, dict(checkedAt=None), dict(checkedAt=1), dict(checkedAt='unknown')):
+                with self.subTest(fields=fields):
+                    backend.save_json(cache / 'updates.json', dict(updates=[], **fields))
+                    with patch.object(backend, 'package_paths', return_value=(cache, cache)), \
+                            patch.object(backend, 'discover', return_value={'updates': []}) as discover:
+                        backend.check(cache, False)
+                    discover.assert_called_once_with(cache)
+
+    def test_fresh_cached_list_still_avoids_discovery(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cache = Path(directory)
+            data = dict(updates=[dict(name='linux', old='1', new='2')],
+                        checkedAt=datetime.now(timezone.utc).isoformat(),
+                        language=':'.join(backend.selected_languages()), databaseStamp='same')
+            backend.save_json(cache / 'updates.json', data)
+            with patch.object(backend, 'package_paths', return_value=(cache, cache)), \
+                    patch.object(backend, 'fingerprint', return_value='same'), \
+                    patch.object(backend, 'discover') as discover:
+                self.assertEqual(backend.check(cache, False), data)
+            discover.assert_not_called()
 
     def test_status_keeps_new_packages_across_translation_changes(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -251,11 +251,31 @@ def discover(cache):
     return data
 
 
+def cached_updates(cache):
+    """Discard unusable lists before passing them to the indicator or Store."""
+    data = read_json(cache / 'updates.json')
+    rows = data.get('updates', [])
+    if not isinstance(rows, list) or not isinstance(data.get('checkedAt', ''), str):
+        return {}
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get('name'), str) or not row['name']:
+            return {}
+        if row.get('kind') == 'flatpak' and not all(isinstance(row.get(key), str)
+                                                    for key in ('installation', 'origin', 'ref', 'oldCommit')):
+            return {}
+    return data
+
+
 def check(cache, refresh):
-    previous = read_json(cache / 'updates.json')
+    previous = cached_updates(cache)
     language = ':'.join(selected_languages())
     legacy_language = language if language in ('en', 'C', 'C.UTF-8', 'C.utf8', 'en_US.UTF-8') else ''
-    if previous.get('language', legacy_language) != language:
+    if previous.get('language', legacy_language) != language or 'updates' not in previous:
+        previous = {}
+    try:
+        checked = catalog.utc(previous.get('checkedAt', '')).timestamp()
+    except (ValueError, OverflowError, OSError):
+        checked = 0
         previous = {}
     with (cache / 'check.lock').open('w') as lock:
         try:
@@ -268,7 +288,7 @@ def check(cache, refresh):
             cleanup_databases(cache)
             database, _unused = package_paths()
             if (not refresh and previous and not previous.get('error')
-                    and time.time() - catalog.utc(previous['checkedAt']).timestamp() < DAY
+                    and time.time() - checked < DAY
                     and previous.get('databaseStamp') == fingerprint(database)):
                 return previous
             data = discover(cache)
@@ -284,7 +304,7 @@ def check(cache, refresh):
 
 
 def status(cache):
-    data = read_json(cache / 'updates.json')
+    data = cached_updates(cache)
     updates = data.get('updates', [])
     # Terminal updates must clear the indicator too; no sync or network is done.
     try:
@@ -371,7 +391,7 @@ def observe_existing(cache):
         time.sleep(2)
         state = service_state()
     ok = state.get('Result') == 'success' and state.get('ExecMainStatus') == '0'
-    previous = read_json(cache / 'updates.json')
+    previous = cached_updates(cache)
     installed = catalog.packages(command(['/usr/bin/pacman', '-Q']))
     changed = [row for row in previous.get('updates', [])
                if not row.get('aur') and row.get('kind') != 'flatpak'

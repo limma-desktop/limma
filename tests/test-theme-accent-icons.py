@@ -18,7 +18,7 @@ PICTURES = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PICTURES)
 # Icon bounds in the 1536 x 960 fixture frame, two pixels around the drawn tile.
 REGIONS = {
-    'dock': (714, 898, 754, 936),
+    'dock': (748, 898, 788, 936),
     'launcher': (354, 137, 388, 172),
     'reminder': (576, 61, 601, 86),
 }

@@ -6,6 +6,7 @@ import QtQuick
 // Loaded by render-shell.cpp in a copied, isolated shell module. Real production glass.
 Item {
     id: root
+    readonly property alias fixtureScene: scene
     width: 1536
     height: 960
     property string shot: "bar"

@@ -197,6 +197,31 @@ check_session_files() {
     done
 }
 
+sync_folder_handlers() {
+    # A running bus notices the new provider immediately. The session start
+    # target has already run, so apply its selection to existing desktops too.
+    local action=$1 unit=limma-folder-handler.service directory uid fragment
+    local -a manager
+    [[ -d $root/run/systemd/system && -f $root/usr/lib/systemd/user/$unit ]] || return 0
+    if [[ $action == start && ! -f $root/usr/share/dbus-1/services/org.freedesktop.FileManager1.service ]]; then
+        return 0
+    fi
+    for directory in "$root"/run/user/[0-9]*; do
+        uid=${directory##*/}
+        [[ $uid =~ ^[0-9]+$ && -S $directory/bus && -S $directory/systemd/private ]] || continue
+        manager=(timeout --kill-after=1s 6s systemctl --user --machine="$uid@.host")
+        if [[ $action == start ]]; then
+            "${manager[@]}" is-active --quiet graphical-session-pre.target || continue
+        else
+            "${manager[@]}" is-active --quiet "$unit" || continue
+        fi
+        fragment=$("${manager[@]}" show "$unit" -p FragmentPath --value) || continue
+        [[ $fragment == /usr/lib/systemd/user/"$unit" ]] || continue
+        "${manager[@]}" "$action" "$unit" ||
+            printf 'Could not %s the session folder handler. Sign out to refresh folder activation.\n' "$action" >&2
+    done
+}
+
 install_desktop() {
     local directory name file recipe user action=$2 enable_login=false status=0
     local retry='Fix the error above and run the install command again.'
@@ -309,6 +334,7 @@ install_desktop() {
             fail 'LIMMA Login was not selected. Check overrides for display-manager.service and limma-login.service, then run the install command again.'
     fi
     rm -f -- "$state/login-pending" "$state/removing"
+    sync_folder_handlers start
     printf 'LIMMA is installed.\n'
     if selects_login "$root/etc/systemd/system/display-manager.service"; then
         if ! service_active display-manager.service; then
@@ -516,8 +542,11 @@ remove_desktop() {
         return
     fi
     stop_login
+    # ExecStopPost releases the runtime link using the still-installed helper.
+    sync_folder_handlers stop
     pacman -R --noconfirm -- "${plan[@]}" || status=$?
     if (( status )); then
+        sync_folder_handlers start
         if "$login_stopped" && selects_login "$root/etc/systemd/system/display-manager.service" &&
             pacman -Qq -- limma-login >/dev/null 2>&1; then
             systemctl start limma-login.service || printf 'Could not restart LIMMA Login.\n' >&2

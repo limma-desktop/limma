@@ -4,6 +4,7 @@
 import fcntl
 import os
 from pathlib import Path
+import socket
 import subprocess
 import tempfile
 import unittest
@@ -18,6 +19,7 @@ SESSION_FILES = {
     'lili': ('usr/bin/lili',),
     'limma-quickshell': ('usr/lib/limma/qs',),
     'limma-session': ('usr/bin/lili-session', 'usr/lib/systemd/user/lili.service',
+                      'usr/lib/systemd/user/limma-folder-handler.service',
                       'usr/share/wayland-sessions/lili.desktop', 'usr/share/limma/niri/fork.kdl',
                       'usr/share/limma/niri/default.kdl', 'usr/share/limma/niri/fork-rules.kdl',
                       'usr/share/limma/niri/shell.kdl', 'usr/share/limma/niri/theme.kdl'),
@@ -74,7 +76,30 @@ loginctl() {
         *) fail "Unexpected session operation: $*" ;;
     esac
 }
+timeout() {
+    [[ $1 == --kill-after=* && $3 == systemctl ]] || fail "Unexpected timeout: $*"
+    shift 2
+    "$@"
+}
 systemctl() {
+    if [[ $1 == --user && $2 == --machine=*@.host ]]; then
+        local uid=${2#--machine=} unit=limma-folder-handler.service directory
+        uid=${uid%@.host}
+        directory=$root/run/user/$uid
+        shift 2
+        case "$*" in
+            'is-active --quiet graphical-session-pre.target') test -f "$directory/graphical" ;;
+            "is-active --quiet $unit") test -f "$directory/running" ;;
+            "show $unit -p FragmentPath --value")
+                if [[ -e $directory/override ]]; then echo "/local/$unit"; else echo "/usr/lib/systemd/user/$unit"; fi ;;
+            "start $unit"|"stop $unit")
+                test -f "$root/usr/lib/systemd/user/$unit" || return 1
+                echo "$uid $1" >> "$root/folder-actions"
+                if [[ $1 == start ]]; then touch "$directory/running"; else rm "$directory/running"; fi ;;
+            *) fail "Unexpected user service operation: $*" ;;
+        esac
+        return
+    fi
     if [[ -e $root/offline && $1 == is-active ]]; then return 0; fi
     case "$*" in
         'is-active display-manager.service') test -e "$root/active" && echo active ;;
@@ -281,6 +306,42 @@ class DesktopInstall(unittest.TestCase):
         self.assertNotIn('sudo systemctl start', result.stdout)
         self.assertNotIn('limma-login', self.packages())
         self.assertFalse(self.alias.is_symlink())
+
+    def test_active_desktops_keep_folder_activation_during_install_and_removal(self):
+        self.alias.symlink_to('existing.service')
+        self.sessions('Name=account\nClass=user\nService=login\nDesktop=other\n')
+        services = self.root / 'usr/share/dbus-1/services'
+        services.mkdir(parents=True)
+        (services / 'org.freedesktop.FileManager1.service').touch()
+        for uid in ('1000', '1001', '1002', '1003', '1004'):
+            directory = self.root / 'run/user' / uid
+            (directory / 'systemd').mkdir(parents=True)
+            for path in ('bus', 'systemd/private'):
+                with socket.socket(socket.AF_UNIX) as sock:
+                    sock.bind(str(directory / path))
+            if uid != '1001':
+                (directory / 'graphical').touch()
+            if uid == '1002':
+                (directory / 'override').touch()
+            if uid == '1003':
+                (directory / 'bus').unlink()
+
+        calls = self.root / 'folder-actions'
+        self.run_command('check', self.local)
+        self.assertFalse(calls.exists())
+        self.run_command('install', self.local)
+        starts = ['1000 start', '1004 start']
+        stops = ['1000 stop', '1004 stop']
+        self.assertEqual(calls.read_text().splitlines(), starts)
+        failure = self.root / 'remove-error'
+        failure.touch()
+        self.run_command('remove', answer='yes\n', success=False)
+        self.assertEqual(calls.read_text().splitlines(), starts + stops + starts)
+        failure.unlink()
+        calls.unlink()
+        self.run_command('remove', answer='yes\n')
+        self.assertEqual(calls.read_text().splitlines(), stops)
+        self.assertEqual(self.alias.readlink(), Path('existing.service'))
 
     def test_login_services_without_a_display_manager_alias(self):
         units = self.root / 'usr/lib/systemd/system'

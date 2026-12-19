@@ -89,7 +89,15 @@ lock_state() {
     if ! flock -n "$state_fd" || [[ ! $state -ef /proc/self/fd/$state_fd ]]; then
         fail 'Another LIMMA installation or removal is already running. Try again when it finishes.'
     fi
-    trap 'rm -rf -- "$work"; rmdir --ignore-fail-on-non-empty -- "$state"' EXIT
+    trap cleanup_state EXIT
+}
+
+cleanup_state() {
+    rm -rf -- "$work"
+    if [[ ! -f $state/installing ]]; then
+        rm -f -- "$state/install-base"
+    fi
+    rmdir --ignore-fail-on-non-empty -- "$state"
 }
 
 record_additions() {
@@ -113,6 +121,16 @@ recover_install() {
     printf '%s\n' "${components[@]}" limma-login > "$work/components"
     if grep -Fxqf "$work/components" "$work/added"; then
         if grep -Fxq limma-login "$work/added"; then login=true; fi
+        # The graph names the selected providers. The linear listing may
+        # give only virtual names. Keep the preview for partial installs.
+        if [[ -s $state/install-base ]] && grep -Fxq limma-desktop "$work/added" &&
+            command -v pactree >/dev/null && pactree -g limma-desktop > "$work/tree" &&
+            { ! "$login" || pactree -g limma-login >> "$work/tree"; }; then
+            awk -F'"' '$3 ~ /->/ { print $4 }' "$work/tree" | sort -u > "$work/resolved"
+            if grep -Fxq limma-desktop "$work/resolved"; then
+                comm -13 "$state/install-base" "$work/resolved" | comm -12 "$work/before" - > "$work/added"
+            fi
+        fi
         record_additions "$login"
     else
         rm -f -- "$state/installing"
@@ -191,6 +209,7 @@ install_desktop() {
 
     # The plan is only a fallback. The receipt uses the actual transaction
     # so an interactive choice of another provider is recorded correctly.
+    cp "$work/before" "$state/install-base"
     cp "$work/added" "$state/installing.new"
     mv -f "$state/installing.new" "$state/installing"
     pacman -U -- "${files[@]}" || status=$?

@@ -28,6 +28,10 @@ pacman() {
     if [[ $1 == -U && -f $root/stop-after-install ]]; then exit 130; fi
     if [[ $1 == -R && -f $root/stop-after-remove ]]; then exit 130; fi
 }
+pactree() {
+    if [[ -f $root/tree-unavailable ]]; then return 1; fi
+    command pactree --config "$root/pacman.conf" --dbpath "$root/db" "$@"
+}
 systemctl() {
     case "$*" in
         'is-active --quiet display-manager.service') test -e "$root/active" ;;
@@ -47,10 +51,11 @@ fi
 '''
 
 
-def archive(directory, name, *dependencies):
+def archive(directory, name, *dependencies, provides=()):
     metadata = directory / '.PKGINFO'
     metadata.write_text(f'pkgname = {name}\npkgver = 1-1\npkgdesc = {name}\narch = any\nsize = 0\n'
-                        + ''.join(f'depend = {dep}\n' for dep in dependencies))
+                        + ''.join(f'depend = {dep}\n' for dep in dependencies)
+                        + ''.join(f'provides = {feature}\n' for feature in provides))
     path = directory / f'{name}-1-1-any.pkg.tar.zst'
     subprocess.run(['bsdtar', '--zstd', '-cf', path, '-C', directory, '.PKGINFO'], check=True)
     return path
@@ -69,6 +74,9 @@ class DesktopInstall(unittest.TestCase):
         archive(cls.repo, 'firefox', 'common')
         archive(cls.repo, 'library', 'common')
         archive(cls.repo, 'other-tool', 'library')
+        archive(cls.repo, 'primary', provides=('implementation',))
+        archive(cls.repo, 'secondary', 'support', provides=('implementation',))
+        archive(cls.repo, 'support')
         subprocess.run(['repo-add', '-q', cls.repo / 'fixture.db.tar.gz', *cls.repo.glob('*.zst')],
                        check=True)
 
@@ -317,6 +325,37 @@ class DesktopInstall(unittest.TestCase):
         self.run_command('check', self.local)
         self.assertEqual(pending.read_text(), 'limma-desktop\n')
         self.assertEqual(self.packages(), before)
+
+    def test_remove_follows_the_selected_provider_after_interruption(self):
+        archive(self.local, 'limma-session', 'implementation')
+        (self.root / 'interactive').touch()
+        for interrupted in (False, True):
+            with self.subTest(interrupted=interrupted):
+                before = self.packages()
+                self.assertIn('primary', self.run_command('check', self.local).stdout.splitlines())
+                if interrupted:
+                    (self.root / 'stop-after-install').touch()
+                self.run_command('install', self.local, answer='2\ny\n', success=not interrupted)
+                self.assertTrue({'secondary', 'support'} <= self.packages())
+                self.assertNotIn('primary', self.packages())
+                self.run_command('remove', answer='y\n')
+                self.assertEqual(self.packages(), before)
+
+    def test_interrupted_install_preserves_an_existing_provider(self):
+        archive(self.local, 'limma-session', 'implementation')
+        self.run_command('pacman', '-S', 'secondary')
+        before = self.packages()
+        self.stop_after_install()
+        self.run_command('remove', answer='yes\n')
+        self.assertEqual(self.packages(), before)
+
+    def test_default_plan_still_recovers_without_a_dependency_graph(self):
+        before = self.packages()
+        self.stop_after_install()
+        (self.root / 'tree-unavailable').touch()
+        self.run_command('remove', answer='yes\n')
+        self.assertEqual(self.packages(), before)
+        self.assertFalse(self.state.exists())
 
     def test_install_login_once(self):
         for _ in range(2):

@@ -29,7 +29,7 @@ Item {
             return Math.min(tiles.width, available, count * pitch - tiles.spacing);
         }
         readonly property real preferredWidth: fittedWidth(row.width)
-        readonly property real preferredY: row.height - height - Math.max(28, row.height * .08)
+        readonly property real preferredY: Math.max(row.height - height - Math.max(28, row.height * .08), Math.min(row.minimumTop, row.height - height - 8))
         readonly property real aboveY: row.wordmarkOrigin.y - height - 16
         readonly property bool overlaps: (row.width + preferredWidth) / 2 > row.wordmarkOrigin.x - 16 && preferredY > aboveY
         readonly property bool beside: overlaps && aboveY < row.minimumTop

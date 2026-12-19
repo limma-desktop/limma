@@ -157,6 +157,30 @@ DRIVER = '''
                         return;
                     const end = row.mapToItem(root.testSurface, row.width, row.height);
                     check(end.x <= 640 - 40 - 200 - 16 || end.y <= 480 - 40 - 48 - 16, "account names overlap the login wordmark");
+                    const label = findItem(root.testSurface, "lock-layout");
+                    check(label && label.text === "EN" && label.besideField && !label.truncated, "a short layout should fit beside the field");
+                    root.testSurface.environment.layout = "Alternate international keyboard";
+                    root.testSurface.environment.capsLock = true;
+                    ++stage;
+                } else if (stage === 7 || stage === 8) {
+                    if (!row || (stage === 8 && root.testSurface.width !== 360))
+                        return;
+                    const label = findItem(root.testSurface, "lock-layout");
+                    const start = row.mapToItem(root.testSurface, 0, 0);
+                    check(!label.besideField && !label.truncated && label.x >= 0 && label.x + label.width <= root.testSurface.width, "the keyboard layout is cut off");
+                    check(label.y >= root.testSurface.height / 2 + 65 && label.y + label.height < start.y, "the keyboard layout overlaps feedback or accounts");
+                    if (stage === 7) {
+                        root.testSurface.Window.window.width = 360;
+                        root.testSurface.environment.layout = "EN";
+                    } else {
+                        root.testSurface.Window.window.width = 960;
+                    }
+                    ++stage;
+                } else if (stage === 9) {
+                    if (root.testSurface.width !== 960)
+                        return;
+                    const label = findItem(root.testSurface, "lock-layout");
+                    check(label.besideField && !label.truncated, "resizing did not restore the layout beside the field");
                     stage = 100;
                 } else if (stage === 100) {
                     console.log("GREETER_USERS_PASS");

@@ -275,8 +275,14 @@ Item {
             textFormat: Text.PlainText
         }
         Text {
-            x: Math.max(12, surface.width / 2 + 174)
-            y: surface.height / 2 - height / 2
+            id: layoutLabel
+            objectName: "lock-layout"
+            readonly property bool besideField: surface.width / 2 + 174 + implicitWidth + 12 <= surface.width
+            x: besideField ? surface.width / 2 + 174 : 12
+            y: besideField ? surface.height / 2 - height / 2 : feedback.y + (feedback.text ? feedback.height + 12 : 0)
+            width: Math.max(0, surface.width - x - 12)
+            horizontalAlignment: besideField ? Text.AlignLeft : Text.AlignHCenter
+            elide: Text.ElideRight
             text: surface.environment.layout
             color: LiquidPalette.plateDim
             opacity: surface.life
@@ -322,7 +328,7 @@ Item {
                 const logo = (wordmark.item as LockWordmark)?.logo;
                 return logo ? Qt.point(logo.x / logo.dpr, logo.y / logo.dpr) : Qt.point(surface.width, surface.height);
             });
-            (item as GreeterUsers).minimumTop = Qt.binding(() => Math.max(surface.height / 2 + 96, feedback.y + feedback.height + 16));
+            (item as GreeterUsers).minimumTop = Qt.binding(() => Math.max(surface.height / 2 + 96, feedback.y + feedback.height + 16, layoutLabel.y + layoutLabel.height + 16));
             (item as GreeterUsers).accounts = Qt.binding(() => surface.accounts);
             (item as GreeterUsers).chosen = Qt.binding(() => surface.chosenUser);
             (item as GreeterUsers).life = Qt.binding(() => Math.max(0, (surface.life - .4) / .6));

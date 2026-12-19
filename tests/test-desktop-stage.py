@@ -8,9 +8,10 @@ import re
 import subprocess
 import tempfile
 import unittest
+import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPONENTS = ('session', 'shell', 'store', 'notes')
+COMPONENTS = ('session', 'shell', 'store', 'notes', 'login')
 
 
 class StageTests(unittest.TestCase):
@@ -90,6 +91,27 @@ class StageTests(unittest.TestCase):
         self.installed('store', '/usr/libexec/limma/update-manager-backend')
         self.installed('notes', '/usr/libexec/limma/notes-backend')
         self.installed('notes', '/usr/lib/systemd/user/lili.service.d/notes.conf')
+
+    def test_login_is_separate(self):
+        unit = self.installed('login', '/usr/lib/systemd/system/limma-login.service')
+        config = self.installed('login', '/usr/share/limma/greetd/config.toml')
+        self.assertIn('ExecStart=/usr/bin/greetd --config /usr/share/limma/greetd/config.toml',
+                      unit.read_text())
+        self.assertIn('Alias=display-manager.service', unit.read_text())
+        self.assertNotIn('/usr/lib/systemd/system/display-manager.service', self.owners)
+        self.assertFalse(any('/greetd.service.d/' in path for path in self.owners))
+        settings = tomllib.loads(config.read_text())
+        self.assertEqual(settings['general']['service'], 'limma-greetd')
+        self.assertEqual(settings['terminal'], {'vt': 'next', 'switch': True})
+        self.assertNotIn('Conflicts=', unit.read_text())
+        self.assertFalse(any('/greetd/data/wayland-sessions/' in name for name in self.owners))
+        self.assertEqual(settings['default_session']['command'], 'limma-greeter-compositor')
+        self.installed('login', '/usr/bin/limma-greeter-provision')
+        self.installed('login', '/usr/bin/limma-text-session')
+        self.installed('login', '/usr/lib/pam.d/limma-greetd')
+        auth = self.installed('login', '/usr/lib/pam.d/limma-greetd-auth').read_text()
+        self.assertIn('system-local-login', auth)
+        self.assertNotIn('expose_authtok', auth)
 
     def test_only_desktop_files(self):
         for name, owner in self.owners.items():

@@ -1,29 +1,14 @@
-# LIMMA Login. Installed at /usr/share/limma/greetd/config.toml; the package-owned
-# /etc/greetd/config.toml and /etc/pam.d/greetd stay untouched. Our service drop-in
-# supplies this path to greetd. The general.service key exists in greetd 0.10.3
-# although its man page does not document it. libpam also searches /usr/lib/pam.d.
-#
-# The greeter runs under its own account and dedicated compositor (lili when installed, otherwise stock niri).
-# niri.kdl launches our Quickshell screen, then ReGreet on a nonzero exit. It sets
-# private HOME/XDG roots; Quickshell uses only the published wallpaper copy.
-# QS's built-in crash restart/reporter is disabled so signal crashes reach ReGreet.
-# Password-only limma-greetd PAM also supplies account/session and keyring setup.
-# greetd uses greetd-greeter for its own process, falling back to limma-greetd if
-# that separate service is absent.
-#
-# If the compositor cannot start (status 3 from lili = no primary renderer, or any
-# other non-zero exit within 15 s), limma-greeter-compositor clears this VT, prints
-# /usr/share/limma/greetd/graphics-failed.txt and runs agreety there in a loop; a login
-# opens limma-text-session (a login shell, no compositor). Leaving that shell ends the
-# session and greetd starts this greeter again, which tries graphics again.
-# Ctrl+Alt+F2 reaches the getty as before: log in there and run `niri-session`.
-# Never restart greetd on a live desktop: doing so terminates that session.
+# The dedicated LIMMA Login unit selects this file without changing the
+# settings or startup policy of any other display manager.
+# The compositor wrapper provides a text login if graphics fail to start.
 
 [general]
 service = "limma-greetd"
 
 [terminal]
-vt = 1
+# Leave the system console available and use the next free terminal.
+vt = "next"
+switch = true
 
 [default_session]
 command = "limma-greeter-compositor"

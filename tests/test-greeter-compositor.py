@@ -177,8 +177,10 @@ class Wrapper(unittest.TestCase):
         command = [str(WRAPPER)]
         if worker:
             command = [sys.executable, '-c', WORKER, str(WRAPPER), str(self.base / 'pid')]
+        # The service manager supplies default terminal signal dispositions.
+        # Noninteractive build shells may have inherited an ignored SIGQUIT.
         process = subprocess.Popen(
-            command, stdin=slave, stdout=slave, stderr=slave, start_new_session=worker,
+            ['/usr/bin/env', '--default-signal=INT,QUIT', *command], stdin=slave, stdout=slave, stderr=slave, start_new_session=worker,
             env=dict(PATH=str(self.bin), JOURNAL=str(self.journal), RESULT=str(self.result),
                      AGREETY_LOG=str(self.agreety_log), AGETTY_LOG=str(self.agetty_log),
                      AGREETY_CODES=str(self.agreety_codes),

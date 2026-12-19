@@ -193,10 +193,10 @@ STAGE = python3 scripts/render-paths $(PATH_ARGS) --install "$(or $(DESTDIR),/)"
 	--core-bin "$(CORE_BIN)" --capture-build "$(CAPTURE_BUILD)" --sudo-build "$(SUDO_BUILD)" \
 	--component $(patsubst install-%,%,$@)
 
-.PHONY: install install-session install-shell install-store install-notes
+.PHONY: install install-session install-shell install-store install-notes install-login
 install: install-session install-shell install-store install-notes
 
-install-session install-store install-notes:
+install-session install-store install-notes install-login:
 	$(STAGE)
 
 install-shell: $(CORE_BIN) $(SHADERS) check-sudo-build build-capture install-i18n install-cursors

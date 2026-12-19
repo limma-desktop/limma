@@ -5,7 +5,7 @@ import os
 import re
 
 ROOT = Path(__file__).resolve().parent.parent
-COMPONENTS = ('session', 'shell', 'store', 'notes')
+COMPONENTS = ('session', 'shell', 'store', 'notes', 'login')
 
 
 class Payload:
@@ -152,6 +152,19 @@ class Payload:
                   'programs_arch.py programs_engine.py programs_flatpak.py programs_aur.py '
                   'programs_receipts.py programs_reviews.py programs_kits.py programs_webapps.py',
                   self.lib)
+
+    def login(self):
+        self.scripts('limma-greeter-compositor limma-greeter-provision limma-greeter-run limma-text-session')
+        self.copy('greetd', 'config.toml niri.kdl graphics-failed.txt',
+                  self.data / 'greetd')
+        self.add('greetd/pam', '/usr/lib/pam.d/limma-greetd')
+        self.add('greetd/pam-auth', '/usr/lib/pam.d/limma-greetd-auth')
+        self.copy('greetd', 'limma-greeter.conf', self.prefix / 'lib/tmpfiles.d')
+        self.copy('systemd', 'limma-login.service', self.units / 'system')
+        self.copy('systemd', 'limma-greeter-wallpaper.path limma-greeter-wallpaper.service '
+                  'limma-greeter-wallpaper-watch.service', self.units / 'user')
+        self.add(b'[Unit]\nWants=limma-greeter-wallpaper.path limma-greeter-wallpaper-watch.service\n',
+                 self.units / 'user/lili.service.d/login.conf')
 
     def stage(self, root, substitute):
         for absolute, (source, mode) in self.files.items():

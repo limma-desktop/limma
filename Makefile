@@ -61,12 +61,12 @@ LIMMA_BUSCTL     ?= busctl
 LIMMA_PW_CLI     ?= pw-cli
 LIMMA_NIRI       ?= lili
 
-CORE_ENV = CARGO_HOME="$(CARGO_HOME)" CARGO_TARGET_DIR="$(CARGO_TARGET_DIR)" \
-	LIMMA_PREFIX="$(LIMMA_PREFIX)" LIMMA_DATADIR="$(LIMMA_DATADIR)" \
+CORE_OPTIONS = LIMMA_PREFIX="$(LIMMA_PREFIX)" LIMMA_DATADIR="$(LIMMA_DATADIR)" \
 	LIMMA_LIBEXECDIR="$(LIMMA_LIBEXECDIR)" LIMMA_SYSCONFDIR="$(LIMMA_SYSCONFDIR)" \
 	LIMMA_BUSCTL="$(LIMMA_BUSCTL)" LIMMA_PW_CLI="$(LIMMA_PW_CLI)" LIMMA_NIRI="$(LIMMA_NIRI)" LIMMA_XKB_RULES="$(LIMMA_XKB_RULES)"
+CORE_ENV = CARGO_HOME="$(CARGO_HOME)" CARGO_TARGET_DIR="$(CARGO_TARGET_DIR)" $(CORE_OPTIONS)
 
-.PHONY: prepare-core build-core check-core
+.PHONY: prepare-core build-core check-core check-core-build
 
 # Fetch only in the preparation phase; compilation and installation stay offline.
 # Preparation and offline builds must use the same cache.
@@ -80,8 +80,14 @@ check-core: paths
 
 build-core:
 	env $(CORE_ENV) python scripts/core-package.py build
+	@printf '%s\n' $(CORE_OPTIONS) > "$(CORE_BIN).options"
 
-CORE_SRC   = Cargo.toml Cargo.lock $(wildcard crates/*/Cargo.toml) \
+# The CLI embeds install paths. A change of prefix need not change a source timestamp.
+check-core-build: $(CORE_TARGET)
+	@if ! printf '%s\n' $(CORE_OPTIONS) | cmp -s - "$(CORE_BIN).options"; then \
+		$(NOT_ROOT); $(MAKE) build-core; fi
+
+CORE_SRC   = scripts/core-package.py Cargo.toml Cargo.lock $(wildcard crates/*/Cargo.toml) \
 	$(shell find crates -path '*/src/*' -type f) \
 	tokens.toml themes/catalog.json niri/default.kdl niri/theme.kdl niri/shell.kdl \
 	hypr/hyprlock.conf qt6ct/limma.conf packaging/limma-config/kdeglobals
@@ -92,7 +98,7 @@ NOT_ROOT   = if [ "$$(id -u)" = 0 ]; then \
 	echo "    make build" >&2; exit 1; fi
 
 .PHONY: build shell-shaders
-build: paths $(CORE_TARGET) $(SHADERS) build-sudo build-capture build-i18n
+build: paths check-core-build $(SHADERS) build-sudo build-capture build-i18n
 
 # Qt and gettext share the locale selection and catalogue directory. The plugin
 # adds QTranslator support to plain QQmlEngine without modifying Quickshell.
@@ -208,7 +214,7 @@ install: install-session install-shell install-store install-notes
 install-session install-store install-notes install-login:
 	$(STAGE)
 
-install-shell: $(CORE_TARGET) $(SHADERS) check-sudo-build build-capture install-i18n install-cursors
+install-shell: check-core-build $(SHADERS) check-sudo-build build-capture install-i18n install-cursors
 	$(STAGE)
 ifeq ($(DESTDIR),)
 	"$(LIMMA_PYTHON)" -IB "$(BIN)/limma-shell-generations" install

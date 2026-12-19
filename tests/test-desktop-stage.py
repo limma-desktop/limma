@@ -30,6 +30,38 @@ class InstallPathTests(unittest.TestCase):
                     self.assertNotIn('Traceback', result.stderr)
                     self.assertEqual(list(Path(destination).iterdir()), [])
 
+    def test_cli_tracks_changes_to_install_paths_between_builds(self):
+        with tempfile.TemporaryDirectory(prefix='limma build ') as directory:
+            work = Path(directory)
+            target = work / 'cargo target'
+            cargo = work / 'cargo'
+            cargo.write_text("""#!/bin/sh
+set -eu
+mkdir -p "$CARGO_TARGET_DIR/release"
+printf '%s\\n' "$LIMMA_DATADIR" "$LIMMA_LIBEXECDIR" > "$CARGO_TARGET_DIR/release/limma"
+echo "$LIMMA_PREFIX" >> "$CARGO_TARGET_DIR/builds"
+""")
+            cargo.chmod(0o755)
+            environment = dict(os.environ, PATH=str(work) + os.pathsep + os.environ['PATH'])
+            for key in ('LIMMA_PREFIX', 'LIMMA_DATADIR', 'LIMMA_LIBEXECDIR', 'DATADIR', 'LIBEXECDIR'):
+                environment.pop(key, None)
+
+            def build(prefix, *options):
+                subprocess.run(['make', '-j1', '--no-print-directory', 'check-core-build',
+                                f'CARGO_TARGET_DIR={target}', f'PREFIX={prefix}', *options],
+                               cwd=ROOT, env=environment, check=True, stdout=subprocess.DEVNULL)
+                return (target / 'release/limma').read_text().splitlines()
+
+            defaults = ['/usr/share/limma', '/usr/libexec/limma']
+            self.assertEqual(build('/usr'), defaults)
+            self.assertEqual(build('/usr'), defaults)
+            self.assertEqual(build('/opt/limma'), ['/opt/limma/share/limma', '/opt/limma/libexec/limma'])
+            self.assertEqual(build('/opt/limma', 'LIBEXECDIR=/opt/helpers'),
+                             ['/opt/limma/share/limma', '/opt/helpers'])
+            self.assertEqual(build('/usr'), defaults)
+            self.assertEqual((target / 'builds').read_text().splitlines(),
+                             ['/usr', '/opt/limma', '/opt/limma', '/usr'])
+
     def test_moving_desktop_preserves_the_host_python(self):
         with tempfile.TemporaryDirectory(prefix='limma prefix ') as directory:
             stage = Path(directory)

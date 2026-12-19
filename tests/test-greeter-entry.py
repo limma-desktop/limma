@@ -159,6 +159,7 @@ def build(profile, scenario):
         repeat: true
         running: true
         property int submitted: 0
+        property bool dispatching: false
         property bool cancelledCheck: false
         property int escapePresses: 0
         property string escapeBaseline: ""
@@ -226,7 +227,19 @@ def build(profile, scenario):
                 Qt.exit(0);
             }
         }
+        // Qt can process another timer event while delivering a test key.
+        // Finish the whole sequence before checking the field again.
         onTriggered: {
+            if (dispatching)
+                return;
+            dispatching = true;
+            try {
+                exerciseEntry();
+            } finally {
+                dispatching = false;
+            }
+        }
+        function exerciseEntry(): void {
             if (controller.succeeded && (!(["melt", "handoff"].includes(lockSession.phase)) || controller.enabled || controller.fieldReady)) {
                 console.error("GREETER_ENTRY_CHECK_FAILED accepted session drained or enabled input");
                 stop();

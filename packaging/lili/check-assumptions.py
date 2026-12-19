@@ -39,8 +39,8 @@ REVIEWED = {
         'e0570bb9984804994a7a3213d66a253167bdf3772f4843a8d57ba6174cdb1eff',
         'popup, move and resize grab refusal (A6)'),
     'src/ipc/server.rs': (
-        'a2c99dff51b0722501ba1c2875e088ca9d18955def6124d4076fa91f2c2152cf',
-        'fixed restart, trusted state and input-picking refusal (A6)'),
+        '1c20056d390b484418b76ad1cf997c6bc859f63dffae8ded27fff5198e041846',
+        'quit acknowledgement, fixed restart, trusted state and input-picking refusal (A6)'),
     'src/utils/spawning.rs': (
         '376613abb6f8078c4386988525ed80009c8ca84c66c727f1b47dad99423d7995',
         'child environment snapshot inputs (A6)'),

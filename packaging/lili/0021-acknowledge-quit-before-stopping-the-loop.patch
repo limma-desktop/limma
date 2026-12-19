@@ -1,0 +1,79 @@
+Subject: [PATCH] Acknowledge quit before stopping the event loop
+
+An immediate quit stops the loop in the action callback. Waiting for that
+callback leaves the IPC task with no chance to reply, so a successful
+logout looks like an unexpected disconnection to the client.
+
+diff --git a/src/ipc/server.rs b/src/ipc/server.rs
+--- a/src/ipc/server.rs
++++ b/src/ipc/server.rs
+@@ -473,6 +473,7 @@
+         }
+         Request::Action(action) => {
+             validate_action(&action)?;
++            let quitting = matches!(action, Action::Quit { .. });
+
+             let (tx, rx) = async_channel::bounded(1);
+
+@@ -485,10 +486,13 @@
+                 let _ = tx.send_blocking(());
+             });
+
+-            // Wait until the action has been processed before returning. This is important for a
+-            // few actions, for instance for DoScreenTransition this wait ensures that the screen
+-            // contents were sampled into the texture.
+-            let _ = rx.recv().await;
++            // Acknowledge Quit once queued. It can stop the loop in this very
++            // idle callback, before the IPC task can run again to send its reply.
++            // Other actions must finish first, e.g. DoScreenTransition needs to
++            // copy the screen contents into a texture before the client proceeds.
++            if !quitting {
++                let _ = rx.recv().await;
++            }
+             Response::Handled
+         }
+         Request::Output { output, action } => {
+@@ -551,6 +555,43 @@
+     };
+
+     Ok(response)
++}
++
++#[test]
++fn limma_quit_replies_before_the_event_loop_stops() {
++    use std::io::{BufRead as _, Write as _};
++    use std::time::{Duration, Instant};
++
++    let mut fixture = crate::tests::Fixture::new();
++    let (mut client, peer) = UnixStream::pair().unwrap();
++    on_new_ipc_client(fixture.niri_state(), peer);
++    let quit = Request::Action(Action::Quit {
++        skip_confirmation: true,
++    });
++    serde_json::to_writer(&mut client, &quit).unwrap();
++    client.write_all(b"\n").unwrap();
++
++    // Stop at exactly the same point as a real session. An extra dispatch
++    // after the stop signal would give the IPC task a chance to catch up.
++    let server = &mut fixture.state.server;
++    let deadline = Instant::now() + Duration::from_secs(5);
++    server
++        .event_loop
++        .run(Duration::from_millis(20), &mut server.state, |_| {
++            assert!(
++                Instant::now() < deadline,
++                "quit did not stop the event loop"
++            );
++        })
++        .unwrap();
++
++    client.set_nonblocking(true).unwrap();
++    let mut line = String::new();
++    std::io::BufReader::new(client)
++        .read_line(&mut line)
++        .unwrap();
++    let reply: Reply = serde_json::from_str(&line).unwrap();
++    assert!(matches!(reply, Ok(Response::Handled)));
+ }
+
+ fn validate_action(action: &Action) -> Result<(), String> {

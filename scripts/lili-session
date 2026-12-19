@@ -139,9 +139,10 @@ if ! hash systemctl >/dev/null 2>&1; then
     exit 1
 fi
 
-# Make sure there's no already running session, ours or the stock one.
-if systemctl --user -q is-active lili.service || systemctl --user -q is-active niri.service; then
-  echo 'A compositor session is already running.'
+# Logout stops graphical-session.target for the whole user. Do not import
+# our environment or start the compositor over another desktop.
+if systemctl --user -q is-active graphical-session.target lili.service niri.service; then
+  echo 'Sign out of the current graphical session before starting LIMMA.'
   exit 1
 fi
 

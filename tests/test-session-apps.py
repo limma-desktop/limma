@@ -198,8 +198,11 @@ printf '%s\\n' "$LIMMA_FILE_MANAGER_ID" "$XDG_CONFIG_DIRS"
         for name, body in {
             'systemctl': '''
 if [[ $* == "--user -q is-active "* ]]; then
-    [[ $* == "--user -q is-active $ACTIVE_UNIT" ]]
-    exit $?
+    shift 3
+    for unit; do
+        [[ $unit == "$ACTIVE_UNIT" ]] && exit 0
+    done
+    exit 3
 fi
 echo "unit $*" >> "$HOME/calls"
 if [[ $* == "--user --wait start lili.service" ]]; then exit "$START_STATUS"; fi
@@ -221,13 +224,13 @@ exit "${RELOAD_STATUS:-0}"
 
     def test_rejected_login_preserves_the_active_session(self):
         wrapper = self.login_fixture()
-        for unit in ('niri.service', 'lili.service'):
+        for unit in ('graphical-session.target', 'niri.service', 'lili.service'):
             with self.subTest(unit=unit):
                 original = self.layer / 'mimeapps.list'
                 if unit == 'lili.service':
                     self.layer.mkdir(exist_ok=True)
                     original.write_text('Active session\n')
-                env = dict(self.env, ACTIVE_UNIT=unit)
+                env = dict(self.env, ACTIVE_UNIT=unit, START_STATUS='0')
                 result = subprocess.run(['/bin/bash', wrapper, '-l'], env=env, timeout=5)
                 self.assertEqual(result.returncode, 1)
                 self.assertFalse((self.root / 'calls').exists())

@@ -130,7 +130,7 @@ class Space(unittest.TestCase):
         self.assert_visible_mounts(space.mount_details)
 
     def test_mutant_without_parent_check_is_rejected(self):
-        path = ROOT / 'update-manager/limma_update_space.py'
+        path = ROOT / 'scripts/limma_mounts.py'
         source = path.read_text()
         old = 'mount[2] == prefix and mount[1] == visible[0]'
         self.assertEqual(source.count(old), 1)

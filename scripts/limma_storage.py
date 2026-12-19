@@ -22,12 +22,12 @@ import time
 import uuid
 
 import limma_paths
+from limma_mounts import mount_details
 
 _source_backend = Path(__file__).resolve().parent.parent / 'update-manager'
 if (_source_backend / 'storage_arch.py').is_file():
     sys.path.insert(0, str(_source_backend))
 import storage_arch
-from limma_update_space import mount_details
 
 MAX_ENTRIES = 20000
 MAX_DEPTH = 64

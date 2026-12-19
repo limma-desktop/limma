@@ -92,7 +92,7 @@ def main():
                          root / 'packaging/limma-config/zzz-limma-session-update.hook')
             (root / 'scripts').mkdir()
             shutil.copy2(ROOT / 'scripts/limma-update', root / 'scripts/limma-update')
-            for helper in ('limma_i18n.py', 'limma_paths.py'):
+            for helper in ('limma_i18n.py', 'limma_paths.py', 'limma_mounts.py'):
                 shutil.copy2(ROOT / 'scripts' / helper, root / 'scripts' / helper)
             shutil.copy2(ROOT / 'update-manager/limma_update_errors.py', root / 'update-manager/limma_update_errors.py')
             path = root / 'update-manager' / filename

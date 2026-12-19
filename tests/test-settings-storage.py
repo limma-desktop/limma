@@ -17,6 +17,8 @@ import types
 import unittest
 from unittest.mock import patch
 
+from desktop_payload import files
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import limma_storage as storage
@@ -254,12 +256,14 @@ class Storage(unittest.TestCase):
     def test_installed_import_does_not_add_source_backend_path(self):
         installed = self.base / 'libexec' / 'limma'
         installed.mkdir(parents=True)
-        (installed / 'limma_storage.py').write_text((ROOT / 'scripts/limma_storage.py').read_text())
-        for name, content in [('limma_paths.py', ''), ('storage_arch.py', ''),
-                              ('limma_update_space.py', 'mount_details = None\n')]:
-            (installed / name).write_text(content)
+        shell_files = files('shell')
+        for name in ('limma_storage.py', 'limma_mounts.py'):
+            source = shell_files['/usr/libexec/limma/' + name]
+            (installed / name).write_bytes(source.read_bytes())
+        for name in ('limma_paths.py', 'storage_arch.py'):
+            (installed / name).touch()
         code = ('import sys; sys.path.insert(0, ' + repr(str(installed)) + '); '
-                'import limma_storage; assert ' + repr(str(installed.parent / 'update-manager'))
+                'import limma_storage; assert callable(limma_storage.mount_details); assert ' + repr(str(installed.parent / 'update-manager'))
                 + ' not in sys.path')
         subprocess.run([sys.executable, '-I', '-c', code], check=True, capture_output=True, text=True)
 

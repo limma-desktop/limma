@@ -81,7 +81,8 @@ class SpaceTransactions(unittest.TestCase):
             '[Trigger]\nOperation = Install\nOperation = Upgrade\nType = Package\nTarget = *\n'
             '[Action]\nWhen = PreTransaction\nExec = /usr/share/libalpm/scripts/limma-update-space\n'
             'NeedsTargets\nAbortOnFail\n')
-        shutil.copy2(ROOT / 'scripts/limma_i18n.py', self.estimator.parent / 'limma_i18n.py')
+        for module in ('limma_i18n.py', 'limma_mounts.py'):
+            shutil.copy2(ROOT / 'scripts' / module, self.estimator.parent / module)
         renderer = runpy.run_path(str(ROOT / 'scripts/render-paths'))
         (self.estimator.parent / 'limma_paths.py').write_text(
             renderer['modules'](renderer['paths']())[0])

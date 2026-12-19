@@ -272,16 +272,21 @@ finish_removal() {
 check_sessions() {
     local sessions id properties
     login_session=
+    login_tty=
     [[ -d $root/run/systemd/system ]] || return 0
     sessions=$(loginctl list-sessions --no-pager --no-legend) ||
         fail 'Cannot check active sessions. Retry removal when the login service is available.'
     while read -r id _; do
         [[ -n $id ]] || continue
-        properties=$(loginctl show-session "$id" --no-pager -p Name -p Class -p Service -p Desktop) ||
+        properties=$(loginctl show-session "$id" --no-pager -p Name -p Class -p Service -p Desktop \
+            -p Seat -p TTY -p Active) ||
             fail 'Cannot check all sessions. Retry removal when the session list is stable.'
         if grep -Fxq Service=limma-greetd <<< "$properties"; then
             if grep -Fxq Class=greeter <<< "$properties" && grep -Fxq Name=greeter <<< "$properties"; then
                 login_session=$id
+                if grep -Fxq Seat=seat0 <<< "$properties" && grep -Fxq Active=yes <<< "$properties"; then
+                    login_tty=$(sed -n 's/^TTY=//p' <<< "$properties")
+                fi
                 continue
             fi
         elif ! grep -Eq '^Desktop=(limma|lili)$' <<< "$properties"; then
@@ -292,7 +297,7 @@ check_sessions() {
 }
 
 stop_login() {
-    local unit
+    local unit seat foreground=false current=$root/sys/class/tty/tty0/active
     [[ -d $root/run/systemd/system ]] && installed limma-login || return 0
     unit=$(systemctl show limma-login.service -p ActiveState -p FragmentPath) ||
         fail 'Cannot check LIMMA Login. Retry removal when the service is available.'
@@ -301,13 +306,24 @@ stop_login() {
     if [[ -z $login_session ]] || ! grep -Fxq ActiveState=active <<< "$unit"; then
         fail 'Wait for LIMMA Login to finish starting or stopping, then retry removal.'
     fi
+    if [[ $login_tty =~ ^tty[1-9][0-9]*$ && -r $current && $(<"$current") == "$login_tty" ]] &&
+        seat=$(loginctl show-seat seat0 -p ActiveSession --value) && [[ $seat == "$login_session" ]]; then
+        foreground=true
+    fi
     # ExecStopPost needs the installed helper to wait for the greeter's session.
     systemctl stop limma-login.service || fail 'Could not stop LIMMA Login. No packages were removed.'
     login_stopped=true
+    # Leave a text login on the same console only if it is still visible
+    # and unoccupied. Never switch terminals or enable a persistent unit.
+    if "$foreground" && seat=$(loginctl show-seat seat0 -p ActiveSession --value) &&
+        [[ -z $seat && -r $current && $(<"$current") == "$login_tty" ]]; then
+        systemctl start "getty@$login_tty.service" ||
+            printf 'Could not open a text login on %s. Switch to another console.\n' "$login_tty" >&2
+    fi
 }
 
 remove_desktop() {
-    local name answer login_session login_stopped=false status=0
+    local name answer login_session login_tty login_stopped=false status=0
     local -a packages=() apps=() candidates=() keep=() plan=()
     for name in "${components[@]}" limma-login limma-sudo-key; do
         if installed "$name"; then

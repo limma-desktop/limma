@@ -45,6 +45,9 @@ loginctl() {
                 if [[ -f $session ]]; then printf '%s 1000 account\n' "${session##*/}"; fi
             done ;;
         show-session) cat "$root/sessions/$2" ;;
+        show-seat)
+            [[ $2 == seat0 ]] || return 1
+            if [[ -f $root/seat ]]; then cat "$root/seat"; fi ;;
         *) fail "Unexpected session operation: $*" ;;
     esac
 }
@@ -57,8 +60,11 @@ systemctl() {
             if [[ -e $root/stop-error ]]; then return 1; fi
             test -L "$root/etc/systemd/system/display-manager.service" || return 1
             echo stop >> "$root/operations"
-            rm -f "$root/unit" "$root/sessions/1" ;;
+            rm -f "$root/unit" "$root/sessions/1" "$root/seat"
+            if [[ -e $root/session-switch ]]; then echo 3 > "$root/seat"; fi
+            if [[ -e $root/tty-switch ]]; then echo tty3 > "$root/sys/class/tty/tty0/active"; fi ;;
         'start limma-login.service') echo start >> "$root/operations" ;;
+        'start getty@tty2.service') echo console >> "$root/operations" ;;
         'enable limma-login.service')
             if [[ -e $root/enable-error ]]; then return 1; fi
             ln -s /usr/lib/systemd/system/limma-login.service "$root/etc/systemd/system/display-manager.service" ;;
@@ -150,6 +156,15 @@ class DesktopInstall(unittest.TestCase):
         self.sessions('Name=greeter\nClass=greeter\nService=limma-greetd\n',
                       'Name=account\nClass=user\nService=login\n')
         (self.root / 'unit').write_text(f'ActiveState=active\nFragmentPath={LOGIN_UNIT}\n')
+
+    def visible_login(self):
+        self.active_login()
+        terminal = self.root / 'sys/class/tty/tty0/active'
+        terminal.parent.mkdir(parents=True)
+        terminal.write_text('tty2\n')
+        (self.root / 'seat').write_text('1\n')
+        with (self.root / 'sessions/1').open('a') as properties:
+            properties.write('TTY=tty2\nSeat=seat0\nActive=yes\n')
 
     def test_help_before_privileged_operations(self):
         result = subprocess.run([INSTALLER, '--help'], cwd=self.root, text=True,
@@ -350,6 +365,29 @@ class DesktopInstall(unittest.TestCase):
         self.assertEqual((self.root / 'operations').read_text(), 'stop\n')
         self.assertEqual(self.packages(), before)
         self.assertFalse(self.alias.is_symlink())
+
+    def test_offer_text_login_on_the_released_foreground_terminal(self):
+        self.visible_login()
+        self.run_command('remove', answer='y\n')
+        self.assertEqual((self.root / 'operations').read_text(), 'stop\nconsole\n')
+
+    def test_leave_another_foreground_session_alone(self):
+        self.visible_login()
+        (self.root / 'seat').write_text('2\n')
+        self.run_command('remove', answer='y\n')
+        self.assertEqual((self.root / 'operations').read_text(), 'stop\n')
+
+    def test_leave_a_changed_terminal_alone(self):
+        self.visible_login()
+        (self.root / 'tty-switch').touch()
+        self.run_command('remove', answer='y\n')
+        self.assertEqual((self.root / 'operations').read_text(), 'stop\n')
+
+    def test_leave_a_new_session_on_the_released_seat_alone(self):
+        self.visible_login()
+        (self.root / 'session-switch').touch()
+        self.run_command('remove', answer='y\n')
+        self.assertEqual((self.root / 'operations').read_text(), 'stop\n')
 
     def test_failed_stop_preserves_the_installation(self):
         self.active_login()

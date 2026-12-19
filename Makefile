@@ -78,7 +78,7 @@ check-core: paths
 	env $(CORE_ENV) cargo test --locked -p limma-cli --features test-hooks --test settings
 
 build-core:
-	env $(CORE_ENV) python scripts/core-package.py build
+	env $(CORE_ENV) python3 scripts/core-package.py build
 	@printf '%s\n' $(CORE_OPTIONS) > "$(CORE_BIN).options"
 
 # The CLI embeds install paths. A change of prefix need not change a source timestamp.
@@ -139,15 +139,15 @@ $(CORE_TARGET): $(CORE_SRC)
 $(SHADERS) &: $(SHADER_SRC)
 	@$(NOT_ROOT)
 	@[ -x "$(QSB)" ] || { echo "make: qsb is missing ($(QSB)); install qt6-shadertools (packaging/limma-config)." >&2; exit 1; }
-	QSB="$(QSB)" python scripts/build-shell-shaders
+	QSB="$(QSB)" python3 scripts/build-shell-shaders
 
 shell-shaders:
-	python scripts/build-shell-shaders
+	python3 scripts/build-shell-shaders
 
 # Emoji names for the launcher from Unicode CLDR; checked in, so packages need no Unicode data.
 .PHONY: emoji-data
 emoji-data:
-	python scripts/build-emoji-data --font "$$(fc-match -f '%{file}' 'Noto Color Emoji')"
+	python3 scripts/build-emoji-data --font "$$(fc-match -f '%{file}' 'Noto Color Emoji')"
 
 .PHONY: install-cursors
 install-cursors:

@@ -56,6 +56,10 @@ printf '%s\\n' "$LIMMA_DATADIR" "$LIMMA_LIBEXECDIR" > "$CARGO_TARGET_DIR/release
 echo "$LIMMA_PREFIX" >> "$CARGO_TARGET_DIR/builds"
 """)
             cargo.chmod(0o755)
+            # Build hosts may only provide the versioned Python command.
+            unversioned = work / 'python'
+            unversioned.write_text('#!/bin/sh\nexit 127\n')
+            unversioned.chmod(0o755)
             environment = dict(os.environ, PATH=str(work) + os.pathsep + os.environ['PATH'])
             for key in ('LIMMA_PREFIX', 'LIMMA_DATADIR', 'LIMMA_LIBEXECDIR', 'DATADIR', 'LIBEXECDIR'):
                 environment.pop(key, None)

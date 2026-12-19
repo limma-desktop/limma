@@ -1664,6 +1664,17 @@ impl Reply {
                 ("generation_status", (self.generation_status).to_string()),
             ],
         );
+        if matches!(
+            self.reason,
+            "shell_unavailable"
+                | "niri_socket_missing"
+                | "desktop_defaults_unavailable"
+                | "session_recovery_deferred"
+        ) {
+            text.push_str(&crate::i18n::tr(
+                "Sign in to LIMMA and try changing this setting again.\n",
+            ));
+        }
         for row in &self.settings {
             text.push_str(&crate::i18n::format_text(
                 "{key} = {value} (source: {source}; default: {default})\n",
@@ -1746,6 +1757,22 @@ pub fn sync_cursor(timeout: Duration) -> std::result::Result<(), &'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn session_rejections_explain_the_next_step_only_in_human_output() {
+        let hint = crate::i18n::tr("Sign in to LIMMA and try changing this setting again.\n");
+        for reason in [
+            "shell_unavailable",
+            "niri_socket_missing",
+            "desktop_defaults_unavailable",
+            "session_recovery_deferred",
+        ] {
+            let reply = Reply::rejected(reason);
+            assert!(reply.human().contains(&hint));
+            assert_eq!(serde_json::to_value(&reply).unwrap()["reason"], reason);
+        }
+        assert!(!Reply::rejected("invalid_value").human().contains(&hint));
+    }
+
     #[test]
     fn panel_visibility_modes_are_atomic_derived_and_resettable() {
         let mut doc = Document::default();

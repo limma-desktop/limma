@@ -71,6 +71,9 @@ msgstr "Mod + optional Ctrl/Alt/Shift + one XKB keysym; <=80 ASCII bytes"
 msgid "Number: select; j/k: next/previous; e: edit; r: reset; h: history; u: undo; q: quit. Press Enter after each command."
 msgstr "Number: select; j/k: next/previous; e: edit; r: reset; h: history; u: undo; q: quit. Press Enter after each command."
 
+msgid "Sign in to LIMMA and try changing this setting again.\n"
+msgstr "Sign in to LIMMA and try changing this setting again.\n"
+
 msgid "Super+Space | Alt+Shift | Caps Lock; empty unsets"
 msgstr "Super+Space | Alt+Shift | Caps Lock; empty unsets"
 

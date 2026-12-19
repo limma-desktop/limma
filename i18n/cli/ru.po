@@ -71,6 +71,9 @@ msgstr "Mod + необязательные Ctrl/Alt/Shift + один XKB keysym;
 msgid "Number: select; j/k: next/previous; e: edit; r: reset; h: history; u: undo; q: quit. Press Enter after each command."
 msgstr "Номер: выбрать; j/k: следующий/предыдущий; e: изменить; r: сбросить; h: история; u: отменить; q: выйти. Нажимайте Enter после каждой команды."
 
+msgid "Sign in to LIMMA and try changing this setting again.\n"
+msgstr "Войдите в LIMMA и попробуйте изменить эту настройку ещё раз.\n"
+
 msgid "Super+Space | Alt+Shift | Caps Lock; empty unsets"
 msgstr "Super+Space | Alt+Shift | Caps Lock; пустое значение сбрасывает"
 

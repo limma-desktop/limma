@@ -71,6 +71,9 @@ msgstr "[Ṁöð + öþţîöñàļ Çţŕļ/Àļţ/Šĥîƒţ + öñé ẊĶƁ 
 msgid "Number: select; j/k: next/previous; e: edit; r: reset; h: history; u: undo; q: quit. Press Enter after each command."
 msgstr "[Ñûɱƀéŕ: šéļéçţ; ĵ/ķ: ñéẋţ/þŕéṽîöûš; é: éðîţ; ŕ: ŕéšéţ; ĥ: ĥîšţöŕÿ; û: ûñðö; ǫ: ǫûîţ. Þŕéšš Éñţéŕ àƒţéŕ éàçĥ çöɱɱàñð.·······································]"
 
+msgid "Sign in to LIMMA and try changing this setting again.\n"
+msgstr "[Šîĝñ îñ ţö ĻÎṀṀÀ àñð ţŕÿ çĥàñĝîñĝ ţĥîš šéţţîñĝ àĝàîñ.·················]\n"
+
 msgid "Super+Space | Alt+Shift | Caps Lock; empty unsets"
 msgstr "[Šûþéŕ+Šþàçé | Àļţ+Šĥîƒţ | Çàþš Ļöçķ; éɱþţÿ ûñšéţš················]"
 

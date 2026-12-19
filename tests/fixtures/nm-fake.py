@@ -307,5 +307,17 @@ def on_bus(conn, name):
     (root / 'nm-ready').write_text('1')
 
 
+def describe_links(_connection, _sender, _path, _interface, _method, _parameters, invocation):
+    description = root / 'networkd.json'
+    invocation.return_value(GLib.Variant('(s)', (description.read_text() if description.exists() else '{}',)))
+
+
+def networkd_bus(conn, name):
+    info = Gio.DBusNodeInfo.new_for_xml('''<node><interface name="org.freedesktop.network1.Manager">
+        <method name="Describe"><arg type="s" direction="out"/></method></interface></node>''')
+    conn.register_object_with_closures2('/org/freedesktop/network1', info.interfaces[0], describe_links, None, None)
+
+
+Gio.bus_own_name(Gio.BusType.SESSION, 'org.freedesktop.network1', Gio.BusNameOwnerFlags.NONE, networkd_bus, None, None)
 Gio.bus_own_name(Gio.BusType.SESSION, NM, Gio.BusNameOwnerFlags.NONE, on_bus, None, lambda *_: sys.exit(3))
 GLib.MainLoop().run()

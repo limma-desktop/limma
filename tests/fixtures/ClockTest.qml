@@ -153,6 +153,10 @@ ShellRoot {
             if (fixtureSystem.item)
                 fixtureSystem.item.wiredConnected = on;
         }
+        function networkReady(on: bool): void {
+            if (fixtureSystem.item)
+                fixtureSystem.item.networkReady = on;
+        }
         function wifiAbsent(on: bool): void {
             if (fixtureSystem.item)
                 fixtureSystem.item.wifiAbsent = on;

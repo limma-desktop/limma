@@ -352,6 +352,14 @@ try:
     assert helper({'op':'vpn-set','uuid':'11111111-2222-3333-4444-555555555555','up':True})['state']=='confirmed' and (root/'vpn-up').exists()
     assert helper({'op':'vpn-set','uuid':'11111111-2222-3333-4444-555555555555','up':False})['state']=='confirmed' and not (root/'vpn-up').exists()
     assert helper({'op':'vpn-list'},dict(os.environ,LIMMA_NMCLI=str(root/'missing')))['state']=='helper_missing'
+    # A routable Ethernet interface managed outside the Wi-Fi backend needs no
+    # profile, address or device name in the response.
+    cable = dict(Name='PRIVATE_LINK', Type='ether', AdministrativeState='configured', OperationalState='routable')
+    for change, connected in (({}, True), (dict(Type='wlan'), False), (dict(Kind='veth'), False),
+                              (dict(AdministrativeState='unmanaged'), False), (dict(OperationalState='carrier'), False)):
+        (root/'networkd.json').write_text(json.dumps(dict(Interfaces=[{}, dict(cable, **change)])))
+        assert helper({'op':'wired-read'}, nmenv) == dict(schema_version=1, state='ready', connected=connected)
+    assert helper({'op':'wired-read'})['state'] == 'unavailable'
     # Load the actual native bridge with disconnected services, never the user's buses.
     native=root/'n';shutil.copytree(ROOT/'shell',native)
     (native/'shell.qml').write_text('import QtQuick\nimport Quickshell\nShellRoot { SystemNative {} Timer { interval: 400; running: true; onTriggered: { console.log("NATIVE_LOADED"); Qt.quit(); } } }')
@@ -706,6 +714,12 @@ try:
     ipc(q,'wired','true');s=cell();assert (s['icon'],s['fallback'])==('network-wired-symbolic','wired') and s['sub'].startswith('Wired · Connected'),s
     ipc(q,'connectivity','limited');assert cell()['icon']=='network-wired-no-route-symbolic';ipc(q,'connectivity','full')
     ipc(q,'wifiAbsent','true');s=cell();assert (s['icon'],s['fallback'])==('network-wired-symbolic','wired') and s['sub'].startswith('Wired · Connected'),s
+    ipc(q,'networkReady','false')
+    assert cell() == s, cell()
+    assert json.loads(ipc(q, 'status'))['services']['network'] == 'wired'
+    ipc(q,'wired','false')
+    assert cell()['sub'] == 'Networking unavailable', cell()
+    ipc(q,'networkReady','true')
     ipc(q,'wired','false');s=cell();assert (s['icon'],s['fallback'],s['sub'])==('network-wireless-disabled-symbolic','wifi','No Wi-Fi adapter'),s
     ipc(q,'wifiAbsent','false');assert cell()==offline
     action(q,'wifi-connect',{'key':'fixture'});assert cell()==before,(cell(),before)

@@ -3,6 +3,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import Quickshell.Networking
@@ -60,7 +61,7 @@ SystemBackend {
     batteryPower: UPower.onBattery
     networkReady: Networking.backend === NetworkBackendType.NetworkManager
     wifiEnabled: Networking.wifiEnabled
-    connectivity: ({
+    connectivity: !networkReady ? "unknown" : ({
             [NetworkConnectivity.None]: "none",
             [NetworkConnectivity.Portal]: "portal",
             [NetworkConnectivity.Limited]: "limited",
@@ -68,7 +69,34 @@ SystemBackend {
         })[Networking.connectivity] ?? "unknown"
     wifiHardwareEnabled: Networking.wifiHardwareEnabled
     wifiDevices: Networking.devices.values.filter(d => d.type === DeviceType.Wifi)
-    wiredConnected: Networking.devices.values.some(d => d.type === DeviceType.Wired && d.connected)
+    wiredConnected: networkReady ? Networking.devices.values.some(d => d.type === DeviceType.Wired && d.connected) : wiredProbe.connected
+    // A host can already have a configured cable without a Wi-Fi service.
+    // Use networkd's state file only as a change signal. Query its public API
+    // for link state without polling or passing device details to the shell.
+    FileView {
+        path: native.networkReady ? "" : "/run/systemd/netif/state"
+        preload: false
+        watchChanges: true
+        printErrors: false
+        onFileChanged: wiredRefresh.restart()
+    }
+    Timer {
+        id: wiredRefresh
+        interval: 300
+        running: !native.networkReady
+        onTriggered: {
+            if (!native.networkReady && !wiredProbe.start({op: "wired-read"}))
+                restart();
+        }
+    }
+    PrivateJob {
+        id: wiredProbe
+        property bool connected: false
+        helper: Quickshell.shellPath("helpers/system-tools.py")
+        onCompleted: r => connected = r.state === "ready" && r.connected === true
+        onStateChanged: if (["timeout", "helper_failed", "invalid_response"].includes(state))
+            connected = false
+    }
     networks: wifiDevices.reduce((rows, d) => rows.concat(d.networks.values.map(n => ({
                     key: d.name + "/" + n.name,
                     name: n.name,

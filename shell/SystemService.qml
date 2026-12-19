@@ -671,7 +671,7 @@ Item {
             mic_meter: backend?.micMeter ?? false,
             battery: batteryPercent,
             charging: backend?.charging ?? false,
-            network: backend?.networkReady ? (backend.wifiDevices.length ? (backend.wifiEnabled ? "on" : "off") : "no_adapter") : "unavailable",
+            network: backend?.networkReady ? (backend.wifiDevices.length ? (backend.wifiEnabled ? "on" : "off") : "no_adapter") : backend?.wiredConnected ? "wired" : "unavailable",
             networks: backend?.networks.length ?? 0,
             wifi_recovery_available: true,
             wifi_recovery_action: backend?.wifiRestartAvailable ?? false,

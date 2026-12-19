@@ -22,6 +22,23 @@ def run(name, args):
     return shared.run([os.environ.get('LIMMA_' + name.upper().replace('-', '_'), name), *args], limit=16384).decode('utf-8', 'replace').strip()
 
 
+def wired_status():
+    """Report a configured Ethernet link without activating a network service."""
+    Gio, GLib = shared.gio()
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
+        reply = bus.call_sync('org.freedesktop.network1', '/org/freedesktop/network1',
+                              'org.freedesktop.network1.Manager', 'Describe', None,
+                              GLib.VariantType.new('(s)'), Gio.DBusCallFlags.NO_AUTO_START, 1500, None)
+    except GLib.Error:
+        return dict(state='unavailable')
+    links = json.loads(reply.unpack()[0])['Interfaces']
+    connected = any(isinstance(link, dict) and link.get('Type') == 'ether' and not link.get('Kind')
+                    and link.get('AdministrativeState') == 'configured'
+                    and link.get('OperationalState') == 'routable' for link in links)
+    return dict(state='ready', connected=connected)
+
+
 UUID = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
 NMCLI_STATES = {3: 'timeout', 4: 'activation_failed', 5: 'deactivation_failed', 8: 'nm_not_running', 10: 'network_not_found', 65: 'password_required'}
 
@@ -245,6 +262,7 @@ def account_identity():
 
 def operation(r):
     op = r.get('op')
+    if op == 'wired-read': return wired_status()
     if op == 'account-read': return account_identity()
     if op == 'brightness-read': return brightness()
     if op == 'brightness-set':

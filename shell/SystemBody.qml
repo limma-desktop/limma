@@ -470,7 +470,7 @@ Item {
         return qsTranslate("SystemBody", "%1% · Connected to power").arg(batteryPercent);
     }
     readonly property string soundSub: backend?.audioReady ? (backend.sink ? audioName(backend.sink).name : qsTranslate("SystemBody", "No output")) : qsTranslate("SystemBody", "Sound unavailable")
-    readonly property string wifiSub: !backend?.networkReady ? qsTranslate("SystemBody", "Networking unavailable") : backend.wiredConnected ? qsTranslate("SystemBody", "Wired · Connected") : !backend.wifiDevices.length ? qsTranslate("SystemBody", "No Wi-Fi adapter") : !backend.wifiHardwareEnabled ? qsTranslate("SystemBody", "Wi-Fi is hardware blocked") : !backend.wifiEnabled ? qsTranslate("SystemBody", "Off") : connectedNetwork ? qsTranslate("SystemBody", "Connected to %1").arg(connectedNetwork.name) : qsTranslate("SystemBody", "Not connected")
+    readonly property string wifiSub: backend?.wiredConnected ? qsTranslate("SystemBody", "Wired · Connected") : !backend?.networkReady ? qsTranslate("SystemBody", "Networking unavailable") : !backend.wifiDevices.length ? qsTranslate("SystemBody", "No Wi-Fi adapter") : !backend.wifiHardwareEnabled ? qsTranslate("SystemBody", "Wi-Fi is hardware blocked") : !backend.wifiEnabled ? qsTranslate("SystemBody", "Off") : connectedNetwork ? qsTranslate("SystemBody", "Connected to %1").arg(connectedNetwork.name) : qsTranslate("SystemBody", "Not connected")
     readonly property string btSub: {
         const a = backend?.adapter;
         if (!a)

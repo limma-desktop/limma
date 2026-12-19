@@ -15,6 +15,23 @@ import sys
 import tomllib
 
 DEFAULT_TERMINAL = 'kitty'
+DEFAULT_THEME = Path('@LIMMA_DATADIR@/kitty/theme.conf')
+
+
+def launch_default(command):
+    args = [DEFAULT_TERMINAL]
+    # Keep the terminal's usual lookup whenever a personal or site config exists.
+    if DEFAULT_THEME.is_absolute() and DEFAULT_THEME.is_file() and not os.environ.get('KITTY_CONFIG_DIRECTORY'):
+        roots = [Path.home() / '.config']
+        if os.environ.get('XDG_CONFIG_HOME'):
+            roots.append(Path(os.environ['XDG_CONFIG_HOME']))
+        roots.extend(Path(value) for value in (os.environ.get('XDG_CONFIG_DIRS') or '/etc/xdg').split(':')
+                     if value.startswith('/'))
+        if not any(os.path.lexists(root / 'kitty/kitty.conf') for root in roots):
+            args.extend(['--config', str(DEFAULT_THEME)])
+    if command:
+        args.extend(['-e', *command])
+    os.execvp(DEFAULT_TERMINAL, args)
 
 
 def selected_terminal():
@@ -126,8 +143,7 @@ def main(argv):
     if ident is not None and not re.fullmatch(r'[A-Za-z0-9_.-]+\.desktop', ident):
         raise ValueError('invalid desktop ID')
     if ident is None:
-        os.execvp(DEFAULT_TERMINAL, [DEFAULT_TERMINAL] + (['-e'] + command if command else []))
-        return
+        return launch_default(command)
     import gi
     gi.require_version('Gio', '2.0')
     from gi.repository import Gio
@@ -136,8 +152,7 @@ def main(argv):
     if app is None or not executable or not shutil.which(executable):
         if check:
             raise ValueError('desktop entry or executable is unavailable')
-        os.execvp(DEFAULT_TERMINAL, [DEFAULT_TERMINAL] + (['-e'] + command if command else []))
-        return
+        return launch_default(command)
     if check and argv[0] == '--check':
         return
     if 'TerminalEmulator' not in (app.get_categories() or '').split(';'):

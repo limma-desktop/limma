@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import tempfile
@@ -57,6 +58,48 @@ class KittyLook(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in base.rglob('*') if p.parent.name in ('home', 'config')), [],
                              'loading the config wrote into the home')
             return json.loads(result.stdout)
+
+    def test_session_terminal_uses_the_installed_theme_only_as_a_default(self):
+        render = runpy.run_path(str(ROOT / 'scripts/render-paths'))
+        with tempfile.TemporaryDirectory(prefix='limma-terminal-') as directory:
+            base = Path(directory)
+            for name in ('home', 'config', 'system', 'bin', 'runtime'):
+                (base / name).mkdir(mode=0o700)
+            paths = render['paths'](str(base / 'usr'))
+            launcher = base / 'bin/limma-terminal'
+            launcher.write_text(render['substitute']((ROOT / 'scripts/limma-terminal').read_text(), paths))
+            launcher.chmod(0o755)
+            theme = Path(paths['DATADIR']) / 'kitty/theme.conf'
+            theme.parent.mkdir(parents=True)
+            shutil.copyfile(ROOT / 'kitty/theme.conf', theme)
+            terminal = base / 'bin/kitty'
+            terminal.write_text('#!/usr/bin/python3 -I\nimport json, sys\nprint(json.dumps(sys.argv[1:]))\n')
+            terminal.chmod(0o755)
+            env = {'HOME': str(base / 'home'), 'XDG_CONFIG_HOME': str(base / 'config'),
+                   'XDG_CONFIG_DIRS': str(base / 'system'), 'XDG_RUNTIME_DIR': str(base / 'runtime'),
+                   'PATH': str(base / 'bin'), 'LANG': 'C.UTF-8'}
+
+            def arguments(*args, **updates):
+                output = subprocess.check_output([launcher, *args], env={**env, **updates},
+                                                 text=True, timeout=8)
+                return json.loads(output)
+
+            self.assertEqual(arguments(), ['--config', str(theme)])
+            self.assertEqual(arguments('--', 'printf', 'one two'),
+                             ['--config', str(theme), '-e', 'printf', 'one two'])
+            self.assertFalse(list((base / 'home').iterdir()))
+            self.assertFalse(list((base / 'config').iterdir()))
+            self.assertEqual(arguments(KITTY_CONFIG_DIRECTORY=str(base / 'custom')), [])
+            for root in ('home/.config', 'config', 'system'):
+                with self.subTest(root=root):
+                    personal = base / root / 'kitty/kitty.conf'
+                    personal.parent.mkdir(parents=True)
+                    personal.write_text('font_size 17\n')
+                    self.assertEqual(arguments('--', 'printf', 'one two'), ['-e', 'printf', 'one two'])
+                    self.assertEqual(personal.read_text(), 'font_size 17\n')
+                    personal.unlink()
+            theme.unlink()
+            self.assertEqual(arguments(), [])
 
     def test_packaged_look(self):
         look = self.load()

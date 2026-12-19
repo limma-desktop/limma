@@ -70,7 +70,10 @@ ShellRoot {
         check(Motion.placement(1707, 960, 1.5).dw === 2560, "fractional geometry does not place pixels in an outward-rounded extra column");
         check(true, "mirrored ribbons match approved HTML through final row arrival");
         const logo = Motion.placement(1536, 960, 1.25);
+        check(Motion.spawnParticles(logo, 0) === null, "expired frame skips particle allocation");
         const particles = Motion.spawnParticles(logo);
+        check(!Motion.stepParticles(particles, 1 / 60, .5, 7.7, 1536, 960, 0), "expired frame stops integration");
+        check(!Motion.drawParticles(null, particles, logo, 0, 0, 0), "expired frame stops before drawing");
         Reference.beginDrain(logo, 1536, 960, 7.2);
         check(near(particles, Reference.particleState()), "crumble spawn order, jitter and colour match mockup");
         for (let frame = 1; frame <= 60; frame++) {
@@ -335,12 +338,19 @@ ShellRoot {
             check(visual.fullRate && visual.canvasRect.width > 204 && visual.canvasRect.height > 54, "only drain grows the Canvas for a fresh particle set");
             visual.clock = 104.5;
             visual.elapsed = .5;
+            check(visual.advanceParticles(Infinity), "simulate a long presentation gap without a wall clock limit");
             nextStage();
             break;
         case 11:
             if (!waitFor(Math.abs(visual.simulatedElapsed - .5) < .00001, "particle clock catch-up"))
                 return;
             check(true, "Canvas catches particles up to shared session clock");
+            visual.paintDrain(null, 0, 0, 0);
+            check(visual.drainSkipped && !visual.visible && !visual.animating && visual.particles === null, "slow drain discards incomplete frames");
+            visual.geometryChanged();
+            check(!visual.visible && !visual.framePending, "a new geometry cannot restart a skipped drain");
+            visual.phase = "locked";
+            check(!visual.drainSkipped && visual.visible, "a revoked drain restores the wordmark");
             visual.phase = "finished";
             nextStage();
             break;

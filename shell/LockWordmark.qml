@@ -21,13 +21,14 @@ Item {
     property var particles: null
     property var idleRaster: null
     property real simulatedElapsed: 0
+    property bool drainSkipped: false
     property bool framePending: false
     readonly property var logo: Motion.placement(width, height, dpr)
     readonly property real introAge: introStart < 0 ? .5 : Math.max(0, clock - introStart)
     readonly property bool fullRate: phase === "drain" || (!introComplete && introAge < .5)
     readonly property bool animating: active && visible && !reducedMotion && !framePending
     readonly property rect canvasRect: Motion.canvasBounds(logo, phase, fullRate && !reducedMotion)
-    visible: active && (phase === "locked" || phase === "handoff" || phase === "melt" || (phase === "drain" && !reducedMotion))
+    visible: active && (phase === "locked" || phase === "handoff" || phase === "melt" || (phase === "drain" && !reducedMotion && !drainSkipped))
 
     function requestFrame(): void {
         if (active && visible && !framePending) {
@@ -51,6 +52,7 @@ Item {
     }
     function syncPhase(): void {
         particles = null;
+        drainSkipped = false;
         simulatedElapsed = 0;
         if (phase === "pour" || phase === "finished")
             introStart = -1;
@@ -65,16 +67,28 @@ Item {
         simulatedElapsed = 0;
         refreshFrame();
     }
-    function advanceParticles(): void {
+    function advanceParticles(deadline: real): bool {
         if (particles === null) {
-            particles = Motion.spawnParticles(logo);
+            particles = Motion.spawnParticles(logo, deadline);
+            if (particles === null)
+                return false;
             simulatedElapsed = 0;
         }
         // Fixed 60 Hz integration reproduces the mockup and catches up after output sleep.
         const target = Math.min(1, Math.max(0, elapsed));
         while (simulatedElapsed + 1 / 60 <= target + 0.0000001) {
             simulatedElapsed += 1 / 60;
-            Motion.stepParticles(particles, 1 / 60, simulatedElapsed, clock - elapsed + simulatedElapsed, width, height);
+            if (!Motion.stepParticles(particles, 1 / 60, simulatedElapsed, clock - elapsed + simulatedElapsed, width, height, deadline))
+                return false;
+        }
+        return true;
+    }
+    function paintDrain(context: var, ox: real, oy: real, deadline: real): void {
+        if (!advanceParticles(deadline) || !Motion.drawParticles(context, particles, logo, ox, oy, deadline)) {
+            // Discard incomplete frames for the rest of this drain. The session
+            // clock and the glass continue independently of this decoration.
+            drainSkipped = true;
+            particles = null;
         }
     }
     onPhaseChanged: syncPhase()
@@ -120,8 +134,7 @@ Item {
             c.scale(1 / wordmark.logo.dpr, 1 / wordmark.logo.dpr);
             const ox = Math.round(x * wordmark.logo.dpr), oy = Math.round(y * wordmark.logo.dpr);
             if (wordmark.phase === "drain") {
-                wordmark.advanceParticles();
-                Motion.drawParticles(c, wordmark.particles, wordmark.logo, ox, oy);
+                wordmark.paintDrain(c, ox, oy, Date.now() + 64);
             } else if (!wordmark.reducedMotion && !wordmark.introComplete && wordmark.introAge < .5) {
                 Motion.drawIntro(c, wordmark.introAge, wordmark.logo, ox, oy);
             } else {

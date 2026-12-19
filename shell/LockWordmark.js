@@ -112,21 +112,31 @@ function drainEdge(height, elapsed) {
     const k = Math.max(0, Math.min(1, elapsed));
     return { b: -70 + (height + 140) * (0.35 * k + 0.65 * k * k), amp: 24 };
 }
-function spawnParticles(logo) {
-    return PIXELS.map(p => ({
-        x: (logo.x + p[0] + 0.5) / logo.dpr,
-        y: (logo.y + p[1] + 0.5) / logo.dpr,
-        vx: 0, vy: 0,
-        rel: 0.3 * (Data.H - 1 - p[1]) / Data.H + 0.08 * hash(p[0] * 7 + 1, p[1] * 13 + 5),
-        margin: 3 + hash(p[0] + 11, p[1] + 17) * 30,
-        jx: (hash(p[0] + 3, p[1] + 29) - 0.5) * 50,
-        jy: (hash(p[1] + 5, p[0] + 41) - 0.5) * 50,
-        c: p[4], alive: true
-    }));
+// Keep iterators and callbacks out of the per-pixel loops on the lock's UI thread.
+// A single deadline covers creation, all catch-up steps and the final draw.
+function spawnParticles(logo, deadline = Infinity) {
+    const particles = new Array(PIXELS.length);
+    for (let i = 0; i < PIXELS.length; ++i) {
+        if ((i & 31) === 0 && Date.now() >= deadline) return null;
+        const p = PIXELS[i];
+        particles[i] = {
+            x: (logo.x + p[0] + 0.5) / logo.dpr,
+            y: (logo.y + p[1] + 0.5) / logo.dpr,
+            vx: 0, vy: 0,
+            rel: 0.3 * (Data.H - 1 - p[1]) / Data.H + 0.08 * hash(p[0] * 7 + 1, p[1] * 13 + 5),
+            margin: 3 + hash(p[0] + 11, p[1] + 17) * 30,
+            jx: (hash(p[0] + 3, p[1] + 29) - 0.5) * 50,
+            jy: (hash(p[1] + 5, p[0] + 41) - 0.5) * 50,
+            c: p[4], alive: true
+        };
+    }
+    return particles;
 }
-function stepParticles(particles, dt, elapsed, clock, width, height) {
+function stepParticles(particles, dt, elapsed, clock, width, height, deadline = Infinity) {
     const e = drainEdge(height, elapsed);
-    for (const q of particles) {
+    for (let i = 0; i < particles.length; ++i) {
+        if ((i & 31) === 0 && Date.now() >= deadline) return false;
+        const q = particles[i];
         if (!q.alive) continue;
         if (elapsed < q.rel && q.y < e.b + waveAt(q.x, e.amp, clock) + q.margin)
             q.rel = elapsed;
@@ -146,6 +156,7 @@ function stepParticles(particles, dt, elapsed, clock, width, height) {
         if (q.y < b + q.margin) q.y = b + q.margin;
         if (q.x < -30 || q.x > width + 30 || q.y < -30 || q.y > height + 30) q.alive = false;
     }
+    return true;
 }
 function drawIntro(ctx, age, logo, ox, oy) {
     for (const row of ROWS) {
@@ -242,10 +253,13 @@ function drawIdle(ctx, mode, age, logo, ox, oy, raster) {
     }
     ctx.globalAlpha = 1;
 }
-function drawParticles(ctx, particles, logo, ox, oy) {
-    for (const q of particles) {
+function drawParticles(ctx, particles, logo, ox, oy, deadline = Infinity) {
+    for (let i = 0; i < particles.length; ++i) {
+        if ((i & 31) === 0 && Date.now() >= deadline) return false;
+        const q = particles[i];
         if (!q.alive) continue;
         ctx.fillStyle = Data.HOT[q.c];
         ctx.fillRect(Math.round(q.x * logo.dpr - 0.5) - ox, Math.round(q.y * logo.dpr - 0.5) - oy, 1, 1);
     }
+    return true;
 }

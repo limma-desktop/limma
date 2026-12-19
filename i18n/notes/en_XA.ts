@@ -68,6 +68,10 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Šàṽé ÿöûŕ ðŕàƒţ öŕ ŕéļöàð ƀéƒöŕé çĥàñĝîñĝ ñöţéš.···············]</translation>
         </message>
         <message>
+            <source>This note is no longer available.</source>
+            <translation>[Ţĥîš ñöţé îš ñö ļöñĝéŕ àṽàîļàƀļé.··········]</translation>
+        </message>
+        <message>
             <source>Save your draft or reload before creating a note.</source>
             <translation>[Šàṽé ÿöûŕ ðŕàƒţ öŕ ŕéļöàð ƀéƒöŕé çŕéàţîñĝ à ñöţé.················]</translation>
         </message>

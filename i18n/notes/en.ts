@@ -68,6 +68,10 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Save your draft or reload before changing notes.</translation>
         </message>
         <message>
+            <source>This note is no longer available.</source>
+            <translation>This note is no longer available.</translation>
+        </message>
+        <message>
             <source>Save your draft or reload before creating a note.</source>
             <translation>Save your draft or reload before creating a note.</translation>
         </message>

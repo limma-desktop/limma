@@ -230,6 +230,26 @@ ShellRoot {
                 tryVerify(() => !view.dirty && !view.pendingId, 5000);
                 findChild(view, "notesChecklist").toggled(2);
                 tryVerify(() => NotesService.find(previous).body.includes("- [x] One task"), 5000);
+                // Moving the file elsewhere must not leave an empty editor marked as saved.
+                tryVerify(() => !view.dirty && !view.pendingId, 5000);
+                NotesService.request("notes.delete", {noteId: previous, revision: view.revision});
+                tryVerify(() => !NotesService.find(previous), 5000);
+                compare(view.selectedId, "");
+                verify(view.showList && !writer.visible && !!view.notice);
+                view.select(previous);
+                compare(view.selectedId, "");
+                verify(!!view.notice);
+                view.select(id);
+                verify(!view.notice && writer.visible);
+                view.draft += "\nLocal changes";
+                const unsaved = view.draft;
+                NotesService.request("notes.delete", {noteId: id, revision: view.revision});
+                tryVerify(() => view.conflict && !NotesService.find(id), 5000);
+                compare(view.draft, unsaved);
+                compare(view.selectedId, id);
+                view.reload();
+                compare(view.selectedId, "");
+                verify(view.showList && !writer.visible);
                 console.log("NOTES_TEST_PASS");
             }
             onCompletedChanged: if (completed) console.log("NOTES_RESULT", qtest_results.passCount, qtest_results.failCount)

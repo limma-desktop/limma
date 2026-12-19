@@ -78,6 +78,10 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
 </translation>
         </message>
         <message>
+            <source>This note is no longer available.</source>
+            <translation>Эта заметка больше недоступна.</translation>
+        </message>
+        <message>
             <source>This note changed elsewhere. Your draft is safe. Reload or save a copy.</source>
             <translation>Заметка изменена в другом месте. Ваш черновик не потерян. Нажмите «Перечитать» или «Сохранить копию».</translation>
         </message>

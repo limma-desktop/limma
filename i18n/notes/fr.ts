@@ -78,6 +78,10 @@
 </translation>
         </message>
         <message>
+            <source>This note is no longer available.</source>
+            <translation>Cette note n’est plus disponible.</translation>
+        </message>
+        <message>
             <source>This note changed elsewhere. Your draft is safe. Reload or save a copy.</source>
             <translation>Cette note a changé ailleurs. Votre brouillon est conservé. Rechargez ou enregistrez une copie.</translation>
         </message>

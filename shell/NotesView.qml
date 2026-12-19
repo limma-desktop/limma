@@ -68,13 +68,18 @@ Item {
     }
     function reload(): void {
         const note = NotesService.find(selectedId);
+        const missing = !!selectedId && !note;
+        if (missing) {
+            selectedId = "";
+            showList = true;
+        }
         draft = note ? note.body : "";
         savedBody = draft;
         revision = note ? note.revision : "";
         conflict = false;
         editing = true;
         confirmDelete = false;
-        message = "";
+        message = missing && !NotesService.error ? qsTranslate("NotesView", "This note is no longer available.") : "";
     }
     function send(action, fields): void {
         if (pendingId)

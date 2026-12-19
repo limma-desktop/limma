@@ -77,6 +77,10 @@
 </translation>
     </message>
     <message>
+      <source>This note is no longer available.</source>
+      <translation>Esta nota ya no está disponible.</translation>
+    </message>
+    <message>
       <source>This note changed elsewhere. Your draft is safe. Reload or save a copy.</source>
       <translation>Esta nota cambió en otro lugar. Tu borrador está a salvo. Vuelve a cargar o guarda una copia.</translation>
     </message>

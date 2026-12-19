@@ -1,0 +1,149 @@
+Subject: [PATCH] Allow a virtual display to start without host acceleration
+
+Use the primary virtio GPU for scanout. With software EGL keep clients
+on shared memory and leave DRM leasing and legacy EGL binding disabled.
+
+--- a/src/backend/tty.rs
++++ b/src/backend/tty.rs
+@@ -46,6 +46,7 @@
+     self, connector, crtc, plane, property, AtomicCommitFlags, Device, Mode as DrmMode, ModeFlags,
+     ModeTypeFlags, PlaneType, ResourceHandle,
+ };
++use smithay::reexports::drm::Device as _;
+ use smithay::reexports::gbm::Modifier;
+ use smithay::reexports::input::Libinput;
+ use smithay::reexports::rustix::fs::OFlags;
+@@ -874,23 +875,27 @@
+             GbmDevice::new(device_fd)
+         }?;
+
++        let mut software = false;
+         let mut try_initialize_gpu = || {
+             let display = unsafe { EGLDisplay::new(gbm.clone())? };
+             let egl_device = EGLDevice::device_for_display(&display)?;
+
+-            // Software EGL devices (e.g., llvmpipe/softpipe) are rejected for now. They have some
+-            // problems (segfault on importing dmabufs from other renderers) and need to be
+-            // excluded from some places like DRM leasing.
+-            ensure!(
+-                !egl_device.is_software(),
+-                "software EGL renderers are skipped"
+-            );
+-
+-            let render_node = egl_device
+-                .try_get_render_node()
+-                .ok()
+-                .flatten()
+-                .unwrap_or(node);
++            // A virtual GPU with no host acceleration can still scan out GBM buffers.
++            // Software EGL may lack a render device path, so use the selected DRM pair.
++            let render_node = if egl_device.is_software() {
++                ensure!(
++                    allow_software_renderer(node == self.primary_node, drm.get_driver()?.name()),
++                    "software EGL renderers are skipped"
++                );
++                software = true;
++                self.primary_render_node
++            } else {
++                egl_device
++                    .try_get_render_node()
++                    .ok()
++                    .flatten()
++                    .unwrap_or(node)
++            };
+             self.gpu_manager
+                 .as_mut()
+                 .add_node(render_node, gbm.clone())
+@@ -919,7 +924,9 @@
+                 .single_renderer(&render_node)
+                 .context("error creating renderer")?;
+
+-            if let Err(err) = renderer.bind_wl_display(&niri.display_handle) {
++            if software {
++                info!("using software rendering on the primary virtual GPU");
++            } else if let Err(err) = renderer.bind_wl_display(&niri.display_handle) {
+                 // wl_drm is on its way out so this is expected on most modern distros.
+                 trace!("error binding legacy EGL to wl_display: {err}");
+             } else {
+@@ -944,7 +951,8 @@
+
+             niri.update_shaders();
+
+-            // Create the dmabuf global.
++            // Keep the renderer lifetime marker, but only offer DMA-BUF to clients
++            // on hardware. Software EGL cannot safely import foreign buffers.
+             let primary_formats = renderer.dmabuf_formats();
+             let default_feedback =
+                 DmabufFeedbackBuilder::new(render_node.dev_id(), primary_formats.clone())
+@@ -952,9 +960,10 @@
+                     .context("error building default dmabuf feedback")?;
+             let dmabuf_global = niri
+                 .dmabuf_state
+-                .create_global_with_default_feedback::<State>(
++                .create_global_with_filter_and_default_feedback::<State, _>(
+                     &niri.display_handle,
+                     &default_feedback,
++                    move |_| !software,
+                 );
+             assert!(self.dmabuf_global.replace(dmabuf_global).is_none());
+
+@@ -1003,9 +1012,13 @@
+             })
+             .unwrap();
+
+-        let drm_lease_state = DrmLeaseState::new::<State>(&niri.display_handle, &node)
+-            .map_err(|err| warn!("error initializing DRM leasing for {node}: {err:?}"))
+-            .ok();
++        let drm_lease_state = if software {
++            None
++        } else {
++            DrmLeaseState::new::<State>(&niri.display_handle, &node)
++                .map_err(|err| warn!("error initializing DRM leasing for {node}: {err:?}"))
++                .ok()
++        };
+
+         let device = OutputDevice {
+             discard_previous_drm_state: self.discard_previous_drm_state,
+@@ -2139,6 +2152,10 @@
+             }
+         };
+
++        if renderer.as_gles_renderer().is_software() {
++            return false;
++        }
++
+         match renderer.import_dmabuf(dmabuf, None) {
+             Ok(_texture) => {
+                 dmabuf.set_node(Some(self.primary_render_node));
+@@ -2896,6 +2913,10 @@
+     }
+
+     disabled_nodes
++}
++
++fn allow_software_renderer(primary: bool, driver: &std::ffi::OsStr) -> bool {
++    primary && driver == "virtio_gpu"
+ }
+
+ /// Whether [`Tty::init`] ends without the primary renderer for good: the primary GPU was in the
+@@ -3567,8 +3588,19 @@
+     use niri_ipc::{HSyncPolarity, VSyncPolarity};
+
+     use crate::backend::tty::{
+-        calculate_drm_mode_from_modeline, calculate_mode_cvt, primary_renderer_missing,
++        allow_software_renderer, calculate_drm_mode_from_modeline, calculate_mode_cvt,
++        primary_renderer_missing,
+     };
++
++    #[test]
++    fn limma_software_rendering_requires_the_primary_virtual_gpu() {
++        use std::ffi::OsStr;
++
++        assert!(allow_software_renderer(true, OsStr::new("virtio_gpu")));
++        assert!(!allow_software_renderer(false, OsStr::new("virtio_gpu")));
++        assert!(!allow_software_renderer(true, OsStr::new("other")));
++        assert!(!allow_software_renderer(true, OsStr::new("")));
++    }
+
+     #[test]
+     fn limma_no_primary_renderer_only_when_the_primary_gpu_was_listed_at_start() {

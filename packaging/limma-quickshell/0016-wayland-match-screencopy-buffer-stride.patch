@@ -1,0 +1,151 @@
+Subject: [PATCH] Match the shared memory stride requested for screencopy
+SPDX-License-Identifier: LGPL-3.0-only
+
+The compositor can reject an entire client for sending a screencopy
+buffer whose row pitch differs from the one it requested. Qt can pad
+rows to a larger alignment. Keep the requested pitch during allocation
+and when checking whether a previous frame buffer can be reused.
+
+diff --git a/src/wayland/buffer/manager.hpp b/src/wayland/buffer/manager.hpp
+--- a/src/wayland/buffer/manager.hpp
++++ b/src/wayland/buffer/manager.hpp
+@@ -67,0 +68 @@
++		uint32_t stride = 0; // Zero lets the client choose the row pitch.
+diff --git a/src/wayland/buffer/shm.hpp b/src/wayland/buffer/shm.hpp
+--- a/src/wayland/buffer/shm.hpp
++++ b/src/wayland/buffer/shm.hpp
+@@ -5 +4,0 @@
+-#include <private/qwaylandshmbackingstore_p.h>
+@@ -16,0 +16,2 @@
++struct ShmStorage;
++
+@@ -22,2 +23,2 @@
+-	[[nodiscard]] wl_buffer* buffer() const override { return this->shmBuffer->buffer(); }
+-	[[nodiscard]] QSize size() const override { return this->shmBuffer->size(); }
++	[[nodiscard]] wl_buffer* buffer() const override;
++	[[nodiscard]] QSize size() const override;
+@@ -28 +29 @@
+-	WlShmBuffer(QtWaylandClient::QWaylandShmBuffer* shmBuffer, uint32_t format)
++	WlShmBuffer(const std::shared_ptr<ShmStorage>& shmBuffer, uint32_t format)
+@@ -32 +33 @@
+-	std::shared_ptr<QtWaylandClient::QWaylandShmBuffer> shmBuffer;
++	std::shared_ptr<ShmStorage> shmBuffer;
+@@ -50 +51 @@
+-	std::shared_ptr<QtWaylandClient::QWaylandShmBuffer> shmBuffer;
++	std::shared_ptr<ShmStorage> shmBuffer;
+diff --git a/src/wayland/buffer/shm.cpp b/src/wayland/buffer/shm.cpp
+--- a/src/wayland/buffer/shm.cpp
++++ b/src/wayland/buffer/shm.cpp
+@@ -2,0 +3 @@
++#include <limits>
+@@ -9,0 +11,2 @@
++#include <qfile.h>
++#include <qimage.h>
+@@ -13,0 +17,2 @@
++#include <sys/mman.h>
++#include <unistd.h>
+@@ -24,0 +30,73 @@
++struct ShmStorage {
++	std::unique_ptr<QtWaylandClient::QWaylandShmBuffer> automatic;
++	std::unique_ptr<wl_buffer, decltype(&wl_buffer_destroy)> exact {nullptr, wl_buffer_destroy};
++	QImage pixels;
++
++	[[nodiscard]] const QImage* image() const {
++		return this->automatic ? this->automatic->image() : &this->pixels;
++	}
++
++	bool allocate(QtWaylandClient::QWaylandDisplay* display, const WlBufferRequest& request) {
++		auto format = request.shm.formats[0];
++		auto imageFormat = QtWaylandClient::QWaylandShm::formatFrom(static_cast<wl_shm_format>(format));
++		constexpr auto limit = std::numeric_limits<int32_t>::max();
++		if (imageFormat == QImage::Format_Invalid || !request.width || request.width > limit
++		    || !request.height || request.height > limit)
++		{
++			return false;
++		}
++
++		auto size = QSize(static_cast<int>(request.width), static_cast<int>(request.height));
++		auto stride = request.shm.stride;
++		if (!stride) {
++			this->automatic = std::make_unique<QtWaylandClient::QWaylandShmBuffer>(display, size, imageFormat);
++			return this->automatic->buffer() && !this->image()->isNull();
++		}
++
++		// Qt's backing store may pad rows. The capture protocol requires an exact pitch.
++		auto bytes = static_cast<uint64_t>(stride) * request.height;
++		auto depth = QImage::toPixelFormat(imageFormat).bitsPerPixel();
++		if (!display->shm() || bytes > limit
++		    || static_cast<uint64_t>(stride) * 8 < static_cast<uint64_t>(request.width) * depth)
++		{
++			return false;
++		}
++
++		auto file = std::make_unique<QFile>();
++		int fd = memfd_create("quickshell:screencopy", MFD_CLOEXEC);
++		if (fd == -1) return false;
++		if (!file->open(fd, QIODevice::ReadWrite, QFileDevice::AutoCloseHandle)) {
++			close(fd);
++			return false;
++		}
++
++		auto length = static_cast<int32_t>(bytes);
++		if (!file->resize(length)) return false;
++		auto* data = file->map(0, length);
++		if (!data) return false;
++
++		// Retain the mapping for the lifetime of all image copies, including render textures.
++		this->pixels = QImage(
++		    data, size.width(), size.height(), stride, imageFormat,
++		    [](void* owner) { delete static_cast<QFile*>(owner); }, file.get()
++		);
++		if (this->pixels.isNull()) return false;
++		file.release();
++
++		auto* pool = display->shm()->create_pool(fd, length);
++		if (!pool) return false;
++		this->exact.reset(wl_shm_pool_create_buffer(
++		    pool, 0, size.width(), size.height(), static_cast<int32_t>(stride), format
++		));
++		wl_shm_pool_destroy(pool);
++		return this->exact != nullptr;
++	}
++};
++
++wl_buffer* WlShmBuffer::buffer() const {
++	return this->shmBuffer->automatic ? this->shmBuffer->automatic->buffer()
++	                                  : this->shmBuffer->exact.get();
++}
++
++QSize WlShmBuffer::size() const { return this->shmBuffer->image()->size(); }
++
+@@ -26,0 +105,4 @@
++		return false;
++	}
++
++	if (request.shm.stride && request.shm.stride != this->shmBuffer->image()->bytesPerLine()) {
+@@ -57 +139 @@
+-	// If the QWaylandShmBuffer is destroyed before the QSGTexture, we'll hit a UAF
++	// If the shared memory is destroyed before the QSGTexture, we'll hit a UAF
+@@ -79,11 +161,3 @@
+-	// Its probably fine...
+-	auto format = request.shm.formats[0];
+-
+-	auto* buffer = new WlShmBuffer(
+-	    new QtWaylandClient::QWaylandShmBuffer(
+-	        display,
+-	        QSize(static_cast<int>(request.width), static_cast<int>(request.height)),
+-	        QtWaylandClient::QWaylandShm::formatFrom(static_cast<::wl_shm_format>(format)) // NOLINT
+-	    ),
+-	    format
+-	);
++	auto storage = std::make_shared<ShmStorage>();
++	if (!storage->allocate(display, request)) return nullptr;
++	auto* buffer = new WlShmBuffer(storage, request.shm.formats[0]);
+diff --git a/src/wayland/screencopy/wlr_screencopy/wlr_screencopy.cpp b/src/wayland/screencopy/wlr_screencopy/wlr_screencopy.cpp
+--- a/src/wayland/screencopy/wlr_screencopy/wlr_screencopy.cpp
++++ b/src/wayland/screencopy/wlr_screencopy/wlr_screencopy.cpp
+@@ -112 +112 @@
+-    uint32_t /*stride*/
++    uint32_t stride
+@@ -117,0 +118 @@
++	this->request.shm.stride = stride;

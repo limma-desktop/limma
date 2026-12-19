@@ -23,14 +23,25 @@ ShellRoot {
     FloatingWindow {
         implicitWidth: 90
         implicitHeight: 90
+        // Leave a changing border visible so the next copy has damage to report.
+        ColorAnimation on color {
+            from: "red"
+            to: "blue"
+            duration: 900
+            loops: Animation.Infinite
+        }
         ScreencopyView {
+            property int frames: 0
             anchors.fill: parent
             captureSource: Quickshell.screens[0]
-            live: false
+            anchors.margins: 12
+            live: true
             onFrameCaptured: {
-                if (hasContent)
+                if (hasContent && ++frames === 4) {
+                    live = false;
                     console.log("FRAME", sourceSize.width, sourceSize.height);
-                Qt.callLater(Qt.quit);
+                    Qt.callLater(Qt.quit);
+                }
             }
         }
         Timer { running: true; interval: 5000; onTriggered: Qt.quit() }
@@ -60,7 +71,7 @@ def compositor(env, pattern, *command):
                 process.kill()
 
 
-def check(args, width):
+def check(args, width, height):
     with tempfile.TemporaryDirectory(prefix='screen-') as directory:
         root = Path(directory)
         config = root / 'config.kdl'
@@ -76,17 +87,17 @@ def check(args, width):
                    QT_QUICK_BACKEND='software', QS_DISABLE_CRASH_HANDLER='1')
         with compositor(env, 'outer', 'weston', '--no-config', '--backend=headless',
                         '--shell=kiosk-shell.so', '--renderer=pixman', f'--width={width}',
-                        '--height=600', '--idle-time=0', '--socket=outer') as outer:
+                        f'--height={height}', '--idle-time=0', '--socket=outer') as outer:
             with compositor(outer, 'wayland-*', args.compositor, '-c', config) as inner:
                 result = subprocess.run([args.qs, '--no-color', '-p', probe], cwd=root,
                                         env=dict(inner, WAYLAND_DEBUG='client'), timeout=12,
                                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                         text=True, errors='replace')
-                if result.returncode or f'FRAME {width} 600' not in result.stdout:
+                if result.returncode or f'FRAME {width} {height}' not in result.stdout:
                     raise RuntimeError(result.stdout[-3000:])
                 if not re.search(r'\.global\(\d+, "zwp_linux_dmabuf_v1", 3\)', result.stdout):
                     raise RuntimeError('The nested compositor did not advertise DMA-BUF v3')
-                print(f'PASS: captured {width}x600 on DMA-BUF v3')
+                print(f'PASS: captured four {width}x{height} frames on DMA-BUF v3')
 
 
 if __name__ == '__main__':
@@ -96,4 +107,5 @@ if __name__ == '__main__':
     args = parser.parse_args()
     args.qs = args.qs.resolve()
     args.compositor = args.compositor.resolve()
-    check(args, 768)
+    for width, height in ((768, 600), (800, 600), (1366, 768)):
+        check(args, width, height)

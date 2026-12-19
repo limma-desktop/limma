@@ -55,6 +55,7 @@ source=("$_archive.tar.gz::$url/archive/v$pkgver.tar.gz"
         0013-core-scan-local-file-imports.patch
         0014-launch-isolate-config-selection.patch
         0015-wayland-check-dmabuf-feedback-version.patch
+        0016-wayland-match-screencopy-buffer-stride.patch
         expected-files.list)
 sha256sums=('218f6327293928bcb1f9b25728b336c4ab125f67fe1babd7d47313f890a16c99'
             '2e96b5360c0dffad47a0e95e0069bc183c05f15abc9217db2cc8a52f607cb581'
@@ -72,6 +73,7 @@ sha256sums=('218f6327293928bcb1f9b25728b336c4ab125f67fe1babd7d47313f890a16c99'
             '83f82176559755cc51107d8b00c0c122341b384797317f5739c4cd6a5d50f22d'
             'd453d63d1d1ff8e2fb40589a8408bfe60e21da87ee744802d854d7e085828ef9'
             '3d25e401aac6f6626adafdc6952dbc4ad46017c3fc871e5cde07c73d946e0abf'
+            'cfe27c9a5af0c63a0869d28e57870c0c9256d1bd8f46439d664b0197bc7835e9'
             '38f3a8182d2be34d61a2699e145c02229c48c935403fb3862ac5fe8fcfb28cc5')
 
 prepare() {
@@ -91,6 +93,7 @@ prepare() {
 	patch -Np1 -i "$srcdir/0013-core-scan-local-file-imports.patch"
 	patch -Np1 -i "$srcdir/0014-launch-isolate-config-selection.patch"
 	patch -Np1 -i "$srcdir/0015-wayland-check-dmabuf-feedback-version.patch"
+	patch -Np1 -i "$srcdir/0016-wayland-match-screencopy-buffer-stride.patch"
 }
 
 # Qt private headers require matching development packages.

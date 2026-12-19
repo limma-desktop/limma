@@ -159,6 +159,7 @@ recover_install() {
 
 install_desktop() {
     local directory name file recipe user action=$2 enable_login=false status=0
+    local retry='Fix the error above and run the install command again.'
     local -a packages=("${components[@]}") files=() matches
     [[ -d $1 ]] || fail "No package directory at $1. Run packaging/build.sh --syncdeps first."
     directory=$(realpath -e -- "$1") || fail 'Cannot access the package directory.'
@@ -252,12 +253,17 @@ install_desktop() {
     # A failed post_install script can leave pacman reporting success. Repeat
     # the idempotent publication before offering a session or enabling login.
     python3 -IB "$root/usr/bin/limma-shell-generations" install ||
-        fail 'Could not prepare LIMMA Shell. Fix the error above and run the install command again.'
+        fail "Could not prepare LIMMA Shell. $retry"
     if "$enable_login"; then
         user=${SUDO_USER:-}
         [[ $user != root ]] || user=
-        python -I "$root/usr/bin/limma-greeter-provision" --user "$user"
-        systemctl enable limma-login.service
+        python -I "$root/usr/bin/limma-greeter-provision" --user "$user" ||
+            fail "Could not prepare LIMMA Login. $retry"
+        systemctl enable limma-login.service ||
+            fail "Could not enable LIMMA Login. $retry"
+        # A local unit override can clear Alias= without failing enable.
+        selects_login "$root/etc/systemd/system/display-manager.service" ||
+            fail 'LIMMA Login was not selected. Check overrides for display-manager.service and limma-login.service, then run the install command again.'
     fi
     rm -f -- "$state/login-pending" "$state/removing"
     printf 'LIMMA is installed.\n'

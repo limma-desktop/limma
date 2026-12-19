@@ -72,6 +72,7 @@ systemctl() {
         'start getty@tty2.service') echo console >> "$root/operations" ;;
         'enable limma-login.service')
             if [[ -e $root/enable-error ]]; then return 1; fi
+            if [[ -e $root/no-alias ]]; then return 0; fi
             if selects_login "$root/etc/systemd/system/display-manager.service"; then return 0; fi
             ln -s /usr/lib/systemd/system/limma-login.service "$root/etc/systemd/system/display-manager.service" ;;
         'daemon-reload') : ;;
@@ -341,7 +342,9 @@ class DesktopInstall(unittest.TestCase):
         before = self.packages()
         failure = self.root / 'enable-error'
         failure.touch()
-        self.run_command('install', self.local, success=False)
+        result = self.run_command('install', self.local, success=False)
+        self.assertIn('LIMMA Login', result.stderr)
+        self.assertIn('install command again', result.stderr)
         self.assertTrue((self.state / 'login-pending').is_file())
         self.assertFalse(self.alias.is_symlink())
         failure.unlink()
@@ -350,6 +353,20 @@ class DesktopInstall(unittest.TestCase):
         self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
         self.run_command('remove', answer='yes\n')
         self.assertEqual(self.packages(), before)
+
+    def test_retry_when_a_local_override_suppresses_the_login_alias(self):
+        override = self.root / 'no-alias'
+        override.touch()
+        result = self.run_command('install', self.local, success=False)
+        self.assertIn('display-manager.service', result.stderr)
+        self.assertIn('install command again', result.stderr)
+        self.assertNotIn('LIMMA is installed', result.stdout)
+        self.assertTrue((self.state / 'login-pending').is_file())
+        self.assertFalse(self.alias.is_symlink())
+        override.unlink()
+        self.run_command('install', self.local)
+        self.assertFalse((self.state / 'login-pending').exists())
+        self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
 
     def test_interrupted_install_after_packages_are_committed(self):
         before = self.packages()
@@ -615,7 +632,9 @@ class DesktopInstall(unittest.TestCase):
         script = self.root / 'usr/bin/limma-greeter-provision'
         original = script.read_text()
         script.write_text('raise SystemExit(1)\n')
-        self.run_command('install', self.local, success=False)
+        result = self.run_command('install', self.local, success=False)
+        self.assertIn('LIMMA Login', result.stderr)
+        self.assertIn('install command again', result.stderr)
         self.assertIn('limma-login', self.packages())
         self.assertFalse(self.alias.is_symlink())
         script.write_text(original)

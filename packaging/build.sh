@@ -11,7 +11,8 @@ With no recipe names, build the complete desktop including optional packages.
 Use --syncdeps to let makepkg install and remove missing build dependencies.
 Set PKGDEST to choose the output directory and LIMMA_JOBS to limit parallelism.
 
-Install with sudo packaging/desktop install build/packages
+Install with sudo packaging/desktop install
+For a custom PKGDEST, pass the directory after install.
 Remove with sudo packaging/desktop remove
 EOF
 }

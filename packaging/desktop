@@ -10,6 +10,27 @@ components=(
 )
 root=
 
+usage() {
+    cat <<'EOF'
+Build and install LIMMA from a trusted checkout on an up-to-date system.
+
+    sudo pacman -S --needed base-devel git
+    packaging/build.sh --syncdeps
+    sudo packaging/desktop install
+
+Run the build as an ordinary user. The default output is build/packages.
+For another directory run sudo packaging/desktop install PACKAGE_DIRECTORY.
+
+Choose LIMMA in the session menu at the next login. An existing display
+manager is preserved. Otherwise LIMMA Login is enabled for graphical startup.
+
+    sudo packaging/desktop remove
+
+Press Enter to keep Firefox, kitty and Luciole. Removal only offers to
+uninstall applications added with LIMMA.
+EOF
+}
+
 fail() {
     printf 'LIMMA: %s\n' "$*" >&2
     exit 1
@@ -43,7 +64,8 @@ installed() {
 install_desktop() {
     local directory name file user enable_login=false
     local -a packages=("${components[@]}") files=() matches
-    directory=$(realpath -e -- "$1") || fail 'Package directory not found.'
+    [[ -d $1 ]] || fail "No package directory at $1. Run packaging/build.sh --syncdeps first."
+    directory=$(realpath -e -- "$1") || fail 'Cannot access the package directory.'
     if installed limma-login; then
         packages+=(limma-login)
         if [[ -f $state/login-pending ]] && ! has_display_manager; then
@@ -161,9 +183,20 @@ remove_desktop() {
 }
 
 desktop() {
-    [[ ( $# == 2 && $1 == install ) || ( $# == 1 && $1 == remove ) ]] ||
-        fail 'Usage: desktop install PACKAGE_DIRECTORY | desktop remove'
-    (( EUID == 0 )) || fail 'Run as root.'
+    if (( $# == 1 )) && [[ $1 == --help || $1 == -h || $1 == help ]]; then
+        usage
+        return 0
+    fi
+    if (( $# == 1 )) && [[ $1 == install ]]; then
+        local script
+        script=$(realpath -e -- "${BASH_SOURCE[0]}")
+        set -- install "${script%/*/*}/build/packages"
+    fi
+    if ! [[ ( $# == 2 && $1 == install ) || ( $# == 1 && $1 == remove ) ]]; then
+        usage >&2
+        return 2
+    fi
+    (( EUID == 0 )) || fail "Run sudo packaging/desktop $1 from the checkout."
     state=$root/var/lib/limma-desktop
     work=$(mktemp -d)
     trap 'rm -rf -- "$work"' EXIT

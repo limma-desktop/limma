@@ -64,6 +64,7 @@ class DesktopInstall(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
+        self.installer = INSTALLER
         self.local = self.root / 'local packages'
         self.alias = self.root / 'etc/systemd/system/display-manager.service'
         self.state = self.root / 'var/lib/limma-desktop'
@@ -84,13 +85,35 @@ class DesktopInstall(unittest.TestCase):
         self.run_command('pacman', '-S', '--asdeps', 'old-dependency', 'untouched')
 
     def run_command(self, *args, answer='', success=True):
-        result = subprocess.run(['fakeroot', 'bash', '-c', RUNNER, '_', INSTALLER, self.root, *args],
+        result = subprocess.run(['fakeroot', 'bash', '-c', RUNNER, '_', self.installer, self.root, *args],
                                 input=answer, text=True, capture_output=True)
         self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
         return result
 
     def packages(self, query='-Qq'):
         return set(self.run_command('pacman', query).stdout.splitlines())
+
+    def test_help_before_privileged_operations(self):
+        result = subprocess.run([INSTALLER, '--help'], cwd=self.root, text=True,
+                                capture_output=True, check=True)
+        for line in ('packaging/build.sh --syncdeps', 'sudo packaging/desktop install',
+                     'sudo packaging/desktop remove', 'Press Enter to keep'):
+            self.assertIn(line, result.stdout)
+        self.assertFalse(self.state.exists())
+
+    def test_default_output_relative_to_the_checkout(self):
+        checkout = self.root / 'source tree'
+        self.installer = checkout / 'packaging/desktop'
+        self.installer.parent.mkdir(parents=True)
+        self.installer.write_bytes(INSTALLER.read_bytes())
+        before = self.packages()
+        result = self.run_command('install', success=False)
+        self.assertIn('packaging/build.sh --syncdeps', result.stderr)
+        self.assertEqual(self.packages(), before)
+        (checkout / 'build').mkdir()
+        self.local.rename(checkout / 'build/packages')
+        self.run_command('install')
+        self.assertIn('limma-desktop', self.packages())
 
     def test_keep_display_manager_and_track_only_new_packages(self):
         self.alias.symlink_to('existing.service')

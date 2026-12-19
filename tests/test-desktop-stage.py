@@ -17,7 +17,7 @@ COMPONENTS = ('session', 'shell', 'store', 'notes', 'login', 'sudo-key')
 class StageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        temp = tempfile.TemporaryDirectory(prefix='limma-stage-')
+        temp = tempfile.TemporaryDirectory(prefix='limma stage ')
         cls.addClassCleanup(temp.cleanup)
         cls.work = Path(temp.name)
         cls.owners = {}
@@ -43,6 +43,13 @@ class StageTests(unittest.TestCase):
     def installed(self, component, name):
         self.assertEqual(self.owners.get(name), component, name)
         return self.work / component / name.lstrip('/')
+
+    def test_build_path_with_spaces(self):
+        build = self.work / 'capture build'
+        subprocess.run(['make', '-j1', '--no-print-directory', 'build-capture',
+                        f'CAPTURE_BUILD={build}'], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+        self.assertTrue(os.access(build / 'limma-capture-recorder', os.X_OK))
+        self.assertEqual((build / 'dmabuf.py').read_bytes(), (ROOT / 'capture/dmabuf.py').read_bytes())
 
     def test_session_entry(self):
         entry = self.installed('session', '/usr/share/wayland-sessions/lili.desktop')

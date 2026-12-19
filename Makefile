@@ -30,12 +30,20 @@ ICONS   = $(DESTDIR)$(PREFIX)/share/icons
 CURSOR_THEMES = LIMMA-White LIMMA-Dark
 SYSTEMD = $(DESTDIR)$(PREFIX)/lib/systemd
 QSB      ?= $(or $(shell command -v qsb),/usr/lib/qt6/bin/qsb)
+# Make splits targets at spaces even when the recipe quotes its arguments.
+empty :=
+space := $(empty) $(empty)
+target_path = $(subst $(space),\$(space),$(1))
+
 CORE_BIN  = $(CARGO_TARGET_DIR)/release/limma
+CORE_TARGET = $(call target_path,$(CORE_BIN))
 CAPTURE_BUILD ?= $(CURDIR)/.cache/capture-build
-CAPTURE_BIN = $(CAPTURE_BUILD)/limma-capture-recorder
+CAPTURE_BIN = $(call target_path,$(CAPTURE_BUILD))/limma-capture-recorder
+CAPTURE_DMABUF = $(call target_path,$(CAPTURE_BUILD))/dmabuf.py
 SUDO_BUILD = $(CURDIR)/.cache/sudo-build
 SUDO_SRC = $(wildcard sudo/*.cpp sudo/*.hpp sudo/*.in) sudo/CMakeLists.txt sudo/qmldir sudo/plugins.qmltypes
-SUDO_ARTIFACTS = $(SUDO_BUILD)/pam_limma_sudo.so $(SUDO_BUILD)/limma-sudo-broker $(SUDO_BUILD)/limma-sudo $(SUDO_BUILD)/qml/LIMMA/Sudo/liblimmasudoplugin.so $(SUDO_BUILD)/limma-sudo-pam $(SUDO_BUILD)/limma-sudo.service $(SUDO_BUILD)/limma-sudo-cleanup.service
+SUDO_FILES = pam_limma_sudo.so limma-sudo-broker limma-sudo qml/LIMMA/Sudo/liblimmasudoplugin.so limma-sudo-pam limma-sudo.service limma-sudo-cleanup.service
+SUDO_ARTIFACTS = $(addprefix $(call target_path,$(SUDO_BUILD))/,$(SUDO_FILES))
 
 .PHONY: paths
 paths:
@@ -83,7 +91,7 @@ NOT_ROOT   = if [ "$$(id -u)" = 0 ]; then \
 	echo "    make build" >&2; exit 1; fi
 
 .PHONY: build shell-shaders
-build: paths $(CORE_BIN) $(SHADERS) build-sudo build-capture build-i18n
+build: paths $(CORE_TARGET) $(SHADERS) build-sudo build-capture build-i18n
 
 # Qt and gettext share the locale selection and catalogue directory. The plugin
 # adds QTranslator support to plain QQmlEngine without modifying Quickshell.
@@ -96,13 +104,13 @@ build-i18n:
 	cmake --build "$(I18N_BUILD)" --parallel 2
 	python3 i18n/catalogues.py compile
 
-I18N_ARTIFACTS = $(I18N_BUILD)/qml/LIMMA/I18n/liblimmai18nplugin.so $(I18N_BUILD)/qml/LIMMA/I18n/qmldir
+I18N_ARTIFACTS = $(addprefix $(call target_path,$(I18N_BUILD))/qml/LIMMA/I18n/,liblimmai18nplugin.so qmldir)
 $(I18N_ARTIFACTS) &: $(wildcard i18n/native/*)
 	$(NOT_ROOT)
 	$(MAKE) build-i18n
 
 check-i18n-build: $(I18N_ARTIFACTS)
-	@if [ "$$(cat $(I18N_BUILD)/install-paths 2>/dev/null)" != '$(PREFIX)|$(DATADIR)/locale' ]; then \
+	@if [ "$$(cat "$(I18N_BUILD)/install-paths" 2>/dev/null)" != '$(PREFIX)|$(DATADIR)/locale' ]; then \
 		$(NOT_ROOT); $(MAKE) build-i18n; fi
 	@if [ "$$(id -u)" != 0 ]; then python3 i18n/catalogues.py compile; \
 	else python3 i18n/install.py --check-built; fi
@@ -111,16 +119,16 @@ translations-update:
 	python3 i18n/catalogues.py update
 
 install-i18n: check-i18n-build
-	install -Dm644 $(I18N_BUILD)/qml/LIMMA/I18n/liblimmai18nplugin.so $(DESTDIR)$(LIMMA_QMLDIR)/LIMMA/I18n/liblimmai18nplugin.so
-	install -Dm644 i18n/native/qmldir $(DESTDIR)$(LIMMA_QMLDIR)/LIMMA/I18n/qmldir
-	install -Dm644 scripts/limma_i18n.py $(DESTDIR)$(LIBEXECDIR)/limma_i18n.py
-	install -Dm644 scripts/limma_i18n.py $(SHARE)/shell/helpers/limma_i18n.py
+	install -Dm644 "$(I18N_BUILD)/qml/LIMMA/I18n/liblimmai18nplugin.so" "$(DESTDIR)$(LIMMA_QMLDIR)/LIMMA/I18n/liblimmai18nplugin.so"
+	install -Dm644 "i18n/native/qmldir" "$(DESTDIR)$(LIMMA_QMLDIR)/LIMMA/I18n/qmldir"
+	install -Dm644 "scripts/limma_i18n.py" "$(DESTDIR)$(LIBEXECDIR)/limma_i18n.py"
+	install -Dm644 "scripts/limma_i18n.py" "$(SHARE)/shell/helpers/limma_i18n.py"
 	python3 i18n/install.py --destination "$(SHARE)/locale"
 
-$(CORE_BIN): $(CORE_SRC)
+$(CORE_TARGET): $(CORE_SRC)
 	@$(NOT_ROOT)
 	$(MAKE) build-core
-	touch $@
+	touch "$@"
 
 $(SHADERS) &: $(SHADER_SRC)
 	@$(NOT_ROOT)
@@ -159,13 +167,13 @@ cursors:
 
 # The recorder uses runtime GStreamer plugins; no recorder SDK is needed to build.
 .PHONY: build-capture
-build-capture: $(CAPTURE_BIN) $(CAPTURE_BUILD)/dmabuf.py
+build-capture: $(CAPTURE_BIN) $(CAPTURE_DMABUF)
 
 $(CAPTURE_BIN): capture/recorder.py
 	@$(NOT_ROOT)
 	install -Dm755 $< "$@"
 
-$(CAPTURE_BUILD)/dmabuf.py: capture/dmabuf.py
+$(CAPTURE_DMABUF): capture/dmabuf.py
 	@$(NOT_ROOT)
 	install -Dm644 $< "$@"
 
@@ -177,14 +185,14 @@ build-sudo:
 		-DQUICKSHELL_EXECUTABLE="$(LIMMA_QS)" -DNIRI_EXECUTABLE="$(PREFIX)/bin/lili" \
 		-DLIMMA_PAM_MODULE="$(PREFIX)/lib/security/pam_limma_sudo.so"
 	cmake --build "$(SUDO_BUILD)" --parallel 2
-	touch $(SUDO_ARTIFACTS)
+	touch $(foreach file,$(SUDO_FILES),"$(SUDO_BUILD)/$(file)")
 
 $(SUDO_ARTIFACTS) &: $(SUDO_SRC)
 	@$(NOT_ROOT)
 	$(MAKE) build-sudo
 
 check-sudo-build: $(SUDO_ARTIFACTS)
-	@if [ "$$(cat $(SUDO_BUILD)/install-paths 2>/dev/null)" != '$(PREFIX)|$(DATADIR)|$(LIBEXECDIR)' ]; then \
+	@if [ "$$(cat "$(SUDO_BUILD)/install-paths" 2>/dev/null)" != '$(PREFIX)|$(DATADIR)|$(LIBEXECDIR)' ]; then \
 		$(NOT_ROOT); $(MAKE) build-sudo; fi
 
 
@@ -199,7 +207,7 @@ install: install-session install-shell install-store install-notes
 install-session install-store install-notes install-login:
 	$(STAGE)
 
-install-shell: $(CORE_BIN) $(SHADERS) check-sudo-build build-capture install-i18n install-cursors
+install-shell: $(CORE_TARGET) $(SHADERS) check-sudo-build build-capture install-i18n install-cursors
 	$(STAGE)
 ifeq ($(DESTDIR),)
 	"$(LIMMA_PYTHON)" -IB "$(BIN)/limma-shell-generations" install

@@ -231,7 +231,7 @@ binds {
     // search lists both.
     Mod+T hotkey-overlay-title="Open terminal" { spawn "limma-terminal"; }
     Mod+Return hotkey-overlay-title="Open terminal" { spawn "limma-terminal"; }
-    Mod+E hotkey-overlay-title="Open files" { spawn "dolphin"; }
+    Mod+E hotkey-overlay-title="Open files" { spawn "luciole"; }
 
     // Launcher. Do not bind Super alone: niri triggers that binding on ANY
     // combination with Super — open niri bug #605. Mod+D is niri's own default

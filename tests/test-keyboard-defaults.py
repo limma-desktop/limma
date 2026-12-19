@@ -31,7 +31,7 @@ REQUIRED = {
     "Mod+Return": ["spawn", "limma-terminal"],
     "Mod+C": ["close-window"],
     "Mod+Q": ["close-window"],
-    "Mod+E": ["spawn", "dolphin"],
+    "Mod+E": ["spawn", "luciole"],
     "Mod+Minus": ["set-column-width", "-10%"],
     "Mod+Equal": ["set-column-width", "+10%"],
     "Mod+Shift+F": ["toggle-window-floating"],

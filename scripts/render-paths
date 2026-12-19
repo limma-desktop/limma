@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Render the shared install paths and substitute only recorded package files."""
+"""Render the shared paths or install one desktop component."""
 import argparse
 import json
 from pathlib import Path
@@ -103,18 +103,6 @@ def substitute(text, values):
                   lambda match: mapping[match[0]], text)
 
 
-def destination(path, values):
-    # The committed inventory describes the default payload; /etc and vendor PAM
-    # locations deliberately keep the host library's discovery contract.
-    if path.startswith('/usr/share/limma/'):
-        return values['DATADIR'] + path[len('/usr/share/limma'):]
-    if path.startswith('/usr/libexec/limma/'):
-        return values['LIBEXECDIR'] + path[len('/usr/libexec/limma'):]
-    if path.startswith('/usr/') and not path.startswith(('/usr/lib/pam.d/', '/usr/lib/initcpio/')):
-        return values['PREFIX'] + path[len('/usr'):]
-    return path
-
-
 def render_source(root, values):
     python, shell, qml = modules(values)
     write(root / 'scripts/limma_paths.py', python)
@@ -124,30 +112,6 @@ def render_source(root, values):
         write(root / 'shell/helpers/limma_i18n.py', helper.read_text())
     write(root / 'scripts/paths', shell)
     write(root / 'shell/Platform.qml', qml)
-
-
-def render_install(root, values, inventory):
-    for relative in inventory.read_text().splitlines():
-        path = root / destination(relative, values).lstrip('/')
-        if path.is_symlink() or not path.is_file():
-            continue
-        try:
-            text = path.read_text()
-        except UnicodeError:
-            continue
-        if '\0' in text:
-            continue
-        rendered = substitute(text, values)
-        if rendered != text:
-            path.write_text(rendered)
-    python, shell, qml = modules(values)
-    data = root / values['DATADIR'].lstrip('/')
-    libexec = root / values['LIBEXECDIR'].lstrip('/')
-    write(libexec / 'limma_paths.py', python)
-    write(libexec / 'paths', shell)
-    # Helpers travel with a retained shell generation and use its matching paths.
-    write(data / 'shell/helpers/limma_paths.py', python)
-    write(data / 'shell/Platform.qml', qml)
 
 
 def main():
@@ -167,18 +131,20 @@ def main():
     parser.add_argument('--core-bin', type=Path, default=ROOT / '.cache/target/release/limma')
     parser.add_argument('--capture-build', type=Path, default=ROOT / '.cache/capture-build')
     parser.add_argument('--sudo-build', type=Path, default=ROOT / '.cache/sudo-build')
-    parser.add_argument('--inventory', type=Path, default=ROOT / 'packaging/limma-config/expected-files.list')
     args = parser.parse_args()
-    values = paths(args.prefix, args.datadir, args.libexecdir,
-                   {key: getattr(args, key) for key in SYSTEM}, args.localstatedir)
     if args.component and not args.install:
         parser.error('--component requires --install')
-    if args.component:
+    if args.install and not args.component:
+        parser.error('--install requires --component. Use make install for the desktop.')
+    try:
+        values = paths(args.prefix, args.datadir, args.libexecdir,
+                       {key: getattr(args, key) for key in SYSTEM}, args.localstatedir)
+    except ValueError as error:
+        parser.error(str(error))
+    if args.install:
         desktop_files.install(args, values, substitute, modules)
     elif args.source:
         render_source(args.source, values)
-    elif args.install:
-        render_install(args.install, values, args.inventory)
     else:
         sys.stdout.write(substitute(args.text.read_text(), values))
 

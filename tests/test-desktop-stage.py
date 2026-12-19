@@ -15,6 +15,21 @@ COMPONENTS = ('session', 'shell', 'store', 'notes', 'login', 'sudo-key')
 
 
 class InstallPathTests(unittest.TestCase):
+    def test_incomplete_staging_commands_leave_the_target_empty(self):
+        with tempfile.TemporaryDirectory(prefix='limma stage ') as destination:
+            for args, diagnostic in [
+                (['--install', destination], '--component'),
+                (['--source', destination, '--component', 'session'], '--install'),
+                (['--install', destination, '--component', 'notes', '--prefix', 'relative'], 'PREFIX'),
+            ]:
+                with self.subTest(args=args):
+                    result = subprocess.run(['python3', 'scripts/render-paths', *args], cwd=ROOT,
+                                            capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertIn(diagnostic, result.stderr.splitlines()[-1])
+                    self.assertNotIn('Traceback', result.stderr)
+                    self.assertEqual(list(Path(destination).iterdir()), [])
+
     def test_moving_desktop_preserves_the_host_python(self):
         with tempfile.TemporaryDirectory(prefix='limma prefix ') as directory:
             stage = Path(directory)

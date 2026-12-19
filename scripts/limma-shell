@@ -92,11 +92,11 @@ def main():
     args = sys.argv[1:]
     if args[:1] == ['call']:
         switcher = args[1:2] == ['switcher'] and args[2:] in (['next'], ['previous'], ['app'], ['appPrevious'])
-        # When the key was pressed: niri started this process for it. The panel drops a press
+        # When the key was pressed: lili started this process for it. The panel drops a press
         # that reaches it after its switcher closed (a Tab just before Alt was released).
         pressed = started_ms() if switcher else 0
         # Alt+Tab without a panel that answers still goes back to the previous window.
-        previous_window = ['niri', 'msg', 'action', 'focus-window-previous']
+        previous_window = ['lili', 'msg', 'action', 'focus-window-previous']
         fallback = switcher and args[2] == 'next'
         runtime = Path(os.environ.get('XDG_RUNTIME_DIR') or '/nonexistent')
         if (runtime / 'limma-shell-health/packaged').exists():

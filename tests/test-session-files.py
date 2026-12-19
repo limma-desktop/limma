@@ -519,7 +519,7 @@ class SessionFiles(unittest.TestCase):
         tools = self.base / 'bin'
         tools.mkdir()
         calls = self.base / 'niri-calls'
-        niri = tools / 'niri'
+        niri = tools / 'lili'
         niri.write_text(f'#!/bin/sh\nprintf "%s\\n" "$*" >> "{calls}"\n')
         niri.chmod(0o700)
         env = dict(os.environ, PATH=str(tools) + ':' + os.environ['PATH'],

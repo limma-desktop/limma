@@ -80,7 +80,7 @@ Scope {
     }
     Process {
         id: versionProbe
-        command: ["niri", "msg", "-j", "version"]
+        command: ["lili", "msg", "-j", "version"]
         stdout: StdioCollector {
             onStreamFinished: service._versionCandidate = service.supportsLayerFocus(text)
         }

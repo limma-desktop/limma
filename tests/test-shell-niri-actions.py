@@ -65,7 +65,7 @@ def qml_check(server):
     scenario = PROFILE / 'version.json'
     calls = PROFILE / 'version-calls'
     scenario.write_text(json.dumps({'compositor': '26.04 (v26.04+limma.11)'}))
-    probe = tools / 'niri'
+    probe = tools / 'lili'
     probe.write_text("""#!/usr/bin/python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later

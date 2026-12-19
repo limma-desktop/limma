@@ -38,7 +38,7 @@ def run_case(name, mutation=None, fixture='SurfaceSpatialTest.qml', marker='SURF
         for part in ('home', 'config', 'data', 'cache', 'state', 'runtime'):
             (base / part).mkdir(mode=0o700)
         (base / 'bin').mkdir()
-        niri = base / 'bin/niri'
+        niri = base / 'bin/lili'
         niri.write_text('#!/bin/sh\n# Copyright (C) 2026 Artur Yakymenko\n'
                         '# SPDX-License-Identifier: GPL-3.0-or-later\n'
                         'printf \'%s\\n\' \'{"compositor":"26.04 (v26.04+limma.12)"}\'\n')

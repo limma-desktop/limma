@@ -62,7 +62,7 @@ lines += [f'    readonly property string uiFont: {json.dumps(tokens["font"]["ui"
 content = '\n'.join(lines)
 outputs = {'shell/ShellPalette.qml': content}
 # Emaki's own app icons in the default accent; the shell draws them live in the chosen one.
-for template, target in (('programs-updates.svg', 'update-manager/emaki-programs-updates.svg'),
+for template, target in (('programs-updates.svg', 'update-manager/limma-store.svg'),
                          ('notes.svg', 'notes/emaki-notes.svg'),
                          ('welcome.svg', 'art/icons/emaki-welcome.svg')):
     icon = (root / 'scripts/templates' / template).read_text()

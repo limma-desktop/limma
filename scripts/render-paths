@@ -82,7 +82,7 @@ def replacements(values):
     # Longest first: the update window is a sibling of Emaki's data directory.
     return {
         '#!/usr/bin/python3 -I': '#!' + values['PYTHON'] + ' -I',
-        '/usr/share/emaki-update-manager': values['PREFIX'] + '/share/emaki-update-manager',
+        '/usr/share/limma-store': values['PREFIX'] + '/share/limma-store',
         '/usr/share/emaki-notes': values['PREFIX'] + '/share/emaki-notes',
         '/usr/share/emaki': values['DATADIR'],
         '/usr/libexec/emaki': values['LIBEXECDIR'],

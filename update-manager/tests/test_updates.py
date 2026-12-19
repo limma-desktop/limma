@@ -489,13 +489,13 @@ class Checking(unittest.TestCase):
                         fetch_call.assert_not_called()
 
     def test_release_card_reads_the_new_section_of_the_published_page_only(self):
-        body = ('**A note first.** Not a new thing.\n\n## New\n\n- [Programs & Updates](https://x.example). '
+        body = ('**A note first.** Not a new thing.\n\n## New\n\n- [LIMMA Store](https://x.example). '
                 'Browse `programs`.\n* Updates live in the same program.\n- <b>Tags</b> go.\n\n'
                 '## Fixed\n\n- Not shown.\n')
         page = dict(tag_name='v0.8.0', draft=False, body=body,
                     html_url='https://github.com/emakish/emaki/releases/tag/v0.8.0')
         notes = catalog.release_notes(json.dumps(page).encode(), '0.8.0')
-        self.assertEqual(notes['items'], ['Programs & Updates. Browse programs.',
+        self.assertEqual(notes['items'], ['LIMMA Store. Browse programs.',
                                           'Updates live in the same program.', 'Tags go.'])
         self.assertEqual((notes['url'], notes['published']), (page['html_url'], True))
         for changed in (dict(tag_name='v0.7.0'), dict(draft=True), dict(body=None),
@@ -645,7 +645,7 @@ with patch.object(backend, 'package_paths', return_value=(root / 'system', root 
                     process.send_signal(signum)
                     stdout, stderr = process.communicate(timeout=5)
                     self.assertEqual(process.returncode, 128 + signum, (stdout, stderr))
-                    self.assertEqual(list((root / 'emaki-update-manager').glob('database-*')), [])
+                    self.assertEqual(list((root / 'limma-store').glob('database-*')), [])
                     with self.assertRaises(ProcessLookupError):
                         os.kill(writer, 0)
                 finally:
@@ -777,7 +777,7 @@ class Authorization(unittest.TestCase):
                     self.assertEqual(helper.apply(), 1)
                     versions.assert_not_called()
                     starting.assert_not_called()
-                    opening.assert_called_once_with('/run/emaki-update-manager.lock',
+                    opening.assert_called_once_with('/run/limma-store.lock',
                         os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
                     self.assertFalse(emit.call_args.kwargs['ok'])
                     self.assertIn('already running', emit.call_args.kwargs['message'])
@@ -1028,9 +1028,9 @@ class Launcher(unittest.TestCase):
             stub.chmod(0o755)
             env = dict(os.environ, PATH=f'{root / "bin"}:' + os.environ['PATH'],
                        XDG_RUNTIME_DIR=str(root), QS_STUB_OUT=str(root / 'out'))
-            with (root / 'emaki-update-manager.lock').open('w') as lock:
+            with (root / 'limma-store.lock').open('w') as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                result = subprocess.run(['bash', str(ROOT / 'update-manager/emaki-update-manager'), '--updates'],
+                result = subprocess.run(['bash', str(ROOT / 'update-manager/limma-store'), '--updates'],
                                         env=env, capture_output=True, text=True, timeout=10)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual((root / 'out').read_text().splitlines(), ['presentUpdates', 'present'])
@@ -1045,7 +1045,7 @@ class Launcher(unittest.TestCase):
             stub.chmod(0o755)
             env = {key: value for key, value in os.environ.items() if key != 'QS_DISABLE_CRASH_HANDLER'}
             env.update(PATH=f'{root / "bin"}:/usr/bin', XDG_RUNTIME_DIR=str(root), QS_STUB_OUT=str(root / 'out'))
-            result = subprocess.run(['bash', str(ROOT / 'update-manager/emaki-update-manager')],
+            result = subprocess.run(['bash', str(ROOT / 'update-manager/limma-store')],
                                     env=env, capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual((root / 'out').read_text(), '1')

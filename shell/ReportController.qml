@@ -77,7 +77,7 @@ Scope {
         if (store.entries.some(e => !e.object && e.actions?.some(a => a.id === action)))
             return "offered";
         const summary = name === "update" ? qsTranslate("ReportController", "The update did not finish.") : name === "install" ? qsTranslate("ReportController", "A program could not be installed.") : qsTranslate("ReportController", "The panel stopped and was restarted.");
-        store.offer(name === "shell" ? "Panel recovery" : "Programs & Updates", summary, qsTranslate("ReportController", "You can report the problem. Nothing is sent until you review the report and choose Send."), action, qsTranslate("ReportController", "Report…"));
+        store.offer(name === "shell" ? "Panel recovery" : "LIMMA Store", summary, qsTranslate("ReportController", "You can report the problem. Nothing is sent until you review the report and choose Send."), action, qsTranslate("ReportController", "Report…"));
         return "offered";
     }
     function compose(name: string, clearText: bool): void {

@@ -455,7 +455,7 @@ class CommandTests(unittest.TestCase):
     def test_cli_answers_json_from_its_cache_and_refuses_bad_use(self):
         with tempfile.TemporaryDirectory(prefix='programs-reviews-cli-') as directory:
             home = Path(directory)
-            cache = home / 'cache/emaki-update-manager/odrs'
+            cache = home / 'cache/limma-store/odrs'
             cache.mkdir(parents=True)
             (cache / 'ratings.json').write_bytes(RATINGS)
             result = self.run_cli('ratings', 'org.kde.krita', 'no.such.App', '--json', home=home)

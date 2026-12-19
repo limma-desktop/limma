@@ -252,7 +252,7 @@ ShellRoot {
         updates.restart = true; updates.reminder = true;
         updates.restorePoints = [{id: "42:digest", timestamp: "2026-10-11T12:00:00Z", packages: "linux mesa"}, {id: "41:digest", timestamp: "2026-10-04T09:30:00Z", packages: "mesa"}];
         updates.data = Object.assign({}, updates.data, {release: {version: "0.8.1", url: "https://github.com/emakish/emaki/releases/tag/v0.8.1", published: true,
-            items: ["The Programs & Updates window fits a third of the screen.", "Undo this install takes back exactly what an install added."]},
+            items: ["The LIMMA Store window fits a third of the screen.", "Undo this install takes back exactly what an install added."]},
             updates: updates.data.updates.concat([{source: "Arch core", name: "linux-lts", old: "6.12.48-1", new: "6.12.49-1", downloadSize: 150000000, restart: true, aur: false}]),
             news: [{title: "Manual intervention for pacman 7.0.0 and local repositories required", link: "https://archlinux.org/news/manual-intervention-for-pacman-700-and-local-repositories-required/"}]});
         view.navigate("updates"); inspect("updates");

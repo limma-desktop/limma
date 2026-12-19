@@ -348,8 +348,8 @@ def run(width=1180, height=780, mutant=None, reopen=False, entry='InteractionTes
         evidence = Path(os.environ.get('EMAKI_UI_SHOTS') or ROOT / '.cache/evidence/W1b/screenshots')
         evidence.mkdir(parents=True, exist_ok=True)
         env['TEST_SHOTS'] = str(evidence) if not mutant else ''
-        env['TEST_ICON'] = 'file:' + str(UI.parent / 'emaki-programs-updates.svg')
-        env['TEST_ICON'] = str(UI.parent / 'emaki-programs-updates.svg')
+        env['TEST_ICON'] = 'file:' + str(UI.parent / 'limma-store.svg')
+        env['TEST_ICON'] = str(UI.parent / 'limma-store.svg')
         screenshot = root / 'program-screen.svg'
         screenshot.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="472"><!-- Copyright (C) 2026 Artur Yakymenko; SPDX-License-Identifier: GPL-3.0-or-later --><rect width="800" height="472" fill="#d2809a"/><rect x="48" y="40" width="704" height="400" rx="12" fill="#fff9f5"/><rect x="68" y="60" width="100" height="360" fill="#e4d9d2"/><rect x="188" y="80" width="544" height="320" fill="#eed0dd"/></svg>')
         env['TEST_SCREENSHOT'] = str(screenshot)

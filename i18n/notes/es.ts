@@ -25,8 +25,8 @@
       <translation>Agregar tarea</translation>
     </message>
     <message>
-      <source>Open in Emaki Notes</source>
-      <translation>Abrir en Notas de Emaki</translation>
+      <source>Open in LIMMA Notes</source>
+      <translation>Abrir en LIMMA Notes</translation>
     </message>
     <message>
       <source>Unpin</source>
@@ -85,8 +85,8 @@
       <translation>No se pudo guardar el cambio.</translation>
     </message>
     <message>
-      <source>Emaki Notes</source>
-      <translation>Notas de Emaki</translation>
+      <source>LIMMA Notes</source>
+      <translation>LIMMA Notes</translation>
     </message>
     <message>
       <source>Search notes</source>
@@ -203,8 +203,8 @@ Crea tu primera nota.</translation>
       <translation>Selecciona una nota o crea una nueva.</translation>
     </message>
     <message>
-      <source>Open in Emaki Notes</source>
-      <translation>Abrir en Notas de Emaki</translation>
+      <source>Open in LIMMA Notes</source>
+      <translation>Abrir en LIMMA Notes</translation>
     </message>
     <message>
       <source>MMM d, yyyy</source>
@@ -215,12 +215,12 @@ Crea tu primera nota.</translation>
   <context>
     <name>shell</name>
     <message>
-      <source>Emaki Notes — Unsaved draft</source>
-      <translation>Notas de Emaki — Borrador sin guardar</translation>
+      <source>LIMMA Notes — Unsaved draft</source>
+      <translation>LIMMA Notes — Borrador sin guardar</translation>
     </message>
     <message>
-      <source>Emaki Notes</source>
-      <translation>Notas de Emaki</translation>
+      <source>LIMMA Notes</source>
+      <translation>LIMMA Notes</translation>
     </message>
   </context>
 </TS>

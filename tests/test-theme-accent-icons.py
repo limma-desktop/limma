@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Programs & Updates icon follows a non-default accent in the dock, the launcher and the
+"""The LIMMA Store icon follows a non-default accent in the dock, the launcher and the
 update reminder notice. The fixture installs the shipped desktop entry and the packaged icon in
 the hicolor theme, so the shell resolves the icon by name as on an installed system."""
 import importlib.util
@@ -54,9 +54,9 @@ def main():
             assert left == 0, f'{theme} {shot}: {left} pixels of the {default} icon remain with the {ACCENT} accent'
             assert drawn >= 100, f'{theme} {shot}: only {drawn} pixels of the {ACCENT} icon'
             print(f'PASS {theme} {shot}: {drawn} {ACCENT} icon pixels, no {default} icon pixels')
-    installed = (PICTURES.WORK / 'data/applications/emaki-update-manager.desktop').read_text()
-    assert installed == (ROOT / 'update-manager/emaki-update-manager.desktop').read_text()
-    assert 'Icon=emaki-programs-updates\n' in installed
+    installed = (PICTURES.WORK / 'data/applications/limma-store.desktop').read_text()
+    assert installed == (ROOT / 'update-manager/limma-store.desktop').read_text()
+    assert 'Icon=limma-store\n' in installed
 
 
 if __name__ == '__main__':

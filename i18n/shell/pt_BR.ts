@@ -925,12 +925,12 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Restaurar as cores normais da tela.</translation>
         </message>
         <message>
-            <source>Open Programs &amp; Updates to check for updates.</source>
-            <translation>Abrir Programas e atualizações para verificar atualizações.</translation>
+            <source>Open LIMMA Store to check for updates.</source>
+            <translation>Abrir LIMMA Store para verificar atualizações.</translation>
         </message>
         <message>
-            <source>Browse programs in Programs &amp; Updates.</source>
-            <translation>Explorar programas em Programas e atualizações.</translation>
+            <source>Browse programs in LIMMA Store.</source>
+            <translation>Explorar programas em LIMMA Store.</translation>
         </message>
         <message>
             <source>Choose an area of the screen to capture.</source>
@@ -949,12 +949,12 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Ler um código QR de uma área da tela.</translation>
         </message>
         <message>
-            <source>Find development tools in Programs &amp; Updates.</source>
-            <translation>Encontrar ferramentas de desenvolvimento em Programas e atualizações.</translation>
+            <source>Find development tools in LIMMA Store.</source>
+            <translation>Encontrar ferramentas de desenvolvimento em LIMMA Store.</translation>
         </message>
         <message>
-            <source>Manage website apps in Programs &amp; Updates.</source>
-            <translation>Gerenciar aplicativos de sites em Programas e atualizações.</translation>
+            <source>Manage website apps in LIMMA Store.</source>
+            <translation>Gerenciar aplicativos de sites em LIMMA Store.</translation>
         </message>
         <message>
             <source>Find and copy something from your clipboard history.</source>
@@ -2071,8 +2071,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Recuperação do painel</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates</source>
-            <translation>Programas e atualizações</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
         <message>
             <source>Launcher</source>
@@ -5377,8 +5377,8 @@ Blocos de dados (extents) compartilhados ou compactados podem reduzir o espaço 
             <translation>Abra o iniciador com Super + D ou com o botão Emaki no canto superior esquerdo e digite um nome.</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates</source>
-            <translation>Programas e atualizações</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
         <message>
             <source>Install programs and keep the whole system up to date.</source>

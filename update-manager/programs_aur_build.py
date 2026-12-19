@@ -51,7 +51,7 @@ NAME = re.compile(r'[a-z0-9@_+][a-z0-9@._+-]{0,127}\Z')
 TOKEN = re.compile(r'[0-9a-f]{64}\Z')
 COMMIT = re.compile(r'[0-9a-f]{40}\Z')
 KEY = re.compile(r'[0-9A-F]{40}\Z')
-LOCK = '/run/emaki-update-manager.lock'
+LOCK = '/run/limma-store.lock'
 SNAPSHOTS = Path('/.snapshots')
 # Finished packages are copied out of the build user's reach before they are checked.
 PACKAGES = Path('/var/cache/emaki/programs-aur')

@@ -443,8 +443,8 @@ msgstr "Nada foi removido."
 msgid "Only a full repository update is accepted."
 msgstr "Somente uma atualização completa dos repositórios é aceita."
 
-msgid "Open Programs & Updates as a regular user."
-msgstr "Abra Programas e atualizações como um usuário comum."
+msgid "Open LIMMA Store as a regular user."
+msgstr "Abra LIMMA Store como um usuário comum."
 
 msgid "Open the AUR section and accept its warning before installing."
 msgstr "Abra a seção AUR e aceite o aviso antes de instalar."
@@ -503,8 +503,8 @@ msgstr "Protocolo JSON do gerenciador de programas"
 msgid "Program metadata contains an invalid identifier."
 msgstr "Os metadados do programa contêm um identificador inválido."
 
-msgid "Programs & Updates needs a user runtime directory"
-msgstr "Programas e atualizações precisa de um diretório de execução do usuário"
+msgid "LIMMA Store needs a user runtime directory"
+msgstr "LIMMA Store precisa de um diretório de execução do usuário"
 
 msgid "Ratings could not be loaded. Check your connection."
 msgstr "Não foi possível carregar as avaliações. Verifique sua conexão."
@@ -697,8 +697,8 @@ msgid "The NVIDIA support packages are not available. Refresh repository updates
 msgstr "Os pacotes de suporte a NVIDIA não estão disponíveis. Recarregue as atualizações dos repositórios e tente novamente."
 
 #, python-brace-format
-msgid "The Programs & Updates window could not be shown: {0}"
-msgstr "Não foi possível mostrar a janela Programas e atualizações: {0}"
+msgid "The LIMMA Store window could not be shown: {0}"
+msgstr "Não foi possível mostrar a janela LIMMA Store: {0}"
 
 msgid "The available package list could not be read."
 msgstr "Não foi possível ler a lista de pacotes disponíveis."
@@ -1015,8 +1015,8 @@ msgstr "Uso: emaki-programs list|preview PACOTE|remove PACOTE TOKEN --json"
 msgid "Usage: emaki-programs ratings ID... | reviews ID... | review JSON"
 msgstr "Uso: emaki-programs ratings ID... | reviews ID... | review JSON"
 
-msgid "Usage: emaki-update-manager [--status|--check|--updates]"
-msgstr "Uso: emaki-update-manager [--status|--check|--updates]"
+msgid "Usage: limma-store [--status|--check|--updates]"
+msgstr "Uso: limma-store [--status|--check|--updates]"
 
 msgid "Waiting for permission to update…"
 msgstr "Aguardando permissão para atualizar…"

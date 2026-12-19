@@ -37,7 +37,7 @@ import emaki_update_inhibit
 import restore
 
 ENV = {'PATH': os.defpath, 'LC_ALL': 'C'}
-LOCK = '/run/emaki-update-manager.lock'
+LOCK = '/run/limma-store.lock'
 MESSAGES = {
     'restored': _('Your system is ready to return to its state before this install. Restart to finish. Files in your home folder are unchanged.'),
     'restore-failed': _('The system restore did not finish. Review the details before trying again.'),

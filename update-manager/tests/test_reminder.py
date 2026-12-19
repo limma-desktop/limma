@@ -114,9 +114,9 @@ class Notifications(unittest.TestCase):
             run.return_value.returncode = 0
             self.assertTrue(reminder.notify('Title', 'Body')['ok'])
             args = run.call_args.args[0]
-            self.assertIn('Programs & Updates', args)
+            self.assertIn('LIMMA Store', args)
             self.assertIn('desktop-entry', args)
-            self.assertIn('emaki-update-manager', args)
+            self.assertIn('limma-store', args)
 
 
     def test_only_an_undismissed_restart_reminder_sends_fixed_notification(self):

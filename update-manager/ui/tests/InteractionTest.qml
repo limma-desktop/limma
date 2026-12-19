@@ -234,7 +234,7 @@ ShellRoot {
             const installedField = test.named("installed-search"), installedCount = test.label("3 programs");
             test.check(!!installedCount && installedCount.mapToItem(view, 0, 0).y - (installedField.mapToItem(view, 0, 0).y + installedField.height) < 40
                 && test.named("row-list").mapToItem(view, 0, 0).y - (installedCount.mapToItem(view, 0, 0).y + installedCount.height) < 40, "Installed's heading and rows start right under its search, with no blank band");
-            const dolphinRow = test.named("installed-row-dolphin"), selfRow = test.named("installed-row-emaki-update-manager");
+            const dolphinRow = test.named("installed-row-dolphin"), selfRow = test.named("installed-row-limma-store");
             test.check(!!dolphinRow && test.find(dolphinRow, item => item.objectName === "part-of-emaki").visible && !test.find(dolphinRow, item => item.objectName === "remove").visible,
                 "a vital program is tagged Part of Emaki and has no Remove");
             test.check(!!selfRow && test.find(selfRow, item => item.objectName === "part-of-emaki").visible && !test.find(selfRow, item => item.objectName === "remove").visible

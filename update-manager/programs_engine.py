@@ -135,7 +135,7 @@ def report_event(action, event, fields, redactor=None):
     """Keep bounded transaction diagnostics in the local journal, never plans."""
     try:
         action = action if action in ('install', 'remove', 'update') else 'invalid'
-        identifier = 'emaki-update-manager' if action == 'update' else 'emaki-programs-engine'
+        identifier = 'limma-store' if action == 'update' else 'emaki-programs-engine'
         # Plans contain authorization tokens. Only diagnostic fields are copied;
         # nested plans, request arguments and transaction objects stay private.
         diagnostic = {name: value for name, value in fields.items()
@@ -227,7 +227,7 @@ def storefront_paths(name):
         from emaki_paths import PREFIX
     except ModuleNotFoundError:
         return paths
-    return paths + [Path(PREFIX) / 'share' / 'emaki-update-manager' / name]
+    return paths + [Path(PREFIX) / 'share' / 'limma-store' / name]
 
 
 def catalog_text(value):
@@ -1117,7 +1117,7 @@ def main(argv, legacy):
     parser.add_argument('--offset', type=int, default=0)
     parser.add_argument('--docker-access', action='store_true')
     args = parser.parse_args(argv)
-    cache = Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'emaki-update-manager'
+    cache = Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'limma-store'
     # The privileged helper reads consent for this account from the same fixed
     # location; a caller-supplied environment must not select another consent.
     config = Path(pwd.getpwuid(os.getuid()).pw_dir) / '.config'

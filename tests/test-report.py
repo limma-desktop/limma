@@ -98,7 +98,7 @@ class Report(unittest.TestCase):
                     self.assertEqual(args[args.index('-n') + 1], '200')
                     self.assertEqual('--user' in args, part == 'shell')
                 if part != 'shell':
-                    identifier = 'emaki-update-manager' if part == 'update' else 'emaki-programs-engine'
+                    identifier = 'limma-store' if part == 'update' else 'emaki-programs-engine'
                     self.assertIn('SYSLOG_IDENTIFIER=' + identifier, journals[0])
                     self.assertIn('+', journals[0])
 

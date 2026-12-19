@@ -267,7 +267,7 @@ class Transaction(unittest.TestCase):
                 return Mock(returncode=0, stdout='ro=true\n')
             original_open = os.open
             def open_file(path, flags, *args, **kwargs):
-                if path == '/run/emaki-update-manager.lock':
+                if path == '/run/limma-store.lock':
                     path = root / 'lock'
                 return original_open(path, flags, *args, **kwargs)
             with patch.object(helper.os, 'open', side_effect=open_file), patch.object(helper, 'SNAPSHOTS', snapshots), patch.object(helper.receipts, 'DIRECTORY', root / 'receipts'), patch.object(helper, 'update_backend', return_value=backend), patch.object(helper, 'revalidate', return_value={'targets': [target]}), patch.object(helper.subprocess, 'run', side_effect=command):

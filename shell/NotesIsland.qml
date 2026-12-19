@@ -294,7 +294,7 @@ Item {
                         RowLayout {
                             width: parent.width
                             NotesButton {
-                                text: qsTranslate("NotesIsland", "Open in Emaki Notes")
+                                text: qsTranslate("NotesIsland", "Open in LIMMA Notes")
                                 onClicked: root.openRequested(note.noteId)
                             }
                             Item {

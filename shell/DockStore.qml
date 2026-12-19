@@ -17,7 +17,7 @@ Scope {
     id: store
     property bool on: true
     property bool autoHide: true
-    readonly property var defaultPins: ["firefox", "kitty", "org.kde.dolphin", "emaki-update-manager"]
+    readonly property var defaultPins: ["firefox", "kitty", "org.kde.dolphin", "limma-store"]
     property var pinned: defaultPins
     property bool pinsChosen: false
     readonly property string statePath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/emaki/dock.json"

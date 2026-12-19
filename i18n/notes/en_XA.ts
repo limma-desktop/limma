@@ -26,7 +26,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Àðð ţàšķ·]</translation>
         </message>
         <message>
-            <source>Open in Emaki Notes</source>
+            <source>Open in LIMMA Notes</source>
             <translation>[Öþéñ îñ Éɱàķî Ñöţéš·····]</translation>
         </message>
         <message>
@@ -86,7 +86,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ţĥé çĥàñĝé çöûļð ñöţ ƀé šàṽéð.·········]</translation>
         </message>
         <message>
-            <source>Emaki Notes</source>
+            <source>LIMMA Notes</source>
             <translation>[Éɱàķî Ñöţéš··]</translation>
         </message>
         <message>
@@ -209,18 +209,18 @@ Create your first note.</source>
             <translation>[Šéļéçţ à ñöţé, öŕ šţàŕţ à ñéŵ öñé.··········]</translation>
         </message>
         <message>
-            <source>Open in Emaki Notes</source>
+            <source>Open in LIMMA Notes</source>
             <translation>[Öþéñ îñ Éɱàķî Ñöţéš·····]</translation>
         </message>
     </context>
     <context>
         <name>shell</name>
         <message>
-            <source>Emaki Notes — Unsaved draft</source>
+            <source>LIMMA Notes — Unsaved draft</source>
             <translation>[Éɱàķî Ñöţéš — Ûñšàṽéð ðŕàƒţ········]</translation>
         </message>
         <message>
-            <source>Emaki Notes</source>
+            <source>LIMMA Notes</source>
             <translation>[Éɱàķî Ñöţéš··]</translation>
         </message>
     </context>

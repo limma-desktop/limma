@@ -26,8 +26,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Добавить задачу</translation>
         </message>
         <message>
-            <source>Open in Emaki Notes</source>
-            <translation>Открыть в Заметках Emaki</translation>
+            <source>Open in LIMMA Notes</source>
+            <translation>Открыть в LIMMA Notes</translation>
         </message>
         <message>
             <source>Unpin</source>
@@ -86,8 +86,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Не удалось сохранить изменение.</translation>
         </message>
         <message>
-            <source>Emaki Notes</source>
-            <translation>Заметки Emaki</translation>
+            <source>LIMMA Notes</source>
+            <translation>LIMMA Notes</translation>
         </message>
         <message>
             <source>Search notes</source>
@@ -204,8 +204,8 @@ Create your first note.</source>
             <translation>Выберите заметку или начните новую.</translation>
         </message>
         <message>
-            <source>Open in Emaki Notes</source>
-            <translation>Открыть в Заметках Emaki</translation>
+            <source>Open in LIMMA Notes</source>
+            <translation>Открыть в LIMMA Notes</translation>
         </message>
         <message>
             <source>MMM d, yyyy</source>
@@ -216,12 +216,12 @@ Create your first note.</source>
     <context>
         <name>shell</name>
         <message>
-            <source>Emaki Notes — Unsaved draft</source>
-            <translation>Заметки Emaki — несохранённый черновик</translation>
+            <source>LIMMA Notes — Unsaved draft</source>
+            <translation>LIMMA Notes — несохранённый черновик</translation>
         </message>
         <message>
-            <source>Emaki Notes</source>
-            <translation>Заметки Emaki</translation>
+            <source>LIMMA Notes</source>
+            <translation>LIMMA Notes</translation>
         </message>
     </context>
 </TS>

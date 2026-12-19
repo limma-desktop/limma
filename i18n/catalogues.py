@@ -20,7 +20,7 @@ DOMAINS = ('shell', 'programs', 'notes', 'cli')
 SHELL_SCRIPTS = ('emaki-machine-settings', 'emaki-settings-about', 'emaki-settings-apps',
                  'emaki-settings-network', 'emaki-settings-power', 'emaki-settings-privacy',
                  'emaki-settings-users', 'emaki-settings-wallpaper')
-WRAPPERS = {'notes': 'notes/emaki-notes', 'programs': 'update-manager/emaki-update-manager'}
+WRAPPERS = {'notes': 'notes/emaki-notes', 'programs': 'update-manager/limma-store'}
 HEADER = 'Copyright (C) 2026 Artur Yakymenko\nSPDX-License-Identifier: GPL-3.0-or-later'
 ENGLISH_NUMERUS = {
     'This install can no longer be taken back as it was. %1 need(s) what it added.': (

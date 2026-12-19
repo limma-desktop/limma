@@ -1727,8 +1727,8 @@
             <translation>Récupération du panneau</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates</source>
-            <translation>Programmes et mises à jour</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
         <message>
             <source>Launcher</source>
@@ -4974,8 +4974,8 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Ouvrez le lanceur avec Super + D ou le bouton Emaki en haut à gauche, puis saisissez un nom.</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates</source>
-            <translation>Programmes et mises à jour</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
         <message>
             <source>Install programs and keep the whole system up to date.</source>
@@ -8255,12 +8255,12 @@ Enregistrez d’abord votre travail.</translation>
             <translation>Rétablir les couleurs normales de l’écran.</translation>
         </message>
         <message>
-            <source>Open Programs &amp; Updates to check for updates.</source>
-            <translation>Ouvrir Programmes et mises à jour pour rechercher des mises à jour.</translation>
+            <source>Open LIMMA Store to check for updates.</source>
+            <translation>Ouvrir LIMMA Store pour rechercher des mises à jour.</translation>
         </message>
         <message>
-            <source>Browse programs in Programs &amp; Updates.</source>
-            <translation>Parcourir les programmes dans Programmes et mises à jour.</translation>
+            <source>Browse programs in LIMMA Store.</source>
+            <translation>Parcourir les programmes dans LIMMA Store.</translation>
         </message>
         <message>
             <source>Choose an area of the screen to capture.</source>
@@ -8279,12 +8279,12 @@ Enregistrez d’abord votre travail.</translation>
             <translation>Lire un code QR dans une zone de l’écran.</translation>
         </message>
         <message>
-            <source>Find development tools in Programs &amp; Updates.</source>
-            <translation>Trouver des outils de développement dans Programmes et mises à jour.</translation>
+            <source>Find development tools in LIMMA Store.</source>
+            <translation>Trouver des outils de développement dans LIMMA Store.</translation>
         </message>
         <message>
-            <source>Manage website apps in Programs &amp; Updates.</source>
-            <translation>Gérer les applications web dans Programmes et mises à jour.</translation>
+            <source>Manage website apps in LIMMA Store.</source>
+            <translation>Gérer les applications web dans LIMMA Store.</translation>
         </message>
         <message>
             <source>Find and copy something from your clipboard history.</source>

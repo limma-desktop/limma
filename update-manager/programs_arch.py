@@ -45,7 +45,7 @@ def cache_directory():
     # Privileged helpers never read a caller-controlled home or cache directory.
     if os.geteuid() == 0:
         return Path('/var/cache/emaki-programs')
-    return Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'emaki-update-manager'
+    return Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'limma-store'
 
 
 def repository_names():

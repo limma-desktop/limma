@@ -31,7 +31,7 @@ OWNERS = '''/usr/share/applications/org.kde.gwenview.desktop is owned by gwenvie
 /usr/share/applications/libreoffice-calc.desktop is owned by libreoffice-fresh 26.8.1-1
 /usr/share/applications/libreoffice-writer.desktop is owned by libreoffice-fresh 26.8.1-1
 /usr/share/applications/kitty.desktop is owned by kitty 0.43.1-1
-/usr/share/applications/emaki-update-manager.desktop is owned by emaki-config 0.6.0-4
+/usr/share/applications/limma-store.desktop is owned by emaki-config 0.6.0-4
 /usr/share/applications/nvidia-settings.desktop is owned by nvidia-settings 580.1-1
 '''
 INFO = '''Name            : gwenview
@@ -69,7 +69,7 @@ APPS = [
     {'id': 'libreoffice-writer.desktop', 'name': 'LibreOffice Writer', 'filename': '/usr/share/applications/libreoffice-writer.desktop'},
     {'id': 'libreoffice-calc.desktop', 'name': 'LibreOffice Calc', 'filename': '/usr/share/applications/libreoffice-calc.desktop'},
     {'id': 'kitty.desktop', 'name': 'kitty', 'filename': '/usr/share/applications/kitty.desktop'},
-    {'id': 'emaki-update-manager.desktop', 'name': 'Updates', 'filename': '/usr/share/applications/emaki-update-manager.desktop'},
+    {'id': 'limma-store.desktop', 'name': 'Updates', 'filename': '/usr/share/applications/limma-store.desktop'},
     {'id': 'nvidia-settings.desktop', 'name': 'NVIDIA Settings', 'filename': '/usr/share/applications/nvidia-settings.desktop'},
     {'id': 'mine.desktop', 'name': 'Mine', 'filename': '/fixture/profile/.local/share/applications/mine.desktop'},
 ]

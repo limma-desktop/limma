@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Artur Yakymenko
 // SPDX-License-Identifier: GPL-3.0-or-later
 //@ pragma UseQApplication
-//@ pragma AppId emaki-update-manager
+//@ pragma AppId limma-store
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
@@ -83,7 +83,7 @@ ShellRoot {
         sourceComponent: FloatingWindow {
             id: window
             property alias manager: updateView
-            title: qsTranslate("shell", "Programs & Updates")
+            title: qsTranslate("shell", "LIMMA Store")
             implicitWidth: 1180
             implicitHeight: 780
             // The smallest size where every page stays usable (tests/layout.py walks it), within a niri

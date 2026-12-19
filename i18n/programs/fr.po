@@ -435,8 +435,8 @@ msgstr "Rien n’a été supprimé."
 msgid "Only a full repository update is accepted."
 msgstr "Seule une mise à jour complète des dépôts est acceptée."
 
-msgid "Open Programs & Updates as a regular user."
-msgstr "Ouvrez Programmes et mises à jour en tant qu’utilisateur ordinaire."
+msgid "Open LIMMA Store as a regular user."
+msgstr "Ouvrez LIMMA Store en tant qu’utilisateur ordinaire."
 
 msgid "Open the AUR section and accept its warning before installing."
 msgstr "Ouvrez la section AUR et acceptez son avertissement avant l’installation."
@@ -495,8 +495,8 @@ msgstr "Protocole JSON du gestionnaire de programmes"
 msgid "Program metadata contains an invalid identifier."
 msgstr "Les métadonnées du programme contiennent un identifiant invalide."
 
-msgid "Programs & Updates needs a user runtime directory"
-msgstr "Programmes et mises à jour nécessite un répertoire d’exécution utilisateur"
+msgid "LIMMA Store needs a user runtime directory"
+msgstr "LIMMA Store nécessite un répertoire d’exécution utilisateur"
 
 msgid "Ratings could not be loaded. Check your connection."
 msgstr "Les évaluations n’ont pas pu être chargées. Vérifiez votre connexion."
@@ -689,8 +689,8 @@ msgid "The NVIDIA support packages are not available. Refresh repository updates
 msgstr "Les paquets de prise en charge NVIDIA sont indisponibles. Actualisez les mises à jour des dépôts et réessayez."
 
 #,  python-brace-format
-msgid "The Programs & Updates window could not be shown: {0}"
-msgstr "La fenêtre Programmes et mises à jour n’a pas pu être affichée : {0}"
+msgid "The LIMMA Store window could not be shown: {0}"
+msgstr "La fenêtre LIMMA Store n’a pas pu être affichée : {0}"
 
 msgid "The available package list could not be read."
 msgstr "La liste des paquets disponibles n’a pas pu être lue."
@@ -1007,8 +1007,8 @@ msgstr "Utilisation : emaki-programs list|preview PACKAGE|remove PACKAGE TOKEN 
 msgid "Usage: emaki-programs ratings ID... | reviews ID... | review JSON"
 msgstr "Utilisation : emaki-programs ratings ID... | reviews ID... | review JSON"
 
-msgid "Usage: emaki-update-manager [--status|--check|--updates]"
-msgstr "Utilisation : emaki-update-manager [--status|--check|--updates]"
+msgid "Usage: limma-store [--status|--check|--updates]"
+msgstr "Utilisation : limma-store [--status|--check|--updates]"
 
 msgid "Waiting for permission to update…"
 msgstr "En attente de l’autorisation de mise à jour…"

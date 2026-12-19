@@ -485,8 +485,8 @@ msgstr "Nothing was removed."
 msgid "Only a full repository update is accepted."
 msgstr "Only a full repository update is accepted."
 
-msgid "Open Programs & Updates as a regular user."
-msgstr "Open Programs & Updates as a regular user."
+msgid "Open LIMMA Store as a regular user."
+msgstr "Open LIMMA Store as a regular user."
 
 msgid "Open the AUR section and accept its warning before installing."
 msgstr "Open the AUR section and accept its warning before installing."
@@ -548,8 +548,8 @@ msgstr "Program manager JSON protocol"
 msgid "Program metadata contains an invalid identifier."
 msgstr "Program metadata contains an invalid identifier."
 
-msgid "Programs & Updates needs a user runtime directory"
-msgstr "Programs & Updates needs a user runtime directory"
+msgid "LIMMA Store needs a user runtime directory"
+msgstr "LIMMA Store needs a user runtime directory"
 
 msgid "Ratings could not be loaded. Check your connection."
 msgstr "Ratings could not be loaded. Check your connection."
@@ -748,8 +748,8 @@ msgid "The NVIDIA support packages are not available. Refresh repository updates
 msgstr "The NVIDIA support packages are not available. Refresh repository updates and try again."
 
 #, python-brace-format
-msgid "The Programs & Updates window could not be shown: {0}"
-msgstr "The Programs & Updates window could not be shown: {0}"
+msgid "The LIMMA Store window could not be shown: {0}"
+msgstr "The LIMMA Store window could not be shown: {0}"
 
 msgid "The Rust toolchain must be installed as your user, not as administrator."
 msgstr "The Rust toolchain must be installed as your user, not as administrator."
@@ -1106,8 +1106,8 @@ msgstr "Usage: emaki-programs list|preview PACKAGE|remove PACKAGE TOKEN --json"
 msgid "Usage: emaki-programs ratings ID... | reviews ID... | review JSON"
 msgstr "Usage: emaki-programs ratings ID... | reviews ID... | review JSON"
 
-msgid "Usage: emaki-update-manager [--status|--check|--updates]"
-msgstr "Usage: emaki-update-manager [--status|--check|--updates]"
+msgid "Usage: limma-store [--status|--check|--updates]"
+msgstr "Usage: limma-store [--status|--check|--updates]"
 
 msgid "Waiting for permission to update…"
 msgstr "Waiting for permission to update…"

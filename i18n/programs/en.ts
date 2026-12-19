@@ -746,8 +746,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>New and updated</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates</source>
-            <translation>Programs &amp; Updates</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
         <message>
             <source>This window</source>
@@ -1383,16 +1383,16 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>This program cannot be opened from here.</translation>
         </message>
         <message>
-            <source>Something went wrong in Programs &amp; Updates. Try again.</source>
-            <translation>Something went wrong in Programs &amp; Updates. Try again.</translation>
+            <source>Something went wrong in LIMMA Store. Try again.</source>
+            <translation>Something went wrong in LIMMA Store. Try again.</translation>
         </message>
         <message>
             <source>The install or removal could not finish. See the details below.</source>
             <translation>The install or removal could not finish. See the details below.</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates could not start. Close the window and open it again.</source>
-            <translation>Programs &amp; Updates could not start. Close the window and open it again.</translation>
+            <source>LIMMA Store could not start. Close the window and open it again.</source>
+            <translation>LIMMA Store could not start. Close the window and open it again.</translation>
         </message>
         <message>
             <source>The program could not open.</source>
@@ -1516,8 +1516,8 @@ The reminder could not be hidden. Press Later again.</translation>
     <context>
         <name>shell</name>
         <message>
-            <source>Programs &amp; Updates</source>
-            <translation>Programs &amp; Updates</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
     </context>
 </TS>

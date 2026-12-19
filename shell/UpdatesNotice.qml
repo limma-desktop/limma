@@ -6,7 +6,7 @@ import Quickshell
 
 // Emaki's own reminder that updates are waiting; it replaced Discover's notifier in 0.11. It speaks
 // once when a check first finds updates and again only when more arrive; installing some of them is
-// not news. Its one action opens Programs & Updates. Per-app notification rules apply to it as to any
+// not news. Its one action opens LIMMA Store. Per-app notification rules apply to it as to any
 // program, so a person can turn it off in Settings.
 Scope {
     id: notice
@@ -27,7 +27,7 @@ Scope {
             store.dismiss([shownId]);
         // Transient like the Secure Boot notices: never saved with the history, since the next login raises it
         // again while updates are waiting; a saved copy would only pile up as an inert card per login.
-        shownId = store.transientLocal("Programs & Updates", qsTranslate("UpdatesNotice", "Updates available"), Translation.englishPlural(qsTranslate("UpdatesNotice", "%n update(s) are ready to install.", "", pending), pending), [
+        shownId = store.transientLocal("LIMMA Store", qsTranslate("UpdatesNotice", "Updates available"), Translation.englishPlural(qsTranslate("UpdatesNotice", "%n update(s) are ready to install.", "", pending), pending), [
             {
                 id: action,
                 text: qsTranslate("UpdatesNotice", "Open")

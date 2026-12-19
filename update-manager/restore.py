@@ -40,7 +40,7 @@ else:
     ROLLBACK = str(Path(emaki_paths.BINDIR) / 'emaki-rollback')
 
 SNAPSHOTS = Path('/.snapshots')
-LOCK = Path('/run/emaki-update-manager.lock')
+LOCK = Path('/run/limma-store.lock')
 TOKEN = re.compile(r'([1-9][0-9]{0,18}):([0-9a-f]{64})')
 NUMBER = re.compile(r'[1-9][0-9]{0,18}')
 LIMIT = 65536

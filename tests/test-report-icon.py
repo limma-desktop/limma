@@ -89,7 +89,7 @@ assert.deepEqual(lookupWindow('emaki-report', 'Translated title'), lookup('emaki
         self.assertIn('/usr/share/icons/hicolor/scalable/apps/emaki-report.svg', expected)
 
     def test_release_card_shows_the_real_logo(self):
-        # "What's new in Emaki" in Programs & Updates: the mark in its Hot colours, as the bar.
+        # "What's new in Emaki" in LIMMA Store: the mark in its Hot colours, as the bar.
         updates = (ROOT / 'update-manager/ui/ManagerUpdates.qml').read_text()
         card = updates[updates.index('id: releaseIcon') - 200:updates.index('id: releaseIcon') + 400]
         self.assertIn('kind: "logo"', card)

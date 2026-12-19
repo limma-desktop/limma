@@ -26,8 +26,8 @@
             <translation>Ajouter une tâche</translation>
         </message>
         <message>
-            <source>Open in Emaki Notes</source>
-            <translation>Ouvrir dans Notes Emaki</translation>
+            <source>Open in LIMMA Notes</source>
+            <translation>Ouvrir dans LIMMA Notes</translation>
         </message>
         <message>
             <source>Unpin</source>
@@ -86,8 +86,8 @@
             <translation>La modification n’a pas pu être enregistrée.</translation>
         </message>
         <message>
-            <source>Emaki Notes</source>
-            <translation>Notes Emaki</translation>
+            <source>LIMMA Notes</source>
+            <translation>LIMMA Notes</translation>
         </message>
         <message>
             <source>Search notes</source>
@@ -204,8 +204,8 @@ Créez votre première note.</translation>
             <translation>Sélectionnez une note ou commencez-en une nouvelle.</translation>
         </message>
         <message>
-            <source>Open in Emaki Notes</source>
-            <translation>Ouvrir dans Notes Emaki</translation>
+            <source>Open in LIMMA Notes</source>
+            <translation>Ouvrir dans LIMMA Notes</translation>
         </message>
         <message>
             <source>MMM d, yyyy</source>
@@ -216,12 +216,12 @@ Créez votre première note.</translation>
     <context>
         <name>shell</name>
         <message>
-            <source>Emaki Notes — Unsaved draft</source>
-            <translation>Notes Emaki — Brouillon non enregistré</translation>
+            <source>LIMMA Notes — Unsaved draft</source>
+            <translation>LIMMA Notes — Brouillon non enregistré</translation>
         </message>
         <message>
-            <source>Emaki Notes</source>
-            <translation>Notes Emaki</translation>
+            <source>LIMMA Notes</source>
+            <translation>LIMMA Notes</translation>
         </message>
     </context>
 </TS>

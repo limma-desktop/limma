@@ -41,7 +41,7 @@ function pages() {
         text: qsTranslate("Shell", "Install programs in one place and change everything else in Settings."),
         note: qsTranslate("Shell", "Open the launcher with Super + D or the Emaki button at the top left, then type a name."),
         places: [
-            { kind: "programs", name: qsTranslate("Shell", "Programs & Updates"), what: qsTranslate("Shell", "Install programs and keep the whole system up to date."), where: qsTranslate("Shell", "In the dock and the launcher") },
+            { kind: "programs", name: qsTranslate("Shell", "LIMMA Store"), what: qsTranslate("Shell", "Install programs and keep the whole system up to date."), where: qsTranslate("Shell", "In the dock and the launcher") },
             { kind: "settings", name: qsTranslate("Shell", "Settings"), what: qsTranslate("Shell", "Wi-Fi, displays, sound, the look and everything else."), where: qsTranslate("Shell", "The gear in the launcher") },
             { kind: "report", name: qsTranslate("Shell", "Report a problem"), what: qsTranslate("Shell", "If something breaks, describe it and see what is sent first."), where: qsTranslate("Shell", "The launcher, or Settings › About") }
         ],

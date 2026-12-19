@@ -34,7 +34,7 @@ for name in ('Browser', 'Editor', 'Files'):
     (apps / f'fixture-{name.lower()}.desktop').write_text(
         f'[Desktop Entry]\nType=Application\nName={name}\nExec=/usr/bin/true\nTerminal=false\n')
 # The default pins' desktop IDs, as Firefox, kitty, Dolphin and Emaki install them.
-for desktop_id, name in (('firefox', 'Firefox'), ('kitty', 'kitty'), ('org.kde.dolphin', 'Dolphin'), ('emaki-update-manager', 'Programs & Updates')):
+for desktop_id, name in (('firefox', 'Firefox'), ('kitty', 'kitty'), ('org.kde.dolphin', 'Dolphin'), ('limma-store', 'LIMMA Store')):
     (apps / f'{desktop_id}.desktop').write_text(
         f'[Desktop Entry]\nType=Application\nName={name}\nExec=/usr/bin/true\nTerminal=false\n')
 (apps / 'emaki-report.desktop').write_text(
@@ -468,7 +468,7 @@ def newer(call, state, wait, center):
     assert (profile / 'state/emaki/apps.json').read_text() == NEWER_APPS
 
 
-DEFAULT_PINS = ['firefox', 'kitty', 'org.kde.dolphin', 'emaki-update-manager']
+DEFAULT_PINS = ['firefox', 'kitty', 'org.kde.dolphin', 'limma-store']
 DOCK_FILE = profile / 'state/emaki/dock.json'
 
 
@@ -503,17 +503,17 @@ def missing_pin(call, state, wait, center):
     # stored pin stays; a reorder keeps its place; installing it brings the tile back.
     s = ready(wait)
     assert s['dock']['pinned'] == DEFAULT_PINS, s['dock']
-    assert s['dock_keys'][:4] == ['firefox', 'kitty', 'emaki-update-manager', 'sep'], s['dock_keys']
+    assert s['dock_keys'][:4] == ['firefox', 'kitty', 'limma-store', 'sep'], s['dock_keys']
     assert 'org.kde.dolphin' not in [e['id'] for e in s['dock']['entries']], s['dock']['entries']
     call('dock', 'autoHide', 'false')
     s = wait(lambda s: s['dock']['visible'] and s['dock']['rect']['y'] == PLATE_Y)
-    call('test', 'drag', *center(s, 'firefox'), center(s, 'emaki-update-manager')[0] + 20, center(s, 'firefox')[1])
-    s = wait(lambda s: s['dock']['pinned'] == ['kitty', 'emaki-update-manager', 'org.kde.dolphin', 'firefox'] and not s['dock']['dragging'])
-    assert s['dock_keys'][:4] == ['kitty', 'emaki-update-manager', 'firefox', 'sep'], s['dock_keys']
+    call('test', 'drag', *center(s, 'firefox'), center(s, 'limma-store')[0] + 20, center(s, 'firefox')[1])
+    s = wait(lambda s: s['dock']['pinned'] == ['kitty', 'limma-store', 'org.kde.dolphin', 'firefox'] and not s['dock']['dragging'])
+    assert s['dock_keys'][:4] == ['kitty', 'limma-store', 'firefox', 'sep'], s['dock_keys']
     wait(lambda s: DOCK_FILE.exists() and saved() == dict(version=1, on=True, auto_hide=False, pins_chosen=True,
-                                   pinned=['kitty', 'emaki-update-manager', 'org.kde.dolphin', 'firefox']), 3)
+                                   pinned=['kitty', 'limma-store', 'org.kde.dolphin', 'firefox']), 3)
     DOLPHIN.write_text('[Desktop Entry]\nType=Application\nName=Dolphin\nExec=/usr/bin/true\nTerminal=false\n')
-    wait(lambda s: s['dock_keys'][:5] == ['kitty', 'emaki-update-manager', 'org.kde.dolphin', 'firefox', 'sep'], 10)
+    wait(lambda s: s['dock_keys'][:5] == ['kitty', 'limma-store', 'org.kde.dolphin', 'firefox', 'sep'], 10)
     call('dock', 'autoHide', 'true')  # the runs below start from the default auto-hide
     wait(lambda s: saved()['auto_hide'], 3)
 
@@ -524,13 +524,13 @@ def default_pins_kept(call, state, wait, center):
     # The first change of the pins makes the whole list the person's own.
     assert call('dock', 'unpin', 'org.kde.dolphin') == 'true'
     wait(lambda s: DOCK_FILE.exists() and saved() == dict(version=1, on=True, auto_hide=False, pins_chosen=True,
-                                   pinned=['firefox', 'kitty', 'emaki-update-manager']), 3)
+                                   pinned=['firefox', 'kitty', 'limma-store']), 3)
 
 
 def own_pins_kept(call, state, wait, center):
     s = ready(wait)
-    assert s['dock']['pinned'] == ['firefox', 'kitty', 'emaki-update-manager'], s['dock']
-    for pin in ('firefox', 'kitty', 'emaki-update-manager'):
+    assert s['dock']['pinned'] == ['firefox', 'kitty', 'limma-store'], s['dock']
+    for pin in ('firefox', 'kitty', 'limma-store'):
         assert call('dock', 'unpin', pin) == 'true'
     wait(lambda s: saved() == dict(version=1, on=True, auto_hide=False, pins_chosen=True, pinned=[]), 3)
 

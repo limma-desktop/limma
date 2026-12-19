@@ -33,7 +33,7 @@ class Protocol(unittest.TestCase):
                 patch.object(backend.reminder, 'notify_restart', return_value=dict(ok=True, notified=True)) as notify, \
                 patch.object(backend, 'emit') as emit:
             self.assertEqual(backend.main(), 0)
-            notify.assert_called_once_with(Path(directory) / 'emaki-update-manager')
+            notify.assert_called_once_with(Path(directory) / 'limma-store')
             emit.assert_called_once_with('restartNotification', ok=True, notified=True)
 
     def test_completion_notification_only_follows_success_without_restart(self):

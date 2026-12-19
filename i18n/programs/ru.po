@@ -440,8 +440,8 @@ msgstr "Ничего не удалено."
 msgid "Only a full repository update is accepted."
 msgstr "Допускается только полное обновление системы."
 
-msgid "Open Programs & Updates as a regular user."
-msgstr "Откройте «Программы и обновления» от имени обычного пользователя."
+msgid "Open LIMMA Store as a regular user."
+msgstr "Откройте «LIMMA Store» от имени обычного пользователя."
 
 msgid "Open the AUR section and accept its warning before installing."
 msgstr "Откройте раздел AUR и примите предупреждение перед установкой."
@@ -500,7 +500,7 @@ msgstr "Протокол JSON менеджера программ"
 msgid "Program metadata contains an invalid identifier."
 msgstr "Метаданные программы содержат недопустимый идентификатор."
 
-msgid "Programs & Updates needs a user runtime directory"
+msgid "LIMMA Store needs a user runtime directory"
 msgstr "Для «Программ и обновлений» нужен пользовательский каталог среды выполнения"
 
 msgid "Ratings could not be loaded. Check your connection."
@@ -694,8 +694,8 @@ msgid "The NVIDIA support packages are not available. Refresh repository updates
 msgstr "Пакеты поддержки NVIDIA недоступны. Обновите данные репозиториев и повторите попытку."
 
 #, python-brace-format
-msgid "The Programs & Updates window could not be shown: {0}"
-msgstr "Не удалось показать окно «Программы и обновления»: {0}"
+msgid "The LIMMA Store window could not be shown: {0}"
+msgstr "Не удалось показать окно «LIMMA Store»: {0}"
 
 msgid "The available package list could not be read."
 msgstr "Не удалось прочитать список доступных пакетов."
@@ -1012,8 +1012,8 @@ msgstr "Использование: emaki-programs list|preview PACKAGE|remove P
 msgid "Usage: emaki-programs ratings ID... | reviews ID... | review JSON"
 msgstr "Использование: emaki-programs ratings ID... | reviews ID... | review JSON"
 
-msgid "Usage: emaki-update-manager [--status|--check|--updates]"
-msgstr "Использование: emaki-update-manager [--status|--check|--updates]"
+msgid "Usage: limma-store [--status|--check|--updates]"
+msgstr "Использование: limma-store [--status|--check|--updates]"
 
 msgid "Waiting for permission to update…"
 msgstr "Ожидание разрешения на обновление…"

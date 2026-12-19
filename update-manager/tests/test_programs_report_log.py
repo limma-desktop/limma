@@ -91,7 +91,7 @@ class ReportLogTests(unittest.TestCase):
     def test_update_identifier_and_success(self):
         with patch.object(self.engine, '_execute', return_value={'ok': True}):
             self.assertEqual(self.engine.execute('update', '', 'unused', self.emit), {'ok': True})
-        self.assertEqual(self.log.openlog.call_args.args[0], 'emaki-update-manager')
+        self.assertEqual(self.log.openlog.call_args.args[0], 'limma-store')
         self.assertEqual(self.records()[-1], 'action=update event=finished\nok: True')
 
     def test_success_does_not_journal_error_words_or_intermediate_events(self):

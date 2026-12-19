@@ -87,12 +87,12 @@ def failure(code, **fields):
 
 def cache_dir():
     base = os.environ.get('XDG_CACHE_HOME') or str(Path.home() / '.cache')
-    return Path(base) / 'emaki-update-manager' / 'odrs'
+    return Path(base) / 'limma-store' / 'odrs'
 
 
 def state_dir():
     base = os.environ.get('XDG_STATE_HOME') or str(Path.home() / '.local' / 'state')
-    return Path(base) / 'emaki-update-manager'
+    return Path(base) / 'limma-store'
 
 
 def write_private(path, data):

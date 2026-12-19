@@ -412,7 +412,7 @@ ShellRoot {
                 test.settle(); input.wait(100);
                 const expected = (scenario === "plan-refused" || scenario === "plan-refresh") ? "The build instructions could not be read."
                     : scenario === "plan-disconnect" ? "The work stopped before it finished. Look at Installed before trying again."
-                    : "Something went wrong in Programs & Updates. Try again.";
+                    : "Something went wrong in LIMMA Store. Try again.";
                 test.check(controller.previewOpen && !controller.plan && !controller.busy,
                            "failed planning keeps preview open without a confirmable plan");
                 test.check(controller.messageIsError && controller.message === expected, "preview retains the real refusal or transport error");
@@ -523,7 +523,7 @@ ShellRoot {
                 } else {
                     controller.prepareRemove(); test.settle();
                     if (scenario === "missing-remove") { controller.executePlan(); test.settle(); }
-                    test.check(!controller.busy && controller.message === "Programs & Updates could not start. Close the window and open it again.", "missing native operation releases busy state");
+                    test.check(!controller.busy && controller.message === "LIMMA Store could not start. Close the window and open it again.", "missing native operation releases busy state");
                 }
                 if (!test.failed) console.log("PROGRAMS_OK");
                 Qt.quit();

@@ -38,15 +38,15 @@ for (const file of ['shell/Dock.qml', 'shell/LauncherItem.qml', 'update-manager/
 // name and a desktop entry's icon through the accent-drawn icon, never the static orange SVG.
 {
     const clock = read('shell/ClockBody.qml');
-    assert.match(read('update-manager/reminder.py'), /'Programs & Updates', '0', 'emaki-programs-updates'/);
-    assert.match(clock, /function themedIcon\(name: string\): string \{\s+if \(name === "emaki-programs-updates"\)\s+return SystemIcons\.programsSvg\(/);
+    assert.match(read('update-manager/reminder.py'), /'LIMMA Store', '0', 'limma-store'/);
+    assert.match(clock, /function themedIcon\(name: string\): string \{\s+if \(name === "limma-store"\)\s+return SystemIcons\.programsSvg\(/);
     const iconOf = clock.slice(clock.indexOf('function iconOf('), clock.indexOf('\n    }\n', clock.indexOf('function iconOf(')));
     assert.doesNotMatch(iconOf, /Quickshell\.iconPath/);
     assert.equal((iconOf.match(/themedIcon\(/g) || []).length, 2);
 }
 assert.match(read('update-manager/ui/ProgramIcon.qml'), /value\.startsWith\("data:image\/svg\+xml;"\)/);
 // The default app icon retains every path, paint and SVG rendering attribute.
-const staticSvg = read('update-manager/emaki-programs-updates.svg');
+const staticSvg = read('update-manager/limma-store.svg');
 const paints = [...staticSvg.matchAll(/<path fill="([^"]+)"/g)].map(match => match[1]);
 const dynamicSvg = svg(icons.programsSvg(paints[1], paints[0], paints[2], paints[3], paints[4]));
 const normalize = value => value.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').trim();

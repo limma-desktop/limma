@@ -16,7 +16,7 @@ ShellRoot {
     Shell.SettingsCatalog { active: false; helper: Shell.Platform.dataDir + "/shell/helpers/launcher-tools.py" }
     FloatingWindow {
         id: window
-        title: view.dirty ? qsTranslate("shell", "Emaki Notes — Unsaved draft") : qsTranslate("shell", "Emaki Notes")
+        title: view.dirty ? qsTranslate("shell", "LIMMA Notes — Unsaved draft") : qsTranslate("shell", "LIMMA Notes")
         implicitWidth: 1040
         implicitHeight: 740
         minimumSize: Qt.size(320, 400)

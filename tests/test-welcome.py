@@ -42,7 +42,7 @@ def content_contract():
     super_page = pages[1]
     assert 'Windows key' in super_page['text'] and 'Command on a Mac' in super_page['text'], super_page
     words = json.dumps(pages)
-    for needed in ('Programs & Updates', 'Settings', 'Report a problem', 'Super + /', 'Super + Ctrl + H'):
+    for needed in ('LIMMA Store', 'Settings', 'Report a problem', 'Super + /', 'Super + Ctrl + H'):
         assert needed in words, needed
     config = (ROOT / 'niri/default.kdl').read_text()
     matches = list(re.finditer(

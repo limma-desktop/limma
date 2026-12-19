@@ -116,7 +116,7 @@ def preinstall_snapshot(required=False):
 
 
 def worker(target, token, uid=None):
-    descriptor = os.open('/run/emaki-update-manager.lock',
+    descriptor = os.open('/run/limma-store.lock',
                          os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
     with os.fdopen(descriptor, 'w') as lock:
         try:

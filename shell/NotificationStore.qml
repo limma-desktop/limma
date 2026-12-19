@@ -111,8 +111,8 @@ Scope {
     function applicationId(n: var): string {
         const desktop = String(n.desktopEntry || "").slice(0, 240);
         // Keep existing rules shared with local recovery notices when the sender adds its hint.
-        if (desktop === "emaki-update-manager")
-            return "name:Programs & Updates";
+        if (desktop === "limma-store")
+            return "name:LIMMA Store";
         return desktop ? "desktop:" + desktop : "name:" + String(n.appName || "Application").slice(0, 128);
     }
     function rememberApplication(id: string, name: string): void {
@@ -258,8 +258,8 @@ Scope {
             return qsTranslate("NotificationStore", "Screen lock");
         case "Panel recovery":
             return qsTranslate("NotificationStore", "Panel recovery");
-        case "Programs & Updates":
-            return qsTranslate("NotificationStore", "Programs & Updates");
+        case "LIMMA Store":
+            return qsTranslate("NotificationStore", "LIMMA Store");
         case "Launcher":
             return qsTranslate("NotificationStore", "Launcher");
         case "Secure Boot":

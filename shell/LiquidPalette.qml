@@ -32,7 +32,7 @@ QtObject {
     // under this cream (light) or brown (dark) tint; its top part is the plain glass. With
     // sharedCanvas every other surface's body takes the same material under its own top part
     // (CanvasTint). On since the owner accepted the pictures; off gives back the 0.8.0 surfaces.
-    // Settings, Report a problem and Programs & Updates draw it either way.
+    // Settings, Report a problem and LIMMA Store draw it either way.
     readonly property bool sharedCanvas: true
     readonly property color canvas: ShellPalette.settingsSidebar
     readonly property color flatPlate: ShellPalette.flatPlate

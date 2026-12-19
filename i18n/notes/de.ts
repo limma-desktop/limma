@@ -26,8 +26,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Aufgabe hinzufügen</translation>
         </message>
         <message>
-            <source>Open in Emaki Notes</source>
-            <translation>In Emaki Notizen öffnen</translation>
+            <source>Open in LIMMA Notes</source>
+            <translation>In LIMMA Notes öffnen</translation>
         </message>
         <message>
             <source>Unpin</source>
@@ -38,7 +38,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         <name>NotesService</name>
         <message>
             <source>Notes is reconnecting. Your draft is kept here.</source>
-            <translation>Emaki Notizen verbindet sich erneut. Ihr Entwurf bleibt hier erhalten.</translation>
+            <translation>LIMMA Notes verbindet sich erneut. Ihr Entwurf bleibt hier erhalten.</translation>
         </message>
         <message>
             <source>Notes could not be loaded.</source>
@@ -50,15 +50,15 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Notes returned an unreadable response.</source>
-            <translation>Emaki Notizen hat eine unlesbare Antwort zurückgegeben.</translation>
+            <translation>LIMMA Notes hat eine unlesbare Antwort zurückgegeben.</translation>
         </message>
         <message>
             <source>Notes stopped. Your draft is kept here.</source>
-            <translation>Emaki Notizen wurde beendet. Ihr Entwurf bleibt hier erhalten.</translation>
+            <translation>LIMMA Notes wurde beendet. Ihr Entwurf bleibt hier erhalten.</translation>
         </message>
         <message>
             <source>Notes could not connect. Your draft is kept here.</source>
-            <translation>Emaki Notizen konnte keine Verbindung herstellen. Ihr Entwurf bleibt hier erhalten.</translation>
+            <translation>LIMMA Notes konnte keine Verbindung herstellen. Ihr Entwurf bleibt hier erhalten.</translation>
         </message>
     </context>
     <context>
@@ -86,8 +86,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Die Änderung konnte nicht gespeichert werden.</translation>
         </message>
         <message>
-            <source>Emaki Notes</source>
-            <translation>Emaki Notizen</translation>
+            <source>LIMMA Notes</source>
+            <translation>LIMMA Notes</translation>
         </message>
         <message>
             <source>Search notes</source>
@@ -204,8 +204,8 @@ Erstellen Sie Ihre erste Notiz.</translation>
             <translation>Wählen Sie eine Notiz oder beginnen Sie eine neue.</translation>
         </message>
         <message>
-            <source>Open in Emaki Notes</source>
-            <translation>In Emaki Notizen öffnen</translation>
+            <source>Open in LIMMA Notes</source>
+            <translation>In LIMMA Notes öffnen</translation>
         </message>
         <message>
             <source>MMM d, yyyy</source>
@@ -216,12 +216,12 @@ Erstellen Sie Ihre erste Notiz.</translation>
     <context>
         <name>shell</name>
         <message>
-            <source>Emaki Notes — Unsaved draft</source>
-            <translation>Emaki Notizen — Ungespeicherter Entwurf</translation>
+            <source>LIMMA Notes — Unsaved draft</source>
+            <translation>LIMMA Notes — Ungespeicherter Entwurf</translation>
         </message>
         <message>
-            <source>Emaki Notes</source>
-            <translation>Emaki Notizen</translation>
+            <source>LIMMA Notes</source>
+            <translation>LIMMA Notes</translation>
         </message>
     </context>
 </TS>

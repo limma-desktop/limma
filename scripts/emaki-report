@@ -54,7 +54,7 @@ def logs(part):
         outputs.append(about.command(args))
     filters = []
     for candidate, unit, identifier in (
-            ('update', 'emaki-update.service', 'emaki-update-manager'),
+            ('update', 'emaki-update.service', 'limma-store'),
             ('install', 'emaki-programs-install.service', 'emaki-programs-engine')):
         if part in (candidate, 'other'):
             if filters:

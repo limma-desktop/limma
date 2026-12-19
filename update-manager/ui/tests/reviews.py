@@ -357,7 +357,7 @@ def main():
                              description='Works with my tablet.', rating=80), first
         assert bodies[1]['rating'] == 40, bodies
         assert bodies[0]['user_hash'] == bodies[1]['user_hash'], 'one identity per account'
-        assert (root / 'state/emaki-update-manager/odrs-user').read_text() == bodies[0]['user_hash']
+        assert (root / 'state/limma-store/odrs-user').read_text() == bodies[0]['user_hash']
         print('PASS reviews: stars, cards, Show all, write and send, refusal, offline, AUR votes; shots in', shots)
 
 

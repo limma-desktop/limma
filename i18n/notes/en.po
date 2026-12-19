@@ -34,8 +34,8 @@ msgstr "Cannot watch notes"
 msgid "Duration must be a positive number of minutes."
 msgstr "Duration must be a positive number of minutes."
 
-msgid "Emaki Notes needs a user runtime directory"
-msgstr "Emaki Notes needs a user runtime directory"
+msgid "LIMMA Notes needs a user runtime directory"
+msgstr "LIMMA Notes needs a user runtime directory"
 
 msgid "Enter a date as YYYY-MM-DD."
 msgstr "Enter a date as YYYY-MM-DD."
@@ -64,8 +64,8 @@ msgstr "Not a regular file."
 msgid "Note text must be text."
 msgstr "Note text must be text."
 
-msgid "Open Emaki Notes as a regular user."
-msgstr "Open Emaki Notes as a regular user."
+msgid "Open LIMMA Notes as a regular user."
+msgstr "Open LIMMA Notes as a regular user."
 
 msgid "Reminder must be minutes before the event."
 msgstr "Reminder must be minutes before the event."
@@ -79,8 +79,8 @@ msgstr "Symbolic links cannot be edited as notes."
 msgid "Task line is missing."
 msgstr "Task line is missing."
 
-msgid "The Emaki Notes window could not be shown."
-msgstr "The Emaki Notes window could not be shown."
+msgid "The LIMMA Notes window could not be shown."
+msgstr "The LIMMA Notes window could not be shown."
 
 msgid "The notes metadata is invalid; restore it before pinning."
 msgstr "The notes metadata is invalid; restore it before pinning."

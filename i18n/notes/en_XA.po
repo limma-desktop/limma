@@ -34,7 +34,7 @@ msgstr "[Çàññöţ ŵàţçĥ ñöţéš·····]"
 msgid "Duration must be a positive number of minutes."
 msgstr "[Ðûŕàţîöñ ɱûšţ ƀé à þöšîţîṽé ñûɱƀéŕ öƒ ɱîñûţéš.···············]"
 
-msgid "Emaki Notes needs a user runtime directory"
+msgid "LIMMA Notes needs a user runtime directory"
 msgstr "[Éɱàķî Ñöţéš ñééðš à ûšéŕ ŕûñţîɱé ðîŕéçţöŕÿ·············]"
 
 msgid "Enter a date as YYYY-MM-DD."
@@ -64,7 +64,7 @@ msgstr "[Ñöţ à ŕéĝûļàŕ ƒîļé.·····]"
 msgid "Note text must be text."
 msgstr "[Ñöţé ţéẋţ ɱûšţ ƀé ţéẋţ.·······]"
 
-msgid "Open Emaki Notes as a regular user."
+msgid "Open LIMMA Notes as a regular user."
 msgstr "[Öþéñ Éɱàķî Ñöţéš àš à ŕéĝûļàŕ ûšéŕ.···········]"
 
 msgid "Reminder must be minutes before the event."
@@ -79,7 +79,7 @@ msgstr "[Šÿɱƀöļîç ļîñķš çàññöţ ƀé éðîţéð àš ñöţ�
 msgid "Task line is missing."
 msgstr "[Ţàšķ ļîñé îš ɱîššîñĝ.······]"
 
-msgid "The Emaki Notes window could not be shown."
+msgid "The LIMMA Notes window could not be shown."
 msgstr "[Ţĥé Éɱàķî Ñöţéš ŵîñðöŵ çöûļð ñöţ ƀé šĥöŵñ.·············]"
 
 msgid "The notes metadata is invalid; restore it before pinning."

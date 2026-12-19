@@ -32,7 +32,7 @@ Item {
         // iconThemeRevision when it arrives, so a program's icon installed after its tile appears
         // still shows.
         void Quickshell.iconThemeRevision;
-        if (name === "emaki-programs-updates")
+        if (name === "limma-store")
             return [SystemIcons.programsSvg(ShellPalette.accent, ShellPalette.accentStrong, ShellPalette.accentSoft, ShellPalette.accentShade, ShellPalette.managerIconInk)];
         if (name === "emaki-notes")
             return [SystemIcons.notesSvg(ShellPalette.accent, ShellPalette.accentStrong, ShellPalette.accentSoft, ShellPalette.accentShade, ShellPalette.managerIconInk)];

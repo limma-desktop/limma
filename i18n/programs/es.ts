@@ -682,8 +682,8 @@
       <translation>Utilidades</translation>
     </message>
     <message>
-      <source>Programs &amp; Updates</source>
-      <translation>Programas y actualizaciones</translation>
+      <source>LIMMA Store</source>
+      <translation>LIMMA Store</translation>
     </message>
     <message>
       <source>This window</source>
@@ -1273,16 +1273,16 @@
       <translation>Este programa no se puede abrir desde aquí.</translation>
     </message>
     <message>
-      <source>Something went wrong in Programs &amp; Updates. Try again.</source>
-      <translation>Algo salió mal en Programas y actualizaciones. Inténtalo de nuevo.</translation>
+      <source>Something went wrong in LIMMA Store. Try again.</source>
+      <translation>Algo salió mal en LIMMA Store. Inténtalo de nuevo.</translation>
     </message>
     <message>
       <source>The install or removal could not finish. See the details below.</source>
       <translation>La instalación o desinstalación no pudo terminar. Consulta los detalles a continuación.</translation>
     </message>
     <message>
-      <source>Programs &amp; Updates could not start. Close the window and open it again.</source>
-      <translation>Programas y actualizaciones no pudo iniciarse. Cierra la ventana y ábrela de nuevo.</translation>
+      <source>LIMMA Store could not start. Close the window and open it again.</source>
+      <translation>LIMMA Store no pudo iniciarse. Cierra la ventana y ábrela de nuevo.</translation>
     </message>
     <message>
       <source>The program could not open.</source>
@@ -1343,8 +1343,8 @@ No se pudo ocultar el recordatorio. Presiona Más tarde de nuevo.</translation>
   <context>
     <name>shell</name>
     <message>
-      <source>Programs &amp; Updates</source>
-      <translation>Programas y actualizaciones</translation>
+      <source>LIMMA Store</source>
+      <translation>LIMMA Store</translation>
     </message>
   </context>
   <context>

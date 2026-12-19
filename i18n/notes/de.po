@@ -34,8 +34,8 @@ msgstr "Notizen können nicht überwacht werden"
 msgid "Duration must be a positive number of minutes."
 msgstr "Die Dauer muss eine positive Anzahl von Minuten sein."
 
-msgid "Emaki Notes needs a user runtime directory"
-msgstr "Emaki Notizen benötigt ein Laufzeitverzeichnis für den Benutzer"
+msgid "LIMMA Notes needs a user runtime directory"
+msgstr "LIMMA Notes benötigt ein Laufzeitverzeichnis für den Benutzer"
 
 msgid "Enter a date as YYYY-MM-DD."
 msgstr "Geben Sie ein Datum im Format JJJJ-MM-TT ein."
@@ -64,8 +64,8 @@ msgstr "Keine reguläre Datei."
 msgid "Note text must be text."
 msgstr "Der Notiztext muss Text sein."
 
-msgid "Open Emaki Notes as a regular user."
-msgstr "Öffnen Sie Emaki Notizen als normaler Benutzer (nicht als root)."
+msgid "Open LIMMA Notes as a regular user."
+msgstr "Öffnen Sie LIMMA Notes als normaler Benutzer (nicht als root)."
 
 msgid "Reminder must be minutes before the event."
 msgstr "Die Erinnerung muss in Minuten vor dem Ereignis angegeben werden."
@@ -79,8 +79,8 @@ msgstr "Symbolische Verknüpfungen können nicht als Notizen bearbeitet werden."
 msgid "Task line is missing."
 msgstr "Die Aufgabenzeile fehlt."
 
-msgid "The Emaki Notes window could not be shown."
-msgstr "Das Fenster von Emaki Notizen konnte nicht angezeigt werden."
+msgid "The LIMMA Notes window could not be shown."
+msgstr "Das Fenster von LIMMA Notes konnte nicht angezeigt werden."
 
 msgid "The notes metadata is invalid; restore it before pinning."
 msgstr "Die Metadaten der Notizen sind ungültig; stellen Sie sie vor dem Anheften wieder her."

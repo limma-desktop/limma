@@ -26,8 +26,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Add task</translation>
         </message>
         <message>
-            <source>Open in Emaki Notes</source>
-            <translation>Open in Emaki Notes</translation>
+            <source>Open in LIMMA Notes</source>
+            <translation>Open in LIMMA Notes</translation>
         </message>
         <message>
             <source>Unpin</source>
@@ -86,8 +86,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>The change could not be saved.</translation>
         </message>
         <message>
-            <source>Emaki Notes</source>
-            <translation>Emaki Notes</translation>
+            <source>LIMMA Notes</source>
+            <translation>LIMMA Notes</translation>
         </message>
         <message>
             <source>Search notes</source>
@@ -209,19 +209,19 @@ Create your first note.</translation>
             <translation>Select a note, or start a new one.</translation>
         </message>
         <message>
-            <source>Open in Emaki Notes</source>
-            <translation>Open in Emaki Notes</translation>
+            <source>Open in LIMMA Notes</source>
+            <translation>Open in LIMMA Notes</translation>
         </message>
     </context>
     <context>
         <name>shell</name>
         <message>
-            <source>Emaki Notes — Unsaved draft</source>
-            <translation>Emaki Notes — Unsaved draft</translation>
+            <source>LIMMA Notes — Unsaved draft</source>
+            <translation>LIMMA Notes — Unsaved draft</translation>
         </message>
         <message>
-            <source>Emaki Notes</source>
-            <translation>Emaki Notes</translation>
+            <source>LIMMA Notes</source>
+            <translation>LIMMA Notes</translation>
         </message>
     </context>
 </TS>

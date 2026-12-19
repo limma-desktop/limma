@@ -80,7 +80,7 @@ with tempfile.TemporaryDirectory(prefix='manager-appearance-') as temporary:
     # No backend here: the controllers' processes fail to start instead of reaching the host.
     text = re.sub(r'(libexecDir: )"[^"]*"', lambda m: m[1] + json.dumps(str(base / 'libexec')), text)
     platform.write_text(text)
-    manager = base / 'share/emaki-update-manager/ui'
+    manager = base / 'share/limma-store/ui'
     manager.mkdir(parents=True)
     for path in list(UI.glob('*.qml')) + list(UI.glob('*.js')):
         (manager / path.name).write_text(path.read_text().replace('@EMAKI_DATADIR@', str(data)))

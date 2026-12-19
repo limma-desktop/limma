@@ -39,7 +39,7 @@ import emaki_update_inhibit
 
 ENV = {'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'}
 # The update window's lock: a removal and a full update never overlap.
-LOCK = '/run/emaki-update-manager.lock'
+LOCK = '/run/limma-store.lock'
 ENTRY = re.compile(r'/usr/share/applications/[^/]+\.desktop')
 
 

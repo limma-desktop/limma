@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # Blueman's two entries are hidden (Bluetooth lives in the shell panel); Printers comes with
 # emaki-apps (Rich only).
 MINIMAL = {'emaki-welcome', 'emaki-notes', 'firefox', 'kitty', 'org.kde.dolphin',
-           'emaki-update-manager', 'emaki-report'}
+           'limma-store', 'emaki-report'}
 LIVE = MINIMAL | {'emaki-install'}
 RICH = MINIMAL | {
     'org.kde.ark', 'org.kde.elisa', 'org.kde.filelight',

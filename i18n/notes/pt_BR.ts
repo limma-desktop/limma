@@ -26,8 +26,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Adicionar tarefa</translation>
         </message>
         <message>
-            <source>Open in Emaki Notes</source>
-            <translation>Abrir no Notas do Emaki</translation>
+            <source>Open in LIMMA Notes</source>
+            <translation>Abrir no LIMMA Notes</translation>
         </message>
         <message>
             <source>Unpin</source>
@@ -86,8 +86,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Não foi possível salvar a alteração.</translation>
         </message>
         <message>
-            <source>Emaki Notes</source>
-            <translation>Notas do Emaki</translation>
+            <source>LIMMA Notes</source>
+            <translation>LIMMA Notes</translation>
         </message>
         <message>
             <source>Search notes</source>
@@ -204,8 +204,8 @@ Crie sua primeira nota.</translation>
             <translation>Selecione uma nota ou crie uma nova.</translation>
         </message>
         <message>
-            <source>Open in Emaki Notes</source>
-            <translation>Abrir no Notas do Emaki</translation>
+            <source>Open in LIMMA Notes</source>
+            <translation>Abrir no LIMMA Notes</translation>
         </message>
         <message>
             <source>MMM d, yyyy</source>
@@ -216,12 +216,12 @@ Crie sua primeira nota.</translation>
     <context>
         <name>shell</name>
         <message>
-            <source>Emaki Notes — Unsaved draft</source>
-            <translation>Notas do Emaki — Rascunho não salvo</translation>
+            <source>LIMMA Notes — Unsaved draft</source>
+            <translation>LIMMA Notes — Rascunho não salvo</translation>
         </message>
         <message>
-            <source>Emaki Notes</source>
-            <translation>Notas do Emaki</translation>
+            <source>LIMMA Notes</source>
+            <translation>LIMMA Notes</translation>
         </message>
     </context>
 </TS>

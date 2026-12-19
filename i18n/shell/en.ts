@@ -683,12 +683,12 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Restore normal screen colours.</translation>
         </message>
         <message>
-            <source>Open Programs &amp; Updates to check for updates.</source>
-            <translation>Open Programs &amp; Updates to check for updates.</translation>
+            <source>Open LIMMA Store to check for updates.</source>
+            <translation>Open LIMMA Store to check for updates.</translation>
         </message>
         <message>
-            <source>Browse programs in Programs &amp; Updates.</source>
-            <translation>Browse programs in Programs &amp; Updates.</translation>
+            <source>Browse programs in LIMMA Store.</source>
+            <translation>Browse programs in LIMMA Store.</translation>
         </message>
         <message>
             <source>Choose an area of the screen to capture.</source>
@@ -707,12 +707,12 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Read a QR code from a screen area.</translation>
         </message>
         <message>
-            <source>Find development tools in Programs &amp; Updates.</source>
-            <translation>Find development tools in Programs &amp; Updates.</translation>
+            <source>Find development tools in LIMMA Store.</source>
+            <translation>Find development tools in LIMMA Store.</translation>
         </message>
         <message>
-            <source>Manage website apps in Programs &amp; Updates.</source>
-            <translation>Manage website apps in Programs &amp; Updates.</translation>
+            <source>Manage website apps in LIMMA Store.</source>
+            <translation>Manage website apps in LIMMA Store.</translation>
         </message>
         <message>
             <source>Find and copy something from your clipboard history.</source>
@@ -2081,8 +2081,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Panel recovery</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates</source>
-            <translation>Programs &amp; Updates</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
         <message>
             <source>Launcher</source>
@@ -5617,8 +5617,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Open the launcher with Super + D or the Emaki button at the top left, then type a name.</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates</source>
-            <translation>Programs &amp; Updates</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
         <message>
             <source>Install programs and keep the whole system up to date.</source>

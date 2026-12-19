@@ -485,7 +485,7 @@ msgstr "[Ñöţĥîñĝ ŵàš ŕéɱöṽéð.·····]"
 msgid "Only a full repository update is accepted."
 msgstr "[Öñļÿ à ƒûļļ ŕéþöšîţöŕÿ ûþðàţé îš àççéþţéð.·············]"
 
-msgid "Open Programs & Updates as a regular user."
+msgid "Open LIMMA Store as a regular user."
 msgstr "[Öþéñ Þŕöĝŕàɱš & Ûþðàţéš àš à ŕéĝûļàŕ ûšéŕ.·············]"
 
 msgid "Open the AUR section and accept its warning before installing."
@@ -548,7 +548,7 @@ msgstr "[Þŕöĝŕàɱ ɱàñàĝéŕ ĴŠÖÑ þŕöţöçöļ········
 msgid "Program metadata contains an invalid identifier."
 msgstr "[Þŕöĝŕàɱ ɱéţàðàţà çöñţàîñš àñ îñṽàļîð îðéñţîƒîéŕ.···············]"
 
-msgid "Programs & Updates needs a user runtime directory"
+msgid "LIMMA Store needs a user runtime directory"
 msgstr "[Þŕöĝŕàɱš & Ûþðàţéš ñééðš à ûšéŕ ŕûñţîɱé ðîŕéçţöŕÿ················]"
 
 msgid "Ratings could not be loaded. Check your connection."
@@ -748,7 +748,7 @@ msgid "The NVIDIA support packages are not available. Refresh repository updates
 msgstr "[Ţĥé ÑṼÎÐÎÀ šûþþöŕţ þàçķàĝéš àŕé ñöţ àṽàîļàƀļé. Ŕéƒŕéšĥ ŕéþöšîţöŕÿ ûþðàţéš àñð ţŕÿ àĝàîñ.·····························]"
 
 #, python-brace-format
-msgid "The Programs & Updates window could not be shown: {0}"
+msgid "The LIMMA Store window could not be shown: {0}"
 msgstr "[Ţĥé Þŕöĝŕàɱš & Ûþðàţéš ŵîñðöŵ çöûļð ñöţ ƀé šĥöŵñ: {0}·················]"
 
 msgid "The Rust toolchain must be installed as your user, not as administrator."
@@ -1106,7 +1106,7 @@ msgstr "[Ûšàĝé: éɱàķî-þŕöĝŕàɱš ļîšţ|þŕéṽîéŵ ÞÀÇ
 msgid "Usage: emaki-programs ratings ID... | reviews ID... | review JSON"
 msgstr "[Ûšàĝé: éɱàķî-þŕöĝŕàɱš ŕàţîñĝš ÎÐ... | ŕéṽîéŵš ÎÐ... | ŕéṽîéŵ ĴŠÖÑ·····················]"
 
-msgid "Usage: emaki-update-manager [--status|--check|--updates]"
+msgid "Usage: limma-store [--status|--check|--updates]"
 msgstr "[Ûšàĝé: éɱàķî-ûþðàţé-ɱàñàĝéŕ [--šţàţûš|--çĥéçķ|--ûþðàţéš]··················]"
 
 msgid "Waiting for permission to update…"

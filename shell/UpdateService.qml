@@ -48,7 +48,7 @@ Scope {
     }
     Process {
         id: status
-        command: ["emaki-update-manager", "--status"]
+        command: ["limma-store", "--status"]
         stdout: StdioCollector {
             onStreamFinished: service.acceptStatus(text)
         }
@@ -56,7 +56,7 @@ Scope {
     }
     Process {
         id: checker
-        command: ["emaki-update-manager", "--check"]
+        command: ["limma-store", "--check"]
         stdout: StdioCollector {}
         stderr: StdioCollector {}
         onRunningChanged: if (!running)
@@ -64,7 +64,7 @@ Scope {
     }
     Process {
         id: launcher
-        command: AppLaunch.command("emaki-update-manager", ["emaki-update-manager", "--updates"])
+        command: AppLaunch.command("limma-store", ["limma-store", "--updates"])
         stderr: SplitParser {
             onRead: line => AppLaunch.diagnostic(line)
         }

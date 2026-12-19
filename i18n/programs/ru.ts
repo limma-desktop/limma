@@ -689,8 +689,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Утилиты</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates</source>
-            <translation>Программы и обновления</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
         <message>
             <source>This window</source>
@@ -1287,16 +1287,16 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Эту программу нельзя открыть отсюда.</translation>
         </message>
         <message>
-            <source>Something went wrong in Programs &amp; Updates. Try again.</source>
-            <translation>В приложении «Программы и обновления» произошла ошибка. Повторите попытку.</translation>
+            <source>Something went wrong in LIMMA Store. Try again.</source>
+            <translation>В приложении «LIMMA Store» произошла ошибка. Повторите попытку.</translation>
         </message>
         <message>
             <source>The install or removal could not finish. See the details below.</source>
             <translation>Установка или удаление не завершились. Подробности приведены ниже.</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates could not start. Close the window and open it again.</source>
-            <translation>Не удалось запустить «Программы и обновления». Закройте окно и откройте его снова.</translation>
+            <source>LIMMA Store could not start. Close the window and open it again.</source>
+            <translation>Не удалось запустить «LIMMA Store». Закройте окно и откройте его снова.</translation>
         </message>
         <message>
             <source>The program could not open.</source>
@@ -1358,8 +1358,8 @@ The reminder could not be hidden. Press Later again.</source>
     <context>
         <name>shell</name>
         <message>
-            <source>Programs &amp; Updates</source>
-            <translation>Программы и обновления</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
     </context>
     <context>

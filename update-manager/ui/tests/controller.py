@@ -103,10 +103,10 @@ def rendered_window():
         shell = Path(values['DATADIR']) / 'shell'
         shutil.copytree(ROOT / 'shell', shell)
         shell.joinpath('Platform.qml').write_text(renderer['modules'](values)[2])
-        icon = Path(values['PREFIX']) / 'share/icons/hicolor/scalable/apps/emaki-programs-updates.svg'
+        icon = Path(values['PREFIX']) / 'share/icons/hicolor/scalable/apps/limma-store.svg'
         icon.parent.mkdir(parents=True)
-        shutil.copyfile(UI.parent / 'emaki-programs-updates.svg', icon)
-        ui = Path(values['PREFIX']) / 'share/emaki-update-manager/ui'
+        shutil.copyfile(UI.parent / 'limma-store.svg', icon)
+        ui = Path(values['PREFIX']) / 'share/limma-store/ui'
         ui.mkdir(parents=True)
         for source in [*UI.glob('*.qml'), *UI.glob('*.js')]:
             (ui / source.name).write_text(renderer['substitute'](source.read_text(), values))

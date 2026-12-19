@@ -101,7 +101,7 @@ def boot_context(proc=Path('/proc')):
 
 def cache_path(cache_dir=None):
     directory = Path(cache_dir) if cache_dir is not None else Path(
-        os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'emaki-update-manager'
+        os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'limma-store'
     return directory / 'restart.json'
 
 
@@ -235,9 +235,9 @@ def notify(title, body):
     arguments = ['busctl', '--user', '--timeout=2', 'call', '--',
                  'org.freedesktop.Notifications', '/org/freedesktop/Notifications',
                  'org.freedesktop.Notifications', 'Notify', 'susssasa{sv}i',
-                 'Programs & Updates', '0', 'emaki-programs-updates',
+                 'LIMMA Store', '0', 'limma-store',
                  title, body,
-                 '0', '3', 'desktop-entry', 's', 'emaki-update-manager', 'resident', 'b', 'true', 'urgency', 'y', '1', '0']
+                 '0', '3', 'desktop-entry', 's', 'limma-store', 'resident', 'b', 'true', 'urgency', 'y', '1', '0']
     try:
         result = subprocess.run(arguments, stdin=subprocess.DEVNULL, capture_output=True,
                                 text=True, timeout=3, check=False)

@@ -34,7 +34,7 @@ msgstr "Не удалось отслеживать заметки"
 msgid "Duration must be a positive number of minutes."
 msgstr "Длительность должна быть положительным числом минут."
 
-msgid "Emaki Notes needs a user runtime directory"
+msgid "LIMMA Notes needs a user runtime directory"
 msgstr "Заметкам Emaki нужен пользовательский каталог среды выполнения"
 
 msgid "Enter a date as YYYY-MM-DD."
@@ -64,8 +64,8 @@ msgstr "Не является обычным файлом."
 msgid "Note text must be text."
 msgstr "Содержимое заметки должно быть текстом."
 
-msgid "Open Emaki Notes as a regular user."
-msgstr "Откройте Заметки Emaki от имени обычного пользователя."
+msgid "Open LIMMA Notes as a regular user."
+msgstr "Откройте LIMMA Notes от имени обычного пользователя."
 
 msgid "Reminder must be minutes before the event."
 msgstr "Напоминание должно быть задано в минутах до события."
@@ -79,8 +79,8 @@ msgstr "Символические ссылки нельзя редактиро�
 msgid "Task line is missing."
 msgstr "Строка задачи отсутствует."
 
-msgid "The Emaki Notes window could not be shown."
-msgstr "Не удалось показать окно Заметок Emaki."
+msgid "The LIMMA Notes window could not be shown."
+msgstr "Не удалось показать окно LIMMA Notes."
 
 msgid "The notes metadata is invalid; restore it before pinning."
 msgstr "Метаданные заметок недопустимы; восстановите их перед закреплением."

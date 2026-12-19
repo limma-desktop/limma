@@ -121,7 +121,7 @@ class PaletteTests(unittest.TestCase):
                  if 'tests' not in path.parts]
         paths += list((ROOT / 'scripts/templates').glob('*.svg'))
         # Generated outputs are verified against their source, never blanket-exempt.
-        generated = {'shell/ShellPalette.qml', 'update-manager/emaki-programs-updates.svg', 'niri/theme.kdl'}
+        generated = {'shell/ShellPalette.qml', 'update-manager/limma-store.svg', 'niri/theme.kdl'}
         for path in paths:
             if str(path.relative_to(ROOT)) in generated:
                 continue
@@ -163,7 +163,7 @@ class PaletteTests(unittest.TestCase):
         self.assertIn(f'readonly property string defaultAccent: "{default}"', palette)
         self.assertIn('|| accents.find(entry => entry.id === defaultAccent)', palette)
         self.assertIn(f'active-color "#{rose["base"]}ff"', (ROOT / 'niri/theme.kdl').read_text())
-        icon = (ROOT / 'update-manager/emaki-programs-updates.svg').read_text()
+        icon = (ROOT / 'update-manager/limma-store.svg').read_text()
         self.assertTrue(all('#' + rose[key] in icon for key in ('base', 'strong', 'soft', 'shade')))
         installer = (ROOT / 'installer/ui/InstallerView.qml').read_text()
         self.assertIn('readonly property color accent: Shell.ShellPalette.accent', installer)

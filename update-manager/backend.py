@@ -443,7 +443,7 @@ def main():
     for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         signal.signal(signum, interrupted)
     os.umask(0o077)
-    cache = Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'emaki-update-manager'
+    cache = Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'limma-store'
     cache.mkdir(mode=0o700, parents=True, exist_ok=True)
     operation = sys.argv[1]
     try:

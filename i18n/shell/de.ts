@@ -1727,8 +1727,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Leistenwiederherstellung</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates</source>
-            <translation>Programme &amp; Aktualisierungen</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
         <message>
             <source>Launcher</source>
@@ -4974,8 +4974,8 @@ Gemeinsame oder komprimierte Extents können den freigegebenen Speicher verringe
             <translation>Öffnen Sie den Starter mit Super + D oder der Emaki-Schaltfläche oben links und tippen Sie einen Namen ein.</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates</source>
-            <translation>Programme &amp; Aktualisierungen</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
         <message>
             <source>Install programs and keep the whole system up to date.</source>
@@ -8255,12 +8255,12 @@ Speichern Sie zuerst Ihre Arbeit.</translation>
             <translation>Normale Bildschirmfarben wiederherstellen.</translation>
         </message>
         <message>
-            <source>Open Programs &amp; Updates to check for updates.</source>
-            <translation>Programme &amp; Aktualisierungen öffnen, um nach Aktualisierungen zu suchen.</translation>
+            <source>Open LIMMA Store to check for updates.</source>
+            <translation>LIMMA Store öffnen, um nach Aktualisierungen zu suchen.</translation>
         </message>
         <message>
-            <source>Browse programs in Programs &amp; Updates.</source>
-            <translation>Programme unter Programme &amp; Aktualisierungen durchsuchen.</translation>
+            <source>Browse programs in LIMMA Store.</source>
+            <translation>Programme unter LIMMA Store durchsuchen.</translation>
         </message>
         <message>
             <source>Choose an area of the screen to capture.</source>
@@ -8279,12 +8279,12 @@ Speichern Sie zuerst Ihre Arbeit.</translation>
             <translation>Einen QR-Code aus einem Bildschirmbereich lesen.</translation>
         </message>
         <message>
-            <source>Find development tools in Programs &amp; Updates.</source>
-            <translation>Entwicklungswerkzeuge unter Programme &amp; Aktualisierungen suchen.</translation>
+            <source>Find development tools in LIMMA Store.</source>
+            <translation>Entwicklungswerkzeuge unter LIMMA Store suchen.</translation>
         </message>
         <message>
-            <source>Manage website apps in Programs &amp; Updates.</source>
-            <translation>Web-Apps unter Programme &amp; Aktualisierungen verwalten.</translation>
+            <source>Manage website apps in LIMMA Store.</source>
+            <translation>Web-Apps unter LIMMA Store verwalten.</translation>
         </message>
         <message>
             <source>Find and copy something from your clipboard history.</source>

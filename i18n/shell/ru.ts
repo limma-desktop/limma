@@ -1740,8 +1740,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Восстановление панели</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates</source>
-            <translation>Программы и обновления</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
         <message>
             <source>Launcher</source>
@@ -5001,8 +5001,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Откройте меню запуска сочетанием Super + D или кнопкой Emaki вверху слева, затем введите название.</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates</source>
-            <translation>Программы и обновления</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
         <message>
             <source>Install programs and keep the whole system up to date.</source>
@@ -8288,12 +8288,12 @@ Save your work first.</source>
             <translation>Восстановить обычные цвета экрана.</translation>
         </message>
         <message>
-            <source>Open Programs &amp; Updates to check for updates.</source>
-            <translation>Открыть «Программы и обновления» для проверки обновлений.</translation>
+            <source>Open LIMMA Store to check for updates.</source>
+            <translation>Открыть «LIMMA Store» для проверки обновлений.</translation>
         </message>
         <message>
-            <source>Browse programs in Programs &amp; Updates.</source>
-            <translation>Просмотреть программы в разделе «Программы и обновления».</translation>
+            <source>Browse programs in LIMMA Store.</source>
+            <translation>Просмотреть программы в разделе «LIMMA Store».</translation>
         </message>
         <message>
             <source>Choose an area of the screen to capture.</source>
@@ -8312,12 +8312,12 @@ Save your work first.</source>
             <translation>Считать QR-код из области экрана.</translation>
         </message>
         <message>
-            <source>Find development tools in Programs &amp; Updates.</source>
-            <translation>Найти инструменты разработки в разделе «Программы и обновления».</translation>
+            <source>Find development tools in LIMMA Store.</source>
+            <translation>Найти инструменты разработки в разделе «LIMMA Store».</translation>
         </message>
         <message>
-            <source>Manage website apps in Programs &amp; Updates.</source>
-            <translation>Управлять веб-приложениями в разделе «Программы и обновления».</translation>
+            <source>Manage website apps in LIMMA Store.</source>
+            <translation>Управлять веб-приложениями в разделе «LIMMA Store».</translation>
         </message>
         <message>
             <source>Find and copy something from your clipboard history.</source>

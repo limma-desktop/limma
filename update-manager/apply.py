@@ -72,7 +72,7 @@ def require_update_root():
 def apply():
     # /run is root-owned; no caller-controlled paths, environment or descriptors
     # reach the service. Its lifetime belongs to the system service manager.
-    descriptor = os.open('/run/emaki-update-manager.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+    descriptor = os.open('/run/limma-store.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
     with os.fdopen(descriptor, 'w') as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

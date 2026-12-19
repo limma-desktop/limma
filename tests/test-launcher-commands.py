@@ -190,7 +190,7 @@ def check_launcher():
             (base / name).mkdir(mode=0o700)
         log = base / 'ran.log'
         # The programs a row may start, as fakes that only write down their arguments.
-        for program in ('emaki-lock', 'emaki-shell', 'niri', 'emaki-notes', 'emaki-update-manager'):
+        for program in ('emaki-lock', 'emaki-shell', 'niri', 'emaki-notes', 'limma-store'):
             fake = base / 'bin' / program
             fake.write_text(f'#!/bin/sh\nprintf "%s\\n" "{program} $*" >> "{log}"\n')
             fake.chmod(0o700)

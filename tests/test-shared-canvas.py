@@ -5,7 +5,7 @@
 
 Static part: one switch, on by default; the canvas colour is drawn only by CanvasTint; every
 surface with a body lays a CanvasTint under its content; Settings, Report a problem, Welcome and
-Programs & Updates draw it whatever the switch says.
+LIMMA Store draw it whatever the switch says.
 
 Rendered part (production QML, llvmpipe, the real glass shaders; skipped with --static), light
 and dark. The default (on): the entire launcher is exactly
@@ -15,7 +15,7 @@ the system panel, the update reminder, the clock drawer and the privacy panel ch
 by the same formula in their bodies.
 Off gives back 0.8.0: the launcher equals the frozen light reference outside the approved
 gear button. tests/theme-pictures.py
---compare-only checks the dock, Settings and Programs & Updates as shipped against the frozen
+--compare-only checks the dock, Settings and LIMMA Store as shipped against the frozen
 0.8.0 references.
 """
 import importlib.util
@@ -190,7 +190,7 @@ class Rendered(unittest.TestCase):
     def test_default_keeps_the_islands_dock_osd_and_lock(self):
         # The shipped default (on) against the switch off, which is 0.8.0's look: the frozen light
         # references prove the off launcher here, and tests/theme-pictures.py --compare-only proves
-        # the dock, Settings and Programs & Updates against them with the switch on.
+        # the dock, Settings and LIMMA Store against them with the switch on.
         for theme in ('light', 'dark'):
             for shot in KEPT:
                 with self.subTest(theme=theme, shot=shot):

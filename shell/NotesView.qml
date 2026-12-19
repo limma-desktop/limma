@@ -230,7 +230,7 @@ Item {
                     }
                     Text {
                         Layout.fillWidth: true
-                        text: qsTranslate("NotesView", "Emaki Notes")
+                        text: qsTranslate("NotesView", "LIMMA Notes")
                         elide: Text.ElideRight
                         color: ShellPalette.settingsInk
                         font.family: "Noto Sans"
@@ -647,7 +647,7 @@ Item {
             NotesButton {
                 visible: root.compact && !!root.selectedId
                 Layout.alignment: Qt.AlignHCenter
-                text: qsTranslate("NotesView", "Open in Emaki Notes")
+                text: qsTranslate("NotesView", "Open in LIMMA Notes")
                 onClicked: root.openRequested(root.selectedId)
             }
         }

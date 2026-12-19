@@ -341,7 +341,7 @@ Item {
     }
     function accept(line: string): void {
         let event;
-        try { event = JSON.parse(line); } catch (_) { fail(qsTranslate("ProgramsController", "Something went wrong in Programs & Updates. Try again.")); return; }
+        try { event = JSON.parse(line); } catch (_) { fail(qsTranslate("ProgramsController", "Something went wrong in LIMMA Store. Try again.")); return; }
         if (!pending || event.version !== 1 || event.id !== pending.id) return;
         if (event.type === "progress") { percent = typeof event.percent === "number" ? event.percent : -1; output = (output + (event.message || "") + "\n").slice(-32768); return; }
         if (event.type !== "result") return;
@@ -525,12 +525,12 @@ Item {
     Timer {
         id: startWatch
         interval: 3000
-        onTriggered: if (!root.ready) root.fail(qsTranslate("ProgramsController", "Programs & Updates could not start. Close the window and open it again."))
+        onTriggered: if (!root.ready) root.fail(qsTranslate("ProgramsController", "LIMMA Store could not start. Close the window and open it again."))
     }
     Timer {
         id: legacyStartWatch
         interval: 3000
-        onTriggered: root.fail(qsTranslate("ProgramsController", "Programs & Updates could not start. Close the window and open it again."))
+        onTriggered: root.fail(qsTranslate("ProgramsController", "LIMMA Store could not start. Close the window and open it again."))
     }
     Timer {
         id: launchStartWatch
@@ -613,7 +613,7 @@ Item {
         onRunningChanged: if (!running) Qt.callLater(() => {
             if (!legacyOperation.running && !legacyOperation.completed && root.pending?.id === legacyOperation.requestId) {
                 legacyStartWatch.stop();
-                root.fail(qsTranslate("ProgramsController", "Programs & Updates could not start. Close the window and open it again."));
+                root.fail(qsTranslate("ProgramsController", "LIMMA Store could not start. Close the window and open it again."));
             }
         })
         stdout: StdioCollector { onStreamFinished: legacyOperation.reply = text }
@@ -629,7 +629,7 @@ Item {
                     event = Object.assign(event, {key: request.params.key, action: "remove", transaction: result});
                 }
                 root.accept(JSON.stringify(event));
-            } catch (_) { root.fail(qsTranslate("ProgramsController", "Something went wrong in Programs & Updates. Try again.")); }
+            } catch (_) { root.fail(qsTranslate("ProgramsController", "Something went wrong in LIMMA Store. Try again.")); }
         }
     }
     Process {

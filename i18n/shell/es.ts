@@ -925,12 +925,12 @@
       <translation>Restaurar los colores normales de la pantalla.</translation>
     </message>
     <message>
-      <source>Open Programs &amp; Updates to check for updates.</source>
-      <translation>Abrir Programas y actualizaciones para buscar actualizaciones.</translation>
+      <source>Open LIMMA Store to check for updates.</source>
+      <translation>Abrir LIMMA Store para buscar actualizaciones.</translation>
     </message>
     <message>
-      <source>Browse programs in Programs &amp; Updates.</source>
-      <translation>Explorar programas en Programas y actualizaciones.</translation>
+      <source>Browse programs in LIMMA Store.</source>
+      <translation>Explorar programas en LIMMA Store.</translation>
     </message>
     <message>
       <source>Choose an area of the screen to capture.</source>
@@ -949,12 +949,12 @@
       <translation>Leer un código QR de un área de la pantalla.</translation>
     </message>
     <message>
-      <source>Find development tools in Programs &amp; Updates.</source>
-      <translation>Buscar herramientas de desarrollo en Programas y actualizaciones.</translation>
+      <source>Find development tools in LIMMA Store.</source>
+      <translation>Buscar herramientas de desarrollo en LIMMA Store.</translation>
     </message>
     <message>
-      <source>Manage website apps in Programs &amp; Updates.</source>
-      <translation>Administrar aplicaciones web en Programas y actualizaciones.</translation>
+      <source>Manage website apps in LIMMA Store.</source>
+      <translation>Administrar aplicaciones web en LIMMA Store.</translation>
     </message>
     <message>
       <source>Find and copy something from your clipboard history.</source>
@@ -2071,8 +2071,8 @@
       <translation>Recuperación del panel</translation>
     </message>
     <message>
-      <source>Programs &amp; Updates</source>
-      <translation>Programas y actualizaciones</translation>
+      <source>LIMMA Store</source>
+      <translation>LIMMA Store</translation>
     </message>
     <message>
       <source>Launcher</source>
@@ -5377,8 +5377,8 @@ Las extensiones compartidas o comprimidas pueden reducir el espacio recuperado. 
       <translation>Abre el lanzador con Super + D o con el botón de Emaki en la esquina superior izquierda y escribe un nombre.</translation>
     </message>
     <message>
-      <source>Programs &amp; Updates</source>
-      <translation>Programas y actualizaciones</translation>
+      <source>LIMMA Store</source>
+      <translation>LIMMA Store</translation>
     </message>
     <message>
       <source>Install programs and keep the whole system up to date.</source>

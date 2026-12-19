@@ -34,8 +34,8 @@ msgstr "Não é possível monitorar as notas"
 msgid "Duration must be a positive number of minutes."
 msgstr "A duração deve ser um número positivo de minutos."
 
-msgid "Emaki Notes needs a user runtime directory"
-msgstr "O Notas do Emaki precisa de um diretório de execução do usuário"
+msgid "LIMMA Notes needs a user runtime directory"
+msgstr "O LIMMA Notes precisa de um diretório de execução do usuário"
 
 msgid "Enter a date as YYYY-MM-DD."
 msgstr "Digite uma data no formato AAAA-MM-DD."
@@ -64,8 +64,8 @@ msgstr "Não é um arquivo comum."
 msgid "Note text must be text."
 msgstr "O conteúdo da nota deve ser um texto."
 
-msgid "Open Emaki Notes as a regular user."
-msgstr "Abra o Notas do Emaki como um usuário comum."
+msgid "Open LIMMA Notes as a regular user."
+msgstr "Abra o LIMMA Notes como um usuário comum."
 
 msgid "Reminder must be minutes before the event."
 msgstr "O lembrete deve ser definido em minutos antes do evento."
@@ -79,8 +79,8 @@ msgstr "Links simbólicos não podem ser editados como notas."
 msgid "Task line is missing."
 msgstr "A linha da tarefa está ausente."
 
-msgid "The Emaki Notes window could not be shown."
-msgstr "Não foi possível exibir a janela do Notas do Emaki."
+msgid "The LIMMA Notes window could not be shown."
+msgstr "Não foi possível exibir a janela do LIMMA Notes."
 
 msgid "The notes metadata is invalid; restore it before pinning."
 msgstr "Os metadados das notas são inválidos; restaure-os antes de fixar notas."

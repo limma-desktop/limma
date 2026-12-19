@@ -746,7 +746,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ñéŵ àñð ûþðàţéð····]</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates</source>
+            <source>LIMMA Store</source>
             <translation>[Þŕöĝŕàɱš &amp; Ûþðàţéš·····]</translation>
         </message>
         <message>
@@ -1383,7 +1383,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ţĥîš þŕöĝŕàɱ çàññöţ ƀé öþéñéð ƒŕöɱ ĥéŕé.············]</translation>
         </message>
         <message>
-            <source>Something went wrong in Programs &amp; Updates. Try again.</source>
+            <source>Something went wrong in LIMMA Store. Try again.</source>
             <translation>[Šöɱéţĥîñĝ ŵéñţ ŵŕöñĝ îñ Þŕöĝŕàɱš &amp; Ûþðàţéš. Ţŕÿ àĝàîñ.·················]</translation>
         </message>
         <message>
@@ -1391,7 +1391,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ţĥé îñšţàļļ öŕ ŕéɱöṽàļ çöûļð ñöţ ƒîñîšĥ. Šéé ţĥé ðéţàîļš ƀéļöŵ.·····················]</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates could not start. Close the window and open it again.</source>
+            <source>LIMMA Store could not start. Close the window and open it again.</source>
             <translation>[Þŕöĝŕàɱš &amp; Ûþðàţéš çöûļð ñöţ šţàŕţ. Çļöšé ţĥé ŵîñðöŵ àñð öþéñ îţ àĝàîñ.·······················]</translation>
         </message>
         <message>
@@ -1516,7 +1516,7 @@ The reminder could not be hidden. Press Later again.</source>
     <context>
         <name>shell</name>
         <message>
-            <source>Programs &amp; Updates</source>
+            <source>LIMMA Store</source>
             <translation>[Þŕöĝŕàɱš &amp; Ûþðàţéš·····]</translation>
         </message>
     </context>

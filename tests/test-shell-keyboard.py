@@ -37,7 +37,7 @@ def run_case(name, mutation=None, fixture='ShellKeyboardTest.qml', marker='SHELL
         shutil.copyfile(ROOT / 'tests/fixtures' / fixture, base / 'shell/test.qml')
         # Keep the real update entry path while replacing its external application.
         updates = base / 'shell/UpdateService.qml'
-        launch_command = 'command: AppLaunch.command("emaki-update-manager", ["emaki-update-manager", "--updates"])'
+        launch_command = 'command: AppLaunch.command("limma-store", ["limma-store", "--updates"])'
         assert updates.read_text().count(launch_command) == 1, "Update launch fixture must match production"
         updates.write_text(updates.read_text().replace(launch_command, 'command: ["true"]'))
         if mutation:

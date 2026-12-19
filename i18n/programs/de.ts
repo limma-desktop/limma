@@ -683,8 +683,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Werkzeuge</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates</source>
-            <translation>Programme &amp; Aktualisierungen</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
         <message>
             <source>This window</source>
@@ -1273,16 +1273,16 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Dieses Programm kann nicht von hier geöffnet werden.</translation>
         </message>
         <message>
-            <source>Something went wrong in Programs &amp; Updates. Try again.</source>
-            <translation>In „Programme &amp; Aktualisierungen“ ist etwas schiefgegangen. Versuchen Sie es erneut.</translation>
+            <source>Something went wrong in LIMMA Store. Try again.</source>
+            <translation>In „LIMMA Store“ ist etwas schiefgegangen. Versuchen Sie es erneut.</translation>
         </message>
         <message>
             <source>The install or removal could not finish. See the details below.</source>
             <translation>Die Installation oder Entfernung konnte nicht abgeschlossen werden. Siehe Details unten.</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates could not start. Close the window and open it again.</source>
-            <translation>„Programme &amp; Aktualisierungen“ konnte nicht gestartet werden. Schließen Sie das Fenster und öffnen Sie es erneut.</translation>
+            <source>LIMMA Store could not start. Close the window and open it again.</source>
+            <translation>„LIMMA Store“ konnte nicht gestartet werden. Schließen Sie das Fenster und öffnen Sie es erneut.</translation>
         </message>
         <message>
             <source>The program could not open.</source>
@@ -1343,8 +1343,8 @@ Die Erinnerung konnte nicht ausgeblendet werden. Drücken Sie erneut „Später�
     <context>
         <name>shell</name>
         <message>
-            <source>Programs &amp; Updates</source>
-            <translation>Programme &amp; Aktualisierungen</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
     </context>
     <context>

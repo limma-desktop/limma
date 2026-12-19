@@ -19,7 +19,7 @@ _ = arch._
 DATA = Path(__file__).with_name('development-kits.json')
 if not DATA.exists():
     from emaki_paths import PREFIX
-    DATA = Path(PREFIX) / 'share/emaki-update-manager/development-kits.json'
+    DATA = Path(PREFIX) / 'share/limma-store/development-kits.json'
 
 
 def definitions():

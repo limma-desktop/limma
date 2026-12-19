@@ -328,10 +328,10 @@ Item {
         const minutes = Math.max(0, Math.floor((store.now - (time ?? store.now)) / 60000));
         return minutes < 1 ? qsTranslate("ClockBody", "now") : minutes < 60 ? qsTranslate("ClockBody", "%n min", "", minutes) : minutes < 1440 ? qsTranslate("ClockBody", "%n h", "", Math.floor(minutes / 60)) : qsTranslate("ClockBody", "%n d", "", Math.floor(minutes / 1440));
     }
-    // A themed icon by name. Programs & Updates draws its icon in the accent, as the dock
+    // A themed icon by name. LIMMA Store draws its icon in the accent, as the dock
     // and the launcher do; its installed SVG keeps the default accent.
     function themedIcon(name: string): string {
-        if (name === "emaki-programs-updates")
+        if (name === "limma-store")
             return SystemIcons.programsSvg(ShellPalette.accent, ShellPalette.accentStrong, ShellPalette.accentSoft, ShellPalette.accentShade, ShellPalette.managerIconInk);
         if (name === "emaki-welcome")
             return SystemIcons.welcomeSvg(ShellPalette.accent, ShellPalette.accentStrong, ShellPalette.accentSoft, ShellPalette.managerIconInk);

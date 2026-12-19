@@ -683,11 +683,11 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ŕéšţöŕé ñöŕɱàļ šçŕééñ çöļöûŕš.·········]</translation>
         </message>
         <message>
-            <source>Open Programs &amp; Updates to check for updates.</source>
+            <source>Open LIMMA Store to check for updates.</source>
             <translation>[Öþéñ Þŕöĝŕàɱš &amp; Ûþðàţéš ţö çĥéçķ ƒöŕ ûþðàţéš.··············]</translation>
         </message>
         <message>
-            <source>Browse programs in Programs &amp; Updates.</source>
+            <source>Browse programs in LIMMA Store.</source>
             <translation>[Ɓŕöŵšé þŕöĝŕàɱš îñ Þŕöĝŕàɱš &amp; Ûþðàţéš.············]</translation>
         </message>
         <message>
@@ -707,11 +707,11 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ŕéàð à ǪŔ çöðé ƒŕöɱ à šçŕééñ àŕéà.··········]</translation>
         </message>
         <message>
-            <source>Find development tools in Programs &amp; Updates.</source>
+            <source>Find development tools in LIMMA Store.</source>
             <translation>[Ƒîñð ðéṽéļöþɱéñţ ţööļš îñ Þŕöĝŕàɱš &amp; Ûþðàţéš.··············]</translation>
         </message>
         <message>
-            <source>Manage website apps in Programs &amp; Updates.</source>
+            <source>Manage website apps in LIMMA Store.</source>
             <translation>[Ṁàñàĝé ŵéƀšîţé àþþš îñ Þŕöĝŕàɱš &amp; Ûþðàţéš.·············]</translation>
         </message>
         <message>
@@ -2081,7 +2081,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Þàñéļ ŕéçöṽéŕÿ···]</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates</source>
+            <source>LIMMA Store</source>
             <translation>[Þŕöĝŕàɱš &amp; Ûþðàţéš·····]</translation>
         </message>
         <message>
@@ -5617,7 +5617,7 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>[Öþéñ ţĥé ļàûñçĥéŕ ŵîţĥ Šûþéŕ + Ð öŕ ţĥé Éɱàķî ƀûţţöñ àţ ţĥé ţöþ ļéƒţ, ţĥéñ ţÿþé à ñàɱé.·····························]</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates</source>
+            <source>LIMMA Store</source>
             <translation>[Þŕöĝŕàɱš &amp; Ûþðàţéš·····]</translation>
         </message>
         <message>

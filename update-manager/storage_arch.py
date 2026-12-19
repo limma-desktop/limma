@@ -41,7 +41,7 @@ CACHE = Path('/var/cache/pacman/pkg')
 SNAPSHOTS = Path('/.snapshots')
 HOLDS = Path('/var/lib/emaki/rollback-holds.json')
 LOCKS = tuple(Path('/run') / name for name in (
-    'emaki-update-manager.lock', 'emaki-rollback.lock', 'emaki-boot-refresh.lock'))
+    'limma-store.lock', 'emaki-rollback.lock', 'emaki-boot-refresh.lock'))
 NAME = re.compile(r'[a-zA-Z0-9@_+][a-zA-Z0-9@_.+-]*')
 VERSION = re.compile(r'[^\s/\x00]+')
 MAX_ENTRIES = 20000

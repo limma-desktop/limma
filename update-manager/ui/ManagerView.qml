@@ -104,8 +104,8 @@ Rectangle {
     }
     readonly property var regularResults: programs.programs.filter(row => row.kind !== "aur")
     readonly property var aurList: programs.aurQuery.trim().length >= 2 ? programs.aurRows : Logic.byVotes(programs.aurPopular)
-    readonly property var selfRow: ({key: "self:emaki-update-manager", id: "emaki-update-manager", package: "emaki-update-manager",
-        name: qsTranslate("ManagerView", "Programs & Updates"), summary: qsTranslate("ManagerView", "This window"), kind: "arch", installed: true, self: true,
+    readonly property var selfRow: ({key: "self:limma-store", id: "limma-store", package: "limma-store",
+        name: qsTranslate("ManagerView", "LIMMA Store"), summary: qsTranslate("ManagerView", "This window"), kind: "arch", installed: true, self: true,
         icon: String(brandIconSource), actions: []})
     readonly property var installedList: Logic.installedWithSelf(programs.installedPrograms, installedQuery, selfRow)
     radius: 16

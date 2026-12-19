@@ -683,8 +683,8 @@
             <translation>Utilitaires</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates</source>
-            <translation>Programmes et mises à jour</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
         <message>
             <source>This window</source>
@@ -1273,16 +1273,16 @@
             <translation>Ce programme ne peut pas être ouvert d’ici.</translation>
         </message>
         <message>
-            <source>Something went wrong in Programs &amp; Updates. Try again.</source>
-            <translation>Un problème est survenu dans Programmes et mises à jour. Réessayez.</translation>
+            <source>Something went wrong in LIMMA Store. Try again.</source>
+            <translation>Un problème est survenu dans LIMMA Store. Réessayez.</translation>
         </message>
         <message>
             <source>The install or removal could not finish. See the details below.</source>
             <translation>L’installation ou la suppression n’a pas pu aboutir. Consultez les détails ci-dessous.</translation>
         </message>
         <message>
-            <source>Programs &amp; Updates could not start. Close the window and open it again.</source>
-            <translation>Programmes et mises à jour n’a pas pu démarrer. Fermez la fenêtre et rouvrez-la.</translation>
+            <source>LIMMA Store could not start. Close the window and open it again.</source>
+            <translation>LIMMA Store n’a pas pu démarrer. Fermez la fenêtre et rouvrez-la.</translation>
         </message>
         <message>
             <source>The program could not open.</source>
@@ -1343,8 +1343,8 @@ Le rappel n’a pas pu être masqué. Appuyez à nouveau sur « Plus tard ».<
     <context>
         <name>shell</name>
         <message>
-            <source>Programs &amp; Updates</source>
-            <translation>Programmes et mises à jour</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
     </context>
     <context>

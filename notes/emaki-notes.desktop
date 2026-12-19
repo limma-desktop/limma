@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 [Desktop Entry]
 Type=Application
-Name=Emaki Notes
-Name[es]=Notas de Emaki
-Name[pt_BR]=Notas do Emaki
-Name[de]=Emaki Notizen
-Name[fr]=Notes Emaki
-Name[ru]=Заметки Emaki
+Name=LIMMA Notes
+Name[es]=LIMMA Notes
+Name[pt_BR]=LIMMA Notes
+Name[de]=LIMMA Notes
+Name[fr]=LIMMA Notes
+Name[ru]=LIMMA Notes
 Comment=Notes and checklists, kept on your computer
 Comment[es]=Notas y listas de tareas, guardadas en tu computadora
 Comment[pt_BR]=Notas e listas de tarefas, guardadas no seu computador

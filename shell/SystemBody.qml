@@ -493,6 +493,8 @@ Item {
         case "tray":
             return s === "active" ? qsTranslate("SystemBody", "%n running", "", service.tray.items.length) : s === "owned_elsewhere" ? qsTranslate("SystemBody", "The tray is shown by another program") : s === "disabled" ? qsTranslate("SystemBody", "The tray is off in this session") : s === "checking" || s === "registering" ? qsTranslate("SystemBody", "Starting…") : qsTranslate("SystemBody", "The tray isn’t available.");
         case "vpn":
+            if (s === "nm_not_running" && !backend?.networkReady)
+                return "";
             return s === "ready" || s === "unavailable" ? "" : qsTranslate("SystemBody", "VPN connections couldn’t be listed.");
         }
         return "";

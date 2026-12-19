@@ -717,9 +717,15 @@ try:
     ipc(q,'networkReady','false')
     assert cell() == s, cell()
     assert json.loads(ipc(q, 'status'))['services']['network'] == 'wired'
+    # A working wired connection can be provided without the VPN backend.
+    def vpn_notes():
+        return json.loads(ipc(q, 'shownTexts', json.dumps(dict(list=['nm_not_running', 'timeout']))))
+    notes = vpn_notes()
+    assert not notes['vpn nm_not_running'] and notes['vpn timeout'], notes
     ipc(q,'wired','false')
     assert cell()['sub'] == 'Networking unavailable', cell()
     ipc(q,'networkReady','true')
+    assert vpn_notes()['vpn nm_not_running']
     ipc(q,'wired','false');s=cell();assert (s['icon'],s['fallback'],s['sub'])==('network-wireless-disabled-symbolic','wifi','No Wi-Fi adapter'),s
     ipc(q,'wifiAbsent','false');assert cell()==offline
     action(q,'wifi-connect',{'key':'fixture'});assert cell()==before,(cell(),before)

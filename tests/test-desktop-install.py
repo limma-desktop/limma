@@ -20,9 +20,13 @@ SESSION_FILES = {
                       'usr/share/limma/niri/default.kdl', 'usr/share/limma/niri/fork-rules.kdl',
                       'usr/share/limma/niri/shell.kdl', 'usr/share/limma/niri/theme.kdl'),
     'limma-shell': ('usr/bin/limma', 'usr/bin/limma-autostart', 'usr/bin/limma-shell',
-                    'usr/bin/limma-shell-trusted', 'usr/libexec/limma/paths'),
+                    'usr/bin/limma-shell-trusted', 'usr/libexec/limma/paths',
+                    'usr/share/limma/shell/greeter.qml'),
     'limma-login': ('usr/bin/limma-greeter-run', 'usr/bin/limma-greeter-compositor',
-                    'usr/share/limma/greetd/config.toml'),
+                    'usr/bin/limma-text-session', 'usr/libexec/limma/limma-login-wait',
+                    'usr/lib/systemd/system/limma-login.service', 'usr/lib/pam.d/limma-greetd',
+                    'usr/lib/pam.d/limma-greetd-auth', 'usr/share/limma/greetd/config.toml',
+                    'usr/share/limma/greetd/niri.kdl'),
 }
 RUNNER = r'''
 source "$1"
@@ -412,8 +416,8 @@ class DesktopInstall(unittest.TestCase):
     def test_excluded_runtime_or_greeter_prevents_login_activation(self):
         config = self.root / 'pacman.conf'
         original = config.read_text()
-        for filename in ('usr/lib/limma/qs', 'usr/bin/limma-greeter-compositor',
-                         'usr/share/limma/niri/fork-rules.kdl'):
+        for filename in ('usr/lib/limma/qs', 'usr/share/limma/niri/fork-rules.kdl',
+                         'usr/share/limma/shell/greeter.qml', *SESSION_FILES['limma-login']):
             with self.subTest(filename=filename):
                 config.write_text(original.replace('[options]', f'[options]\nNoExtract = {filename}'))
                 result = self.run_command('install', self.local, success=False)
@@ -422,6 +426,16 @@ class DesktopInstall(unittest.TestCase):
                 self.assertFalse((self.root / 'usr/bin/provisioned').exists())
                 self.assertTrue((self.state / 'login-pending').is_file())
                 self.run_command('remove', answer='yes\n')
+
+    def test_existing_display_manager_does_not_need_the_greeter(self):
+        self.alias.symlink_to('existing.service')
+        config = self.root / 'pacman.conf'
+        greeter = 'usr/share/limma/shell/greeter.qml'
+        config.write_text(config.read_text().replace('[options]', f'[options]\nNoExtract = {greeter}'))
+        self.run_command('install', self.local)
+        self.assertFalse((self.root / greeter).exists())
+        self.assertNotIn('limma-login', self.packages())
+        self.assertEqual(self.alias.readlink(), Path('existing.service'))
 
     def test_retry_when_enabling_login_fails(self):
         before = self.packages()

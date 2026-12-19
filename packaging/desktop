@@ -176,8 +176,10 @@ check_session_files() {
     local -a files=(/usr/share/wayland-sessions/lili.desktop /usr/lib/systemd/user/lili.service
                     /usr/share/limma/niri/{fork,fork-rules,default,shell,theme}.kdl /usr/libexec/limma/paths)
     if [[ $1 == true ]] || selects_login "$root/etc/systemd/system/display-manager.service"; then
-        commands+=(/usr/bin/limma-greeter-run /usr/bin/limma-greeter-compositor)
-        files+=(/usr/share/limma/greetd/config.toml)
+        commands+=(/usr/bin/{limma-greeter-run,limma-greeter-compositor,limma-text-session}
+                   /usr/libexec/limma/limma-login-wait)
+        files+=(/usr/lib/systemd/system/limma-login.service /usr/lib/pam.d/{limma-greetd,limma-greetd-auth}
+                /usr/share/limma/greetd/{config.toml,niri.kdl} /usr/share/limma/shell/greeter.qml)
     fi
     for path in "${files[@]}" "${commands[@]}"; do
         [[ -f $root$path && -s $root$path ]] || fail "Missing or empty session file $path. $hint"

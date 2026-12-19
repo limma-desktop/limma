@@ -10,6 +10,10 @@ ShellRoot {
     id: root
     readonly property string ids: DesktopEntries.applications.values.map(e => e.id).sort().join(" ")
     property int scans: 0
+    IpcHandler {
+        target: "selection"
+        function probe(): string { return "selected"; }
+    }
     onIdsChanged: console.info("FORK_IDS [" + ids + "]")
     Connections {
         target: DesktopEntries

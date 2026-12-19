@@ -1,0 +1,25 @@
+Subject: [PATCH] Keep the desktop's configuration selection independent
+SPDX-License-Identifier: LGPL-3.0-only
+
+The desktop passes its own path to both the launcher and IPC client.
+Environment defaults from a personal configuration can conflict with
+that path or replace it when the IPC subcommand parses its own options.
+Leave the variables in the environment for applications to inherit.
+
+diff --git a/src/launch/parsecommand.cpp b/src/launch/parsecommand.cpp
+--- a/src/launch/parsecommand.cpp
++++ b/src/launch/parsecommand.cpp
+@@ -36,5 +36,6 @@
+
+-		auto* path = group->add_option("-p,--path", state.config.path)
+-		                 ->description("Path to a QML file or config folder.")
+-		                 ->envname("QS_CONFIG_PATH");
++		// The desktop selects its own configuration. A second option group on
++		// IPC subcommands can otherwise override -p with another shell's defaults.
++		auto* path = group->add_option("-p,--path", state.config.path)
++		                 ->description("Path to a QML file or config folder.");
+
+@@ -43 +43,0 @@
+-		    ->envname("QS_CONFIG_NAME")
+@@ -52 +51,0 @@
+-		    ->envname("QS_MANIFEST")

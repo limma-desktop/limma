@@ -12,7 +12,7 @@ check fails first, names each missing patch and says how to get the right qs.
 Probed offscreen: 0005 (no WAYLAND_SOCKET in children), 0006 (OnlyShowIn/NotShowIn),
 0007 (the desktop-entry watcher), 0008 (Quickshell.iconThemeRevision), 0009
 (Quickshell.queryKeyboardModifiers), 0010 (completed-frame damage API), 0012 (desktop command availability),
-0013 (local file imports). Not observable here:
+0013 (local file imports), 0014 (explicit configuration selection). Not observable here:
 0001 (needs a compositor's screencopy), 0002 (needs NetworkManager), 0003 (a build fix),
 0004 (needs polkitd), 0011 (needs controlled wall time; tested separately)."""
 import os
@@ -27,7 +27,7 @@ import time
 
 ROOT = Path(__file__).resolve().parent.parent
 ENTRY = '[Desktop Entry]\nType=Application\nName={}\nExec=true\n'
-PROBED = {'0005', '0006', '0007', '0008', '0009', '0010', '0012', '0013'}
+PROBED = {'0005', '0006', '0007', '0008', '0009', '0010', '0012', '0013', '0014'}
 # The patches this check was reviewed against: what the recipe applies, in order, with the
 # sha256 the PKGBUILD pins. Any change (a patch added, removed, renamed, reordered, applied
 # twice or edited) fails here, so that someone decides whether the probe can observe it and
@@ -59,6 +59,8 @@ REVIEWED = (
      '86deb70bd22ffa65277fa50067d4dded5b752afffa94cd4eb9b1c63886cc3f8a'),
     ('0013-core-scan-local-file-imports.patch',
      '83f82176559755cc51107d8b00c0c122341b384797317f5739c4cd6a5d50f22d'),
+    ('0014-launch-isolate-config-selection.patch',
+     'd453d63d1d1ff8e2fb40589a8408bfe60e21da87ee744802d854d7e085828ef9'),
 )
 # tests/build-quickshell-fork.sh installs qs into <directory>/bin.
 REMEDY = 'tests/build-quickshell-fork.sh <directory>, then PATH=<directory>/bin:$PATH'
@@ -133,7 +135,9 @@ def main():
                    QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
-        for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'QT_LOGGING_RULES'):
+        personal = dict(QS_CONFIG_PATH=str(base / 'personal'), QS_CONFIG_NAME='personal',
+                        QS_MANIFEST=str(base / 'personal.conf'))
+        for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'QT_LOGGING_RULES', *personal):
             env.pop(key, None)
         shell = subprocess.Popen([qs, '-p', str(base / 'shell/shell.qml'), '--no-color'], env=env,
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -169,6 +173,18 @@ def main():
                 'the probe never reported its first state\n' + ''.join(log[-40:])
             if any('Ignoring unresolvable import' in line and script.as_uri() in line for line in log):
                 missing.append(('0013', 'the QML scanner could not resolve an existing file URL'))
+            # Both the launcher and the IPC subcommand parse configuration options.
+            path = str(base / 'shell/shell.qml')
+            launch = subprocess.run([qs, '-p', path, '--version'], env=dict(env, **personal),
+                                    capture_output=True, text=True, timeout=5)
+            if launch.returncode:
+                missing.append(('0014', 'personal configuration variables conflict with the launch path'))
+            for key, value in personal.items():
+                client = subprocess.run([qs, '-p', path, 'ipc', 'call', 'selection', 'probe'],
+                                        env=dict(env, **{key: value}), capture_output=True, text=True, timeout=5)
+                if client.returncode or client.stdout.strip() != 'selected':
+                    missing.append(('0014', f'{key} interferes with the IPC path'))
+                    break
             if seen['socket'] != 'unset':
                 missing.append(('0005', f'a child inherits WAYLAND_SOCKET={seen["socket"]}'))
             probes = {'available', 'unavailable', 'missing'}

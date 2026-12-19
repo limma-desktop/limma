@@ -1,0 +1,15 @@
+# Copyright (C) 2026 Artur Yakymenko
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = limma-quickshell
+Target = qt6-base
+Target = qt6-declarative
+Target = limma-shell
+
+[Action]
+Description = Checking the desktop panel's Qt build before the next start [LIMMA]...
+When = PostTransaction
+Exec = /usr/bin/limma-qt-check --hook

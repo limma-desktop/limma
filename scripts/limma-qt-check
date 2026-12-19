@@ -60,9 +60,9 @@ def check(build_file=BUILD_VERSION):
     if any(upstream != built for upstream, _ in installed.values()):
         versions = ', '.join(f'{name} {installed[name][1]}' for name in COMPONENTS)
         raise ValueError(f'limma-quickshell was built with Qt {built}; installed: {versions}')
-    plugin_built = package_build_version('limma-config', 'limma-i18n-qt-build')
+    plugin_built = package_build_version('limma-shell', 'limma-i18n-qt-build')
     if installed['qt6-base'][0] != plugin_built:
-        raise ValueError(f'limma-config translation plugin was built with Qt {plugin_built}; '
+        raise ValueError(f'limma-shell translation plugin was built with Qt {plugin_built}; '
                          f'installed: qt6-base {installed["qt6-base"][1]}')
 
 
@@ -72,11 +72,10 @@ def main(build_file=BUILD_VERSION, *, hook=False):
     except (OSError, UnicodeError, ValueError, subprocess.SubprocessError) as error:
         print(f'WARNING: LIMMA panel Qt compatibility could not be confirmed: {error}.', file=sys.stderr)
         print('The panel can still start; this warning does not prove it will crash. '
-              'Run sudo pacman -Syu to install the matching limma-quickshell and limma-config rebuilds. '
-              'If they are not available, wait for the rebuilt LIMMA update. '
+              'Install matching limma-quickshell and limma-shell rebuilds for the current Qt version. '
               'Do not downgrade Qt packages individually. '
               'If the panel is already unavailable, use this terminal or Ctrl+Alt+F3 '
-              'to update, or restore a known-good system snapshot.', file=sys.stderr)
+              'to install both packages together.', file=sys.stderr)
         return 0 if hook else 1
     return 0
 

@@ -324,6 +324,11 @@ SHELL = r'''#!/usr/bin/env python3
 import os, sys
 from pathlib import Path
 base = Path(os.environ['FIXTURE_ROOT'])
+if sys.argv[1:] == ['call', 'settings', 'status']:
+    # The shell is reachable before the edit even without a local display.
+    (base / 'shell-probed').touch()
+    print('{"schema_version":1,"opened":false,"page":"panel"}')
+    raise SystemExit(0)
 with (base / 'shell-calls').open('a') as log:
     log.write(sys.argv[-1] + '\n')
 marker = base / 'live-applied.json'
@@ -361,6 +366,7 @@ for session in (False, True):
             env['WAYLAND_DISPLAY'] = str(base / 'absent-display')
         reply = helper(env, {'op': 'settings-reset'})
         calls = (base / 'shell-calls').read_text().splitlines()
+        assert (base / 'shell-probed').exists() == (not session), session
         assert len(calls) == (2 if session else 1), (session, calls)
         assert (base / 'state/limma/history/live-pending.json').exists(), session
         assert '# an edit of my own' in source.read_text(), session

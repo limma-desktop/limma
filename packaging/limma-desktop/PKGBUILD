@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# shellcheck shell=bash disable=SC2034
+pkgname=limma-desktop
+pkgver=local
+pkgrel=1
+pkgdesc='LIMMA desktop session and applications'
+url='https://github.com/limma-desktop/limma'
+arch=(any)
+license=(GPL-3.0-or-later)
+depends=(
+    limma-session limma-shell limma-store limma-notes
+    limma-themes limma-font-iosevka
+    lili limma-quickshell limma-portal
+    noto-fonts noto-fonts-emoji
+    firefox kitty luciole
+)
+optdepends=('limma-login: sign in on machines without a display manager')
+
+package() {
+    :
+}

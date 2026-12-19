@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Check the install set without installing any package."""
+from pathlib import Path
+import subprocess
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def fields(package, key):
+    result = subprocess.run(['makepkg', '--printsrcinfo'], cwd=ROOT / 'packaging' / package,
+                            check=True, text=True, capture_output=True)
+    return [value for line in result.stdout.splitlines()
+            for name, sep, value in [line.strip().partition(' = ')] if sep and name == key]
+
+
+class DesktopPackage(unittest.TestCase):
+    def test_install_set(self):
+        dependencies = fields('limma-desktop', 'depends')
+        self.assertEqual(set(dependencies), {
+            'limma-session', 'limma-shell', 'limma-store', 'limma-notes',
+            'limma-themes', 'limma-font-iosevka', 'lili', 'limma-quickshell', 'limma-portal',
+            'noto-fonts', 'noto-fonts-emoji', 'firefox', 'kitty', 'luciole',
+        })
+        self.assertEqual(len(dependencies), len(set(dependencies)))
+
+    def test_separate_login(self):
+        optional = fields('limma-desktop', 'optdepends')
+        self.assertIn('limma-login', [item.split(':')[0] for item in optional])
+
+
+if __name__ == '__main__':
+    unittest.main()

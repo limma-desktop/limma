@@ -50,10 +50,16 @@ for desktop_id, name in (('firefox', 'Firefox'), ('kitty', 'kitty'), ('fixture.l
     '[Desktop Entry]\nType=Application\nName=Suite\nExec=/opt/suite/bin/suite-tool %U\nTerminal=false\n')
 # Fake gtk-launch records the desktop ID only; the real program is a live check.
 launcher = profile / 'bin/gtk-launch'
-# "slow" takes a moment (the icon pulses meanwhile); "fail" exits 2 with a stderr line like gtk-launch.
+# Hold the first slow launch until the test has observed the pulse.
 launcher.write_text("#!/usr/bin/env python3\nimport json,os,sys,time\nfrom pathlib import Path\n"
-                    "Path(os.environ['LIMMA_SHELL_FIXTURE'], 'launch.json').write_text(json.dumps(sys.argv[1:]))\n"
-                    "if 'slow' in sys.argv[-1]: time.sleep(0.8)\n"
+                    "root = Path(os.environ['LIMMA_SHELL_FIXTURE'])\n"
+                    "(root / 'launch.tmp').write_text(json.dumps(sys.argv[1:]))\n"
+                    "(root / 'launch.tmp').replace(root / 'launch.json')\n"
+                    "if 'slow' in sys.argv[-1]:\n"
+                    "    deadline = time.monotonic() + 10\n"
+                    "    while not (root / 'release-launch').exists():\n"
+                    "        if time.monotonic() >= deadline: sys.exit(1)\n"
+                    "        time.sleep(0.02)\n"
                     "if 'fail' in sys.argv[-1]:\n    print('gtk-launch: no such application ' + sys.argv[-1], file=sys.stderr); sys.exit(2)\n")
 for name in ('slow', 'fail'):
     (apps / f'fixture-{name}.desktop').write_text(
@@ -193,7 +199,10 @@ def first(call, state, wait, center):
     assert call('dock', 'pin', 'fixture-slow') == 'true' and call('dock', 'pin', 'fixture-fail') == 'true'
     s = wait(lambda s: s['dock_keys'][:3] == ['fixture-files', 'fixture-slow', 'fixture-fail'])
     call('test', 'click', *center(s, 'fixture-slow'))
-    s = wait(lambda s: s['dock']['launching'] == 'fixture-slow' and s['search']['launch'] == 'pending')
+    try:
+        wait(lambda s: s['dock']['launching'] == 'fixture-slow' and s['search']['launch'] == 'pending')
+    finally:
+        (profile / 'release-launch').touch()
     s = wait(lambda s: s['dock']['launching'] == '' and s['search']['launch'] == 'requested')
     assert s['notifications']['count'] == notes_before
     call('test', 'click', *center(s, 'fixture-fail'))

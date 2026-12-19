@@ -379,13 +379,18 @@ remove_desktop() {
             partial=true
         fi
     done
-    if (( ${#packages[@]} == 0 )) && [[ ! -s $work/pending ]]; then
-        if [[ -f $state/removing ]]; then
+    # A separate package transaction may have removed every component
+    # without handling our application choices, dependencies or login alias.
+    if (( ${#packages[@]} == 0 )); then
+        if [[ -s $work/pending ]]; then
+            partial=true
+        elif [[ -f $state/removing ]]; then
             finish_removal
-        else
+            return
+        elif [[ ! -f $state/added ]]; then
             printf 'LIMMA is not installed.\n'
+            return
         fi
-        return 0
     fi
 
     check_sessions
@@ -438,10 +443,6 @@ remove_desktop() {
         done
         mapfile -t plan < "$work/plan"
     fi
-    if (( ! ${#plan[@]} )); then
-        finish_removal
-        return
-    fi
     # A user may have signed in while the applications question was open.
     check_sessions
     # The transaction can finish before we promote retained applications
@@ -450,8 +451,14 @@ remove_desktop() {
         # Keep the original list until all components are gone. In particular
         # the login package may disappear before its alias can be removed.
         printf '%s\n' "${packages[@]}" "${keep[@]}" > "$state/removing.new"
-        printf 'remove %s\n' "${plan[@]}" >> "$state/removing.new"
+        if (( ${#plan[@]} )); then
+            printf 'remove %s\n' "${plan[@]}" >> "$state/removing.new"
+        fi
         mv -f "$state/removing.new" "$state/removing"
+    fi
+    if (( ! ${#plan[@]} )); then
+        finish_removal
+        return
     fi
     stop_login
     pacman -R --noconfirm -- "${plan[@]}" || status=$?

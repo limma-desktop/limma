@@ -769,6 +769,54 @@ class DesktopInstall(unittest.TestCase):
         self.run_command('remove', answer='yes\n')
         self.assertEqual(self.alias.readlink(), Path('replacement.service'))
 
+    def test_remove_finishes_after_components_were_uninstalled_separately(self):
+        before = self.packages()
+        self.run_command('install', self.local)
+        self.run_command('pacman', '-R', *sorted(COMPONENTS | {'limma-login'}))
+        result = self.run_command('remove', answer='yes\n')
+        self.assertEqual(result.stderr.count('[y/N]'), 1)
+        self.assertEqual(self.packages(), before)
+        self.assertFalse(self.state.exists())
+        self.assertFalse(self.alias.is_symlink())
+
+    def test_keep_apps_after_separate_removal_with_only_required_dependencies_left(self):
+        self.alias.symlink_to('other.service')
+        before = self.packages()
+        self.run_command('install', self.local)
+        self.run_command('pacman', '-R', *sorted(COMPONENTS | {'library'}))
+        result = self.run_command('remove', answer='\n')
+        self.assertEqual(result.stderr.count('[y/N]'), 1)
+        apps = {'firefox', 'kitty', 'luciole'}
+        self.assertEqual(self.packages(), before | apps | {'common'})
+        self.assertTrue(apps <= self.packages('-Qqe'))
+        self.assertEqual(self.alias.readlink(), Path('other.service'))
+        self.assertFalse(self.state.exists())
+
+    def test_interrupted_cleanup_after_separate_removal_keeps_the_original_choice(self):
+        before = self.packages()
+        self.run_command('install', self.local)
+        self.run_command('pacman', '-R', *sorted(COMPONENTS | {'limma-login'}))
+        subset = self.root / 'remove-subset'
+        subset.write_text('library\n')
+        self.run_command('remove', answer='\n', success=False)
+        subset.unlink()
+        result = self.run_command('remove', answer='yes\n')
+        self.assertNotIn('[y/N]', result.stderr)
+        self.assertEqual(self.packages(), before | {'firefox', 'kitty', 'luciole', 'common'})
+        self.assertFalse(self.alias.is_symlink())
+        self.assertFalse(self.state.exists())
+
+    def test_remove_finishes_when_all_recorded_packages_are_already_gone(self):
+        before = self.packages()
+        self.run_command('install', self.local)
+        self.run_command('pacman', '-R', *sorted(self.packages() - before))
+        result = self.run_command('remove')
+        self.assertNotIn('[y/N]', result.stderr)
+        self.assertEqual(self.packages(), before)
+        self.assertFalse(self.alias.is_symlink())
+        self.assertFalse(self.state.exists())
+        self.assertIn('not installed', self.run_command('remove').stdout)
+
     def interrupt_after_login_removal(self, answer):
         self.run_command('install', self.local)
         flag = self.root / 'remove-subset'

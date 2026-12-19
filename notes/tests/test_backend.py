@@ -39,7 +39,7 @@ class Launcher(unittest.TestCase):
             render = runpy.run_path(str(BACKEND.parents[1] / 'scripts/render-paths'))
             values = dict(render['paths'](), QS=str(qs))
             (root / 'scripts/paths').write_text(render['modules'](values)[1])
-            env = dict(os.environ, XDG_RUNTIME_DIR=str(root), PATH='/usr/bin')
+            env = dict(os.environ, XDG_RUNTIME_DIR=str(root), PATH='/usr/bin', WAYLAND_DISPLAY='wayland-test')
             config = '/usr/share/limma-notes/ui/shell.qml'
             for running in (False, True):
                 with (root / 'limma-notes.lock').open('w') as lock:

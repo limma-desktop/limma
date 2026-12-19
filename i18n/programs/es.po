@@ -617,6 +617,9 @@ msgstr "Llave sudo de sesión"
 msgid "Shutdown and sleep protection could not start. The update was not started."
 msgstr "No se pudo activar la protección contra el apagado y la suspensión. La actualización no se inició."
 
+msgid "Sign in to a graphical session to open LIMMA Store."
+msgstr "Para abrir LIMMA Store, inicia una sesión gráfica."
+
 msgid "Snapshot guard"
 msgstr "Protección con instantáneas"
 

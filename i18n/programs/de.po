@@ -617,6 +617,9 @@ msgstr "Sudo-Schlüssel für die Sitzung"
 msgid "Shutdown and sleep protection could not start. The update was not started."
 msgstr "Der Schutz vor dem Herunterfahren und dem Wechsel in Bereitschaft konnte nicht aktiviert werden. Die Aktualisierung wurde nicht gestartet."
 
+msgid "Sign in to a graphical session to open LIMMA Store."
+msgstr "Melden Sie sich in einer grafischen Sitzung an, um „LIMMA Store“ zu öffnen."
+
 msgid "Snapshot guard"
 msgstr "Schnappschussschutz"
 

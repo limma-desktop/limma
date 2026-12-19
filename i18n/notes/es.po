@@ -80,6 +80,9 @@ msgstr "Abre LIMMA Notes como usuario normal."
 msgid "Reminder must be minutes before the event."
 msgstr "El recordatorio debe indicar los minutos antes del evento."
 
+msgid "Sign in to a graphical session to open LIMMA Notes."
+msgstr "Para abrir LIMMA Notes, inicia una sesión gráfica."
+
 msgid "Symbolic links cannot be edited as events."
 msgstr "Los enlaces simbólicos no se pueden editar como eventos."
 

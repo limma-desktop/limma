@@ -617,6 +617,9 @@ msgstr "Ключ sudo для сеанса"
 msgid "Shutdown and sleep protection could not start. The update was not started."
 msgstr "Не удалось включить защиту от выключения и перехода в спящий режим. Обновление не было начато."
 
+msgid "Sign in to a graphical session to open LIMMA Store."
+msgstr "Чтобы открыть LIMMA Store, войдите в графический сеанс."
+
 msgid "Snapshot guard"
 msgstr "Защита снимками"
 

@@ -80,6 +80,9 @@ msgstr "[Ŕéñàɱé ţĥîš ƒîļé ûšîñĝ à ÛŢƑ-8 ñàɱé ţö ö�
 msgid "Save this file as UTF-8 text to open it."
 msgstr "[Šàṽé ţĥîš ƒîļé àš ÛŢƑ-8 ţéẋţ ţö öþéñ îţ.············]"
 
+msgid "Sign in to a graphical session to open LIMMA Notes."
+msgstr "[Šîĝñ îñ ţö à ĝŕàþĥîçàļ šéššîöñ ţö öþéñ ĻÎṀṀÀ Ñöţéš.················]"
+
 msgid "Symbolic links cannot be edited as events."
 msgstr "[Šÿɱƀöļîç ļîñķš çàññöţ ƀé éðîţéð àš éṽéñţš.·············]"
 

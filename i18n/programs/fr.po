@@ -612,6 +612,9 @@ msgstr "Clé sudo de session"
 msgid "Shutdown and sleep protection could not start. The update was not started."
 msgstr "La protection contre l’arrêt et la mise en veille n’a pas pu être activée. La mise à jour n’a pas démarré."
 
+msgid "Sign in to a graphical session to open LIMMA Store."
+msgstr "Ouvrez une session graphique pour lancer LIMMA Store."
+
 msgid "Snapshot guard"
 msgstr "Protection par instantanés"
 

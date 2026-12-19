@@ -80,6 +80,9 @@ msgstr ""
 msgid "Save this file as UTF-8 text to open it."
 msgstr ""
 
+msgid "Sign in to a graphical session to open LIMMA Notes."
+msgstr ""
+
 msgid "Symbolic links cannot be edited as events."
 msgstr ""
 

@@ -1077,7 +1077,7 @@ class Launcher(unittest.TestCase):
                             '[[ ${@: -1} == present ]] || exit 1\nprintf "presented\\n"\n')
             stub.chmod(0o755)
             env = dict(os.environ, PATH=f'{root / "bin"}:' + os.environ['PATH'],
-                       XDG_RUNTIME_DIR=str(root), QS_STUB_OUT=str(root / 'out'))
+                       XDG_RUNTIME_DIR=str(root), QS_STUB_OUT=str(root / 'out'), WAYLAND_DISPLAY='wayland-test')
             with (root / 'limma-store.lock').open('w') as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 result = subprocess.run(['bash', self.launcher(root, stub), '--updates'],
@@ -1094,7 +1094,8 @@ class Launcher(unittest.TestCase):
             stub.write_text('#!/bin/sh\nprintf %s "${QS_DISABLE_CRASH_HANDLER-unset}" > "$QS_STUB_OUT"\n')
             stub.chmod(0o755)
             env = {key: value for key, value in os.environ.items() if key != 'QS_DISABLE_CRASH_HANDLER'}
-            env.update(PATH=f'{root / "bin"}:/usr/bin', XDG_RUNTIME_DIR=str(root), QS_STUB_OUT=str(root / 'out'))
+            env.update(PATH=f'{root / "bin"}:/usr/bin', XDG_RUNTIME_DIR=str(root),
+                       QS_STUB_OUT=str(root / 'out'), WAYLAND_DISPLAY='wayland-test')
             result = subprocess.run(['bash', self.launcher(root, stub)],
                                     env=env, capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stderr)

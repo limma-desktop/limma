@@ -171,7 +171,15 @@ if hash dbus-update-activation-environment 2>/dev/null; then
     # activation has no consumer for it. Omit it: dbus-broker forwards updates
     # to the manager, where an empty assignment would erase the login copy.
     # Only the shell needs the dock's file manager ID.
-    env -u LIMMA_LOGIN_HANDOFF -u LIMMA_FILE_MANAGER_ID dbus-update-activation-environment --all
+    (
+        unset LIMMA_LOGIN_HANDOFF LIMMA_FILE_MANAGER_ID
+        # The user manager already has the session's driver defaults.
+        # A separate bus cannot forget them at logout.
+        if declare -F limma_nvidia_clear_defaults >/dev/null; then
+            limma_nvidia_clear_defaults
+        fi
+        dbus-update-activation-environment --all
+    )
 fi
 
 systemctl --user --wait start lili.service

@@ -159,9 +159,11 @@ if name in ('systemctl', 'dbus-update-activation-environment', 'limma-session-im
     def test_relogin_clears_manager_without_empty_dbus_broker_assignments(self):
         pci, connector = self.gpu(0, active=True)
         wrapper, env = self.session_fixture()
-        for state in ('manager', 'dbus'):
-            (self.base / state).write_text(json.dumps(dict.fromkeys(NAMES, 'stale')))
+        (self.base / 'manager').write_text(json.dumps(dict.fromkeys(NAMES, 'stale')))
+        (self.base / 'dbus').write_text(json.dumps(dict.fromkeys(NAMES, 'previous')))
         subprocess.run(['/bin/bash', str(wrapper)], env=env, check=True, timeout=5)
+        first = json.loads((self.base / 'launched').read_text())
+        self.assertEqual({key: first[key] for key in NAMES}, dict(zip(NAMES, ('direct', 'nvidia', 'nvidia'))))
         (connector / 'status').write_text('disconnected')
         (pci / 'driver').unlink()
         subprocess.run(['/bin/bash', str(wrapper)], env=env, check=True, timeout=5)
@@ -176,8 +178,8 @@ if name in ('systemctl', 'dbus-update-activation-environment', 'limma-session-im
         manager = json.loads((self.base / 'manager').read_text())
         dbus = json.loads((self.base / 'dbus').read_text())
         self.assertTrue(all(key not in manager for key in NAMES))
-        self.assertEqual({key: dbus[key] for key in NAMES},
-                         dict(zip(NAMES, ('direct', 'nvidia', 'nvidia'))))
+        self.assertEqual({key: dbus[key] for key in NAMES}, dict.fromkeys(NAMES, 'previous'))
+        self.assertFalse(any(key.startswith('LIMMA_NVIDIA_AUTO_') for key in dbus))
         for imported in imports:
             prior = calls[calls.index(imported) - 1]
             self.assertEqual(prior[1][:2], ['--user', 'unset-environment'])
@@ -219,6 +221,11 @@ if name in ('systemctl', 'dbus-update-activation-environment', 'limma-session-im
         self.assertFalse(any(key.startswith('LIMMA_NVIDIA_AUTO_') for key in manager))
         self.assertEqual(manager.get('LIBVA_DRIVER_NAME'), 'nvidia')
         self.assertEqual(manager.get('NVD_BACKEND'), '')
+        dbus = json.loads((self.base / 'dbus').read_text())
+        self.assertNotIn('__GLX_VENDOR_LIBRARY_NAME', dbus)
+        self.assertFalse(any(key.startswith('LIMMA_NVIDIA_AUTO_') for key in dbus))
+        self.assertEqual(dbus.get('LIBVA_DRIVER_NAME'), 'nvidia')
+        self.assertEqual(dbus.get('NVD_BACKEND'), '')
 
     def test_inherited_policy_refreshes_but_changed_profile_value_survives(self):
         _, connector = self.gpu(0, active=True)

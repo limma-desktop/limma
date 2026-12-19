@@ -54,6 +54,23 @@ class PendingWallpaper(unittest.TestCase):
         self.geometry.start()
         self.addCleanup(self.geometry.stop)
 
+    def test_software_publisher_and_shell_allow_a_slow_first_frame(self):
+        for env, limit in (({}, .2), ({'LIMMA_SOFTWARE_RENDERING': '1'}, 1.5),
+                           ({'QT_QUICK_BACKEND': 'software'}, 1.5)):
+            with self.subTest(env=env), patch.dict(os.environ, env), \
+                    patch.object(wallpaper.socket, 'socket') as create, \
+                    patch.object(wallpaper.time, 'monotonic', side_effect=[0, 0, .75]):
+                stream = create.return_value.__enter__.return_value
+                stream.recv.side_effect = [b'{"Ok":', b'{"LimmaWallpaper":{"mode":"ring"}}}\n']
+                if limit == .2:
+                    with self.assertRaisesRegex(ValueError, 'compositor_limit'):
+                        wallpaper.compositor_wallpaper('fixture')
+                    self.assertEqual(stream.recv.call_count, 1)
+                else:
+                    self.assertEqual(wallpaper.compositor_wallpaper('fixture'), {'mode': 'ring'})
+                    stream.settimeout.assert_called_with(.75)
+                self.assertEqual(stream.settimeout.call_args_list[0].args, (limit,))
+
     def status(self, path, state='ready'):
         return dict(mode='strip', load_state=state, files=dict(ring=str(path)))
 

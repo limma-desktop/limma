@@ -234,10 +234,23 @@ def niri_snapshot(environment):
     """Read only the current session socket; retain no titles or app metadata."""
     if not environment.get('NIRI_SOCKET'):
         return None
+    # A software frame can hold the compositor past the normal polling
+    # interval. Share one budget across the whole sample in that case.
+    software = environment.get('QT_QUICK_BACKEND') == 'software'
+    deadline = time.monotonic() + 1.5 if software else None
+
+    def query_timeout():
+        if deadline is None:
+            return .25
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError('snapshot deadline')
+        return remaining
+
     observations = []
     for request in ('layers', 'windows'):
         response = subprocess.run(['lili', 'msg', '--json', request], env=environment,
-                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=.25, check=False)
+                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=query_timeout(), check=False)
         if response.returncode or len(response.stdout) > 1024 * 1024:
             return None
         value = json.loads(response.stdout)
@@ -251,7 +264,7 @@ def niri_snapshot(environment):
     if cover_outputs and not wallpaper_mapped:
         try:
             response = subprocess.run(['lili', 'msg', '--json', 'limma-wallpaper'],
-                                      env=environment, capture_output=True, timeout=.25)
+                                      env=environment, capture_output=True, timeout=query_timeout())
             if not response.returncode and len(response.stdout) <= 65536:
                 wallpaper = json.loads(response.stdout)
                 wallpaper_mapped = wallpaper.get('mode') in ('strip', 'ring') and wallpaper.get('load_state') == 'ready'

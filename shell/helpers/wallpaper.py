@@ -257,9 +257,14 @@ class WallpaperPending(Exception):
 
 def compositor_query(endpoint, request):
     """One bounded compositor status query; no display connection."""
-    deadline = time.monotonic() + .2
+    # The publisher inherits the compositor flag. The shell's private
+    # helpers see the selected scene backend instead.
+    software = (os.environ.get('LIMMA_SOFTWARE_RENDERING') == '1'
+                or os.environ.get('QT_QUICK_BACKEND') == 'software')
+    timeout = 1.5 if software else .2
+    deadline = time.monotonic() + timeout
     with socket.socket(socket.AF_UNIX) as stream:
-        stream.settimeout(.2)
+        stream.settimeout(timeout)
         stream.connect(endpoint)
         stream.sendall((json.dumps(request) + '\n').encode())
         data = b''

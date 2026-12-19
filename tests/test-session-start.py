@@ -204,6 +204,25 @@ class StartupTests(unittest.TestCase):
         self.assertFalse(result['barMapped'])
         self.assertFalse(result['wallpaperMapped'])
 
+    def test_software_sample_shares_one_deadline(self):
+        env = dict(NIRI_SOCKET='/fixture/socket', QT_QUICK_BACKEND='software')
+        layers = [dict(output='A', namespace='limma-session-cover')]
+        replies = [SimpleNamespace(returncode=0, stdout=json.dumps(value).encode())
+                   for value in (layers, [], dict(mode='ring', load_state='ready'))]
+        with patch.object(helper.time, 'monotonic', side_effect=[0, 0, 1, 1.25]), \
+                patch.object(helper.subprocess, 'run', side_effect=replies) as run:
+            self.assertTrue(helper.niri_snapshot(env)['wallpaperMapped'])
+            self.assertEqual([call.kwargs['timeout'] for call in run.call_args_list], [1.5, .5, .25])
+        with patch.object(helper.time, 'monotonic', side_effect=[0, 0, 1.5]), \
+                patch.object(helper.subprocess, 'run', side_effect=replies) as run:
+            with self.assertRaises(TimeoutError):
+                helper.niri_snapshot(env)
+            self.assertEqual(run.call_count, 1)
+        del env['QT_QUICK_BACKEND']
+        with patch.object(helper.subprocess, 'run', side_effect=replies) as run:
+            self.assertTrue(helper.niri_snapshot(env)['wallpaperMapped'])
+            self.assertEqual([call.kwargs['timeout'] for call in run.call_args_list], [.25] * 3)
+
     def test_compositor_wallpaper_satisfies_cover_without_image_daemon(self):
         layers = [dict(output='A', namespace=name) for name in
                   ('limma-session-cover', 'limma-test-bar', 'limma-test-dock')]

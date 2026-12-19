@@ -41,11 +41,12 @@ assert len(sys.argv) == 2
 print(sys.argv[1])
 PY
     sed -e "s|/usr/bin/limma-shell-generations|\"$root/publisher\"|g" \
+        -e "s|/usr/libexec/limma/limma-charge-limit|\"$root/publisher\"|g" \
         -e "s|/usr/bin/limma-session-update|\"$root/publisher\"|g" "$install" > "$root/callbacks"
     # shellcheck source=/dev/null
     source "$root/callbacks"
     test "$(post_install 1)" = install
     test "$(post_upgrade 2 1)" = install
-    test "$(pre_remove 2)" = $'--cleanup-runtime\nremove'
+    test "$(pre_remove 2)" = $'--cleanup-runtime\n--remove-state\nremove'
 )
 echo 'PASS: trusted shell publication, upgrade and removal'

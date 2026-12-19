@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Power settings fixtures never touch a real service or device."""
 import contextlib
+import fcntl
 import importlib.machinery
 import importlib.util
 import io
@@ -167,6 +168,41 @@ class Power(unittest.TestCase):
         with patch.object(self.charge, 'save', side_effect=OSError('read only')):
             self.assertEqual(self.helper('set', 'BAT0', '80')[0], 1)
         self.assertEqual((battery / 'charge_control_end_threshold').read_text(), '100')
+
+    def test_removal_forgets_saved_limits_without_writing_to_the_device(self):
+        battery = self.battery()
+        self.assertEqual(self.helper('set', 'BAT0', '80')[0], 0)
+        threshold = battery / 'charge_control_end_threshold'
+        threshold.write_text('70')
+        self.charge.remove_state()
+        self.charge.remove_state()
+        self.assertEqual(threshold.read_text(), '70')
+        self.assertEqual(list(self.charge.STATE.parent.iterdir()), [])
+
+    def test_removal_refuses_busy_or_unrecognized_state(self):
+        self.battery()
+        self.assertEqual(self.helper('set', 'BAT0', '80')[0], 0)
+        state = self.charge.STATE
+        lock = state.parent / '.charge-limits.lock'
+        with lock.open('rb') as held:
+            fcntl.flock(held, fcntl.LOCK_EX)
+            with self.assertRaises(BlockingIOError):
+                self.charge.remove_state()
+            self.assertTrue(state.exists())
+            self.assertTrue(lock.exists())
+        original = state.rename(self.root / 'other')
+        state.symlink_to(original)
+        self.charge.remove_state()
+        self.assertTrue(state.is_symlink())
+        self.assertTrue(original.exists())
+        state.unlink()
+        state.touch(mode=0o600)
+        state.write_text('{"unrelated": true}\n')
+        self.charge.remove_state()
+        self.assertTrue(state.is_file())
+        state.unlink()
+        self.charge.remove_state()
+        self.assertFalse(lock.exists())
 
     def test_unprivileged_helper_is_refused(self):
         with patch.object(os, 'geteuid', return_value=1000), contextlib.redirect_stdout(io.StringIO()):

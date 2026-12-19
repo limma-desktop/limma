@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import sys
 import tempfile
 
@@ -14,11 +15,15 @@ SUPPLIES = Path('/sys/class/power_supply')
 STATE = Path('/var/lib/limma/charge-limits.json')
 
 
-def validate(name, value):
+def validate_setting(name, value):
     if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', name):
         raise ValueError('Invalid battery name.')
     if type(value) is not int or value not in range(50, 101, 10):
         raise ValueError('Choose a charge limit from 50 to 100 percent.')
+
+
+def validate(name, value):
+    validate_setting(name, value)
     path = SUPPLIES / name
     if (path / 'type').read_text().strip() != 'Battery':
         raise ValueError('The selected device is not a battery.')
@@ -59,10 +64,50 @@ def apply(name, value):
         raise RuntimeError('The battery did not accept the charge limit.')
 
 
+def remove_state():
+    """Remove only the helper's saved copy, without accessing any device."""
+    lock = STATE.parent / '.charge-limits.lock'
+    if STATE.parent.is_symlink() or lock.is_symlink() or not lock.is_file():
+        return
+    directory = STATE.parent.stat()
+    if directory.st_uid != os.geteuid() or directory.st_mode & 0o022:
+        return
+    fd = os.open(lock, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        info = os.fstat(fd)
+        if (not stat.S_ISREG(info.st_mode) or info.st_size or info.st_nlink != 1
+                or info.st_uid != os.geteuid() or info.st_mode & 0o022
+                or not os.path.samestat(info, lock.lstat())):
+            return
+        if STATE.is_symlink():
+            return
+        if STATE.exists():
+            info = STATE.lstat()
+            if (not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600
+                    or info.st_uid != os.geteuid() or info.st_nlink != 1):
+                return
+            try:
+                values = load()
+                for name, value in values.items():
+                    validate_setting(name, value)
+            except ValueError:
+                return
+            if not values or STATE.read_bytes() != (json.dumps(values) + '\n').encode():
+                return
+            STATE.unlink()
+        lock.unlink()
+    finally:
+        os.close(fd)
+
+
 def main(argv):
     try:
         if os.geteuid() != 0:
             raise PermissionError('Administrator approval is required.')
+        if argv == ['--remove-state']:
+            remove_state()
+            return 0
         if not (argv == ['apply'] or len(argv) == 3 and argv[0] == 'set'):
             raise ValueError('Use set BATTERY PERCENT or apply.')
         ready = json.dumps({'schema_version': 1, 'state': 'ready'})

@@ -11,5 +11,7 @@ post_upgrade() {
 
 pre_remove() {
     /usr/bin/python3 -IB /usr/bin/limma-session-update --cleanup-runtime
+    /usr/bin/python3 -IB /usr/libexec/limma/limma-charge-limit --remove-state ||
+        printf '%s\n' 'Could not remove saved LIMMA battery settings.' >&2
     /usr/bin/python3 -IB /usr/bin/limma-shell-generations remove
 }

@@ -8,6 +8,8 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import runpy
+import shutil
 import signal
 import socket
 import subprocess
@@ -24,10 +26,6 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
 ROOT.joinpath('.cache').mkdir(exist_ok=True)
 SANDBOX = os.environ.get('LIMMA_TEST_SANDBOX') == '1'
-loader = importlib.machinery.SourceFileLoader('limma_lock', str(ROOT / 'scripts/limma-lock'))
-spec = importlib.util.spec_from_loader(loader.name, loader)
-lock = importlib.util.module_from_spec(spec)
-loader.exec_module(lock)
 # Restricted authoring environments may forbid bind(2); still run the socketpair
 # state tests, and retain the real process/listener suite for VM/host acceptance.
 subprocess.run([sys.executable, str(ROOT / 'tests/test-lock-supervisor-unit.py')], check=True)
@@ -57,6 +55,7 @@ if name=='qs':
   name='qs-cancel'
  else:
   assert sys.argv[1]=='-p' and Path(sys.argv[2]).name=='lock.qml' and sys.argv[3:]==['--no-color']
+  assert Path(sys.argv[0]).parent.name=='private'
   name='qs-locker'
 with (r/'calls').open('a') as f:f.write(name+' '+str(os.getpid())+'\\n')
 if name=='qs-cancel':sys.exit(0)
@@ -120,6 +119,20 @@ with tempfile.TemporaryDirectory(prefix='limma-lock-', dir='/tmp') as value:
     commands = base / 'bin'; commands.mkdir()
     for name in ('qs', 'hyprlock', 'limma-shell'):
         path = commands / name; path.write_text(FAKE); path.chmod(0o700)
+    private = base / 'private'
+    private.mkdir()
+    shutil.copy2(commands / 'qs', private / 'qs')
+    supervisor_script = commands / 'limma-lock'
+    shutil.copy2(ROOT / 'scripts/limma-lock', supervisor_script)
+    for name in ('limma_lock_fallback.py', 'limma_i18n.py'):
+        (commands / name).symlink_to(ROOT / 'scripts' / name)
+    render = runpy.run_path(str(ROOT / 'scripts/render-paths'))
+    values = dict(render['paths'](), QS=str(private / 'qs'))
+    (commands / 'limma_paths.py').write_text(render['modules'](values)[0])
+    loader = importlib.machinery.SourceFileLoader('limma_lock', str(supervisor_script))
+    spec = importlib.util.spec_from_loader(loader.name, loader)
+    lock = importlib.util.module_from_spec(spec)
+    loader.exec_module(lock)
     os.environ['PATH'] = str(commands) + ':' + os.environ['PATH']
     config = base / 'config/hypr/hyprlock.conf'
     config.parent.mkdir(parents=True)
@@ -262,7 +275,7 @@ with tempfile.TemporaryDirectory(prefix='limma-lock-', dir='/tmp') as value:
         (directory / 'mode').write_text('orphan'); os.environ['LOCK_FIXTURE'] = str(directory)
         owners = []
         try:
-            first = subprocess.Popen([sys.executable, str(ROOT / 'scripts/limma-lock'), '--supervise'], stderr=subprocess.PIPE)
+            first = subprocess.Popen([sys.executable, str(supervisor_script), '--supervise'], stderr=subprocess.PIPE)
             owners.append(first)
             until(lambda: lock.client(directory, 'status')['state'] == 'locked')
             old = json.loads((directory / 'child.json').read_text())
@@ -273,7 +286,7 @@ with tempfile.TemporaryDirectory(prefix='limma-lock-', dir='/tmp') as value:
                 assert first.returncode == 0 and 'no fallback started in the stopping scope' in log
                 assert (directory / 'calls').read_text().count('hyprlock ') == 0
             assert lock.process_identity(old['pid']) == old['identity']
-            second = subprocess.Popen([sys.executable, str(ROOT / 'scripts/limma-lock'), '--supervise'])
+            second = subprocess.Popen([sys.executable, str(supervisor_script), '--supervise'])
             owners.append(second)
             until(lambda: lock.client(directory, 'status').get('backend') == 'hyprlock' and lock.client(directory, 'status')['state'] == 'locked')
             assert lock.process_identity(old['pid']) is None

@@ -27,6 +27,7 @@ sys.path.insert(0, '@LIMMA_LIBEXECDIR@')
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from limma_lock_fallback import FallbackHeartbeat
 from limma_i18n import selected_languages
+from limma_paths import QS
 
 # confirm is additive; existing version-1 lock/wait/status clients keep their semantics.
 VERSION = 1
@@ -369,7 +370,7 @@ class Supervisor:
             # of exiting; the supervisor must see the crash to start the fallback. Set it
             # here so that every caller's environment gives the same locker.
             env['QS_DISABLE_CRASH_HANDLER'] = '1'
-            argv = ['qs', '-p', str(entry), '--no-color']
+            argv = [QS, '-p', str(entry), '--no-color']
         gate_read, gate_write = os.pipe()
         try:
             inherited = (gate_read,)

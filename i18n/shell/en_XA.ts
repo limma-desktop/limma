@@ -7489,12 +7489,12 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>[Šöûñð ûñàṽàîļàƀļé····]</translation>
         </message>
         <message>
-            <source>Networking unavailable</source>
-            <translation>[Ñéţŵöŕķîñĝ ûñàṽàîļàƀļé······]</translation>
-        </message>
-        <message>
             <source>Wired · Connected</source>
             <translation>[Ŵîŕéð · Çöññéçţéð····]</translation>
+        </message>
+        <message>
+            <source>Networking unavailable</source>
+            <translation>[Ñéţŵöŕķîñĝ ûñàṽàîļàƀļé······]</translation>
         </message>
         <message>
             <source>No Wi-Fi adapter</source>

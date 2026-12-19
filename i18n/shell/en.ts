@@ -7489,12 +7489,12 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Sound unavailable</translation>
         </message>
         <message>
-            <source>Networking unavailable</source>
-            <translation>Networking unavailable</translation>
-        </message>
-        <message>
             <source>Wired · Connected</source>
             <translation>Wired · Connected</translation>
+        </message>
+        <message>
+            <source>Networking unavailable</source>
+            <translation>Networking unavailable</translation>
         </message>
         <message>
             <source>No Wi-Fi adapter</source>

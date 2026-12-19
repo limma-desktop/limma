@@ -12,6 +12,7 @@ AuthController {
     id: root
     property string user: ""
     property list<string> sessionCommand: []
+    property bool limmaSession: false
     signal launched
     property string handoffMarker: ""
     property bool selectionReady: true
@@ -354,6 +355,9 @@ AuthController {
         _launching = true;
         watchdog.restart();
         const environment = ["XDG_SESSION_TYPE=wayland"];
+        // The login manager registers the session before its wrapper starts.
+        if (limmaSession)
+            environment.push("XDG_SESSION_DESKTOP=limma");
         // Decoration is optional and never authenticates or blocks a session.
         if (handoffMarker.length)
             environment.push("LIMMA_LOGIN_HANDOFF=" + handoffMarker);

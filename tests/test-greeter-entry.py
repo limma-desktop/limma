@@ -47,6 +47,23 @@ print(json.dumps(dict(version=1, ok=True, user="" if selection else "fixture-use
 '''
 
 
+def launch_marker(environment, scenario):
+    expected = ['XDG_SESSION_TYPE=wayland']
+    if scenario != 'stock-success':
+        expected.append('XDG_SESSION_DESKTOP=limma')
+    assert environment[:len(expected)] == expected, 'unexpected desktop identity'
+    remaining = environment[len(expected):]
+    if scenario in ('stock-success', 'prepare-failure', 'publish-hang'):
+        assert not remaining, 'unexpected cover marker'
+        return None
+    assert len(remaining) == 1 and remaining[0].startswith('LIMMA_LOGIN_HANDOFF=')
+    marker_text = remaining[0].split('=', 1)[1]
+    assert not any(character.isspace() for character in marker_text), 'handoff marker must be compact'
+    marker = json.loads(marker_text)
+    assert marker['v'] == 1 and re.fullmatch('[a-f0-9]{32}', marker['token'])
+    return marker
+
+
 def core_limit():
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
@@ -365,22 +382,13 @@ def run(scenario, scripted=False):
                         start = server.request('start_session', timeout=8)
                         assert 0 <= start['received_at'] - accepted < 1.15, 'entry waited for a greeter drain'
                         assert start['cmd'] == ['/usr/bin/niri-session', '--fixture']
-                        assert start['env'][0] == 'XDG_SESSION_TYPE=wayland'
-                        marker = None
-                        if scenario in ('stock-success', 'prepare-failure', 'publish-hang'):
-                            assert start['env'] == ['XDG_SESSION_TYPE=wayland'], 'stock recovery must have no cover marker'
-                        else:
-                            assert len(start['env']) == 2 and start['env'][0] == 'XDG_SESSION_TYPE=wayland'
-                            assert start['env'][1].startswith('LIMMA_LOGIN_HANDOFF=')
-                            marker_text = start['env'][1].split('=', 1)[1]
-                            marker = json.loads(marker_text)
+                        marker = launch_marker(start['env'], scenario)
+                        if marker is not None:
                             assert set(marker) == {'v', 'token', 'createdMs', 'idleMode', 'clock', 'introStart'}
-                            assert marker['v'] == 1 and re.fullmatch('[a-f0-9]{32}', marker['token'])
                             assert marker['idleMode'] in ('lake', 'letters', 'breath', 'wind')
                             assert isinstance(marker['clock'], (int, float)) and 0 <= marker['clock'] < 60
                             assert isinstance(marker['introStart'], (int, float)) and 0 <= marker['introStart'] <= marker['clock']
                             assert accepted_wall * 1000 - 10 <= marker['createdMs'] <= time.time() * 1000
-                            assert not any(character.isspace() for character in marker_text), 'handoff marker must be compact'
                         operations = [json.loads(line) for line in (profile / 'qml/operations.jsonl').read_text().splitlines()]
                         assert [item['op'] for item in operations] == ['load', 'launch']
                         assert accepted <= operations[-1]['at'] <= start['received_at']
@@ -403,14 +411,7 @@ def run(scenario, scripted=False):
                 starts = [item for item in wire if item['type'] == 'start_session']
                 assert len(starts) == 1
                 assert starts[0]['cmd'] == ['/usr/bin/niri-session', '--fixture']
-                launch_env = starts[0]['env']
-                assert launch_env[0] == 'XDG_SESSION_TYPE=wayland'
-                if scenario in ('stock-success', 'prepare-failure', 'publish-hang'):
-                    assert launch_env == ['XDG_SESSION_TYPE=wayland']
-                else:
-                    assert len(launch_env) == 2 and launch_env[1].startswith('LIMMA_LOGIN_HANDOFF=')
-                    marker = json.loads(launch_env[1].split('=', 1)[1])
-                    assert marker['v'] == 1 and re.fullmatch('[a-f0-9]{32}', marker['token'])
+                marker = launch_marker(starts[0]['env'], scenario)
                 creates = [item for item in wire if item['type'] == 'create_session']
                 if scenario.startswith('cancel-'):
                     assert len(creates) == 2 and creates[0]['pid'] != creates[1]['pid']

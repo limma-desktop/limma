@@ -102,6 +102,7 @@ Scope {
         id: controller
         user: memory.user
         sessionCommand: memory.command
+        limmaSession: memory.sessionId === "lili.desktop"
         selectionReady: memory.ready
         onLaunched: quitCompositor.running = true
         onSelectUser: name => memory.selectUser(name)
@@ -140,7 +141,7 @@ Scope {
             if (!lockSession.authenticated || lockSession.phase !== "handoff" || root.launching)
                 return;
             root.launching = true;
-            controller.handoffMarker = memory.sessionId === "lili.desktop" ? root.createHandoffMarker() : "";
+            controller.handoffMarker = controller.limmaSession ? root.createHandoffMarker() : "";
             if (controller.handoffMarker) {
                 captureLimit.start();
                 preparePicture.command = [Platform.python, "-I", "-B", Quickshell.shellPath("helpers/greeter-handoff.py"), "prepare", JSON.parse(controller.handoffMarker).token];

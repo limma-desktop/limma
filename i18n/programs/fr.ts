@@ -228,8 +228,8 @@
             <translation>Provient de l’AUR, personne ne l’a vérifié.</translation>
         </message>
         <message>
-            <source>Installing from the AUR is not available here: this computer keeps no system snapshots.</source>
-            <translation>L’installation depuis l’AUR est indisponible ici : cet ordinateur ne conserve aucun instantané système.</translation>
+            <source>AUR installs require system snapshots, which are disabled in LIMMA Store.</source>
+            <translation>L’installation depuis l’AUR nécessite des instantanés du système, qui sont désactivés dans LIMMA Store.</translation>
         </message>
         <message>
             <source>Open</source>
@@ -707,8 +707,8 @@
             <translation>%1 Mo à télécharger au total</translation>
         </message>
         <message>
-            <source>This computer does not support system snapshots, so AUR installs are unavailable. LIMMA needs a snapshot before installing from the AUR. You can still browse.</source>
-            <translation>Cet ordinateur ne prend pas en charge les instantanés système ; les installations depuis l’AUR sont donc indisponibles. LIMMA nécessite un instantané avant toute installation depuis l’AUR. Vous pouvez toujours parcourir le catalogue.</translation>
+            <source>You can browse the AUR. Installing from it requires system snapshots, which are disabled in LIMMA Store.</source>
+            <translation>Vous pouvez parcourir l’AUR. L’installation depuis l’AUR nécessite des instantanés du système, qui sont désactivés dans LIMMA Store.</translation>
         </message>
         <message>
             <source>Programs marked “Part of LIMMA” keep the system working and cannot be removed here.</source>

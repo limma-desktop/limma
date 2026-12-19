@@ -36,8 +36,8 @@ msgstr "[ÀÛŔ çöûļð ñöţ ƀé ŕéàçĥéð. Îţš ļîšţéð ṽé
 msgid "AUR download sizes are not available. Development packages may need rebuilding even when their listed version has not changed."
 msgstr "[ÀÛŔ ðöŵñļöàð šîžéš àŕé ñöţ àṽàîļàƀļé. Ðéṽéļöþɱéñţ þàçķàĝéš ɱàÿ ñééð ŕéƀûîļðîñĝ éṽéñ ŵĥéñ ţĥéîŕ ļîšţéð ṽéŕšîöñ ĥàš ñöţ çĥàñĝéð.···········································]"
 
-msgid "AUR installs need system snapshots. This system does not support them, so nothing was installed."
-msgstr "[ÀÛŔ îñšţàļļš ñééð šÿšţéɱ šñàþšĥöţš. Ţĥîš šÿšţéɱ ðöéš ñöţ šûþþöŕţ ţĥéɱ, šö ñöţĥîñĝ ŵàš îñšţàļļéð.································]"
+msgid "AUR installs require system snapshots, which are disabled in LIMMA Store. Nothing was installed."
+msgstr "[ÀÛŔ îñšţàļļš ŕéǫûîŕé šÿšţéɱ šñàþšĥöţš, ŵĥîçĥ àŕé ðîšàƀļéð îñ ĻÎṀṀÀ Šţöŕé. Ñöţĥîñĝ ŵàš îñšţàļļéð.································]"
 
 msgid "AUR search could not finish. Narrow the search or try again later."
 msgstr "[ÀÛŔ šéàŕçĥ çöûļð ñöţ ƒîñîšĥ. Ñàŕŕöŵ ţĥé šéàŕçĥ öŕ ţŕÿ àĝàîñ ļàţéŕ.······················]"
@@ -213,8 +213,8 @@ msgstr "[Çöûļð ñöţ çĥéçķ ûþðàţéš. Ţĥé ļîšţ îš ƒŕ�
 msgid "Delete unneeded files or clear the package cache in Settings > Storage, then try again."
 msgstr "[Ðéļéţé ûññééðéð ƒîļéš öŕ çļéàŕ ţĥé þàçķàĝé çàçĥé îñ Šéţţîñĝš > Šţöŕàĝé, ţĥéñ ţŕÿ àĝàîñ.·····························]"
 
-msgid "Development kits need system snapshots. This system does not support them."
-msgstr "[Ðéṽéļöþɱéñţ ķîţš ñééð šÿšţéɱ šñàþšĥöţš. Ţĥîš šÿšţéɱ ðöéš ñöţ šûþþöŕţ ţĥéɱ.························]"
+msgid "Development kits require system snapshots, which are disabled in LIMMA Store."
+msgstr "[Ðéṽéļöþɱéñţ ķîţš ŕéǫûîŕé šÿšţéɱ šñàþšĥöţš, ŵĥîçĥ àŕé ðîšàƀļéð îñ ĻÎṀṀÀ Šţöŕé.·························]"
 
 msgid "Docker setup did not finish. Review the transaction details."
 msgstr "[Ðöçķéŕ šéţûþ ðîð ñöţ ƒîñîšĥ. Ŕéṽîéŵ ţĥé ţŕàñšàçţîöñ ðéţàîļš.···················]"

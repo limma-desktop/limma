@@ -36,8 +36,8 @@ msgstr "No se pudo contactar con el AUR. Las versiones mostradas provienen de un
 msgid "AUR download sizes are not available. Development packages may need rebuilding even when their listed version has not changed."
 msgstr "Los tamaños de descarga del AUR no están disponibles. Los paquetes de desarrollo pueden necesitar recompilarse aunque su versión mostrada no haya cambiado."
 
-msgid "AUR installs need system snapshots. This system does not support them, so nothing was installed."
-msgstr "Las instalaciones desde el AUR necesitan instantáneas del sistema. Este sistema no las admite, así que no se instaló nada."
+msgid "AUR installs require system snapshots, which are disabled in LIMMA Store. Nothing was installed."
+msgstr "Para instalar desde el AUR se necesitan instantáneas del sistema, que están desactivadas en LIMMA Store. No se ha instalado nada."
 
 msgid "AUR search could not finish. Narrow the search or try again later."
 msgstr "La búsqueda en el AUR no pudo terminar. Acota la búsqueda o inténtalo más tarde."
@@ -1079,8 +1079,8 @@ msgstr "Elige un nombre más corto sin caracteres de control."
 msgid "Close this website app before removing it."
 msgstr "Cierra esta aplicación web antes de quitarla."
 
-msgid "Development kits need system snapshots. This system does not support them."
-msgstr "Los kits de desarrollo necesitan instantáneas del sistema. Este sistema no las admite."
+msgid "Development kits require system snapshots, which are disabled in LIMMA Store."
+msgstr "Los kits de desarrollo requieren instantáneas del sistema, que están desactivadas en LIMMA Store."
 
 msgid "Docker setup did not finish. Review the transaction details."
 msgstr "La configuración de Docker no terminó. Revisa los detalles de la transacción."

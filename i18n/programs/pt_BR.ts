@@ -228,8 +228,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Do AUR, sem verificação.</translation>
         </message>
         <message>
-            <source>Installing from the AUR is not available here: this computer keeps no system snapshots.</source>
-            <translation>A instalação pelo AUR não está disponível aqui: este computador não mantém snapshots do sistema.</translation>
+            <source>AUR installs require system snapshots, which are disabled in LIMMA Store.</source>
+            <translation>A instalação pelo AUR requer snapshots do sistema, que estão desativados na LIMMA Store.</translation>
         </message>
         <message>
             <source>Open</source>
@@ -707,8 +707,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>%1 MB para baixar no total</translation>
         </message>
         <message>
-            <source>This computer does not support system snapshots, so AUR installs are unavailable. LIMMA needs a snapshot before installing from the AUR. You can still browse.</source>
-            <translation>Este computador não oferece suporte a snapshots do sistema, então a instalação pelo AUR está indisponível. O LIMMA precisa de um snapshot antes de instalar pelo AUR. Você ainda pode explorar.</translation>
+            <source>You can browse the AUR. Installing from it requires system snapshots, which are disabled in LIMMA Store.</source>
+            <translation>Você pode explorar o AUR. A instalação pelo AUR requer snapshots do sistema, que estão desativados na LIMMA Store.</translation>
         </message>
         <message>
             <source>Programs marked “Part of LIMMA” keep the system working and cannot be removed here.</source>

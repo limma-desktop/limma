@@ -17,7 +17,6 @@ ColumnLayout {
     function allowed(action: string): bool { return (program.actions || []).includes(action); }
     readonly property string unknown: qsTranslate("ManagerProgram", "Unknown")
     function known(field: string): bool { return program[field] !== undefined && program[field] !== null; }
-    // Decision of 2026-10-13: without system snapshots (ext4) AUR installs are refused; the engine refuses them too.
     readonly property bool aurRefused: program.kind === "aur" && controller.aurKnown && !controller.aurSnapshots && allowed("install")
     function day(value: var): string { return value ? Logic.day(value) : ""; }
     function working(): string { return controller.phase === "removing" ? qsTranslate("ManagerProgram", "Removing…") : controller.phase === "undoing" ? qsTranslate("ManagerProgram", "Undoing the install…") : program.kind === "aur" ? qsTranslate("ManagerProgram", "Building and installing…") : qsTranslate("ManagerProgram", "Installing…"); }
@@ -90,7 +89,7 @@ ColumnLayout {
             ManagerLabel {
                 objectName: "aur-no-snapshots-program"
                 visible: page.aurRefused && !page.controller.mutating
-                text: qsTranslate("ManagerProgram", "Installing from the AUR is not available here: this computer keeps no system snapshots.")
+                text: qsTranslate("ManagerProgram", "AUR installs require system snapshots, which are disabled in LIMMA Store.")
                 color: Shell.ShellPalette.managerError
                 font.pixelSize: 12
                 horizontalAlignment: Text.AlignHCenter

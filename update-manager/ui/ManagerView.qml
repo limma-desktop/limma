@@ -217,7 +217,7 @@ Rectangle {
         return row.name === selected.package || row.name === selected.ref
             || selected.kind === "flatpak" && String(row.name).split("/")[1] === selected.id;
     }
-    readonly property string noSnapshotsText: qsTranslate("ManagerView", "This computer does not support system snapshots, so AUR installs are unavailable. LIMMA needs a snapshot before installing from the AUR. You can still browse.")
+    readonly property string noSnapshotsText: qsTranslate("ManagerView", "You can browse the AUR. Installing from it requires system snapshots, which are disabled in LIMMA Store.")
     readonly property string installedNote: qsTranslate("ManagerView", "Programs marked “Part of LIMMA” keep the system working and cannot be removed here.")
     function source(row: var): string { return row.sourceLabel || (row.kind === "flatpak" ? "Flathub" : row.kind === "aur" ? "AUR" : "Arch"); }
     Keys.onPressed: event => {
@@ -490,7 +490,6 @@ Rectangle {
                         Layout.bottomMargin: 8
                     }
                     ManagerLabel {
-                        // Decision of 2026-10-13: AUR installs are refused without system snapshots (ext4).
                         objectName: "aur-no-snapshots"
                         visible: view.programs.aurKnown && !view.programs.aurSnapshots
                         text: view.noSnapshotsText
@@ -1445,6 +1444,7 @@ Rectangle {
                 ManagerLabel { text: qsTranslate("ManagerView", "Anyone can publish a program here and nobody checks it, neither LIMMA nor Arch. A program can fail to work, break your system, or contain malware — for example, code that steals passwords or files. You cannot tell a good one from a bad one in advance here."); lineHeight: 1.35 }
                 ManagerLabel { text: qsTranslate("ManagerView", "WHAT LIMMA DOES"); font.pixelSize: 12; font.weight: Font.DemiBold; color: Shell.ShellPalette.managerDim; font.letterSpacing: .8 }
                 ManagerLabel {
+                    visible: view.programs.aurSnapshots
                     text: qsTranslate("ManagerView", "A system snapshot before every install. If something broke, the install can be undone. A snapshot does not protect against stolen data.")
                     lineHeight: 1.35
                 }
@@ -1454,8 +1454,17 @@ Rectangle {
                     text: view.noSnapshotsText
                     color: Shell.ShellPalette.managerError; font.weight: Font.DemiBold; lineHeight: 1.35
                 }
-                ManagerLabel { text: qsTranslate("ManagerView", "THE DECISION IS YOURS"); font.pixelSize: 12; font.weight: Font.DemiBold; color: Shell.ShellPalette.managerDim; font.letterSpacing: .8 }
-                ManagerLabel { text: qsTranslate("ManagerView", "Installing from here, you are responsible for the consequences."); lineHeight: 1.35 }
+                ManagerLabel {
+                    visible: view.programs.aurSnapshots
+                    text: qsTranslate("ManagerView", "THE DECISION IS YOURS")
+                    font.pixelSize: 12; font.weight: Font.DemiBold
+                    color: Shell.ShellPalette.managerDim; font.letterSpacing: .8
+                }
+                ManagerLabel {
+                    visible: view.programs.aurSnapshots
+                    text: qsTranslate("ManagerView", "Installing from here, you are responsible for the consequences.")
+                    lineHeight: 1.35
+                }
                 Item { implicitHeight: 8 }
                 Loader {
                     // In a very short window the choice scrolls after the text instead of covering most of it.

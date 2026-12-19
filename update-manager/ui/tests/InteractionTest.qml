@@ -470,7 +470,7 @@ ShellRoot {
             programs.selectedEdition = Object.assign({}, legacyAur, {undoKey:"aur:paint-bin",actions:["remove","undo"],votes:7,popularity:0.5,outOfDate:"",maintainer:"someone",orphan:false,lastModified:"2026-08-01T10:00:00+00:00",firstSubmitted:"2021-03-04T10:00:00+00:00",
                 undo:{id:"20261012T120000123456Z-" + "c".repeat(32),kind:"aur",name:"paint-bin",time:"2026-10-12T19:40:00+00:00",target:"paint-bin",added:["paint-bin"],snapshot:"18"}}); input.wait(30);
             test.check(!!test.button("Undo this install") && !test.named("aur-facts-unknown").visible && !!test.label("7") && !!test.label("No") && !!test.label("someone"), "with its AUR record the installed program shows its facts and Undo");
-            // Decision of 2026-10-13: no system snapshots (ext4) means no AUR installs; the section says so instead of a softened warning.
+            // Keep browsing available when the Store cannot create snapshots.
             programs.aurSnapshots = false;
             programs.selectedEdition = programs.allRows[6]; programs.selectedProgram = Object.assign({}, programs.allRows[6], {editions: [programs.allRows[6]]}); input.wait(30);
             test.check(!!test.button("Build and install") && !test.button("Build and install").enabled && test.named("aur-no-snapshots-program").visible, "without snapshots an AUR program cannot be built and says why");
@@ -480,9 +480,15 @@ ShellRoot {
             programs.aurKnown = true; input.wait(30);
             view.navigate("browse"); programs.aurShowWarning = true;
             test.activate(test.named("tab-aur"));
-            test.check(!!test.find(view.C.Overlay.overlay, item => item.visible && item.objectName === "aur-warning-no-snapshots")
-                && !!test.find(view.C.Overlay.overlay, item => item.visible && String(item.text).startsWith("A system snapshot before every install.")), "without snapshots the agreed warning stays and adds that AUR installs are not available");
+            const notice = test.find(view.C.Overlay.overlay, item => item.visible && item.objectName === "aur-warning-no-snapshots");
+            test.check(!!notice && notice.text.includes("disabled in LIMMA Store")
+                && !test.label("THE DECISION IS YOURS")
+                && !test.find(view.C.Overlay.overlay, item => item.visible && String(item.text).startsWith("A system snapshot before every install.")),
+                "without snapshots the warning explains the limit without promising recovery");
             test.warningControlsFit();
+            const warningBody = test.find(view.C.Overlay.overlay, item => item.objectName === "aur-warning-body");
+            const top = notice.mapToItem(warningBody, 0, 0).y;
+            test.check(top >= 0 && top + notice.height <= warningBody.height + 1, "the AUR restriction is visible before scrolling");
             test.shot("aur-warning-no-snapshots");
             test.activate(test.button("Got it, open the AUR"));
             test.check(view.page === "aur" && test.named("aur-no-snapshots").visible, "without snapshots the AUR section says installs are not available");

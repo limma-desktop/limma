@@ -36,7 +36,7 @@ msgstr ""
 msgid "AUR download sizes are not available. Development packages may need rebuilding even when their listed version has not changed."
 msgstr ""
 
-msgid "AUR installs need system snapshots. This system does not support them, so nothing was installed."
+msgid "AUR installs require system snapshots, which are disabled in LIMMA Store. Nothing was installed."
 msgstr ""
 
 msgid "AUR search could not finish. Narrow the search or try again later."
@@ -213,7 +213,7 @@ msgstr ""
 msgid "Delete unneeded files or clear the package cache in Settings > Storage, then try again."
 msgstr ""
 
-msgid "Development kits need system snapshots. This system does not support them."
+msgid "Development kits require system snapshots, which are disabled in LIMMA Store."
 msgstr ""
 
 msgid "Docker setup did not finish. Review the transaction details."

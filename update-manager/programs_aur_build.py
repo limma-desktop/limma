@@ -195,7 +195,7 @@ def require_update_root():
     except (ValueError, KeyError, TypeError):
         mode = ''
     if mode == 'unsupported':
-        raise RuntimeError(_('AUR installs need system snapshots. This system does not support them, so nothing was installed.'))
+        raise RuntimeError(_('AUR installs require system snapshots, which are disabled in LIMMA Store. Nothing was installed.'))
     if mode in ('pending', 'snapshot'):
         raise RuntimeError(_('Restart into the normal system before installing programs.'))
     if mode != 'normal':

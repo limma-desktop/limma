@@ -695,7 +695,7 @@ class Engine:
             return failure('aur-closed')
         if not self.aur_status().get('snapshots'):
             return dict(ok=False, code='snapshots-unavailable', message=
-                        _('AUR installs need system snapshots. This system does not support them, so nothing was installed.'))
+                        _('AUR installs require system snapshots, which are disabled in LIMMA Store. Nothing was installed.'))
         system = aur.System(aur.fetch_json, dict(arch.ENV), cache=self.cache, refresh=True)
         try:
             native = aur.build_plan(name, system)
@@ -930,7 +930,7 @@ class Engine:
             native = dict(ok=True, packages=[], message=_('Installing the stable Rust toolchain for your user.'))
         elif not self.aur_status().get('snapshots'):
             return dict(ok=False, code='snapshots-unavailable', message=
-                        _('Development kits need system snapshots. This system does not support them.'))
+                        _('Development kits require system snapshots, which are disabled in LIMMA Store.'))
         elif action == 'install':
             native = kits.install_plan(id, docker_access=dockerAccess, cache=self.cache, refresh=True)
         elif action == 'remove':

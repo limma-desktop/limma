@@ -279,8 +279,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ƒŕöɱ ţĥé ÀÛŔ, ñöƀöðÿ çĥéçķéð îţ.··········]</translation>
         </message>
         <message>
-            <source>Installing from the AUR is not available here: this computer keeps no system snapshots.</source>
-            <translation>[Îñšţàļļîñĝ ƒŕöɱ ţĥé ÀÛŔ îš ñöţ àṽàîļàƀļé ĥéŕé: ţĥîš çöɱþûţéŕ ķééþš ñö šÿšţéɱ šñàþšĥöţš.·····························]</translation>
+            <source>AUR installs require system snapshots, which are disabled in LIMMA Store.</source>
+            <translation>[ÀÛŔ îñšţàļļš ŕéǫûîŕé šÿšţéɱ šñàþšĥöţš, ŵĥîçĥ àŕé ðîšàƀļéð îñ ĻÎṀṀÀ Šţöŕé.························]</translation>
         </message>
         <message>
             <source>Open</source>
@@ -771,8 +771,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[%1 ṀƁ ţö ðöŵñļöàð îñ ţöţàļ········]</translation>
         </message>
         <message>
-            <source>This computer does not support system snapshots, so AUR installs are unavailable. LIMMA needs a snapshot before installing from the AUR. You can still browse.</source>
-            <translation>[Ţĥîš çöɱþûţéŕ ðöéš ñöţ šûþþöŕţ šÿšţéɱ šñàþšĥöţš, šö ÀÛŔ îñšţàļļš àŕé ûñàṽàîļàƀļé. ĻÎṀṀÀ ñééðš à šñàþšĥöţ ƀéƒöŕé îñšţàļļîñĝ ƒŕöɱ ţĥé ÀÛŔ. Ÿöû çàñ šţîļļ ƀŕöŵšé.······················································]</translation>
+            <source>You can browse the AUR. Installing from it requires system snapshots, which are disabled in LIMMA Store.</source>
+            <translation>[Ÿöû çàñ ƀŕöŵšé ţĥé ÀÛŔ. Îñšţàļļîñĝ ƒŕöɱ îţ ŕéǫûîŕéš šÿšţéɱ šñàþšĥöţš, ŵĥîçĥ àŕé ðîšàƀļéð îñ ĻÎṀṀÀ Šţöŕé.···································]</translation>
         </message>
         <message>
             <source>Programs marked “Part of LIMMA” keep the system working and cannot be removed here.</source>

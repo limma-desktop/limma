@@ -9,7 +9,6 @@ from fnmatch import fnmatchcase
 import json
 import os
 from pathlib import Path
-import re
 
 import limma_session_state as session
 
@@ -75,28 +74,25 @@ def transaction_running(lock=None):
         lock_stat = lock.stat()
     except FileNotFoundError:
         lock_stat = None
-    try:
-        token = lock.read_text()[:256]
-    except (OSError, UnicodeError):
-        token = ''
-    refresh = re.fullmatch(r'limma-boot-refresh:([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})', token)
-    if refresh and refresh[1] != session.boot_id():
-        return False
     for process in session.PROC.iterdir():
         if not process.name.isdecimal() or session.process_start(process.name) is None:
             continue
         try:
-            command = (process / 'cmdline').read_bytes().split(b'\0')
-            name = (process / 'comm').read_text().strip()
-            if name == 'pacman' and not pacman_changes_system(command):
-                continue
-            if name == 'pacman' and session.root_id(process / 'root') != session.root_id(session.ROOT):
-                continue
+            if (process / 'comm').read_text().strip() == 'pacman':
+                command = (process / 'cmdline').read_bytes().split(b'\0')
+                if not pacman_changes_system(command):
+                    continue
+                try:
+                    if session.root_id(process / 'root') != session.root_id(session.ROOT):
+                        continue
+                except OSError:
+                    # Readers may see pacman arguments but lack access to its root.
+                    pass
+                return True
         except OSError:
-            # Root-owned process roots and descriptors may be unreadable.
             pass
-        # Where permissions allow, inspect actual holders (also covers libalpm
-        # clients and the boot refresh lock). Pacman keeps its lock descriptor.
+        # Other clients may hold the same database lock. Its contents are
+        # private to the package manager and a stale file has no live holder.
         if lock_stat is not None:
             try:
                 for fd in (process / 'fd').iterdir():
@@ -108,18 +104,6 @@ def transaction_running(lock=None):
                         continue
             except OSError:
                 pass
-        try:
-            command = (process / 'cmdline').read_bytes().split(b'\0')
-            name = (process / 'comm').read_text().strip()
-            # Ordinary users cannot inspect root-owned descriptors. Process
-            # state/arguments remain readable on the shipped proc mount.
-            if name == 'pacman' and pacman_changes_system(command):
-                return True
-            if refresh and any(
-                    Path(os.fsdecode(arg)).name == 'limma-boot-refresh' for arg in command if arg):
-                return True
-        except OSError:
-            continue
     return False
 
 

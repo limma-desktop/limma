@@ -59,7 +59,7 @@ class SessionState(unittest.TestCase):
                 'handle = open(sys.argv[1]) if sys.argv[2] == "hold" else None; '
                 'print("ready", flush=True); sys.stdin.read()')
         child = subprocess.Popen([sys.executable, '-IB', '-c', code, str(self.lock),
-                                  'hold' if hold else 'command', 'limma-boot-refresh'],
+                                  'hold' if hold else 'command'],
                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         def stop():
             if child.poll() is None:
@@ -120,21 +120,22 @@ class SessionState(unittest.TestCase):
         self.assertTrue(self.lock.exists())
         self.assertFalse(arch.transaction_running())
 
-    def test_old_boot_token_ignores_live_holder(self):
-        self.lock.write_text('limma-boot-refresh:22222222-2222-4222-8222-222222222222')
-        self.child(hold=True)
+    def test_stale_lock_does_not_identify_an_unrelated_process(self):
+        self.lock.write_text('previous operation')
+        self.child()
         self.assertFalse(arch.transaction_running())
 
-    def test_current_boot_token_and_live_command(self):
-        self.lock.write_text('limma-boot-refresh:11111111-1111-4111-8111-111111111111')
-        child = self.child()
-        self.assertTrue(arch.transaction_running())
-        child.terminate()
-        child.wait(timeout=5)
-        self.assertFalse(arch.transaction_running())
+    def test_only_package_manager_arguments_are_read(self):
+        process = self.process(name='other')
+        read = Path.read_bytes
+        def guarded(path):
+            self.assertNotEqual(path, process / 'cmdline')
+            return read(path)
+        with patch.object(Path, 'read_bytes', guarded):
+            self.assertFalse(arch.transaction_running())
 
     def test_readonly_snapshot_does_not_inspect_processes_or_wait(self):
-        self.lock.write_text('limma-boot-refresh:11111111-1111-4111-8111-111111111111')
+        self.lock.write_text('')
         self.child(hold=True)
         stat = type('Stat', (), {'f_flag': os.ST_RDONLY})()
         with patch.object(state.os, 'statvfs', return_value=stat), \
@@ -190,15 +191,15 @@ class SessionState(unittest.TestCase):
         (process / 'root').symlink_to(self.base)
         self.assertFalse(arch.transaction_running())
 
-    def test_only_exact_refresh_tokens_can_override_a_live_holder(self):
-        self.lock.write_text('')
+    def test_lock_contents_are_irrelevant_to_a_live_holder(self):
+        self.lock.write_bytes(b'\xff')
         self.child(hold=True)
-        for token in ('limma-boot-refresh:old',
-                      'limma-boot-refresh:22222222-2222-4222-8222-222222222222\n',
-                      'limma-boot-refresh:22222222-2222-4222-8222-222222222222:extra'):
-            with self.subTest(token=token):
-                self.lock.write_text(token)
-                self.assertTrue(arch.transaction_running())
+        read = Path.read_text
+        def guarded(path, *args, **kwargs):
+            self.assertNotEqual(path, self.lock)
+            return read(path, *args, **kwargs)
+        with patch.object(Path, 'read_text', guarded):
+            self.assertTrue(arch.transaction_running())
 
     def test_zombie_and_dead_processes_are_not_transactions(self):
         self.lock.write_text('')

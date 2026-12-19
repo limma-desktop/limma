@@ -139,6 +139,39 @@ ShellRoot {
     }
     catalog.writing=true; findChild(page,"accent-orange").clicked(); compare(catalog.value("appearance.accent"),"graphite");
    }
+   function test_compact_choices() {
+    const wide=page.width;
+    const accents = ShellPalette.accents.map(accent => findChild(page,"accent-"+accent.id));
+    const cursors = ["automatic","white","dark"].map(value => findChild(page,"cursor-"+value));
+    function checkRow(key, buttons) {
+     const row=findChild(page,"setting-appearance."+key);
+     const group=row.controlItem;
+     group.forceLayout();
+     for (const button of buttons) {
+      verify(button.x>=0 && button.x+button.width<=group.width+0.5,button.objectName);
+      verify(button.y>=0 && button.y+button.height<=group.height+0.5,button.objectName);
+      verify(button.mapToItem(row,button.width,0).x<=row.resetItem.x,button.objectName);
+     }
+    }
+    try {
+     for (const width of [256,224,wide]) {
+      page.width=width;
+      checkRow("accent",accents);
+      checkRow("cursor",cursors);
+      compare(accents[0].y===accents[9].y,width===wide);
+      compare(cursors[0].y===cursors[2].y,width===wide);
+      if (width!==wide) {
+       const selected=catalog.value("appearance.cursor");
+       cursors[0].forceActiveFocus();
+       keyClick(Qt.Key_Down); tryCompare(cursors[1],"activeFocus",true);
+       keyClick(Qt.Key_Down); tryCompare(cursors[2],"activeFocus",true);
+       compare(catalog.value("appearance.cursor"),selected);
+      }
+     }
+    } finally {
+     page.width=wide;
+    }
+   }
    function test_cursor() {
     catalog.writing = false;
     catalog.values = Object.assign({},catalog.values,{"appearance.cursor":"automatic"});
@@ -188,6 +221,6 @@ ShellRoot {
     result = subprocess.run(['qs','-p',str(base/'shell/test.qml'),'--no-color'],env=env,
                             capture_output=True,text=True,timeout=30)
     output = result.stdout + result.stderr
-    assert result.returncode == 0 and 'APPEARANCE_SETTINGS_RESULT 10 0' in output, output
+    assert result.returncode == 0 and 'APPEARANCE_SETTINGS_RESULT 11 0' in output, output
     print('PASS: cursor previews, choice, busy state and reset; appearance choices, keyboard activation, selection retained during arrow focus, spatial exit from the accent row, reset, time validation, busy state and the default accent '
           'without a catalog row')

@@ -124,7 +124,7 @@ Column {
             formatValue: value => ShellPalette.accents.find(choice => choice.id === value)?.name || value
             controlWidth: ShellPalette.accents.length * 38
             control: Component {
-                Row {
+                Flow {
                     spacing: 6
                     Repeater {
                         id: accents
@@ -225,7 +225,9 @@ Column {
             ]
             formatValue: value => options.find(option => option.value === value)?.label || String(value)
             control: Component {
-                Row {
+                Flow {
+                    id: cursorChoices
+                    readonly property bool compact: width < cursorRow.controlWidth
                     spacing: 6
                     Repeater {
                         id: cursors
@@ -235,8 +237,8 @@ Column {
                             required property var modelData
                             required property int index
                             readonly property bool selected: cursorRow.value === modelData.value
-                            width: (cursorRow.controlWidth - (cursors.count - 1) * 6) / cursors.count
-                            height: 86
+                            width: cursorChoices.compact ? cursorChoices.width : (cursorChoices.width - (cursors.count - 1) * cursorChoices.spacing) / cursors.count
+                            height: cursorChoices.compact ? 48 : 86
                             padding: 4
                             objectName: "cursor-" + modelData.value
                             text: modelData.label
@@ -257,11 +259,14 @@ Column {
                                 }
                             }
                             onClicked: cursorRow.requestValue(modelData.value)
-                            contentItem: Column {
+                            contentItem: Grid {
+                                columns: cursorChoices.compact ? 2 : 1
+                                verticalItemAlignment: Grid.AlignVCenter
                                 spacing: 2
                                 Item {
-                                    width: parent.width
-                                    height: 48
+                                    id: preview
+                                    width: cursorChoices.compact ? 40 : parent.width
+                                    height: cursorChoices.compact ? 40 : 48
                                     Image {
                                         objectName: "cursor-preview-" + choice.modelData.value
                                         anchors.centerIn: parent
@@ -274,7 +279,7 @@ Column {
                                     }
                                 }
                                 Text {
-                                    width: parent.width
+                                    width: cursorChoices.compact ? parent.width - preview.width - parent.spacing : parent.width
                                     text: choice.text
                                     textFormat: Text.PlainText
                                     font: choice.font

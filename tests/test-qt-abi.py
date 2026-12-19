@@ -30,7 +30,7 @@ class QtAbiTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(prefix='limma-qt-abi-')
         self.addCleanup(self.temp.cleanup)
         self.work = Path(self.temp.name)
-        self.wrapper = shell_wrapper(self.work / 'wrapper', str(self.work) + ':/usr/bin')
+        self.wrapper = shell_wrapper(self.work / 'wrapper', str(self.work) + ':/usr/bin', qs=self.work / 'qs')
         # Wrapper startup records its selection through the real health helper.
         # Keep that state out of the running desktop's login runtime.
         runtime = self.work / 'runtime'

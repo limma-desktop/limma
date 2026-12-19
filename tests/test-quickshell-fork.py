@@ -11,7 +11,8 @@ check fails first, names each missing patch and says how to get the right qs.
 
 Probed offscreen: 0005 (no WAYLAND_SOCKET in children), 0006 (OnlyShowIn/NotShowIn),
 0007 (the desktop-entry watcher), 0008 (Quickshell.iconThemeRevision), 0009
-(Quickshell.queryKeyboardModifiers), 0010 (completed-frame damage API), 0012 (desktop command availability). Not observable here:
+(Quickshell.queryKeyboardModifiers), 0010 (completed-frame damage API), 0012 (desktop command availability),
+0013 (local file imports). Not observable here:
 0001 (needs a compositor's screencopy), 0002 (needs NetworkManager), 0003 (a build fix),
 0004 (needs polkitd), 0011 (needs controlled wall time; tested separately)."""
 import os
@@ -26,7 +27,7 @@ import time
 
 ROOT = Path(__file__).resolve().parent.parent
 ENTRY = '[Desktop Entry]\nType=Application\nName={}\nExec=true\n'
-PROBED = {'0005', '0006', '0007', '0008', '0009', '0010', '0012'}
+PROBED = {'0005', '0006', '0007', '0008', '0009', '0010', '0012', '0013'}
 # The patches this check was reviewed against: what the recipe applies, in order, with the
 # sha256 the PKGBUILD pins. Any change (a patch added, removed, renamed, reordered, applied
 # twice or edited) fails here, so that someone decides whether the probe can observe it and
@@ -56,6 +57,8 @@ REVIEWED = (
      'a81230b4dff0726feb98c1df0b6f0e6ce09120598cd9ee69a8632986855a98df'),
     ('0012-core-filter-unavailable-desktop-commands.patch',
      '86deb70bd22ffa65277fa50067d4dded5b752afffa94cd4eb9b1c63886cc3f8a'),
+    ('0013-core-scan-local-file-imports.patch',
+     '83f82176559755cc51107d8b00c0c122341b384797317f5739c4cd6a5d50f22d'),
 )
 # tests/build-quickshell-fork.sh installs qs into <directory>/bin.
 REMEDY = 'tests/build-quickshell-fork.sh <directory>, then PATH=<directory>/bin:$PATH'
@@ -114,7 +117,11 @@ def main():
             ENTRY.format('Missing').replace('Exec=true', f'Exec={base}/missing'))
         for name in ('home', 'config', 'cache', 'state', 'shell'):
             (base / name).mkdir(mode=0o700)
+        # Store and Notes import shared files outside their own QML directories.
+        script = base / 'shared helpers.js'
+        script.write_text('.pragma library\nfunction value() { return 1; }\n')
         (base / 'shell/shell.qml').write_text(
+            f'import "{script.as_uri()}" as Shared\n' +
             (ROOT / 'tests/fixtures/QuickshellForkProbe.qml').read_text().replace(
                 '    id: root', '    id: root\n    DamageCaptureApi {}', 1))
         shutil.copyfile(ROOT / 'tests/fixtures/DamageCaptureApi.qml', base / 'shell/DamageCaptureApi.qml')
@@ -126,7 +133,7 @@ def main():
                    QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
-        for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET'):
+        for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'QT_LOGGING_RULES'):
             env.pop(key, None)
         shell = subprocess.Popen([qs, '-p', str(base / 'shell/shell.qml'), '--no-color'], env=env,
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -160,6 +167,8 @@ def main():
             drain(15, lambda: seen['ids'] and seen['revision'] and seen['socket'])
             assert seen['ids'] and seen['revision'] and seen['socket'], \
                 'the probe never reported its first state\n' + ''.join(log[-40:])
+            if any('Ignoring unresolvable import' in line and script.as_uri() in line for line in log):
+                missing.append(('0013', 'the QML scanner could not resolve an existing file URL'))
             if seen['socket'] != 'unset':
                 missing.append(('0005', f'a child inherits WAYLAND_SOCKET={seen["socket"]}'))
             probes = {'available', 'unavailable', 'missing'}

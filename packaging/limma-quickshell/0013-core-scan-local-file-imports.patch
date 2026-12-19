@@ -1,0 +1,28 @@
+Subject: [PATCH] Resolve absolute local file imports in the QML scanner
+SPDX-License-Identifier: LGPL-3.0-only
+
+Shared components and scripts can live outside an application's QML directory.
+Scan their local paths as Qt resolves them, including encoded spaces.
+
+diff --git a/src/core/scan.cpp b/src/core/scan.cpp
+--- a/src/core/scan.cpp
++++ b/src/core/scan.cpp
+@@ -16,6 +16,7 @@
+ #include <qpair.h>
+ #include <qstring.h>
+ #include <qtextstream.h>
++#include <qurl.h>
+
+ #include "logcat.hpp"
+ #include "scanenv.hpp"
+@@ -255,6 +256,10 @@
+ 			auto path = import.sliced(5);
+ 			if (path.startsWith('/')) path = path.sliced(1);
+ 			ipath = this->rootPath.filePath(path);
++		} else if (const auto url = QUrl(import);
++		           url.isLocalFile() && url.authority().isEmpty() && url.path().startsWith('/'))
++		{
++			ipath = url.toLocalFile();
+ 		} else {
+ 			ipath = currentdir.filePath(import);
+ 		}

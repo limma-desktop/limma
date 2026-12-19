@@ -44,6 +44,12 @@ fail() {
     exit 1
 }
 
+selects_login() {
+    local target
+    target=$(readlink -- "$1") || return 1
+    [[ $target == /usr/lib/systemd/system/limma-login.service ]]
+}
+
 has_display_manager() {
     local directory alias
     local -a skip=()
@@ -54,11 +60,8 @@ has_display_manager() {
         # alias can outlive the login package after an interrupted removal.
         [[ -e $alias ]] && return 0
         if [[ -L $alias ]]; then
-            case "$(readlink -- "$alias")" in
-                limma-login.service|/usr/lib/systemd/system/limma-login.service)
-                    installed limma-login && return 0 ;;
-                *) return 0 ;;
-            esac
+            selects_login "$alias" || return 0
+            installed limma-login && return 0
         fi
         # Retrying a failed setup must recognize the vendor units it just installed.
         if [[ $directory == "$root/usr/lib/systemd/system" && -f $state/login-pending ]]; then
@@ -78,7 +81,7 @@ installed() {
 }
 
 install_desktop() {
-    local directory name file recipe user target action=$2 enable_login=false status=0
+    local directory name file recipe user action=$2 enable_login=false status=0
     local -a packages=("${components[@]}") files=() matches
     [[ -d $1 ]] || fail "No package directory at $1. Run packaging/build.sh --syncdeps first."
     directory=$(realpath -e -- "$1") || fail 'Cannot access the package directory.'
@@ -180,8 +183,7 @@ install_desktop() {
     rm -f -- "$state/login-pending" "$state/removing"
     printf 'LIMMA is installed.\n'
     if ! systemctl is-active --quiet display-manager.service; then
-        target=$(readlink -- "$root/etc/systemd/system/display-manager.service") || target=
-        if [[ ${target##*/} == limma-login.service ]]; then
+        if selects_login "$root/etc/systemd/system/display-manager.service"; then
             printf 'To open LIMMA Login now from a text console, run\n    sudo systemctl start limma-login.service\n'
         else
             printf 'Start your display manager when you are ready to sign in.\n'
@@ -191,7 +193,7 @@ install_desktop() {
 }
 
 finish_removal() {
-    local name alias target
+    local name alias
     local -a keep=()
     for name in firefox kitty luciole; do
         if installed "$name" && grep -Fxq "$name" "$state/removing"; then
@@ -203,12 +205,9 @@ finish_removal() {
             fail 'Could not mark retained applications. Retry with sudo packaging/desktop remove.'
     fi
     alias=$root/etc/systemd/system/display-manager.service
-    if [[ -L $alias ]] && grep -Fxq limma-login "$state/removing"; then
-        target=$(readlink -- "$alias")
-        if [[ ${target##*/} == limma-login.service ]]; then
-            rm -- "$alias"
-            systemctl daemon-reload
-        fi
+    if selects_login "$alias" && grep -Fxq limma-login "$state/removing"; then
+        rm -- "$alias"
+        systemctl daemon-reload
     fi
     rm -f -- "$state/added" "$state/login-pending" "$state/removing"
     rmdir "$state"

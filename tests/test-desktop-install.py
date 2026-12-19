@@ -7,6 +7,7 @@ import tempfile
 import unittest
 
 INSTALLER = Path(__file__).resolve().parents[1] / 'packaging/desktop'
+LOGIN_UNIT = Path('/usr/lib/systemd/system/limma-login.service')
 COMPONENTS = {'limma-desktop', 'limma-session', 'limma-shell', 'limma-store', 'limma-notes',
               'limma-themes', 'limma-font-iosevka', 'lili', 'limma-quickshell', 'limma-portal'}
 RUNNER = r'''
@@ -28,7 +29,7 @@ systemctl() {
         'is-active --quiet display-manager.service') test -e "$root/active" ;;
         'enable limma-login.service')
             if [[ -e $root/enable-error ]]; then return 1; fi
-            ln -s limma-login.service "$root/etc/systemd/system/display-manager.service" ;;
+            ln -s /usr/lib/systemd/system/limma-login.service "$root/etc/systemd/system/display-manager.service" ;;
         'daemon-reload') : ;;
         *) fail "Unexpected service operation: $*" ;;
     esac
@@ -179,6 +180,23 @@ class DesktopInstall(unittest.TestCase):
         self.assertNotIn('limma-login', self.packages())
         self.assertFalse(self.alias.is_symlink())
 
+    def test_masked_display_manager_stays_masked(self):
+        self.alias.symlink_to('/dev/null')
+        self.run_command('install', self.local)
+        self.assertNotIn('limma-login', self.packages())
+        self.run_command('remove', answer='y\n')
+        self.assertEqual(self.alias.readlink(), Path('/dev/null'))
+
+    def test_local_unit_with_the_same_filename_is_not_owned_by_the_package(self):
+        self.run_command('install', self.local)
+        replacement = Path('/etc/systemd/system/limma-login.service')
+        self.alias.unlink()
+        self.alias.symlink_to(replacement)
+        result = self.run_command('install', self.local)
+        self.assertNotIn('sudo systemctl start limma-login.service', result.stdout)
+        self.run_command('remove', answer='y\n')
+        self.assertEqual(self.alias.readlink(), replacement)
+
     def test_declining_install_or_upgrade_preserves_previous_state(self):
         baseline = self.packages()
         (self.root / 'interactive').touch()
@@ -192,7 +210,7 @@ class DesktopInstall(unittest.TestCase):
         self.run_command('install', self.local, answer='n\n', success=False)
         self.assertEqual(self.packages(), installed)
         self.assertEqual((self.state / 'added').read_bytes(), receipt)
-        self.assertEqual(self.alias.readlink(), Path('limma-login.service'))
+        self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
         self.run_command('remove', answer='y\n')
         self.assertEqual(self.packages(), baseline)
 
@@ -206,7 +224,7 @@ class DesktopInstall(unittest.TestCase):
         failure.unlink()
         self.run_command('install', self.local)
         self.assertFalse((self.state / 'login-pending').exists())
-        self.assertEqual(self.alias.readlink(), Path('limma-login.service'))
+        self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
         self.run_command('remove', answer='yes\n')
         self.assertEqual(self.packages(), before)
 
@@ -221,7 +239,7 @@ class DesktopInstall(unittest.TestCase):
         self.assertIn('limma-login', self.packages())
         flag.unlink()
         self.run_command('install', self.local)
-        self.assertEqual(self.alias.readlink(), Path('limma-login.service'))
+        self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
         self.run_command('remove', answer='yes\n')
         self.assertEqual(self.packages(), before)
         self.assertFalse(self.state.exists())
@@ -238,7 +256,7 @@ class DesktopInstall(unittest.TestCase):
         for _ in range(2):
             result = self.run_command('install', self.local)
             self.assertIn('sudo systemctl start limma-login.service', result.stdout)
-            self.assertEqual(self.alias.readlink(), Path('limma-login.service'))
+            self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
             self.assertIn('limma-login', self.packages())
             self.assertTrue((self.root / 'usr/bin/provisioned').exists())
 
@@ -258,7 +276,7 @@ class DesktopInstall(unittest.TestCase):
         before = self.packages()
         self.fail_provisioning()
         self.run_command('install', self.local)
-        self.assertEqual(self.alias.readlink(), Path('limma-login.service'))
+        self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
         self.alias.unlink()
         self.run_command('install', self.local)
         self.assertFalse(self.alias.is_symlink())
@@ -378,7 +396,7 @@ class DesktopInstall(unittest.TestCase):
         self.assertTrue(self.alias.is_symlink())
         self.run_command('install', self.local)
         self.assertIn('limma-login', self.packages())
-        self.assertEqual(self.alias.readlink(), Path('limma-login.service'))
+        self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
         result = self.run_command('remove', answer='yes\n')
         self.assertNotIn('[y/N]', result.stderr)
         apps = {'firefox', 'kitty', 'luciole'}

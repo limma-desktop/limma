@@ -13,6 +13,8 @@ mod tui;
 const HELP: &str = "Usage: limma settings [page | command] [options]
 Without a command, open settings inside the running shell launcher.
 Use a page name (for example, wifi) to open that page.
+  {pages}
+
   list                       List settings, current values, defaults and sources
   get KEY                    Read one setting
   set KEY VALUE              Validate, save and apply a setting
@@ -32,8 +34,19 @@ Use list for each key's type, allowed values and application details.
 Exit codes: 0 success, 1 rejected/conflict, 2 arguments/output error,
 3 committed with incomplete durability/history; the next call recovers.";
 
+fn help() -> String {
+    let mut pages = PAGES.to_vec();
+    pages.sort_unstable();
+    let names = pages
+        .chunks(5)
+        .map(|row| row.join(", "))
+        .collect::<Vec<_>>()
+        .join("\n  ");
+    format_text(HELP, &[("pages", names)])
+}
+
 fn bad_arguments() -> ExitCode {
-    crate::usage_error(&tr(HELP))
+    crate::usage_error(&help())
 }
 
 pub(super) fn run(args: &[&str]) -> ExitCode {
@@ -48,7 +61,7 @@ pub(super) fn run(args: &[&str]) -> ExitCode {
         _ => false,
     };
     if wants_help {
-        return output(&format!("{}\n", tr(HELP)), 0);
+        return output(&format!("{}\n", help()), 0);
     }
     if args == ["sync-cursor"] {
         return match limma_core::settings::sync_cursor(Duration::from_secs(2)) {

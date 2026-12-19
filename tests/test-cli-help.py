@@ -5,6 +5,7 @@
 from configparser import ConfigParser
 import gettext
 from pathlib import Path
+import re
 import runpy
 import shutil
 import subprocess
@@ -16,6 +17,9 @@ BINARY = Path(sys.argv[1]).resolve(strict=True)
 welcome = ConfigParser(interpolation=None)
 welcome.read(ROOT / 'shell/limma-welcome.desktop', encoding='utf-8')
 names = welcome['Desktop Entry']
+registry = (ROOT / 'shell/SettingsPageRegistry.qml').read_text(encoding='utf-8')
+pages = sorted(re.findall(r'pageId: "([^"]+)"', registry))
+page_list = '\n  '.join(', '.join(pages[i:i + 5]) for i in range(0, len(pages), 5))
 
 
 def help_text(language, *args):
@@ -65,10 +69,13 @@ with TemporaryDirectory() as directory:
         for command in [('--help',), ('help', '--internal'), ('lili', '--help'),
                         ('settings', '--help'), ('report', '--help')]:
             original = help_text('C', *command)
+            if command[0] == 'settings':
+                assert pages and page_list in original, 'missing settings page names'
+                original = original.replace(page_list, '{pages}')
             localized = catalogue.gettext(original)
             if language != 'en':
                 assert localized != original, (language, command, 'missing translation')
-            assert help_text(language, *command) == localized, (language, command)
+            assert help_text(language, *command) == localized.replace('{pages}', page_list), (language, command)
         default = help_text(language)
         assert default == help_text(language, '--help'), language
         if language != 'en_XA':

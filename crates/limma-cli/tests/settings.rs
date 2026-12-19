@@ -55,6 +55,8 @@ impl Fixture {
         c.env("XDG_CONFIG_HOME", self.root.join("config"))
             .env("XDG_STATE_HOME", self.root.join("state"))
             .env("XDG_RUNTIME_DIR", self.root.join("runtime"))
+            .env("XDG_CURRENT_DESKTOP", "limma")
+            .env_remove("WAYLAND_DISPLAY")
             .env_remove("NIRI_SOCKET")
             .env_remove("DBUS_SESSION_BUS_ADDRESS");
         c
@@ -279,6 +281,7 @@ fn installed_settings_without_a_session_leave_the_source_absent() {
     let f = Fixture::new();
     let out = f
         .fake("ok")
+        .env_remove("XDG_CURRENT_DESKTOP")
         .args([
             "settings",
             "set",
@@ -342,6 +345,7 @@ print('applied')
     ] {
         children.push(
             command
+                .env("WAYLAND_DISPLAY", "settings-test-session")
                 .args([
                     "settings",
                     "set",
@@ -415,9 +419,11 @@ print('applied')
 }
 
 fn installed_run(f: &Fixture, args: &[&str]) -> (Output, Value) {
-    let out = f
-        .fake("ok")
-        .env("XDG_CURRENT_DESKTOP", "limma")
+    let mut command = f.fake("ok");
+    if matches!(args.first(), Some(&"set" | &"reset" | &"undo")) {
+        command.env("WAYLAND_DISPLAY", "settings-test-session");
+    }
+    let out = command
         .args(["settings"])
         .args(args)
         .arg("--json")
@@ -431,6 +437,61 @@ fn installed_helper(f: &Fixture, name: &str, body: &str) {
     let path = f.root.join("bin").join(name);
     write_executable(&path, format!("#!/usr/bin/env python3\n{body}")).unwrap();
     fs::set_permissions(path, fs::Permissions::from_mode(0o700)).unwrap();
+}
+
+#[test]
+fn shell_settings_before_login_never_need_compensation() {
+    let f = Fixture::new();
+    let write = |desktop: &str| {
+        let out = f
+            .fake("ok")
+            .env("XDG_CURRENT_DESKTOP", desktop)
+            .args([
+                "settings",
+                "set",
+                "dock.auto_hide",
+                "false",
+                "--json",
+                "--timeout-ms",
+                SLOW_MACHINE_TIMEOUT_MS,
+            ])
+            .guarded_output()
+            .unwrap();
+        let reply: Value = serde_json::from_slice(&out.stdout).unwrap();
+        (out, reply)
+    };
+    let pending = f.root.join("state/limma/history/live-pending.json");
+    for (desktop, body) in [
+        ("", "raise SystemExit(1)\n"),
+        ("limma", "raise SystemExit(1)\n"),
+        ("other", "print('unavailable')\n"),
+    ] {
+        installed_helper(&f, "limma-shell", body);
+        let (out, reply) = write(desktop);
+        assert_eq!(out.status.code(), Some(1), "{reply}");
+        assert_eq!(reply["reason"], "shell_unavailable", "{reply}");
+        assert!(!pending.exists());
+        assert!(!f.source().exists());
+        assert_no_transaction_candidate(&f);
+    }
+
+    // A terminal without desktop variables may still reach a running shell.
+    installed_helper(
+        &f,
+        "limma-shell",
+        r#"import sys
+if sys.argv[1:] == ['call', 'settings', 'status']:
+    print('{"schema_version":1,"opened":false,"page":"panel"}')
+elif sys.argv[1:4] == ['call', 'settings', 'apply']:
+    print('applied')
+else:
+    raise SystemExit(1)
+"#,
+    );
+    let (out, reply) = write("");
+    assert!(out.status.success(), "{reply}");
+    assert_eq!(row(&reply, "dock.auto_hide")["value"], false);
+    assert!(!pending.exists());
 }
 
 #[test]
@@ -604,7 +665,6 @@ fn a_refusal_after_live_apply_says_whether_the_session_was_put_back() {
         );
         let out = f
             .fake("ok")
-            .env("XDG_CURRENT_DESKTOP", "limma")
             .env("WAYLAND_DISPLAY", "settings-test-session")
             .args(["settings", "reset", "all", "--json", "--timeout-ms"])
             .arg(SLOW_MACHINE_TIMEOUT_MS)
@@ -1339,7 +1399,6 @@ if sys.argv[1] == 'snapshot':
     );
     let out = f
         .fake("ok")
-        .env("XDG_CURRENT_DESKTOP", "limma")
         .args([
             "settings",
             "set",

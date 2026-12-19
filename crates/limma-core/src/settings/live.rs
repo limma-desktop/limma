@@ -301,13 +301,31 @@ pub(super) fn apply(
     if niri && std::env::var_os("NIRI_SOCKET").is_none() {
         return Err(err("niri_socket_missing"));
     }
-    if mime
-        && !std::env::var("XDG_CURRENT_DESKTOP")
-            .unwrap_or_default()
-            .split(':')
-            .any(|v| v.eq_ignore_ascii_case("limma"))
-    {
+    let limma_session = std::env::var("XDG_CURRENT_DESKTOP")
+        .unwrap_or_default()
+        .split(':')
+        .any(|v| v.eq_ignore_ascii_case("limma"));
+    if mime && !limma_session {
         return Err(err("desktop_defaults_unavailable"));
+    }
+    // A terminal outside the session may still reach a running shell. Check
+    // before recording a rollback that would itself require the missing shell.
+    let graphical = ["WAYLAND_DISPLAY", "NIRI_SOCKET"]
+        .iter()
+        .any(|name| std::env::var_os(name).is_some_and(|value| !value.is_empty()));
+    if shell_changed && !(limma_session && graphical) {
+        let status = command(
+            profile,
+            "limma-shell",
+            &["call", "settings", "status"],
+            timeout,
+            "shell_unavailable",
+        )?;
+        if !serde_json::from_str::<Value>(&status)
+            .is_ok_and(|reply| reply["schema_version"] == 1 && reply["opened"].is_boolean())
+        {
+            return Err(err("shell_unavailable"));
+        }
     }
     let mime_before = if mime {
         read(&mime_path(profile))?

@@ -483,7 +483,7 @@ def smoke_with_runtime(width, height, scale, exclusive_zone, runtime):
             call('launcher', 'activate')
             wait_state(lambda s: s['niri']['action'] == 'confirmed')
             action = json.loads((profile / 'actions.jsonl').read_text().splitlines()[-1])
-            assert action == ['niri', 'focus-window', '--id', '701', '--json', '--timeout-ms', '1500'], action
+            assert action == ['lili', 'focus-window', '--id', '701', '--json', '--timeout-ms', '1500'], action
             call('launcher', 'open')
             call('launcher', 'mode', 'Apps')
             call('launcher', 'query', 'Alpha')

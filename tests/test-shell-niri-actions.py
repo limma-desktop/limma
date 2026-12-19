@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Regression: real CLI serialization -> production QML parser, fake niri only."""
+"""Regression: real CLI serialization -> production QML parser, fake lili only."""
 from runtime_fixture import runtime_path
 import json
 import os
@@ -43,7 +43,7 @@ from niri_server import Server, window
 
 
 def command(server, args, code, outcome):
-    result = subprocess.run([str(BINARY), 'niri', *args, '--json', '--timeout-ms', '100'],
+    result = subprocess.run([str(BINARY), 'lili', *args, '--json', '--timeout-ms', '100'],
                             env=ENV, capture_output=True, text=True, timeout=3)
     assert not server.errors, server.errors
     assert result.returncode == code, (args, result.returncode, result.stderr)
@@ -292,4 +292,4 @@ finally:
     server.shutdown()
     server.server_close()
     thread.join(timeout=3)
-print(f'Real limma + fake niri + production QML: compact JSON, confirmed/rejected/unconfirmed OK; {PROFILE.relative_to(ROOT)}')
+print(f'Real limma + fake lili + production QML: compact JSON, confirmed/rejected/unconfirmed OK; {PROFILE.relative_to(ROOT)}')

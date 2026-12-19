@@ -146,7 +146,7 @@ impl ActionResult {
     }
     pub fn human(&self) -> String {
         crate::i18n::format_text(
-            "niri {command}: {outcome} ({reason})\n  delivery={delivery}, acknowledged={acknowledged}, phase={phase}\n  before={before}\n  after={after}\n",
+            "lili {command}: {outcome} ({reason})\n  delivery={delivery}, acknowledged={acknowledged}, phase={phase}\n  before={before}\n  after={after}\n",
             &[
                 ("command", format!("{:?}", self.command)),
                 ("outcome", format!("{:?}", self.outcome)),

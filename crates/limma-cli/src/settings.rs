@@ -26,7 +26,7 @@ Options:
   --profile-root PATH        Use an isolated test profile with matching XDG paths
   --timeout-ms N             Write/menu validation deadline: 10..10000 ms (default 2000)
 The default store belongs to the logged-in person in LIMMA's managed settings zone.
-Personal niri configuration is never edited. Application failures are reported by
+Personal lili configuration is never edited. Application failures are reported by
 the core; session_applied describes the result, not just whether a value was saved.
 Use list for each key's type, allowed values and application details.
 Exit codes: 0 success, 1 rejected/conflict, 2 arguments/output error,

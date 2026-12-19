@@ -13,8 +13,8 @@ const HELP: &str = "Usage: limma [command]
 Desktop help:
   Open apps: press Super + D.
   Getting started: open Welcome to LIMMA from the app list.
-  All shortcuts: press Super + Shift + /.
-  Your own shortcuts override LIMMA defaults, including new ones (niri bindings).
+  All shortcuts: press Super + /.
+  Your own shortcuts override LIMMA defaults, including new ones (lili bindings).
 
 Commands:
   limma                         Show this help
@@ -32,26 +32,26 @@ Commands:
   map [--json]                  Expected paths and ownership; no filesystem writes
   state [--json] [--timeout-ms N]
                                 Read session state; default 1000 ms per component
-  niri snapshot [--json] [--timeout-ms N]
-                                Initial window/workspace/output model (niri 26.04)
-  niri watch [--json] [--timeout-ms N]
+  lili snapshot [--json] [--timeout-ms N]
+                                Initial window/workspace/output model (lili 26.04)
+  lili watch [--json] [--timeout-ms N]
                                 Observe changes; reconnect with a fresh model
-  niri focus-window --id N       Focus a window by niri ID
-  niri focus-workspace --id N    Focus a workspace by niri ID, never index
-  niri move-window-to-workspace --id N --workspace-id M
+  lili focus-window --id N       Focus a window by lili ID
+  lili focus-workspace --id N    Focus a workspace by lili ID, never index
+  lili move-window-to-workspace --id N --workspace-id M
                                 Move explicit window; do not follow focus
-  niri close-window --id N       Request closing an explicit window
+  lili close-window --id N       Request closing an explicit window
 
 Options:
   -h, --help                    Print help
   -V, --version                 Print the LIMMA build version
-  --timeout-ms N                State/niri: 10..10000 ms; default 1000
+  --timeout-ms N                State/lili: 10..10000 ms; default 1000
 
 Exit codes:
   0  Success; all state components available / all map paths resolved
-  1  Partial observation, unresolved paths or rejected niri command; valid JSON
+  1  Partial observation, unresolved paths or rejected lili command; valid JSON
   2  Invalid arguments, serialization failure or output error
-  3  Niri command sent/possibly sent, but result not confirmed; never auto-retried
+  3  lili command sent/possibly sent, but result not confirmed; never auto-retried
 
 State statuses: available, absent, denied, incomplete, timeout, error.
 Available means the documented probe succeeded, not full service health.
@@ -59,15 +59,15 @@ Read-only queries never create directories or activate D-Bus services.
 State omits window titles, app IDs, SSIDs, credentials and personal paths.
 Map intentionally shows resolved paths; planned entries need not exist.";
 
-const NIRI_HELP: &str = "Usage: limma niri <command> [options]
+const LILI_HELP: &str = "Usage: limma lili <command> [options]
   snapshot | watch [--json] [--timeout-ms N]
   focus-window --id N [--json] [--timeout-ms N]
   focus-workspace --id N [--json] [--timeout-ms N]
   move-window-to-workspace --id N --workspace-id M [--json] [--timeout-ms N]
   close-window --id N [--json] [--timeout-ms N]
   switch-layout --index N [--json] [--timeout-ms N]
-niri IPC 26.04 only. Separate observation/action JSON schemas, each version 1.
-Snapshot/watch are read-only. Actions require explicit decimal u64 niri IDs.
+lili IPC 26.04 only. Separate observation/action JSON schemas, each version 1.
+Snapshot/watch are read-only. Actions require explicit decimal u64 lili IDs.
 Switch-layout addresses a configured keyboard layout by its decimal index (0..255), never next/prev.
 Actions check fresh target state, send once, and confirm a postcondition on the same socket.
 Move uses focus=false. Close is a request to the app, never force-kill.
@@ -121,9 +121,9 @@ fn main() -> ExitCode {
             let map = limma_core::map::collect();
             json_output(serde_json::to_string_pretty(&map), map.exit_code())
         }
-        ["niri", "--help" | "-h"]
+        ["lili", "--help" | "-h"]
         | [
-            "niri",
+            "lili",
             "snapshot"
             | "watch"
             | "focus-window"
@@ -132,9 +132,9 @@ fn main() -> ExitCode {
             | "close-window"
             | "switch-layout",
             "--help" | "-h",
-        ] => output(&format!("{}\n", tr(NIRI_HELP)), 0),
+        ] => output(&format!("{}\n", tr(LILI_HELP)), 0),
         [
-            "niri",
+            "lili",
             command @ ("focus-window"
             | "focus-workspace"
             | "move-window-to-workspace"
@@ -152,7 +152,7 @@ fn main() -> ExitCode {
                 output(&result.human(), result.exit_code())
             }
         }
-        ["niri", command @ ("snapshot" | "watch"), tail @ ..] => {
+        ["lili", command @ ("snapshot" | "watch"), tail @ ..] => {
             let Some((json, timeout)) = read_options(tail) else {
                 return bad_arguments();
             };
@@ -164,7 +164,7 @@ fn main() -> ExitCode {
                     output(&state.human(), state.exit_code())
                 }
             } else {
-                watch_niri(json, timeout)
+                watch_lili(json, timeout)
             }
         }
         ["state", tail @ ..] => {
@@ -259,7 +259,7 @@ fn read_options(tail: &[&str]) -> Option<(bool, Duration)> {
     Some((json, Duration::from_millis(timeout.unwrap_or(1000))))
 }
 
-fn watch_niri(json: bool, timeout: Duration) -> ExitCode {
+fn watch_lili(json: bool, timeout: Duration) -> ExitCode {
     let mut observer = limma_core::niri::Observer::new(timeout);
     let stdout = io::stdout();
     let mut writer = stdout.lock();
@@ -306,7 +306,7 @@ mod help_tests {
         for internal in [
             "settings list|get|set",
             "map [--json]",
-            "niri snapshot",
+            "lili snapshot",
             "State statuses:",
         ] {
             assert!(

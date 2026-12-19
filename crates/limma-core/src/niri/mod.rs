@@ -91,7 +91,7 @@ impl Observation {
     pub fn human(&self) -> String {
         // Debug/JSON escaping prevents output connector names from injecting terminal controls.
         let mut text = crate::i18n::format_text(
-            "niri {connection_status}: {connection_reason}; generation={generation}, sequence={sequence}\n",
+            "lili {connection_status}: {connection_reason}; generation={generation}, sequence={sequence}\n",
             &[
                 ("connection_status", format!("{:?}", self.connection.status)),
                 ("connection_reason", (self.connection.reason).to_string()),

@@ -3,8 +3,8 @@ Usage: limma [command]
 Desktop help:
   Open apps: press Super + D.
   Getting started: open Welcome to LIMMA from the app list.
-  All shortcuts: press Super + Shift + /.
-  Your own shortcuts override LIMMA defaults, including new ones (niri bindings).
+  All shortcuts: press Super + /.
+  Your own shortcuts override LIMMA defaults, including new ones (lili bindings).
 
 Commands:
   limma                         Show this help

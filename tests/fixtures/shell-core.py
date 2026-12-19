@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Private test helper; no access to real niri or user directories."""
+"""Private test helper; no access to the compositor or user directories."""
 import json
 import os
 from pathlib import Path
@@ -9,7 +9,7 @@ import sys
 import time
 
 profile = Path(os.environ['LIMMA_SHELL_FIXTURE'])
-if sys.argv[1:] == ['niri', 'watch', '--json']:
+if sys.argv[1:] == ['lili', 'watch', '--json']:
     (profile / 'core.pid').write_text(str(os.getpid()))
     parent = os.getppid()
     last = None

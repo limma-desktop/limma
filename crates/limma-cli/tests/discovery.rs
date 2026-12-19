@@ -278,8 +278,8 @@ fn map_and_state_do_not_write_or_create_any_profile_files() {
             vec!["map", "--json"],
             vec!["state"],
             vec!["state", "--json"],
-            vec!["niri", "snapshot"],
-            vec!["niri", "snapshot", "--json"],
+            vec!["lili", "snapshot"],
+            vec!["lili", "snapshot", "--json"],
         ] {
             let out = f.command().args(args).guarded_output().unwrap();
             assert!(matches!(out.status.code(), Some(0 | 1)));

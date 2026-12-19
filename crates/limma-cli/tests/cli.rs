@@ -72,6 +72,8 @@ fn help_starts_with_desktop_guidance() {
         assert!(text.starts_with("Usage: limma [command]\n"));
         assert!(text.contains("version"));
         assert!(text.contains("Welcome to LIMMA"));
+        assert!(text.contains("Super + /"));
+        assert!(!text.contains("niri"));
         assert!(text.contains("limma help --internal"));
         assert!(!text.contains("state [--json]"));
         assert!(!text.contains("map [--json]"));
@@ -91,42 +93,42 @@ fn unsupported_commands_and_extra_arguments_fail_explicitly() {
         vec!["state", "--json", "--json"],
         vec!["state", "--timeout-ms", "50", "--timeout-ms", "50"],
         vec!["map", "--timeout-ms", "100"],
-        vec!["niri", "focus"],
-        vec!["niri", "watch", "--json", "--json"],
-        vec!["niri", "snapshot", "--timeout-ms", "0"],
-        vec!["niri", "watch", "--timeout-ms", "10001"],
-        vec!["niri", "watch", "--timeout-ms"],
-        vec!["niri", "snapshot", "--app-id"],
-        vec!["niri", "focus-window"],
-        vec!["niri", "focus-workspace"],
-        vec!["niri", "close-window"],
-        vec!["niri", "move-window-to-workspace", "--id", "1"],
-        vec!["niri", "move-window-to-workspace", "--workspace-id", "20"],
-        vec!["niri", "focus-window", "--id", "-1"],
-        vec!["niri", "focus-window", "--id", "+1"],
-        vec!["niri", "focus-window", "--id", "1.0"],
-        vec!["niri", "focus-window", "--id", "18446744073709551616"],
-        vec!["niri", "focus-window", "--pid", "1"],
-        vec!["niri", "focus-workspace", "--idx", "1"],
-        vec!["niri", "close-window", "--id", "1", "--id", "2"],
-        vec!["niri", "close-window", "--id", "1", "--workspace-id", "20"],
-        vec!["niri", "switch-layout"],
-        vec!["niri", "switch-layout", "--id", "1"],
-        vec!["niri", "switch-layout", "--index", "256"],
-        vec!["niri", "switch-layout", "--index", "next"],
-        vec!["niri", "switch-layout", "--index", "-1"],
-        vec!["niri", "switch-layout", "--index", "1", "--index", "1"],
+        vec!["lili", "focus"],
+        vec!["lili", "watch", "--json", "--json"],
+        vec!["lili", "snapshot", "--timeout-ms", "0"],
+        vec!["lili", "watch", "--timeout-ms", "10001"],
+        vec!["lili", "watch", "--timeout-ms"],
+        vec!["lili", "snapshot", "--app-id"],
+        vec!["lili", "focus-window"],
+        vec!["lili", "focus-workspace"],
+        vec!["lili", "close-window"],
+        vec!["lili", "move-window-to-workspace", "--id", "1"],
+        vec!["lili", "move-window-to-workspace", "--workspace-id", "20"],
+        vec!["lili", "focus-window", "--id", "-1"],
+        vec!["lili", "focus-window", "--id", "+1"],
+        vec!["lili", "focus-window", "--id", "1.0"],
+        vec!["lili", "focus-window", "--id", "18446744073709551616"],
+        vec!["lili", "focus-window", "--pid", "1"],
+        vec!["lili", "focus-workspace", "--idx", "1"],
+        vec!["lili", "close-window", "--id", "1", "--id", "2"],
+        vec!["lili", "close-window", "--id", "1", "--workspace-id", "20"],
+        vec!["lili", "switch-layout"],
+        vec!["lili", "switch-layout", "--id", "1"],
+        vec!["lili", "switch-layout", "--index", "256"],
+        vec!["lili", "switch-layout", "--index", "next"],
+        vec!["lili", "switch-layout", "--index", "-1"],
+        vec!["lili", "switch-layout", "--index", "1", "--index", "1"],
         vec![
-            "niri",
+            "lili",
             "switch-layout",
             "--index",
             "1",
             "--workspace-id",
             "20",
         ],
-        vec!["niri", "focus-window", "--id", "1", "--index", "0"],
-        vec!["niri", "focus-window", "--id", "1", "--timeout-ms", "0"],
-        vec!["niri", "focus-window", "--id", "1", "--json", "--json"],
+        vec!["lili", "focus-window", "--id", "1", "--index", "0"],
+        vec!["lili", "focus-window", "--id", "1", "--timeout-ms", "0"],
+        vec!["lili", "focus-window", "--id", "1", "--json", "--json"],
         vec!["settings", "set"],
         vec!["settings", "set", "appearance.gaps"],
         vec!["settings", "get"],
@@ -158,15 +160,15 @@ fn unsupported_commands_and_extra_arguments_fail_explicitly() {
 fn valid_explicit_commands_have_single_line_rejection_without_a_session() {
     for args in [
         vec![
-            "niri",
+            "lili",
             "focus-window",
             "--id",
             "18446744073709551615",
             "--json",
         ],
-        vec!["niri", "focus-workspace", "--id", "20", "--json"],
+        vec!["lili", "focus-workspace", "--id", "20", "--json"],
         vec![
-            "niri",
+            "lili",
             "move-window-to-workspace",
             "--workspace-id",
             "20",
@@ -174,8 +176,8 @@ fn valid_explicit_commands_have_single_line_rejection_without_a_session() {
             "--id",
             "1",
         ],
-        vec!["niri", "close-window", "--id", "0", "--json"],
-        vec!["niri", "switch-layout", "--index", "255", "--json"],
+        vec!["lili", "close-window", "--id", "0", "--json"],
+        vec!["lili", "switch-layout", "--index", "255", "--json"],
     ] {
         let result = run(&args);
         assert_eq!(result.status.code(), Some(1));
@@ -200,8 +202,8 @@ fn valid_explicit_commands_have_single_line_rejection_without_a_session() {
 }
 
 #[test]
-fn niri_snapshot_without_socket_is_explicit_and_help_does_not_connect() {
-    let result = run(&["niri", "snapshot", "--json"]);
+fn lili_snapshot_without_socket_is_explicit_and_help_does_not_connect() {
+    let result = run(&["lili", "snapshot", "--json"]);
     assert_eq!(result.status.code(), Some(1));
     let view: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
     assert_eq!(view["schema_version"], 1);
@@ -210,9 +212,9 @@ fn niri_snapshot_without_socket_is_explicit_and_help_does_not_connect() {
     assert!(view["model"].is_null());
     assert!(result.stderr.is_empty());
     for args in [
-        vec!["niri", "--help"],
-        vec!["niri", "watch", "--help"],
-        vec!["niri", "snapshot", "--help"],
+        vec!["lili", "--help"],
+        vec!["lili", "watch", "--help"],
+        vec!["lili", "snapshot", "--help"],
     ] {
         let result = run(&args);
         assert!(result.status.success());
@@ -221,12 +223,12 @@ fn niri_snapshot_without_socket_is_explicit_and_help_does_not_connect() {
 }
 
 #[test]
-fn niri_watch_flushes_status_lines_before_exit() {
+fn lili_watch_flushes_status_lines_before_exit() {
     let _spawn = CHILD_SPAWN.lock().unwrap();
     use std::io::{BufRead, BufReader};
     use std::process::Stdio;
     let mut child = Command::new(env!("CARGO_BIN_EXE_limma"))
-        .args(["niri", "watch", "--json"])
+        .args(["lili", "watch", "--json"])
         .env_clear()
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -255,7 +257,7 @@ fn niri_watch_flushes_status_lines_before_exit() {
 
 #[cfg(unix)]
 #[test]
-fn niri_watch_exits_on_sigterm_with_an_idle_event_stream() {
+fn lili_watch_exits_on_sigterm_with_an_idle_event_stream() {
     use serde_json::json;
     use std::io::{BufRead, BufReader, Write};
     use std::os::fd::OwnedFd;
@@ -303,7 +305,7 @@ fn niri_watch_exits_on_sigterm_with_an_idle_event_stream() {
     let _spawn = CHILD_SPAWN.lock().unwrap();
     let mut child = OwnedChild(
         Command::new(env!("CARGO_BIN_EXE_limma"))
-            .args(["niri", "watch", "--json"])
+            .args(["lili", "watch", "--json"])
             .env_clear()
             .env("NIRI_SOCKET", &path)
             .stdout(Stdio::from(OwnedFd::from(child_stdout)))
@@ -394,7 +396,7 @@ fn non_utf8_argument_is_a_usage_error_not_a_panic() {
     assert!(output.stdout.is_empty());
 }
 
-/// Runs `limma niri snapshot` against a fixture niri: it answers the four requests, then
+/// Runs `limma lili snapshot` against a fixture niri: it answers the four requests, then
 /// writes `events` on the subscription. The stream stays open until the client exits, so a
 /// missing initial event ends in the client's timeout rather than in a closed connection.
 fn niri_snapshot_against(
@@ -449,7 +451,7 @@ fn niri_snapshot_against(
     });
     let _spawn = CHILD_SPAWN.lock().unwrap();
     let result = Command::new(env!("CARGO_BIN_EXE_limma"))
-        .args(["niri", "snapshot", "--json", "--timeout-ms", timeout_ms])
+        .args(["lili", "snapshot", "--json", "--timeout-ms", timeout_ms])
         .env_clear()
         .env("NIRI_SOCKET", &path)
         .output()

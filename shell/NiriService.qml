@@ -218,7 +218,7 @@ Scope {
         actionKind = args[0];
         actionState = "pending";
         actionReason = "";
-        action.command = [binary, "niri"].concat(args, ["--json", "--timeout-ms", "1500"]);
+        action.command = [binary, "lili"].concat(args, ["--json", "--timeout-ms", "1500"]);
         action.running = true;
     }
     function closeWindow(id: double): bool {
@@ -249,7 +249,7 @@ Scope {
             start(["close-window", "--id", String(id)]);
         }
     }
-    // Layouts have no niri IDs: the configured index from the current model is the address.
+    // Layouts have no lili IDs: the configured index from the current model is the address.
     function switchLayout(index: int): bool {
         if (!connected || !layouts || !Number.isInteger(index) || index < 0 || index >= layouts.names.length)
             return false;
@@ -343,7 +343,7 @@ Scope {
     }
     Process {
         id: watcher
-        command: [service.binary, "niri", "watch", "--json"]
+        command: [service.binary, "lili", "watch", "--json"]
         running: service.binary !== ""
         stdout: SplitParser {
             onRead: line => service.receive(line)

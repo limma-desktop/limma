@@ -10,7 +10,6 @@ can select a different PAM stack. permit/deny are never installed.
 from runtime_fixture import runtime_path
 from contextlib import contextmanager
 import json
-import hashlib
 import os
 from pathlib import Path
 import resource
@@ -85,11 +84,7 @@ def production_path():
     source = ROOT / 'packaging/limma-desktop/limma-lock.pam'
     assert source.is_file() and not source.is_symlink()
     assert not (ROOT / 'lock/pam').exists()
-    package = (ROOT / 'packaging/limma-desktop/PKGBUILD').read_text()
-    assert "backup=('etc/pam.d/limma-lock')" in package
-    assert '"$pkgdir/etc/pam.d/limma-lock"' in package
-    assert hashlib.sha256(source.read_bytes()).hexdigest() in package
-    print('PASS: unchanged production PamContext default /etc/pam.d/limma-lock agrees with its sole owner: the pacman package and backup')
+    print('PASS: the production PamContext uses /etc/pam.d/limma-lock')
 
 
 production_path()

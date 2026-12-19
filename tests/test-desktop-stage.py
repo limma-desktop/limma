@@ -129,6 +129,12 @@ class StageTests(unittest.TestCase):
         self.assertIn('system-local-login', auth)
         self.assertNotIn('expose_authtok', auth)
 
+    def test_lock_authentication_file(self):
+        service = self.installed('shell', '/etc/pam.d/limma-lock')
+        self.assertEqual(service.read_bytes(),
+                         (ROOT / 'packaging/limma-desktop/limma-lock.pam').read_bytes())
+        self.assertEqual(service.stat().st_mode & 0o777, 0o644)
+
     def test_optional_sudo_service(self):
         self.installed('sudo-key', '/usr/libexec/limma/limma-sudo-broker')
         self.installed('sudo-key', '/usr/lib/security/pam_limma_sudo.so')

@@ -33,6 +33,7 @@ echo 'PASS: five hooks and three helpers in their owning packages'
     touch "$srcdir/THIRD-PARTY-NOTICES"
     package_limma-shell
     test "$install" = limma-shell.install
+    test "${backup[*]}" = etc/pam.d/limma-lock
     cat > "$root/publisher" <<'PY'
 import sys
 assert sys.flags.isolated and sys.dont_write_bytecode

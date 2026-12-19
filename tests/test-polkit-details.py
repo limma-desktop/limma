@@ -26,20 +26,8 @@ for directory in ('polkit', 'update-manager'):
                 assert message.startswith('Enter an administrator password to '), (
                     policy_file.name, action.attrib['id'], message)
 
-policy = ET.parse(ROOT / 'polkit/org.limma.rollback.policy').getroot().find('action')
-annotations = {item.attrib['key']: item.text for item in policy.findall('annotate')}
-path = annotations['org.freedesktop.policykit.exec.path']
-first = annotations['org.freedesktop.policykit.exec.argv1']
-assert first == 'keep'
-# pkexec chooses this action only when both the executable and argv[1] match.
-for arguments in ([], ['restore', 'old'], ['snapshot', '4'], ['delete', 'old', '--yes'],
-                  ['release', '--all'], ['pin', '4'], ['unpin', '4']):
-    assert not (arguments and arguments[0] == first), arguments
-assert path.endswith('/limma-rollback')
-assert '["pkexec", Platform.binDir + "/limma-rollback", "keep"]' in (
-    ROOT / 'shell/SnapshotRecovery.qml').read_text()
-
-assert len(policy_texts) == 38, 'Every LIMMA description and message must be checked'
+assert len(policy_texts) == 28, 'Each of the 14 desktop actions needs a description and a message'
+assert len({action for action, _ in policy_texts}) == 14
 command_cases = [line for line in (ROOT / 'tests/fixtures/polkit-command-lines.txt').read_text().splitlines()
                  if line and not line.startswith('#')]
 copy_source = '\n'.join(line for line in (ROOT / 'shell/PolkitText.js').read_text().splitlines()
@@ -54,7 +42,8 @@ require('node:vm').runInNewContext(TRANSLATION + '\n' + COPY_TEXT, Copy);
 SOURCE
 const paths = {binDir: '/opt/limma/bin', libDir: '/opt/limma/lib/limma',
     libexecDir: '/opt/limma/libexec/limma'};
-for (const [action, message] of POLICY_TEXTS) {
+const policyTexts = POLICY_TEXTS;
+for (const [action, message] of policyTexts) {
     for (const details of [{}, {program: '/opt/example', command_line: '/opt/example PRIVATE_VALUE'}]) {
         assert.equal(headline(action, message, details, paths.libexecDir), message);
         assert.equal(rows(action, message, details, '', paths)[2].value, message);
@@ -299,8 +288,6 @@ for (const input of ['password hunter', '-p PRIVATE_VALUE',
         'nmcli con modify Home wifi-sec.psk PRIVATE_VALUE', '--password\\tPRIVATE_VALUE', 'password='])
     assert.equal(redact(input), input);
 const helperCases = [
-    ['org.limma.rollback', paths.binDir + '/limma-rollback'],
-    ['org.limma.channel.change', paths.binDir + '/limma-update-channel'],
     ['org.limma.wifi-recovery', paths.libDir + '/limma-wifi-recover'],
     ['org.limma.wifi-password', paths.libexecDir + '/limma-wifi-password'],
     ['org.limma.charge-limit', paths.libexecDir + '/limma-charge-limit'],
@@ -325,7 +312,15 @@ for (const [action, program] of helperCases) {
     assert.equal(value(action, program, 'command_unclassified'), 'Hidden');
 }
 assert.equal(value('__proto__', '/tmp/program'), 'Hidden');
-const [action, program] = helperCases[6];
+// Only installed desktop helpers can supply command details to the prompt.
+for (const [id, command] of [
+    ['org.limma.rollback', paths.binDir + '/limma-rollback'],
+    ['org.limma.channel.change', paths.binDir + '/limma-update-channel'],
+]) {
+    assert(!policyTexts.some(([action]) => action === id));
+    assert.equal(value(id, command), 'Hidden');
+}
+const [action, program] = helperCases.find(([id]) => id === 'org.limma.update.restore');
 const result = rows(action, '', {program,
     command_line: program + ' restore point-42 --password="PRIVATE ONE" --token PRIVATE_TWO https://u:PRIVATE_THREE@example.com',
     argv: '--api-key=PRIVATE_FOUR\u202e --cookie PRIVATE_FIVE', secret: 'PRIVATE_SIX'}, '', paths);
@@ -336,8 +331,8 @@ assert.equal(rows(action, '', {'org.freedesktop.policykit.exec.path': program,
     command_line: 'hidden'}, '', paths).find(row => row.label === 'command_line').value, 'Hidden');
 assert.equal(rows(action, '', {program, command_line: 'hidden'}, '').find(
     row => row.label === 'command_line').value, 'Hidden');
-console.log('PASS: 38 whole policy texts, pid-only requests, ' + commandCases.length
-    + ' command cases, bounded program/user names, nine quote/bracket forms, helper boundaries and rollback policy');
+console.log('PASS ' + policyTexts.length + ' policy texts, pid-only requests, ' + commandCases.length
+    + ' command cases, bounded program/user names, nine quote/bracket forms and desktop helper boundaries');
 '''
 subprocess.run(['node', '-e', script.replace('TRANSLATION', json.dumps(translation)).replace('SOURCE', source).replace('COPY_TEXT', json.dumps(copy_source))
                 .replace('POLICY_TEXTS', json.dumps(policy_texts)).replace('PROGRAM_MESSAGES', json.dumps(program_messages)).replace('COMMAND_CASES', json.dumps(command_cases))], check=True)

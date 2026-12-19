@@ -57,8 +57,6 @@ function redact(value) {
 // These remain display hints, never an authorization check.
 function limmaHelper(action, details, paths) {
     const helpers = {
-        "org.limma.rollback": ["binDir", "limma-rollback"],
-        "org.limma.channel.change": ["binDir", "limma-update-channel"],
         "org.limma.wifi-recovery": ["libDir", "limma-wifi-recover"],
         "org.limma.wifi-password": ["libexecDir", "limma-wifi-password"],
         "org.limma.charge-limit": ["libexecDir", "limma-charge-limit"],

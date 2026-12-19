@@ -883,7 +883,7 @@ Item {
     property int modeIndex: 1 // Apps by default (23.09): All is the search + Recent view
     readonly property var modes: ["All", "Apps", "Windows", "Files", "Clipboard", "Commands", "Emoji"]
     readonly property var modeLabels: [qsTranslate("LauncherBody", "All"), qsTranslate("LauncherBody", "Apps"), qsTranslate("LauncherBody", "Windows"), qsTranslate("LauncherBody", "Files"), qsTranslate("LauncherBody", "Clipboard"), qsTranslate("LauncherBody", "Commands"), qsTranslate("LauncherBody", "Emoji")]
-    readonly property int searchMinimumWidth: 160
+    readonly property int searchMinimumWidth: settingsActive ? 0 : 160
 
     function filesMessage(): string {
         if (!["idle", "pending", "requested"].includes(files.openState))

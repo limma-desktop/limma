@@ -72,6 +72,17 @@ ShellRoot {
                     compare(canvas.bottomLeftRadius, body.shownRadius);
                     compare(canvas.bottomRightRadius, body.shownRadius);
                 }
+                // Settings has its own search field below the launcher tabs.
+                body.width = 396;
+                const strip = findChild(body, "launcher-mode-strip");
+                const query = findChild(body, "launcher-search");
+                tryVerify(() => Math.abs(body.shownWidth - body.width) < 1);
+                const normalWidth = strip.width;
+                verify(query.visible && query.width >= 160);
+                body.settingsActive = true;
+                tryVerify(() => !query.visible && strip.width >= normalWidth + 150);
+                body.settingsActive = false;
+                tryVerify(() => query.visible && query.width >= 160 && strip.width <= normalWidth + 1);
             }
             onCompletedChanged: if (completed)
                 console.log("LAUNCHER_SETTINGS_GLASS_RESULT", qtest_results.passCount, qtest_results.failCount)

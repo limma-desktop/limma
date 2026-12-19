@@ -46,7 +46,12 @@ Item {
         if (editable && changed)
             resetRequested();
     }
-    implicitHeight: Math.max(62, labels.implicitHeight + 26, editor.implicitHeight + 26)
+    // Keep room for reset even before the first edit so the control stays put.
+    readonly property real editorSpace: Math.max(0, width - reset.width - 8)
+    readonly property real inlineLabelWidth: editorSpace - controlWidth - 18
+    readonly property bool stacked: !!control && inlineLabelWidth < 120
+    readonly property real editorHeight: Math.max(editor.implicitHeight, reset.height)
+    implicitHeight: 26 + (stacked ? labels.implicitHeight + 10 + editorHeight : Math.max(36, labels.implicitHeight, editorHeight))
     Rectangle {
         antialiasing: true
         anchors.left: parent.left
@@ -62,8 +67,8 @@ Item {
         id: labels
         x: 0
         opacity: root.managed || root.unavailable ? .4 : 1
-        anchors.verticalCenter: parent.verticalCenter
-        width: Math.max(80, parent.width - root.controlWidth - (reset.width + 8) - 18)
+        y: root.stacked ? 13 : Math.round((parent.height - height) / 2)
+        width: root.stacked ? parent.width : Math.max(0, root.inlineLabelWidth)
         spacing: 2
         Text {
             textFormat: Text.PlainText
@@ -73,7 +78,7 @@ Item {
             font.family: SettingsTheme.fontFamily
             font.pixelSize: 14
             font.weight: Font.Medium
-            wrapMode: Text.WordWrap
+            wrapMode: Text.Wrap
         }
         Text {
             textFormat: Text.PlainText
@@ -83,12 +88,12 @@ Item {
             font.family: SettingsTheme.fontFamily
             font.pixelSize: 13
             visible: text !== ""
-            wrapMode: Text.WordWrap
+            wrapMode: Text.Wrap
         }
         Text {
             textFormat: Text.PlainText
             width: parent.width
-            wrapMode: Text.WordWrap
+            wrapMode: Text.Wrap
             visible: root.errorText !== "" || root.managed || root.unavailable
             text: root.errorText || (root.managed ? qsTranslate("SettingsRow", "Set by the system") : qsTranslate("SettingsRow", "Unavailable"))
             color: SettingsTheme.dim
@@ -98,10 +103,10 @@ Item {
     }
     Loader {
         id: editor
-        anchors.right: reset.left
-        anchors.rightMargin: 8
+        x: root.stacked ? 0 : root.editorSpace - width
         anchors.verticalCenter: parent.verticalCenter
-        width: root.controlWidth
+        anchors.verticalCenterOffset: root.stacked ? (labels.height + 10) / 2 : 0
+        width: Math.min(root.controlWidth, root.editorSpace)
         sourceComponent: root.control
         enabled: root.editable
         opacity: enabled ? 1 : .45
@@ -110,7 +115,7 @@ Item {
         id: reset
         objectName: "reset"
         anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenter: editor.verticalCenter
         visible: root.changed && !root.managed && !root.unavailable
         enabled: root.editable
         text: "↺"

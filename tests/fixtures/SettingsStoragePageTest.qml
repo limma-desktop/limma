@@ -14,6 +14,20 @@ ShellRoot {
     TestCase {
         name: "SettingsStoragePage"
         when: true
+        function checkActions(width) {
+            page.width = width;
+            for (const name of ["disks", "inspection", "trash", "logs"]) {
+                const row = findChild(page, "settings-storage-" + name);
+                const labels = row.children.find(item => item instanceof Column);
+                const button = row.controlItem;
+                labels.forceLayout();
+                const pos = button.mapToItem(row, 0, 0);
+                verify(labels.height > 0 && button.width > 0 && button.height > 0, name);
+                verify(pos.x >= 0 && pos.x + button.width <= row.width, name);
+                verify(pos.y >= 0 && pos.y + button.height <= row.height, name);
+                verify(labels.x + labels.width <= pos.x || labels.y + labels.height <= pos.y, name + " at " + width);
+            }
+        }
         function test_preview_contract() {
             const mode = Quickshell.env("STORAGE_FIXTURE_MODE");
             if (mode === "missing") {
@@ -22,6 +36,10 @@ ShellRoot {
                 return;
             }
             tryVerify(() => !page.pending && page.inventory.filesystems.length === 2);
+            // A 556 px settings panel leaves 256 px for the page after navigation and margins.
+            checkActions(256);
+            checkActions(224);
+            checkActions(780);
             compare(findChild(page, "settings-storage-snapshots").controlItem, null);
             compare(findChild(page, "settings-storage-snapshots").explanation, "Unavailable");
             const inspection = findChild(page, "settings-storage-inspection");

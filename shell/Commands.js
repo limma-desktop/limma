@@ -74,7 +74,7 @@ const actions = [
     action("updates", "Commands", QT_TRANSLATE_NOOP("Commands", "Check for updates"), QT_TRANSLATE_NOOP("Commands", "update upgrade programs system new version"), "software-update-available-symbolic", {run: ["limma-store", "--updates"], app: "limma-store"}),
     action("install", "Commands", QT_TRANSLATE_NOOP("Commands", "Install a program"), QT_TRANSLATE_NOOP("Commands", "install add get program app software store"), "system-software-install-symbolic", {run: ["limma-store"], app: "limma-store"}),
     // Tools.
-    action("screenshot", "Commands", QT_TRANSLATE_NOOP("Commands", "Take a screenshot"), QT_TRANSLATE_NOOP("Commands", "screenshot capture picture screen print"), "camera-photo-symbolic", {run: ["niri", "msg", "action", "screenshot"]}),
+    action("screenshot", "Commands", QT_TRANSLATE_NOOP("Commands", "Take a screenshot"), QT_TRANSLATE_NOOP("Commands", "screenshot capture picture screen print"), "camera-photo-symbolic", {run: ["lili", "msg", "action", "screenshot"]}),
     action("record", "Commands", QT_TRANSLATE_NOOP("Commands", "Record the screen"), QT_TRANSLATE_NOOP("Commands", "record video screencast capture screen"), "media-record-symbolic", {run: ["limma-shell", "call", "capture", "record"]}),
     action("capture-text", "Commands", QT_TRANSLATE_NOOP("Commands", "Copy text from screen"), QT_TRANSLATE_NOOP("Commands", "copy text screen recognize ocr clipboard"), "edit-copy-symbolic", {run: ["limma-shell", "call", "capture", "text"]}),
     action("capture-qr", "Commands", QT_TRANSLATE_NOOP("Commands", "Read QR code"), QT_TRANSLATE_NOOP("Commands", "qr code scan read screen link"), "camera-photo-symbolic", {run: ["limma-shell", "call", "capture", "qr"]}),

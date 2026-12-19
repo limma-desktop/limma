@@ -5,6 +5,7 @@
 shipped language, and the mode works with the keyboard and the mouse in an
 isolated offscreen launcher."""
 from runtime_fixture import runtime_path
+from desktop_payload import files
 import json
 import os
 from pathlib import Path
@@ -93,11 +94,10 @@ def check_resolution():
     keys = set(re.findall(r'"([a-z_]+\.[a-z_]+)"', registry))
     body = (ROOT / 'shell/LauncherBody.qml').read_text()
     modes = json.loads(re.search(r'readonly property var modes: (\[[^\]]*\])', body).group(1))
-    makefile = (ROOT / 'Makefile').read_text()
-    installed = set(re.findall(r'scripts/(limma-[\w-]+)', re.search(r'^SCRIPTS = (.*)$', makefile, re.M).group(1)))
-    installed |= set(re.findall(r'\$\(BIN\)/([\w-]+)', makefile))
-    desktop = (ROOT / 'packaging/limma-desktop/PKGBUILD').read_text()
-    depends = set(re.findall(r"'([a-z0-9-]+)(?:[<>=][^']*)?'", re.search(r'depends=\(([\s\S]*?)\)', desktop).group(1)))
+    payload = files('shell', 'session', 'store', 'notes')
+    installed = {Path(name).name for name in payload if Path(name).parent == Path('/usr/bin')}
+    # The compositor is built separately from the desktop payload.
+    assert 'Exec=lili-session' in payload['/usr/share/wayland-sessions/lili.desktop'].read_text()
     ipc = ipc_functions()
     system_tools = (ROOT / 'shell/helpers/system-tools.py').read_text()
     night = (ROOT / 'shell/NightLight.qml').read_text()
@@ -132,14 +132,14 @@ def check_resolution():
             kinds.add('session')
         elif 'run' in call:
             program = call['run'][0]
-            assert program in installed or program in depends, action
+            assert program in installed or program == 'lili', action
             if program == 'limma-shell':
                 target, function = call['run'][2], call['run'][3]
                 assert call['run'][1] == 'call' and function in ipc.get(target, set()), (action, ipc.get(target))
-            if program == 'niri':
+            if program == 'lili':
                 assert call['run'][1:3] == ['msg', 'action'], action
             if 'app' in call:
-                assert list(ROOT.glob(f"*/{call['app']}.desktop")), action
+                assert f"/usr/share/applications/{call['app']}.desktop" in payload, action
             kinds.add('run')
         else:
             raise AssertionError(('unknown call', action))
@@ -190,7 +190,7 @@ def check_launcher():
             (base / name).mkdir(mode=0o700)
         log = base / 'ran.log'
         # The programs a row may start, as fakes that only write down their arguments.
-        for program in ('limma-lock', 'limma-shell', 'niri', 'limma-notes', 'limma-store'):
+        for program in ('limma-lock', 'limma-shell', 'lili', 'limma-notes', 'limma-store'):
             fake = base / 'bin' / program
             fake.write_text(f'#!/bin/sh\nprintf "%s\\n" "{program} $*" >> "{log}"\n')
             fake.chmod(0o700)
@@ -199,6 +199,8 @@ def check_launcher():
                    XDG_CACHE_HOME=str(base / 'cache'), XDG_STATE_HOME=str(base / 'state'),
                    XDG_RUNTIME_DIR=str(runtime_path(base)), PATH=str(base / 'bin') + ':' + os.environ['PATH'],
                    QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',
+                   QML_IMPORT_PATH=str(ROOT / '.cache/i18n-native/qml'),
+                   LIMMA_LOCALE_DIR=str(ROOT / 'i18n/locale'),
                    LIMMA_LANGUAGE='en', DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
         for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET'):
@@ -213,7 +215,7 @@ def check_launcher():
                 break
             subprocess.run(['sleep', '0.1'])
         ran = sorted(log.read_text().splitlines()) if log.exists() else []
-        assert ran == ['limma-lock ', 'limma-shell call capture record', 'niri msg action screenshot'], ran
+        assert ran == ['lili msg action screenshot', 'limma-lock ', 'limma-shell call capture record'], ran
         ok('rows started exactly: ' + ', '.join(line.strip() for line in ran))
 
 

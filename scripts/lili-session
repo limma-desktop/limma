@@ -96,6 +96,9 @@ start_compositor() {
     fi
     # Rebuild only the managed wrapper; a damaged store does not prevent login.
     managed_config=$(limma settings session-config) || managed_config=
+    if [[ -n ${LIMMA_FILE_MANAGER_ID:-} && -n ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
+        timeout --kill-after=.2s 3s python3 -IB "$LIMMA_LIBEXECDIR/session-apps.py" --bind || :
+    fi
     # The service restores this preference even if the compositor fails.
     if timeout --kill-after=.2s 3s python3 -IB "$LIMMA_LIBEXECDIR/session-cursor.py" save; then
         limma settings sync-cursor || :

@@ -18,3 +18,4 @@ ExecStart=@LIMMA_BINDIR@/lili-session --compositor
 # Stop only its transient service while Wayland is still available.
 ExecStop=-/usr/bin/timeout --kill-after=1s 2s /usr/bin/systemctl --user --quiet stop dbus-:*-org.freedesktop.impl.portal.desktop.luciole@*.service
 ExecStopPost=-/usr/bin/timeout --kill-after=1s 3s @LIMMA_PYTHON@ -IB @LIMMA_LIBEXECDIR@/session-cursor.py restore
+ExecStopPost=-/usr/bin/timeout --kill-after=1s 3s @LIMMA_PYTHON@ -IB @LIMMA_LIBEXECDIR@/session-apps.py --clear

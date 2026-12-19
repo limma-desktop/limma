@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HELPER = ROOT / 'scripts/session-apps.py'
 WRAPPER = (ROOT / 'scripts/lili-session').read_text()
 SETUP = WRAPPER[WRAPPER.index('limma_session_environment()'):WRAPPER.index('limma_nvidia_session_policy()')]
+BUS_FILE = 'org.freedesktop.FileManager1.service'
 
 
 class SessionApps(unittest.TestCase):
@@ -95,6 +96,99 @@ printf '%s\\n' "$LIMMA_FILE_MANAGER_ID" "$XDG_CONFIG_DIRS"
         self.assertFalse(self.setup_session()[0])
         self.assertFalse((self.config / 'mimeapps.list').exists())
 
+    def activation_fixture(self):
+        self.runtime.chmod(0o700)
+        self.login_fixture()
+        binaries = self.root / 'bin'
+        for name in ('luciole', 'other'):
+            binary = binaries / name
+            binary.write_text('#!/bin/sh\nexit 1\n')
+            binary.chmod(0o700)
+        self.entry('personal', 'Exec=other %F\n')
+        self.services = self.apps.parent / 'dbus-1/services'
+        self.services.mkdir(parents=True)
+        for name, binary in (('vendor.' + BUS_FILE, 'luciole'), (BUS_FILE, 'other')):
+            (self.services / name).write_text(
+                '[D-BUS Service]\nName=org.freedesktop.FileManager1\n'
+                f'Exec="{binaries / binary}" --service\n')
+        self.override = self.runtime / 'dbus-1/services' / BUS_FILE
+        self.override.parent.mkdir(parents=True)
+        self.reloads = self.root / 'reloads'
+        _, dirs = self.setup_session()
+        self.env.update(XDG_CONFIG_DIRS=dirs, XDG_CURRENT_DESKTOP='limma',
+                        DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent')
+
+    def run_apps(self, action, **extra):
+        subprocess.run(['python3', '-IB', HELPER, action], env=dict(self.env, **extra),
+                       check=True, timeout=5)
+
+    def test_ambiguous_folder_activation_follows_the_session_preference(self):
+        self.activation_fixture()
+        self.run_apps('--bind')
+        self.assertTrue(self.override.samefile(self.services / ('vendor.' + BUS_FILE)))
+        self.run_apps('--clear')
+        self.assertFalse(self.override.is_symlink())
+        self.assertFalse(self.layer.exists())
+        personal = self.config / 'mimeapps.list'
+        saved = '[Default Applications]\ninode/directory=personal.desktop;\n'
+        personal.write_text(saved)
+        self.setup_session()
+        self.run_apps('--bind')
+        self.assertTrue(self.override.samefile(self.services / BUS_FILE))
+        self.override.unlink()
+        self.override.write_text('user replacement\n')
+        self.run_apps('--clear')
+        self.assertEqual(self.override.read_text(), 'user replacement\n')
+        self.assertEqual(personal.read_text(), saved)
+        self.assertEqual(len(self.reloads.read_text().splitlines()), 3)
+
+    def test_explicit_service_and_unambiguous_providers_are_untouched(self):
+        self.activation_fixture()
+        self.override.symlink_to(self.services / BUS_FILE)
+        self.run_apps('--bind')
+        self.assertEqual(self.override.readlink(), self.services / BUS_FILE)
+        self.override.unlink()
+        user = self.root / 'data/dbus-1/services/custom.service'
+        user.parent.mkdir(parents=True)
+        user.symlink_to(self.services / BUS_FILE)
+        self.run_apps('--bind')
+        self.assertFalse(self.override.is_symlink())
+        user.unlink()
+        (self.services / BUS_FILE).write_text('[D-BUS Service]\nName=other\nExec=other\n')
+        self.run_apps('--bind')
+        self.assertFalse(self.override.is_symlink())
+        self.assertFalse(self.reloads.exists())
+
+    def test_activation_is_confined_to_the_session(self):
+        self.activation_fixture()
+        self.run_apps('--bind', XDG_CURRENT_DESKTOP='other')
+        self.run_apps('--bind', DBUS_SESSION_BUS_ADDRESS='')
+        self.override.parent.rmdir()
+        self.override.parent.symlink_to(self.config)
+        self.run_apps('--bind')
+        self.assertFalse(self.override.is_symlink())
+        self.assertFalse(self.reloads.exists())
+        self.override.parent.unlink()
+        self.run_apps('--bind', RELOAD_STATUS='1')
+        self.assertFalse(self.override.is_symlink())
+        self.assertTrue(self.reloads.exists())
+        self.run_apps('--clear')
+        self.assertFalse(self.layer.exists())
+
+    def test_disconnected_bus_does_not_leave_session_defaults(self):
+        self.activation_fixture()
+        self.run_apps('--bind')
+        self.assertTrue(self.override.is_symlink())
+        self.run_apps('--clear', RELOAD_STATUS='1')
+        self.assertFalse(self.override.is_symlink())
+        self.assertFalse(self.layer.exists())
+
+    def test_compositor_service_clears_activation_after_failure(self):
+        unit = (ROOT / 'systemd/lili.service').read_text()
+        self.assertRegex(unit, r'(?m)^ExecStopPost=.*session-apps\.py --clear$')
+        start = WRAPPER[WRAPPER.index('start_compositor()'):WRAPPER.index('exec lili --session')]
+        self.assertIn('session-apps.py" --bind', start)
+
     def login_fixture(self):
         wrapper = self.root / 'lili-session'
         wrapper.write_text(WRAPPER)
@@ -111,6 +205,11 @@ echo "unit $*" >> "$HOME/calls"
 if [[ $* == "--user --wait start lili.service" ]]; then exit "$START_STATUS"; fi
 ''',
             'systemd-cat': 'cat >/dev/null',
+            'dbus-send': '''
+[[ $* == *org.freedesktop.DBus.ReloadConfig ]] || exit 2
+echo "$*" >> "$HOME/reloads"
+exit "${RELOAD_STATUS:-0}"
+''',
             'limma-session-import-environment': 'echo "import $LIMMA_FILE_MANAGER_ID" >> "$HOME/calls"',
             'dbus-update-activation-environment': 'echo "bus $* ${LIMMA_FILE_MANAGER_ID-unset}" >> "$HOME/calls"',
         }.items():

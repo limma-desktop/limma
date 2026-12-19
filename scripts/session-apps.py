@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -18,6 +19,8 @@ TYPES = frozenset('''
     application/x-zstd-compressed-tar application/gzip application/x-bzip2
     application/x-xz application/zstd
 '''.split())
+BUS_NAME = 'org.freedesktop.FileManager1'
+SERVICE = BUS_NAME + '.service'
 
 
 def file_manager():
@@ -49,6 +52,85 @@ def file_manager():
     return None
 
 
+def providers(base, pattern='*FileManager1.service'):
+    if not base.is_absolute():
+        return
+    for path in (base / 'dbus-1/services').glob(pattern):
+        try:
+            parser = configparser.ConfigParser(interpolation=None)
+            parser.read(path, encoding='utf-8')
+            entry = parser['D-BUS Service']
+            command = shlex.split(entry['Exec'])
+            if entry['Name'] == BUS_NAME and command and (binary := shutil.which(command[0])):
+                yield Path(binary).resolve(), path
+        except (OSError, ValueError, KeyError, configparser.Error):
+            continue
+
+
+def reload_bus():
+    # The bus does not monitor its runtime service directory.
+    try:
+        subprocess.run(['dbus-send', '--session', '--print-reply', '--dest=org.freedesktop.DBus',
+                        '/org/freedesktop/DBus', 'org.freedesktop.DBus.ReloadConfig'],
+                       stdout=subprocess.DEVNULL, check=True, timeout=2)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return True
+
+
+def activation(layer, *, clear=False):
+    runtime = layer.parent
+    info = runtime.stat()
+    directory = runtime / 'dbus-1/services'
+    if (runtime.is_symlink() or info.st_uid != os.getuid() or info.st_mode & 0o077
+            or directory.parent.is_symlink() or directory.is_symlink()):
+        return
+    link = directory / SERVICE
+    anchor = layer / SERVICE
+    if clear:
+        # A replacement installed during the session belongs to the user.
+        owned = link.is_symlink() and link.readlink() == anchor
+        if owned:
+            link.unlink()
+        if anchor.is_symlink():
+            anchor.unlink()
+        if owned and os.environ.get('DBUS_SESSION_BUS_ADDRESS'):
+            reload_bus()
+        return
+    if (os.environ.get('XDG_CURRENT_DESKTOP') != 'limma' or not os.environ.get('DBUS_SESSION_BUS_ADDRESS')
+            or not (layer / 'mimeapps.list').is_file() or link.exists() or link.is_symlink()):
+        return
+
+    # Multiple packages can register the same name. Directory enumeration
+    # order must not decide which application receives ShowItems.
+    system = os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share'
+    choices = {}
+    for base in system.split(':'):
+        for binary, path in providers(Path(base)):
+            choices.setdefault(binary, path)
+    home = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share')
+    if len(choices) < 2 or not any(p.name == 'luciole' for p in choices) or any(providers(home, '*.service')):
+        return
+    from gi.repository import Gio
+    app = Gio.AppInfo.get_default_for_type('inode/directory', False)
+    command = app and app.get_executable()
+    binary = command and shutil.which(command)
+    if not binary or not (source := choices.get(Path(binary).resolve())):
+        return
+
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    anchor.symlink_to(source)
+    try:
+        link.symlink_to(anchor)
+    except OSError:
+        anchor.unlink()
+        return
+    if not reload_bus():
+        if link.is_symlink() and link.readlink() == anchor:
+            link.unlink()
+        anchor.unlink()
+
+
 def main():
     runtime = os.environ.get('XDG_RUNTIME_DIR', '')
     if not Path(runtime).is_absolute() or ':' in runtime:
@@ -58,8 +140,12 @@ def main():
         return
     if sys.argv[1:] == ['--clear']:
         if layer.is_dir():
+            activation(layer, clear=True)
             (layer / 'mimeapps.list').unlink(missing_ok=True)
             layer.rmdir()
+        return
+    if sys.argv[1:] == ['--bind']:
+        activation(layer)
         return
     resolved = file_manager()
     if not resolved:

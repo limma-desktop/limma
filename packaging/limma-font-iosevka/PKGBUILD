@@ -3,10 +3,10 @@
 # shellcheck shell=bash
 # makepkg supplies build paths and consumes package metadata.
 # shellcheck disable=SC2034,SC2154
-pkgname=emaki-font-iosevka
+pkgname=limma-font-iosevka
 pkgver=3.5.1
 pkgrel=2
-pkgdesc='The four Iosevka Nerd Font Mono faces used by the Emaki terminal'
+pkgdesc='The four Iosevka Nerd Font Mono faces used by the LIMMA terminal'
 arch=('any')
 url='https://github.com/ryanoasis/nerd-fonts'
 license=('OFL-1.1-no-RFN' 'OFL-1.1-RFN' 'MIT' 'Apache-2.0' 'CC-BY-4.0' 'Unlicense' 'Bitstream-Vera')
@@ -27,8 +27,7 @@ source=("Iosevka-$pkgver.tar.xz::$url/releases/download/v$pkgver/Iosevka.tar.xz"
     'seti-ui-LICENSE.md::https://raw.githubusercontent.com/jesseweed/seti-ui/6c358eb9ce5cc20bccd72cc4d7179fd485cd8fe7/LICENSE.md'
     'iec-power-symbols-LICENSE.txt::https://raw.githubusercontent.com/jloughry/Unicode/805536fb6f93604da985d80e0c6b099f98f8b4d9/LICENSE.txt'
     'hack-LICENSE.md::https://raw.githubusercontent.com/source-foundry/Hack/b47d21f808fbf4784565feccde2213ef2af924b3/LICENSE.md'
-    'apache-2.0-LICENSE.txt::https://www.apache.org/licenses/LICENSE-2.0.txt'
-    'license-review.md')
+    'apache-2.0-LICENSE.txt::https://www.apache.org/licenses/LICENSE-2.0.txt')
 sha256sums=('3b94ea1dc3955756762f977b7677bca671947dd56bc755a6f8465a8e83b5f257'
     '1f6ad4edae6479aaace3112ede5279a23284ae54b2a34db66357aef5f64df160'
     'd6239afa918961b465b07bf7411cbe34ff6685854f58553db7966f4881a0211f'
@@ -45,15 +44,14 @@ sha256sums=('3b94ea1dc3955756762f977b7677bca671947dd56bc755a6f8465a8e83b5f257'
     'd4d2d888c6a0a220a7b0e2d6013cf37539b0e05ef937002b3b33bdb364575b88'
     '11aef1cdf2d58d822e6857e2574870ccc59d4900052bf5c098e319d750e7ac3d'
     '1f61bb7c790c59b4b0ecdf304628b94e42ae4c8020094a8c3da73381ab212623'
-    'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'
-    '4110a5b35218ca54253271b0e28c9c3801da8e85e031aef317fba0bc9630c86d')
+    'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30')
 
 package() {
     local style notice
     # A separate directory lets a person's full upstream font package coexist.
     for style in Regular Bold Italic BoldItalic; do
         install -Dm644 "$srcdir/IosevkaNerdFontMono-$style.ttf" \
-            "$pkgdir/usr/share/fonts/emaki-iosevka/IosevkaNerdFontMono-$style.ttf"
+            "$pkgdir/usr/share/fonts/limma-iosevka/IosevkaNerdFontMono-$style.ttf"
     done
     # Preserve the original licence/copyright and the patched fonts' icon-set notices.
     install -Dm644 "$srcdir/LICENSE.md" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.md"

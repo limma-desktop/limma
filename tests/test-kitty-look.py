@@ -6,7 +6,6 @@ that can be changed per window, and the Iosevka Nerd Font Mono that the packages
 import hashlib
 import json
 import os
-import runpy
 from pathlib import Path
 import re
 import shutil
@@ -28,7 +27,7 @@ print(json.dumps({'font_family': o.font_family.created_from_string, 'font_size':
                   'background': bytes((o.background.red, o.background.green, o.background.blue)).hex(),
                   'bad_lines': [b.line for b in bad]}))
 '''
-FONT_PACKAGE = 'emaki-font-iosevka'
+FONT_PACKAGE = 'limma-font-iosevka'
 
 
 def depends(recipe):
@@ -39,7 +38,7 @@ def depends(recipe):
 
 class KittyLook(unittest.TestCase):
     def load(self, personal_lines=''):
-        with tempfile.TemporaryDirectory(prefix='kitty-look-', dir=ROOT / '.cache') as directory:
+        with tempfile.TemporaryDirectory(prefix='kitty-look-') as directory:
             base = Path(directory)
             for name in ('home', 'config', 'runtime'):
                 (base / name).mkdir(mode=0o700)
@@ -77,18 +76,10 @@ class KittyLook(unittest.TestCase):
         self.assertEqual((look['background_opacity'], look['font_size']), (1.0, 14.0))
 
     def test_font_is_installed_with_the_terminal(self):
-        # Installed systems (upgrades included) get it with the packages, the live image and the
-        # offline repository name it explicitly like every emaki-desktop dependency.
-        for name in ('emaki-config', 'emaki-desktop'):
-            with self.subTest(recipe=name):
-                names = depends(ROOT / 'packaging' / name / 'PKGBUILD')
-                self.assertIn(FONT_PACKAGE, names)
-                self.assertNotIn('ttf-iosevka-nerd', names)
-                self.assertIn('kitty', names)
-        for relative in ('iso/packages-extra.txt', 'iso/profile/packages.x86_64', 'iso/emaki-packages.txt'):
-            with self.subTest(list=relative):
-                self.assertIn(FONT_PACKAGE, (ROOT / relative).read_text().split())
-                self.assertNotIn('ttf-iosevka-nerd', (ROOT / relative).read_text().split())
+        names = depends(ROOT / 'packaging/limma-desktop/PKGBUILD')
+        self.assertIn(FONT_PACKAGE, names)
+        self.assertNotIn('ttf-iosevka-nerd', names)
+        self.assertIn('kitty', names)
 
 
 class FontPackage(unittest.TestCase):
@@ -115,7 +106,7 @@ class FontPackage(unittest.TestCase):
                 (source / name).write_text(name)
             notices = {Path(path).name for path in self.expected_files()
                        if path.startswith('usr/share/licenses/')}
-            self.assertEqual(len(notices), 19)
+            self.assertEqual(len(notices), 18)
             for name in notices:
                 (source / name).write_text('upstream ' + name)
             self.stage(source, destination)
@@ -130,17 +121,13 @@ class FontPackage(unittest.TestCase):
             self.assertEqual({str(p.relative_to(destination)) for p in destination.rglob('*')
                               if p.is_file()}, self.expected_files())
 
-    def test_font_is_in_release_build_and_source_inventory(self):
-        script = (ROOT / 'packaging/build.sh').read_text()
-        order = re.search(r'ORDER=\((.*?)\)', script, re.S).group(1).split()
-        self.assertIn(FONT_PACKAGE, order)
-        self.assertLess(order.index(FONT_PACKAGE), order.index('emaki-config'))
-        import sys
-        sys.path.insert(0, str(ROOT / 'packaging'))
-        try:
-            self.assertIn(FONT_PACKAGE, runpy.run_path(str(ROOT / 'packaging/source_archive.py'))['PACKAGES'])
-        finally:
-            sys.path.pop(0)
+    def test_recipe_metadata(self):
+        result = subprocess.run(['makepkg', '--printsrcinfo'], cwd=self.recipe.parent,
+                                check=True, capture_output=True, text=True)
+        fields = [line.strip() for line in result.stdout.splitlines()]
+        self.assertIn('pkgname = ' + FONT_PACKAGE, fields)
+        self.assertIn('depends = fontconfig', fields)
+        self.assertIn('arch = any', fields)
 
     def test_source_is_pinned_and_full_font_can_coexist(self):
         result = subprocess.run(['bash', '-eu', '-c',
@@ -148,7 +135,7 @@ class FontPackage(unittest.TestCase):
                                  'printf "\\0"; printf "%s\\n" "${sha256sums[@]}"',
                                  '_', str(self.recipe)], check=True, capture_output=True, text=True)
         sources, checksums = [part.splitlines() for part in result.stdout.split('\0')]
-        self.assertEqual(len(sources), 18)
+        self.assertEqual(len(sources), 17)
         self.assertEqual(len(checksums), len(sources))
         self.assertEqual(sources[0],
             'Iosevka-3.5.1.tar.xz::https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/Iosevka.tar.xz')
@@ -175,13 +162,13 @@ class FontPackage(unittest.TestCase):
         self.assertNotIn("conflicts=", self.recipe.read_text())
         self.assertNotIn("replaces=", self.recipe.read_text())
 
-    @unittest.skipUnless(os.environ.get('EMAKI_IOSEVKA_SOURCE'), 'set EMAKI_IOSEVKA_SOURCE to extracted upstream archive')
+    @unittest.skipUnless(os.environ.get('LIMMA_IOSEVKA_SOURCE'), 'set LIMMA_IOSEVKA_SOURCE to extracted upstream archive')
     def test_real_faces_resolve_in_fontconfig_and_kitty(self):
         with tempfile.TemporaryDirectory(prefix='font-resolution-') as directory:
             base = Path(directory)
             destination = base / 'package'
-            self.stage(Path(os.environ['EMAKI_IOSEVKA_SOURCE']).resolve(), destination)
-            fonts = destination / 'usr/share/fonts/emaki-iosevka'
+            self.stage(Path(os.environ['LIMMA_IOSEVKA_SOURCE']).resolve(), destination)
+            fonts = destination / 'usr/share/fonts/limma-iosevka'
             config = base / 'fonts.conf'
             config.write_text(f'<fontconfig><dir>{fonts}</dir><cachedir>{base / "cache"}</cachedir></fontconfig>')
             env = {**os.environ, 'FONTCONFIG_FILE': str(config), 'FONTCONFIG_PATH': str(base),

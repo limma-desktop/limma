@@ -1,17 +1,11 @@
-# Derived from the Arch Linux 'quickshell' package (Maintainer: Caleb Maclennan <caleb@alerque.com>)
-# LIMMA: same build + a fix for the wlr-screencopy crash on Smithay compositors (niri),
-# a fix that names the activation each network connection failure belongs to, a
-# repaired polkit service (one request at a time, no cookie in logs, wiped replies), a
-# desktop entry watch that follows application directories created later, theme icons
-# found when installed after startup (bindings are told when a missed icon arrives), and
-# a query of the keyboard modifiers held now (the Alt+Tab window switcher), and
-# completed-frame capture damage for cropped glass textures.
-
+# SPDX-License-Identifier: LGPL-3.0-only
+# shellcheck shell=bash disable=SC2034,SC2154
+# Keep the shell runtime private. Its QML modules are linked into the executable.
 _pkgname=quickshell
 pkgname=limma-quickshell
 pkgver=0.3.1
 pkgrel=15
-pkgdesc='Flexible toolkit for making desktop shells with QtQuick (LIMMA patched build)'
+pkgdesc='Private Quickshell runtime for LIMMA'
 arch=(x86_64 aarch64)
 url="https://github.com/quickshell-mirror/quickshell"
 license=(LGPL-3.0-only)
@@ -39,9 +33,11 @@ makedepends=(cli11
              spirv-tools
              vulkan-headers
              wayland-protocols)
-_qtver=6.12.0
-provides=("quickshell=$pkgver" "limma-quickshell-qt-build=$_qtver")
-conflicts=(quickshell)
+options=(!debug !lto)
+checkdepends=(python qt6ct)
+if _qtver=$(pkg-config --modversion Qt6Core 2>/dev/null); then
+    provides=("limma-quickshell-qt-build=$_qtver")
+fi
 _archive="$_pkgname-mirror-$pkgver"
 source=("$_archive.tar.gz::$url/archive/v$pkgver.tar.gz"
         0001-wlr-screencopy-raw-wl_output-for-transform.patch
@@ -68,7 +64,7 @@ sha256sums=('218f6327293928bcb1f9b25728b336c4ab125f67fe1babd7d47313f890a16c99'
             'fe5d8ac271ed0622ee00feebfab59a4b6353414ea66ffe2aefdd077e8fccf58b'
             'e7d43c87482431b904b46598b50ccb1b85a31d5b7424e9cfd3063d4680d1cef5'
             'a81230b4dff0726feb98c1df0b6f0e6ce09120598cd9ee69a8632986855a98df'
-            '2f43a045044ca27eb92b802318d5c246bb5dcd6b97e01b9d74a76e591f485375')
+            '38f3a8182d2be34d61a2699e145c02229c48c935403fb3862ac5fe8fcfb28cc5')
 
 prepare() {
 	cd "$_pkgname-$pkgver" || return 1
@@ -85,22 +81,15 @@ prepare() {
 	patch -Np1 -i "$srcdir/0011-core-clock-preserve-dst-occurrence.patch"
 }
 
-# Keep the runtime floor equal to the Qt release used for this rebuild.
+# Qt private headers require matching development packages.
 _qt_build_version() {
-	local core qml module version
+	local core module version
 	core=$(pkg-config --modversion Qt6Core) || return 1
-	qml=$(pkg-config --modversion Qt6Qml) || return 1
-	if [[ ! $core =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || $core != "$qml" || $core != "$_qtver" ]] ||
-	   [[ " ${depends[*]} " != *" qt6-base>=$core "* ||
-	      " ${depends[*]} " != *" qt6-declarative>=$core "* ]]; then
-		printf '%s\n' 'Qt build versions must agree and match both dependency lower bounds.' >&2
-		return 1
-	fi
-	# WaylandClient is supplied by qt6-base in Arch's Qt 6.12 packages.
-	for module in Qt6Svg Qt6ShaderTools Qt6WaylandClient; do
+	[[ $core =~ ^6\.12\.[0-9]+$ ]] || return 1
+	for module in Qt6Qml Qt6Svg Qt6ShaderTools Qt6WaylandClient; do
 		version=$(pkg-config --modversion "$module") || return 1
-		if [[ $version != "$_qtver" ]]; then
-			printf 'Qt module %s must match build version %s (found %s).\n' "$module" "$_qtver" "$version" >&2
+		if [[ $version != "$core" ]]; then
+			printf 'Qt module %s must match build version %s (found %s).\n' "$module" "$core" "$version" >&2
 			return 1
 		fi
 	done
@@ -111,31 +100,40 @@ build() {
 	local qt_build_version
 	qt_build_version=$(_qt_build_version) || return 1
 	cd "$_pkgname-$pkgver" || return 1
-	local cmake_options=(
-		-D CMAKE_BUILD_TYPE=RelWithDebInfo
-		-D DISTRIBUTOR='LIMMA (Arch Linux package + patches)'
-		-D DISTRIBUTOR_DEBUGINFO_AVAILABLE=Yes
-		-D CRASH_HANDLER=OFF
-		-D CMAKE_INSTALL_PREFIX=/usr
-		-D INSTALL_QML_PREFIX=lib/qt6/qml
-	)
-	cmake -G Ninja -B build -W no-dev "${cmake_options[@]}" || return 1
-	cmake --build build || return 1
-	printf '%s\n' "$qt_build_version" > build/limma-qt-build-version
+	# Quickshell embeds CMAKE_CXX_FLAGS in its diagnostic report. Keep the
+	# build path out of that string as well as the compiler's file names.
+	local release="-O3 -DNDEBUG -ffile-prefix-map=$srcdir=."
+	export CXXFLAGS="$CXXFLAGS -fno-strict-aliasing"
+	cmake -G Ninja -B build -Wno-dev \
+		-DCMAKE_BUILD_TYPE=Release -DDISTRIBUTOR=LIMMA -DCRASH_HANDLER=OFF \
+		-DCMAKE_C_FLAGS_RELEASE="$release" -DCMAKE_CXX_FLAGS_RELEASE="$release" \
+		-DCMAKE_SKIP_RPATH=ON -DCMAKE_INSTALL_PREFIX=/usr/lib/limma -DINSTALL_QML_PREFIX=qml
+	cmake --build build --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
+	printf '%s\n' "$qt_build_version" > build/qt-build-version
+}
+
+check() {
+	cd "$_pkgname-$pkgver" || return 1
+	if grep -aFq -- "$srcdir" build/src/quickshell ||
+	   readelf -d build/src/quickshell | grep -Eq '\((RUNPATH|RPATH)\)'; then
+		printf 'Unexpected build directory or runtime search path in the shell executable.\n' >&2
+		return 1
+	fi
+	build/src/quickshell --version
+	python src/launch/test-child-environment.py "$PWD/build/src/quickshell"
+	python src/core/test-desktop-entry-monitor.py "$PWD/build/src/quickshell"
+	python src/core/test-icon-theme-reload.py "$PWD/build/src/quickshell"
 }
 
 package() {
 	cd "$_pkgname-$pkgver" || return 1
 	local qt_build_version current_qt_version
-	[[ -s build/limma-qt-build-version ]] || return 1
-	qt_build_version=$(<build/limma-qt-build-version) || return 1
+	qt_build_version=$(<build/qt-build-version) || return 1
 	current_qt_version=$(_qt_build_version) || return 1
-	[[ $qt_build_version == "$current_qt_version" ]] || return 1
-	DESTDIR="$pkgdir" cmake --install build || return 1
-	install -Dm0644 build/limma-qt-build-version "$pkgdir/usr/share/limma-quickshell/qt-build-version" || return 1
-	install -Dm0644 -t "$pkgdir/usr/share/licenses/$pkgname/" LICENSE
-	# Keep the documented payload equal to the files this build installs.
+	[[ $qt_build_version == "$current_qt_version" && $qt_build_version == "$_qtver" ]] || return 1
+	install -Dm755 build/src/quickshell "$pkgdir/usr/lib/limma/qs"
+	install -Dm644 build/qt-build-version "$pkgdir/usr/share/$pkgname/qt-build-version"
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 	find "$pkgdir" \( -type f -o -type l \) -printf '/%P\n' | LC_ALL=C sort > "$srcdir/actual-files.list"
-	sed '/^#/d; /^[[:space:]]*$/d' "$srcdir/expected-files.list" > "$srcdir/expected-paths.list"
-	diff -u "$srcdir/expected-paths.list" "$srcdir/actual-files.list" || return 1
+	diff -u "$srcdir/expected-files.list" "$srcdir/actual-files.list"
 }

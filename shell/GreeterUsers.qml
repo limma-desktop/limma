@@ -11,15 +11,31 @@ Item {
     property var accounts: []
     property string chosen: ""
     property real life: 1
+    property point wordmarkOrigin: Qt.point(width, height)
+    property real minimumTop: height / 2 + 96
     signal picked(string login)
     readonly property real tileWidth: 96
     readonly property real drop: 60
+    readonly property bool hideWordmark: strip.beside && wordmarkOrigin.x < tileWidth + 32
     onChosenChanged: Qt.callLater(strip.revealChoice)
     Flickable {
         id: strip
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: row.height - height - Math.max(28, row.height * .08)
-        width: Math.min(tiles.width, Math.max(0, row.width - 32))
+        // Keep the centred row above the wordmark when it fits below the
+        // feedback text. Short screens can scroll alongside the wordmark.
+        function fittedWidth(space: real): real {
+            const available = Math.max(0, space - 32);
+            const pitch = row.tileWidth + tiles.spacing;
+            const count = Math.max(1, Math.floor((available + tiles.spacing) / pitch));
+            return Math.min(tiles.width, available, count * pitch - tiles.spacing);
+        }
+        readonly property real preferredWidth: fittedWidth(row.width)
+        readonly property real preferredY: row.height - height - Math.max(28, row.height * .08)
+        readonly property real aboveY: row.wordmarkOrigin.y - height - 16
+        readonly property bool overlaps: (row.width + preferredWidth) / 2 > row.wordmarkOrigin.x - 16 && preferredY > aboveY
+        readonly property bool beside: overlaps && aboveY < row.minimumTop
+        x: beside && !row.hideWordmark ? row.wordmarkOrigin.x - 16 - width : (row.width - width) / 2
+        y: overlaps && !beside ? aboveY : preferredY
+        width: beside && !row.hideWordmark ? fittedWidth(row.wordmarkOrigin.x) : preferredWidth
         height: tiles.height
         contentWidth: tiles.width
         contentHeight: height

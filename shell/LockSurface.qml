@@ -286,8 +286,10 @@ Item {
         }
     }
     Loader {
+        id: wordmark
         anchors.fill: parent
         active: surface.controls
+        visible: !((chooser.item as GreeterUsers)?.hideWordmark ?? false)
         source: "LockWordmark.qml"
         onLoaded: {
             (item as LockWordmark).dpr = Qt.binding(() => surface.dpr);
@@ -311,10 +313,16 @@ Item {
         onStep: delta => surface.stepUser(delta)
     }
     Loader {
+        id: chooser
         anchors.fill: parent
         active: surface.greeter && surface.fieldsVisible && surface.accounts.length > 1
         source: "GreeterUsers.qml"
         onLoaded: {
+            (item as GreeterUsers).wordmarkOrigin = Qt.binding(() => {
+                const logo = (wordmark.item as LockWordmark)?.logo;
+                return logo ? Qt.point(logo.x / logo.dpr, logo.y / logo.dpr) : Qt.point(surface.width, surface.height);
+            });
+            (item as GreeterUsers).minimumTop = Qt.binding(() => Math.max(surface.height / 2 + 96, feedback.y + feedback.height + 16));
             (item as GreeterUsers).accounts = Qt.binding(() => surface.accounts);
             (item as GreeterUsers).chosen = Qt.binding(() => surface.chosenUser);
             (item as GreeterUsers).life = Qt.binding(() => Math.max(0, (surface.life - .4) / .6));

@@ -149,6 +149,14 @@ DRIVER = '''
                     if (!idle() || memory.user !== "bob")
                         return;
                     check(lookIs("light", "teal"), "a click did not choose the person and look");
+                    root.testSurface.Window.window.width = 640;
+                    root.testSurface.Window.window.height = 480;
+                    ++stage;
+                } else if (stage === 6) {
+                    if (root.testSurface.width !== 640 || root.testSurface.height !== 480 || !row)
+                        return;
+                    const end = row.mapToItem(root.testSurface, row.width, row.height);
+                    check(end.x <= 640 - 40 - 200 - 16 || end.y <= 480 - 40 - 48 - 16, "account names overlap the login wordmark");
                     stage = 100;
                 } else if (stage === 100) {
                     console.log("GREETER_USERS_PASS");
@@ -272,15 +280,20 @@ def run_many():
 import QtQuick.Window
 import QtTest
 import Quickshell
+import "LockWordmark.js" as Motion
 Window {
     id: window
-    width: 960
-    height: 800
+    readonly property var sizes: [[960, 800, 1], [800, 600, 2], [640, 480, 1.25], [360, 480, 1], [640, 480, 1]]
+    property int sizeIndex: 0
+    width: sizes[sizeIndex][0]
+    height: sizes[sizeIndex][1]
+    readonly property var logo: Motion.placement(width, height, sizes[sizeIndex][2])
     visible: true
     property string clicked: ""
     GreeterUsers {
         id: people
         anchors.fill: parent
+        wordmarkOrigin: Qt.point(window.logo.x / window.logo.dpr, window.logo.y / window.logo.dpr)
         accounts: Array.from({length: 12}, (_, i) => ({login: "person" + i, name: "Person " + i}))
         chosen: "person0"
         onPicked: login => window.clicked = login
@@ -299,7 +312,6 @@ Window {
         repeat: true
         running: true
         property int index: 0
-        property bool resized: false
         onTriggered: {
             const login = "person" + index;
             const tile = window.find(people, "greeter-user-" + login);
@@ -307,6 +319,12 @@ Window {
             if (point.x < 0 || point.x + tile.width > window.width) {
                 console.error("GREETER_MANY_HIDDEN", login, point.x, tile.width, window.width);
                 Qt.exit(2);
+                return;
+            }
+            const overlaps = point.x + tile.width > people.wordmarkOrigin.x - 16 && point.y + tile.height > people.wordmarkOrigin.y - 16;
+            if (point.y < people.minimumTop || people.hideWordmark !== (window.width === 360) || (overlaps && !people.hideWordmark)) {
+                console.error("GREETER_MANY_OVERLAP", login, point, window.width, window.height);
+                Qt.exit(6);
                 return;
             }
             window.clicked = "";
@@ -317,7 +335,7 @@ Window {
                 return;
             }
             if (++index === 12) {
-                if (resized) {
+                if (window.sizeIndex === window.sizes.length - 1) {
                     // With the last tile visible, a wheel scroll reaches the first
                     // without changing the chosen account or requiring keyboard input.
                     mouse.mouseWheel(tile, tile.width / 2, tile.height / 2, 0, 2400);
@@ -332,8 +350,7 @@ Window {
                     Qt.quit();
                     return;
                 }
-                window.width = 640;
-                resized = true;
+                ++window.sizeIndex;
                 index = 0;
             }
             people.chosen = "person" + index;
@@ -354,7 +371,7 @@ Window {
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=15)
         assert result.returncode == 0 and 'GREETER_MANY_PASS' in result.stdout, result.stdout[-4000:]
         assert not any(text in result.stdout for text in ('ReferenceError', 'TypeError', 'Binding loop')), result.stdout[-4000:]
-        print('PASS: twelve people visible and clickable at 960 and 640 pixels')
+        print('PASS: twelve accounts remain reachable without covering the wordmark across five sizes and scales')
 
 
 if __name__ == '__main__':

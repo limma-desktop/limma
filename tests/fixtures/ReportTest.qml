@@ -227,6 +227,15 @@ ShellRoot {
             check(sendNotice && sendNotice.text === "Nothing leaves this computer until you choose Send. Send opens a new public GitHub issue form in your browser; it is posted only when you submit it there.", "public browser issue and separate submission explained");
             check(root.callList().map(c => c[0]).join() === "compose" && root.callList()[0].join(" ") === "compose --part update", "only compose ran before preview");
             check(root.openedText() === "", "nothing opened before Send");
+            if (root.mode === "big") {
+                const area = el("report-scroll");
+                const field = el("report-what");
+                const send = el("report-send");
+                check(view().width === 464 && view().height === 264, "short report window");
+                check(area.height >= 80 && field.mapToItem(area, 0, 0).y >= 0 && field.mapToItem(area, 0, 0).y + field.height <= area.height, "editor in view");
+                check(sendNotice.mapToItem(view(), 0, 0).y + sendNotice.height <= view().height, "disclosure in view");
+                check(send.mapToItem(view(), 0, 0).y + send.height <= view().height, "send in view");
+            }
             root.shot("1-opened");
             el("report-item-hardware").clicked();
             el("report-what").text = "It froze while updating";
@@ -257,6 +266,10 @@ ShellRoot {
             pressSend();
         } else if (s === 4) {
             if (root.mode === "big") {
+                const area = el("report-scroll");
+                const message = el("report-message");
+                const top = message.mapToItem(area, 0, 0).y;
+                check(message.visible && top >= 0 && top + message.height <= area.height, "long response in view");
                 check(urlCount() === urlsBefore, "Send ran the helper again instead of using the shown preview");
                 check(root.openedText() === "", "too big: no browser");
                 check(report.message.indexOf("copied to the clipboard") >= 0, "too big message: " + report.message);
@@ -314,6 +327,11 @@ ShellRoot {
                 check(report.open("bogus") === "unavailable" && !report.opened, "unknown part refused");
                 check(report.open("update") === "opened" && report.opened, "window opened");
                 check(report.part === "update", "part set");
+                if (root.mode === "big") {
+                    report.window.implicitWidth = 464;
+                    report.window.implicitHeight = 264;
+                    check(report.window.minimumSize.width <= 464 && report.window.minimumSize.height <= 264, "scaled screen fits");
+                }
                 return;
             }
             const flows = {

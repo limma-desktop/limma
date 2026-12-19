@@ -22,6 +22,8 @@ FocusScope {
     signal closeRequested
     implicitWidth: 720
     implicitHeight: 700
+    readonly property bool compactHeight: height < 420
+    readonly property real inset: compactHeight ? 12 : 28
     focus: true
     readonly property string subject: controller.part === "shell" ? qsTranslate("ReportView", "About the panel that stopped.") : controller.part === "update" ? qsTranslate("ReportView", "About the system update that did not finish.") : controller.part === "install" ? qsTranslate("ReportView", "About the program that could not be installed.") : qsTranslate("ReportView", "Describe the problem; the details below help to find its cause.")
     function takeFocus(): void {
@@ -34,6 +36,13 @@ FocusScope {
             scroller.contentY = Math.max(0, top - 16);
         else if (top + item.height > scroller.contentY + scroller.height)
             scroller.contentY = Math.min(scroller.contentHeight - scroller.height, top + item.height - scroller.height + 16);
+    }
+    function revealCurrent(): void {
+        content.forceLayout();
+        if (compactHeight && feedback.visible)
+            reveal(feedback);
+        else if (whatField.activeFocus)
+            reveal(editor);
     }
     function removedText(removed: var): string {
         const counts = removed || {};
@@ -73,8 +82,10 @@ FocusScope {
     Flickable {
         id: scroller
         anchors.fill: parent
-        anchors.margins: 28
-        anchors.bottomMargin: footer.height + 40
+        anchors.margins: view.inset
+        anchors.bottomMargin: footer.height + view.inset + 12
+        objectName: "report-scroll"
+        onHeightChanged: Qt.callLater(view.revealCurrent)
         clip: true
         contentWidth: width
         contentHeight: content.implicitHeight
@@ -93,8 +104,9 @@ FocusScope {
                 width: parent.width
                 title: qsTranslate("ReportView", "What happened?")
                 ScrollView {
+                    id: editor
                     width: parent.width
-                    height: 112
+                    height: Math.min(112, Math.max(56, scroller.height - 32))
                     TextArea {
                         id: whatField
                         objectName: "report-what"
@@ -116,7 +128,7 @@ FocusScope {
                                 view.controller.setWhat(text);
                         }
                         onActiveFocusChanged: if (activeFocus)
-                            view.reveal(parent)
+                            view.reveal(editor)
                         // Tab moves on through the window; it does not type a tab.
                         Keys.onPressed: event => view.editorKey(whatField, event)
                         background: Rectangle {
@@ -295,11 +307,21 @@ FocusScope {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: 28
+        anchors.margins: view.inset
         spacing: 10
+        // Keep the disclosure and actions in view even when a response is long.
+        Column {
+            id: messageSlot
+            width: parent.width
+            visible: !view.compactHeight && feedback.text !== ""
+        }
         Text {
+            id: feedback
+            parent: view.compactHeight ? content : messageSlot
             width: parent.width
             visible: text !== ""
+            onTextChanged: if (view.compactHeight && feedback.text)
+                Qt.callLater(view.revealCurrent)
             objectName: "report-message"
             text: view.controller.state === "failed" ? "" : view.controller.message
             textFormat: Text.PlainText

@@ -14,7 +14,7 @@ FloatingWindow {
     title: qsTranslate("ReportWindow", "Report a problem")
     implicitWidth: Math.min(720, screen ? screen.width - 48 : 720)
     implicitHeight: Math.min(700, screen ? screen.height - 120 : 700)
-    minimumSize: Qt.size(480, 420)
+    minimumSize: Qt.size(Math.min(480, implicitWidth), Math.min(420, implicitHeight))
     color: "transparent"
     function present(): void {
         WindowPresenter.present(window, windowAppId);

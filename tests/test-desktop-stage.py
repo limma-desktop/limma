@@ -14,6 +14,32 @@ ROOT = Path(__file__).resolve().parents[1]
 COMPONENTS = ('session', 'shell', 'store', 'notes', 'login', 'sudo-key')
 
 
+class InstallPathTests(unittest.TestCase):
+    def test_moving_desktop_preserves_the_host_python(self):
+        with tempfile.TemporaryDirectory(prefix='limma prefix ') as directory:
+            stage = Path(directory)
+            prefix = stage / 'opt/limma'
+            environment = os.environ.copy()
+            environment.pop('LIMMA_PYTHON', None)
+            for override in (None, '/opt/tools/bin/python3'):
+                with self.subTest(override=override):
+                    command = ['make', '-j1', '--no-print-directory', 'install-session',
+                               'install-store', 'install-notes', f'DESTDIR={stage}', 'PREFIX=/opt/limma']
+                    if override:
+                        command.append('LIMMA_PYTHON=' + override)
+                    subprocess.run(command, cwd=ROOT, env=environment, check=True, stdout=subprocess.DEVNULL)
+                    interpreter = override or '/usr/bin/python3'
+                    for executable, flags in (('limma-session-wallpaper', ' -I'),
+                                              ('limma-programs', ' -IB'), ('limma-update', '')):
+                        script = prefix / 'bin' / executable
+                        self.assertEqual(script.read_text().splitlines()[0], '#!' + interpreter + flags)
+                    units = prefix / 'lib/systemd/user'
+                    self.assertIn(interpreter + ' -I /opt/limma/libexec/limma/notes-backend remind',
+                                  (units / 'limma-calendar-reminders.service').read_text())
+                    self.assertIn(interpreter + ' -IB /opt/limma/libexec/limma/session-cursor.py restore',
+                                  (units / 'lili.service').read_text())
+
+
 class StageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -72,7 +98,7 @@ class StageTests(unittest.TestCase):
         for destination in ('', str(self.work / 'staging')):
             commands = subprocess.check_output(
                 ['make', '--no-print-directory', '-n', '-j1', 'install-shell',
-                 'PREFIX=/opt/limma', 'LIMMA_PYTHON=/usr/bin/python3', f'DESTDIR={destination}'],
+                 'PREFIX=/opt/limma', f'DESTDIR={destination}'],
                 cwd=ROOT, text=True)
             self.assertEqual(commands.count('limma-shell-generations'), 0 if destination else 1)
             if not destination:

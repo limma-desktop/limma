@@ -6,9 +6,9 @@ DESTDIR ?=
 DATADIR ?= $(PREFIX)/share/limma
 LIBEXECDIR ?= $(PREFIX)/libexec/limma
 LOCALSTATEDIR ?= /var/lib/limma
-LIMMA_PYTHON ?= $(PREFIX)/bin/python3
 
 # Other packages' files and system defaults: where the host installs them, not under PREFIX.
+LIMMA_PYTHON ?= /usr/bin/python3
 LIMMA_XKB_RULES  ?= /usr/share/X11/xkb/rules/evdev.lst
 LIMMA_PAM_KWALLET_INIT ?= /usr/lib/pam_kwallet_init
 LIMMA_XDG_DATA_DIRS_DEFAULT ?= /usr/local/share:/usr/share

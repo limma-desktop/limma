@@ -81,7 +81,7 @@ def modules(values):
 def replacements(values):
     # Longest first: the update window is a sibling of LIMMA's data directory.
     return {
-        '#!/usr/bin/python3 -I': '#!' + values['PYTHON'] + ' -I',
+        '#!/usr/bin/python3': '#!' + values['PYTHON'],
         '/usr/share/limma-store': values['PREFIX'] + '/share/limma-store',
         '/usr/share/limma-notes': values['PREFIX'] + '/share/limma-notes',
         '/usr/share/limma': values['DATADIR'],

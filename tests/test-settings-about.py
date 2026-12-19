@@ -145,34 +145,15 @@ class About(unittest.TestCase):
         self.assertEqual(info['disk'], 'Unavailable')
         self.assertEqual(info['graphics'], 'Unavailable')
 
-    def limma_os_release(self, url='https://github.com/limma-desktop/limma/issues'):
-        path = self.root / 'lib/limma/os-release'
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(f'NAME="LIMMA"\nID=arch\nVARIANT_ID=limma\nBUG_REPORT_URL="{url}"\n')
-
     def installed(self, text):
         self.paths.LOCALSTATEDIR = str(self.root / 'var/lib/limma')
         path = self.root / 'var/lib/limma/installed.json'
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
 
-    def test_issue_address_comes_from_limma_os_release(self):
-        self.limma_os_release()
-        self.assertEqual(self.about.issue_target(), 'https://github.com/limma-desktop/limma/issues/new')
-        self.limma_os_release('https://github.com/limma-desktop/limma/issues/')
-        self.assertEqual(self.about.issue_target(), 'https://github.com/limma-desktop/limma/issues/new')
-        for url in ('https://bugs.archlinux.org/', 'http://github.com/limma-desktop/limma/issues',
-                    'https://github.com.example/limma-desktop/limma/issues', 'javascript:alert(1)',
-                    'https://github.com/limma-desktop/limma/issues?x=1', ''):
-            with self.subTest(url=url):
-                self.limma_os_release(url)
-                self.assertIsNone(self.about.issue_target())
-        # The host distribution's file (no LIMMA variant) never chooses the tracker.
-        (self.root / 'lib/limma/os-release').write_text(
-            'NAME="Arch Linux"\nID=arch\nBUG_REPORT_URL="https://github.com/limma-desktop/limma/issues"\n')
-        self.assertIsNone(self.about.issue_target())
-        (self.root / 'lib/limma/os-release').unlink()
-        self.assertIsNone(self.about.issue_target())
+    def test_issue_address_is_independent_of_the_host(self):
+        with patch.object(self.about, 'read', side_effect=AssertionError('Unexpected host metadata')):
+            self.assertEqual(self.about.issue_target(), 'https://github.com/limma-desktop/limma/issues/new')
 
     def test_installation_record(self):
         self.installed('{"version": 1, "limma_version": "0.8.0"}\n')
@@ -186,7 +167,6 @@ class About(unittest.TestCase):
 
     def test_issue_url_carries_only_the_named_fields_encoded(self):
         from urllib.parse import parse_qs, urlsplit
-        self.limma_os_release()
         self.installed('{"version": 1, "limma_version": "0.7.0"}\n')
         private = {'computer': 'Jane Doe Laptop 14', 'processor': 'Fixture CPU 9000',
                    'graphics': 'Fixture GPU', 'memory': '31.2 GiB', 'disk': '953.9 GiB · 120.4 GiB free',
@@ -218,7 +198,6 @@ class About(unittest.TestCase):
                 self.assertNotIn(value, body)
 
     def test_issue_values_cannot_add_lines(self):
-        self.limma_os_release()
         self.paths.LOCALSTATEDIR = str(self.root / 'missing')
         body = self.about.issue_body({'version': '0.8.0', 'channel': 'stable\n- Extra: line', 'kernel': ''})
         system = body.split('### System\n')[1].split('\n\n')[0].splitlines()
@@ -229,8 +208,8 @@ class About(unittest.TestCase):
 
     def test_issue_command_reads_no_hardware_and_writes_nothing(self):
         from urllib.parse import parse_qs, urlsplit
-        self.limma_os_release()
         self.paths.LOCALSTATEDIR = str(self.root / 'missing')
+        (self.root / 'lib').mkdir()
         (self.root / 'lib/limma-release').write_text('VERSION=0.8.0\nLABEL=alpha\nLIMMA_COMMIT=abc1234\n')
         reads, commands = [], []
         original = self.about.read
@@ -250,7 +229,6 @@ class About(unittest.TestCase):
         details.assert_not_called()
         self.assertEqual(commands, [['limma-update-channel']])
         self.assertEqual(sorted(reads), sorted([str(self.root / 'lib/limma-release'),
-                                                str(self.root / 'lib/limma/os-release'),
                                                 str(self.root / 'missing/installed.json')]))
         reply = json.loads(output.getvalue())
         self.assertEqual(set(reply), {'schema_version', 'status', 'url'})
@@ -258,9 +236,9 @@ class About(unittest.TestCase):
         body = parse_qs(urlsplit(reply['url']).query)['body'][0]
         self.assertIn('- LIMMA: 0.8.0 alpha\n- Update channel: stable\n- Linux kernel: 6.17.1-arch1-1\n', body)
         self.assertNotIn('abc1234', reply['url'])
-        (self.root / 'lib/limma/os-release').unlink()
         output = io.StringIO()
-        with patch.object(self.about, 'identity', return_value={}), contextlib.redirect_stdout(output):
+        with patch.object(self.about, 'issue_target', return_value=None), \
+                patch.object(self.about, 'identity', return_value={}), contextlib.redirect_stdout(output):
             self.assertEqual(self.about.main(['issue', '--json']), 1)
         self.assertEqual(json.loads(output.getvalue())['reason'], 'issue_target_unavailable')
 

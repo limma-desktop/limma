@@ -154,20 +154,8 @@ VERSION = re.compile(r'[0-9A-Za-z][0-9A-Za-z.+~_-]{0,31}')
 
 
 def issue_target():
-    """The issue tracker named by LIMMA's own os-release, never the host distribution's."""
-    fields = {}
-    for line in read(Path(limma_paths.LIBDIR) / 'os-release').splitlines():
-        key, sep, value = line.partition('=')
-        if sep:
-            try:
-                fields[key] = ' '.join(shlex.split(value))
-            except ValueError:
-                pass
-    url = fields.get('BUG_REPORT_URL', '')
-    if fields.get('VARIANT_ID') != 'limma' or not re.fullmatch(
-            r'https://github\.com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+/issues/?', url):
-        return None
-    return url.rstrip('/') + '/new'
+    """Use the desktop project's tracker on every host."""
+    return 'https://github.com/limma-desktop/limma/issues/new'
 
 
 def installation(version):

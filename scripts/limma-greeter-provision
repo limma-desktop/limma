@@ -18,7 +18,7 @@ import sys
 import time
 
 USER_NAME = re.compile(r'[A-Za-z_][A-Za-z0-9_.-]{0,63}\$?\Z')
-QUARANTINE_NAME = re.compile(r'\.purge-published-[0-9a-f]{32}\Z')
+PRIVATE_DIRECTORIES = ('home', 'state', 'cache', 'config', 'data')
 
 
 def open_directory(path):
@@ -101,7 +101,7 @@ def provision(root, user):
         descriptors.append(users)
         if user:
             descriptors.append(ensure_directory(users, user, 0o2750, uid, greeter_gid))
-        for name in ('home', 'state', 'cache', 'config', 'data'):
+        for name in PRIVATE_DIRECTORIES:
             descriptors.append(ensure_directory(base, name, 0o700, greeter_uid, greeter_gid))
     finally:
         for descriptor in reversed(descriptors):
@@ -153,8 +153,59 @@ def purge_tree(parent, name, device, budget, depth=0):
     os.rmdir(name, dir_fd=parent)
 
 
-def purge_published(root):
-    """Detach only the fixed users tree; preserve greeter state and private dirs.
+def purge_directories(base, targets, kind, budget):
+    pattern = re.compile(rf'\.purge-{kind}-[0-9a-f]{{32}}')
+    pending = [name for name in os.listdir(base) if pattern.fullmatch(name)]
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    if targets:
+        name = f'.purge-{kind}-' + secrets.token_hex(16)
+        os.mkdir(name, 0o700, dir_fd=base)
+        pending.append(name)
+        quarantine = os.open(name, flags, dir_fd=base)
+        try:
+            os.fchmod(quarantine, 0o700)
+            for target in targets:
+                os.rename(target, target, src_dir_fd=base, dst_dir_fd=quarantine)
+            os.fsync(quarantine)
+            os.fsync(base)
+        finally:
+            os.close(quarantine)
+    for name in pending:
+        quarantine = os.open(name, flags, dir_fd=base)
+        try:
+            require_root_directory(quarantine)
+        finally:
+            os.close(quarantine)
+        purge_tree(base, name, os.fstat(base).st_dev, budget)
+    os.fsync(base)
+
+
+def purge_private(root, base, budget):
+    """Remove only provisioned service directories with the expected owner."""
+    names = set(os.listdir(base)).intersection((*PRIVATE_DIRECTORIES, 'handoff'))
+    if names:
+        _, uid, gid = account_ids(root, None)
+        if uid <= 0 or gid <= 0:
+            raise ValueError('invalid greeter account')
+        for name in names:
+            metadata = os.stat(name, dir_fd=base, follow_symlinks=False)
+            if not stat.S_ISDIR(metadata.st_mode) or (metadata.st_uid, metadata.st_gid) != (uid, gid):
+                raise ValueError('unexpected greeter directory')
+    purge_directories(base, names, 'private', budget)
+    if not os.listdir(base):
+        parent = open_directory(Path(root) / 'var/lib')
+        try:
+            require_root_directory(parent)
+            current = os.stat('limma-greeter', dir_fd=parent, follow_symlinks=False)
+            if not os.path.samestat(os.fstat(base), current):
+                raise ValueError('greeter directory replaced')
+            os.rmdir('limma-greeter', dir_fd=parent)
+        finally:
+            os.close(parent)
+
+
+def purge_published(root, *, uninstall=False):
+    """Detach the fixed users tree and, on uninstall, service-owned state.
 
     A root-only quarantine closes pathname access before deletion. Chown/chmod
     on each directory also blocks existing user writer fds. Bounded failures keep
@@ -174,7 +225,7 @@ def purge_published(root):
                 raise ValueError('refusing to purge a mounted greeter directory')
         finally:
             os.close(parent)
-        quarantines = [name for name in os.listdir(base) if QUARANTINE_NAME.fullmatch(name)]
+        targets = []
         try:
             users_metadata = os.stat('users', dir_fd=base, follow_symlinks=False)
         except FileNotFoundError:
@@ -191,28 +242,11 @@ def purge_published(root):
                     require_root_directory(users)
                 finally:
                     os.close(users)
-                name = '.purge-published-' + secrets.token_hex(16)
-                os.mkdir(name, 0o700, dir_fd=base)
-                quarantines.append(name)
-                quarantine = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
-                                     dir_fd=base)
-                try:
-                    os.fchmod(quarantine, 0o700)
-                    os.rename('users', 'users', src_dir_fd=base, dst_dir_fd=quarantine)
-                    os.fsync(quarantine)
-                    os.fsync(base)
-                finally:
-                    os.close(quarantine)
+                targets.append('users')
         budget = {'entries': 0, 'deadline': time.monotonic() + 10}
-        for name in quarantines:
-            quarantine = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
-                                 dir_fd=base)
-            try:
-                require_root_directory(quarantine)
-            finally:
-                os.close(quarantine)
-            purge_tree(base, name, os.fstat(base).st_dev, budget)
-        os.fsync(base)
+        purge_directories(base, targets, 'published', budget)
+        if uninstall:
+            purge_private(root, base, budget)
     finally:
         os.close(base)
 
@@ -229,7 +263,8 @@ def main():
     operation = parser.add_mutually_exclusive_group()
     operation.add_argument('--user', default=os.environ.get('SUDO_USER', ''))
     operation.add_argument('--pam-session', action='store_true', help='provision the authenticated login account')
-    operation.add_argument('--purge-published', action='store_true', help='remove only published copies during uninstall')
+    operation.add_argument('--purge-published', action='store_true', help='remove only published copies')
+    operation.add_argument('--purge-installation', action='store_true', help='remove published copies and greeter state')
     options = parser.parse_args()
     if options.pam_session:
         if os.environ.get('PAM_TYPE') != 'open_session':
@@ -242,13 +277,18 @@ def main():
         except (OSError, ValueError, KeyError, IndexError):
             return 1
         return 0
-    if options.purge_published:
+    if options.purge_published or options.purge_installation:
         try:
-            purge_published(options.root)
-        except (OSError, ValueError):
-            print(f'limma-greeter-provision: WARNING: published-copy purge incomplete at {options.root / "var/lib/limma-greeter"}; unsafe paths, mounts, permissions or the bounded cleanup limit prevented removal. Inspect users and .purge-published-* there; any detached remainder stays root-only. Resolve the cause before retrying cleanup.', file=sys.stderr)
+            purge_published(options.root, uninstall=options.purge_installation)
+        except (OSError, ValueError, KeyError, IndexError):
+            print(f'WARNING: greeter purge incomplete at {options.root / "var/lib/limma-greeter"}. '
+                  'Check directory owners, mounts and permissions before retrying. '
+                  'Any detached .purge-* directories remain private.', file=sys.stderr)
             return 1
-        print('Published wallpaper copies removed; greeter selection state and private directories retained.')
+        if options.purge_installation:
+            print('Published wallpaper copies removed along with greeter data.')
+        else:
+            print('Published wallpaper copies removed. Greeter state and private directories retained.')
         return 0
     try:
         publishing_user = provision(options.root, options.user)

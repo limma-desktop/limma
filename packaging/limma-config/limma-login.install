@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck shell=bash
 pre_remove() {
-    /usr/bin/python3 -I /usr/bin/limma-greeter-provision --root / --purge-published ||
-        printf '%s\n' 'LIMMA Login could not remove all published wallpaper copies from /var/lib/limma-greeter.' >&2
+    /usr/bin/python3 -I /usr/bin/limma-greeter-provision --root / --purge-installation ||
+        printf '%s\n' 'LIMMA Login could not remove all service data from /var/lib/limma-greeter.' >&2
 }

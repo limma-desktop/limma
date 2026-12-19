@@ -196,6 +196,30 @@ def purge_checks(base):
             assert 'mounted greeter' in str(error)
         ownership.assert_not_called()
     assert users.is_dir()
+    # Uninstall never claims a directory owned by an unrelated account.
+    actual_ids = (None, os.getuid(), os.getgid())
+    context, _ = root_context()
+    with context, patch.object(provisioner, 'account_ids', return_value=(None, actual_ids[1] + 1, actual_ids[2])):
+        try:
+            provisioner.purge_published(offline, uninstall=True)
+            raise AssertionError('purge accepted private state with a different owner')
+        except ValueError as error:
+            assert 'unexpected greeter directory' in str(error)
+    assert not users.exists() and state.exists()
+    # A subsequent wallpaper purge leaves interrupted private cleanup for uninstall.
+    (published_base / 'cache/fixture').mkdir(parents=True)
+    context, _ = root_context()
+    with context, patch.object(provisioner, 'account_ids', return_value=actual_ids):
+        with patch.object(provisioner.os, 'rmdir', side_effect=obstructed_rmdir):
+            try:
+                provisioner.purge_published(offline, uninstall=True)
+                raise AssertionError('incomplete service cleanup reported success')
+            except OSError as error:
+                assert error.errno == errno.ENOTEMPTY
+        provisioner.purge_published(offline)
+        assert len(list(published_base.glob('.purge-private-*'))) == 1
+        provisioner.purge_published(offline, uninstall=True)
+        assert not published_base.exists() and sentinel.exists()
     # The entry bound must also bound enumeration: never materialize an entire
     # user-controlled directory before checking the deletion budget.
     limited = mount_parent / 'limited'
@@ -307,7 +331,7 @@ def package_removal_checks(base):
     assert listed.returncode == 0 and not listed.stderr, listed
     assert listed.stdout.splitlines() == ['declare -f pre_remove'], listed.stdout
     assert calls() == []
-    warning = 'LIMMA Login could not remove all published wallpaper copies from /var/lib/limma-greeter.\n'
+    warning = 'LIMMA Login could not remove all service data from /var/lib/limma-greeter.\n'
     # No external PATH commands are available during this test.
     command.write_text('#!' + sys.executable + '''
 import json, os, sys
@@ -319,7 +343,7 @@ sys.exit(int(os.environ['FIXTURE_EXIT']))
     for status, expected in (('0', ''), ('1', warning)):
         result = scriptlet_run('pre_remove "$2"', FIXTURE_EXIT=status)
         assert (result.returncode, result.stdout, result.stderr) == (0, '', expected), result
-        assert calls() == [['--root', '/', '--purge-published']]
+        assert calls() == [['--root', '/', '--purge-installation']]
     command.unlink()
     result = scriptlet_run('pre_remove "$2"')
     assert result.returncode == 0 and result.stderr.endswith(warning), result
@@ -334,15 +358,17 @@ from unittest.mock import patch, MagicMock
 sys.dont_write_bytecode = True
 with open(os.environ['FIXTURE_LOG'], 'a') as stream:
     stream.write(json.dumps(sys.argv[1:]) + '\\n')
-assert sys.argv[1:] == ['--root', '/', '--purge-published'], sys.argv
+assert sys.argv[1:] == ['--root', '/', '--purge-installation'], sys.argv
 spec = importlib.util.spec_from_loader('provisioner', SourceFileLoader('provisioner', os.environ['FIXTURE_PROVISIONER']))
 provisioner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(provisioner)
+ids = (None, os.getuid(), os.getgid())
+provisioner.account_ids = lambda root, user: ids
 original_open = os.open
 def directory_open(path, flags, *args, **kwargs):
     assert flags & os.O_DIRECTORY, ('purge opened file contents', path)
     return original_open(path, flags, *args, **kwargs)
-sys.argv[1:] = ['--root', os.environ['FIXTURE_ROOT'], '--purge-published']
+sys.argv[1:] = ['--root', os.environ['FIXTURE_ROOT'], '--purge-installation']
 with patch.object(provisioner.os, 'getuid', return_value=0), patch.object(provisioner.os, 'geteuid', return_value=0), \\
         patch.object(provisioner, 'require_root_directory'), patch.object(provisioner.os, 'fchown'), \\
         patch.object(provisioner.os, 'open', side_effect=directory_open):
@@ -387,21 +413,33 @@ with patch.object(provisioner.os, 'getuid', return_value=0), patch.object(provis
     os.link(person / 'Pictures/linked.png', published / 'hard-link')
     for name in ('state', 'handoff', 'home', 'cache', 'config', 'data'):
         (greeter / name).mkdir(mode=0o700)
-        (greeter / name / 'kept').write_text('greeter ' + name)
+        (greeter / name / 'service-data').write_text('greeter ' + name)
+    (greeter / 'cache/linked').symlink_to(person / 'Pictures', target_is_directory=True)
     before = tree(root)
     first = scriptlet_run('pre_remove "$2"', FIXTURE_ROOT=str(root))
     assert first.returncode == 0 and first.stderr == '', first
     assert 'Published wallpaper copies removed' in first.stdout, first
     after = tree(root)
-    # Exactly the published tree went; the person's files and greeter state are unchanged.
+    # Personal files and other packages survive the complete login removal.
     expected = {path: entry for path, entry in before.items()
-                if path != 'var/lib/limma-greeter/users' and not path.startswith('var/lib/limma-greeter/users/')}
+                if path != 'var/lib/limma-greeter' and not path.startswith('var/lib/limma-greeter/')}
     assert after == expected, (set(expected) ^ set(after), [path for path in after if after[path] != expected.get(path)])
     # Idempotent: a repeated removal finds nothing and changes nothing.
     second = scriptlet_run('pre_remove "$2"', FIXTURE_ROOT=str(root))
     assert second.returncode == 0 and second.stderr == '', second
     assert tree(root) == after
-    assert calls() == [['--root', '/', '--purge-published']] * 2
+    assert calls() == [['--root', '/', '--purge-installation']] * 2
+    greeter.mkdir()
+    (greeter / 'local-file').write_text('retained')
+    (greeter / 'state').mkdir()
+    result = scriptlet_run('pre_remove "$2"', FIXTURE_ROOT=str(root))
+    assert not result.stderr and not (greeter / 'state').exists(), result
+    assert (greeter / 'local-file').read_text() == 'retained'
+    (greeter / 'cache').symlink_to(person / 'Pictures', target_is_directory=True)
+    before = tree(root)
+    result = scriptlet_run('pre_remove "$2"', FIXTURE_ROOT=str(root))
+    assert result.stderr.endswith(warning) and tree(root) == before, result
+    assert calls() == [['--root', '/', '--purge-installation']] * 2
     # A root that never had a greeter, and one whose users entry is unsafe, stay untouched.
     for name in ('never-provisioned', 'unsafe-users'):
         other = fixture / name
@@ -413,7 +451,7 @@ with patch.object(provisioner.os, 'getuid', return_value=0), patch.object(provis
         result = scriptlet_run('pre_remove "$2"', FIXTURE_ROOT=str(other))
         assert result.returncode == 0 and tree(other) == before, result
         assert result.stderr.endswith(warning) == (name == 'unsafe-users'), result
-        assert calls() == [['--root', '/', '--purge-published']]
+        assert calls() == [['--root', '/', '--purge-installation']]
 
 
 def default_config_checks(base, stage):

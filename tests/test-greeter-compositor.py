@@ -280,6 +280,14 @@ class Wrapper(unittest.TestCase):
         # VM pass 2 (P2-2b): agreety's own issue printed "LIMMA{PRETTY_NAME} ..." here.
         self.assertNotIn('{PRETTY_NAME}', screen)
 
+    def test_missing_lili_offers_text_login_without_starting_another_session(self):
+        (self.bin / 'lili').unlink()
+        self.stub('niri', COMPOSITOR_STUB)
+        process = self.start(codes=(0,), STUB_EXIT='0')
+        self.assertEqual(process.wait(timeout=10), 0)
+        self.assertFalse(self.result.exists())
+        self.assertEqual(len(self.agreety_runs()), 1)
+
     def test_early_other_failure_shows_message_without_cause(self):
         process = self.start(codes=(0,), STUB_EXIT='1', STUB_SLEEP='1')
         self.assertEqual(process.wait(timeout=10), 0)

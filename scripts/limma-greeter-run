@@ -19,7 +19,7 @@ if [[ ${1:-} == --success ]]; then
     if [[ -n ${LIMMA_GREETER_SUCCESS_FILE:-} ]]; then
         printf 'accepted\n' > "$LIMMA_GREETER_SUCCESS_FILE" || true
     fi
-    exec "${LIMMA_GREETER_COMPOSITOR:-niri}" msg action quit --skip-confirmation
+    exec lili msg action quit --skip-confirmation
 fi
 if command -v systemd-cat >/dev/null 2>&1; then
     exec > >(systemd-cat -t limma-greeter >/dev/null 2>&1 || cat >/dev/null 2>&1) 2>&1
@@ -31,7 +31,7 @@ umask 077
 if ! LIMMA_GREETER_SUCCESS_FILE=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/limma-greeter-success.XXXXXXXX"); then
     unset LIMMA_GREETER_SUCCESS_FILE
     qs -p "$LIMMA_DATADIR/shell/greeter.qml" || regreet
-    "${LIMMA_GREETER_COMPOSITOR:-niri}" msg action quit --skip-confirmation
+    lili msg action quit --skip-confirmation
     exit $?
 fi
 export LIMMA_GREETER_SUCCESS_FILE
@@ -44,4 +44,4 @@ fi
 if ((result != 0)); then
     regreet
 fi
-"${LIMMA_GREETER_COMPOSITOR:-niri}" msg action quit --skip-confirmation
+lili msg action quit --skip-confirmation

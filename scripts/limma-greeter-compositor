@@ -18,13 +18,8 @@ if command -v systemd-cat >/dev/null 2>&1; then
 else
     exec >/dev/null 2>&1
 fi
-# Keep stock niri usable before the fork is installed and after its removal.
-if command -v lili >/dev/null 2>&1; then
-    export LIMMA_GREETER_COMPOSITOR=lili LIMMA_GREETER_KEEP_FRAME=1
-else
-    export LIMMA_GREETER_COMPOSITOR=niri
-    unset LIMMA_GREETER_KEEP_FRAME
-fi
+# Preserve the last login frame for the session handoff.
+export LIMMA_GREETER_KEEP_FRAME=1
 
 # The compositor runs as a child, so this process can show a text screen when it fails.
 # greetd's signals arrive here and are forwarded, as they reached the compositor before.
@@ -48,7 +43,7 @@ boot_seconds() {
 started=$(boot_seconds)
 (
     trap - INT QUIT
-    exec dbus-run-session "$LIMMA_GREETER_COMPOSITOR" --config "$LIMMA_DATADIR/greetd/niri.kdl"
+    exec dbus-run-session lili --config "$LIMMA_DATADIR/greetd/niri.kdl"
 ) <&0 3>&- &
 compositor=$!
 wait "$compositor"

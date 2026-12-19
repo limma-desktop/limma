@@ -99,7 +99,7 @@ class StateTests(unittest.TestCase):
         command = str(ROOT / 'scripts/limma-greeter-run')
         env = dict(os.environ, PATH=str(binary), FIXTURE_JOURNAL=str(self.base / 'journal'),
                    FIXTURE_COMMANDS=str(self.base / 'commands'), XDG_RUNTIME_DIR=str(self.base),
-                   XDG_DATA_DIRS='/chooser/data', LIMMA_GREETER_COMPOSITOR='lili', FIXTURE_WRAPPER=command, LIMMA_LANGUAGE='en_XA')
+                   XDG_DATA_DIRS='/chooser/data', LIMMA_GREETER_COMPOSITOR='ignored', FIXTURE_WRAPPER=command, LIMMA_LANGUAGE='en_XA')
         for logger in (True, False):
             if not logger:
                 journal.unlink()
@@ -119,7 +119,7 @@ class StateTests(unittest.TestCase):
     def test_greeter_setup_failure_still_runs_ui_and_quits(self):
         binary = self.base / 'bin'
         binary.mkdir()
-        for name in ('qs', 'regreet', 'niri'):
+        for name in ('qs', 'regreet', 'lili'):
             executable = binary / name
             executable.write_text('#!/bin/bash\nprintf "%s\\n" "${0##*/}" >> "$RESULT"\n'
                                   'if [[ ${0##*/} == qs ]]; then exit "$QS_EXIT"; fi\n')
@@ -132,14 +132,14 @@ class StateTests(unittest.TestCase):
             subprocess.run(['/bin/bash', str(ROOT / 'scripts/limma-greeter-run')],
                            env=dict(env, QS_EXIT=str(code)), check=True, timeout=2)
             self.assertEqual((self.base / 'commands').read_text().splitlines(),
-                             ['qs', 'regreet', 'niri'] if code else ['qs', 'niri'])
+                             ['qs', 'regreet', 'lili'] if code else ['qs', 'lili'])
         # Even a failed success-marker write must still request compositor quit.
         subprocess.run(['/bin/bash', str(ROOT / 'scripts/limma-greeter-run'), '--success'],
                        env=dict(env, LIMMA_GREETER_SUCCESS_FILE=str(self.base / 'missing/file')),
                        check=True, capture_output=True, timeout=2)
-        self.assertEqual((self.base / 'commands').read_text().splitlines()[-1], 'niri')
+        self.assertEqual((self.base / 'commands').read_text().splitlines()[-1], 'lili')
 
-    def test_compositor_journal_silence_and_stock_fallback(self):
+    def test_login_uses_lili_with_or_without_another_compositor(self):
         binary = self.base / 'bin'
         binary.mkdir()
         (binary / 'cat').symlink_to('/usr/bin/cat')
@@ -150,26 +150,26 @@ class StateTests(unittest.TestCase):
                         'os.execvp(sys.argv[1], sys.argv[1:])\n')
         dbus.chmod(0o700)
         compositor = ('#!/usr/bin/python3\nimport json,os,sys\nfrom pathlib import Path\n'
-                      'Path(os.environ["RESULT"]).write_text(json.dumps([sys.argv,os.environ.get("LIMMA_GREETER_KEEP_FRAME"),os.environ.get("LIMMA_GREETER_COMPOSITOR")]))\n'
+                      'Path(os.environ["RESULT"]).write_text(json.dumps([sys.argv,os.environ.get("LIMMA_GREETER_KEEP_FRAME")]))\n'
                       'print("compositor-output",flush=True); print("compositor-error",file=sys.stderr,flush=True)\n'
                       'print("x"*262144,flush=True)\n'
                       # A clean exit: an early non-zero exit is the graphics-failed path, covered
                       # by tests/test-greeter-compositor.py.
                       'sys.exit(0)\n')
-        stock = binary / 'niri'
-        stock.write_text(compositor)
-        stock.chmod(0o700)
         fork = binary / 'lili'
+        fork.write_text(compositor)
+        fork.chmod(0o700)
+        stock = binary / 'niri'
         logger = binary / 'systemd-cat'
         log = self.base / 'journal'
         for installed in (True, False):
             if installed:
-                fork.write_text(compositor)
-                fork.chmod(0o700)
+                stock.write_text(compositor)
+                stock.chmod(0o700)
             else:
-                fork.unlink()
+                stock.unlink()
             for mode in ('working', 'failed', 'missing'):
-                with self.subTest(fork=installed, logger=mode):
+                with self.subTest(other=installed, logger=mode):
                     log.unlink(missing_ok=True)
                     if mode == 'missing':
                         logger.unlink()
@@ -185,12 +185,10 @@ class StateTests(unittest.TestCase):
                                                      JOURNAL=str(log), LIMMA_GREETER_KEEP_FRAME='stale'),
                                             capture_output=True, text=True, timeout=5)
                     self.assertEqual((result.returncode, result.stdout, result.stderr), (0, '', ''))
-                    argv, keep, selected = json.loads((self.base / 'result').read_text())
-                    expected = 'lili' if installed else 'niri'
-                    self.assertEqual(Path(argv[0]).name, expected)
+                    argv, keep = json.loads((self.base / 'result').read_text())
+                    self.assertEqual(Path(argv[0]).name, 'lili')
                     self.assertEqual(argv[1:], ['--config', '/usr/share/limma/greetd/niri.kdl'])
-                    self.assertEqual(selected, expected)
-                    self.assertEqual(keep, '1' if installed else None)
+                    self.assertEqual(keep, '1')
                     if mode == 'working':
                         deadline = time.monotonic() + 3
                         while (not log.exists() or log.stat().st_size < 262144) and time.monotonic() < deadline:

@@ -31,7 +31,7 @@ class CursorTests(unittest.TestCase):
         self.original = (ROOT / 'greetd/niri.kdl').read_bytes()
         self.base.write_bytes(self.original)
         self.env = patch.dict(os.environ, XDG_RUNTIME_DIR=str(self.runtime), NIRI_SOCKET='fixture',
-                              LIMMA_GREETER_COMPOSITOR='lili')
+                              LIMMA_GREETER_COMPOSITOR='ignored')
         self.env.start()
         self.addCleanup(self.env.stop)
 
@@ -57,9 +57,6 @@ class CursorTests(unittest.TestCase):
                     helper.apply(theme, str(self.base))
             with self.assertRaises(ValueError):
                 helper.apply('LIMMA-White', 'relative.kdl')
-            with patch.dict(os.environ, LIMMA_GREETER_COMPOSITOR='other'):
-                with self.assertRaises(ValueError):
-                    helper.apply('LIMMA-White', str(self.base))
             self.assertEqual(list(self.runtime.iterdir()), [])
             run.assert_not_called()
 

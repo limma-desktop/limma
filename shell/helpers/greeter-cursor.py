@@ -39,10 +39,6 @@ def apply(theme, base):
     runtime = os.environ.get('XDG_RUNTIME_DIR', '')
     if not os.environ.get('NIRI_SOCKET'):
         raise ValueError('compositor_unavailable')
-    # The compositor executable is fixed; the wrapper chooses the installed variant.
-    executable = os.environ.get('LIMMA_GREETER_COMPOSITOR', 'niri')
-    if executable not in ('niri', 'lili'):
-        raise ValueError('invalid_compositor')
     descriptor = private_runtime(runtime)
     target = 'limma-greeter-cursor.kdl'
     temporary = '.limma-greeter-cursor-' + secrets.token_hex(12)
@@ -63,7 +59,7 @@ def apply(theme, base):
             os.fsync(stream.fileno())
         os.rename(temporary, target, src_dir_fd=descriptor, dst_dir_fd=descriptor)
         os.fsync(descriptor)
-        subprocess.run([executable, 'msg', 'action', 'load-config-file', '--path',
+        subprocess.run(['lili', 'msg', 'action', 'load-config-file', '--path',
                         str(Path(runtime) / target)], check=True, timeout=3,
                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     finally:

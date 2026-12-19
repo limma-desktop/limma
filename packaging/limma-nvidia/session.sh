@@ -22,7 +22,7 @@ while IFS='=' read -r limma_nv_name limma_nv_value; do
                 export "LIMMA_NVIDIA_AUTO_$limma_nv_name=$limma_nv_value"
             fi ;;
     esac
-done < <(/usr/bin/python3 -I /usr/lib/limma/nvidia/runtime.py environment)
+done < <(/usr/bin/python3 -IB /usr/lib/limma/nvidia/runtime.py environment)
 unset limma_nv_name limma_nv_value
 
 limma_nvidia_clear_activation() {

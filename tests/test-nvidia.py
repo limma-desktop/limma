@@ -31,7 +31,8 @@ class NvidiaTests(unittest.TestCase):
             shutil.copyfile(source, self.runtime_dir / source.name)
         spec = importlib.util.spec_from_file_location('nvidia_fixture', self.runtime_dir / 'runtime.py')
         self.runtime = importlib.util.module_from_spec(spec)
-        with patch.object(sys, 'path', list(sys.path)), patch.dict(sys.modules):
+        with (patch.object(sys, 'path', list(sys.path)), patch.dict(sys.modules),
+              patch.object(sys, 'dont_write_bytecode', True)):
             sys.modules.pop('graphics', None)
             spec.loader.exec_module(self.runtime)
 
@@ -151,6 +152,7 @@ if name in ('systemctl', 'dbus-update-activation-environment', 'limma-session-im
         self.assertEqual([entry[0] for entry in calls], ['lili'])
         self.assertEqual({name: calls[-1][2][name] for name in NAMES},
                          dict(zip(NAMES, ('direct', 'nvidia', 'nvidia'))))
+        self.assertFalse((self.runtime_dir / '__pycache__').exists())
         (self.base / 'session.sh').unlink()
         subprocess.run(['/bin/bash', str(wrapper), '--compositor'], env=env, check=True, timeout=5)
         last = json.loads((self.base / 'calls').read_text().splitlines()[-1])

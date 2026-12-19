@@ -132,6 +132,8 @@ class DesktopInstall(unittest.TestCase):
             f'LocalFileSigLevel = Optional\nSigLevel = Optional\n[fixture]\nServer = file://{self.repo}\n')
         (self.root / 'usr/bin/limma-greeter-provision').write_text(
             'from pathlib import Path\nPath(__file__).with_name("provisioned").touch()\n')
+        self.publisher = self.root / 'usr/bin/limma-shell-generations'
+        self.publisher.write_text('import sys\nassert sys.argv[1:] == ["install"]\n')
         for name in COMPONENTS - {'limma-desktop'} | {'limma-sudo-key'}:
             archive(self.local, name)
         archive(self.local, 'limma-login', 'greetd')
@@ -304,6 +306,36 @@ class DesktopInstall(unittest.TestCase):
         self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
         self.run_command('remove', answer='y\n')
         self.assertEqual(self.packages(), baseline)
+
+    def test_failed_shell_setup_preserves_the_receipt_before_enabling_login(self):
+        before = self.packages()
+        original = self.publisher.read_text()
+        self.publisher.write_text('raise SystemExit(1)\n')
+        result = self.run_command('install', self.local, success=False)
+        self.assertIn('LIMMA Shell', result.stderr)
+        self.assertIn('install command again', result.stderr)
+        self.assertNotIn('LIMMA is installed', result.stdout)
+        self.assertFalse((self.root / 'usr/bin/provisioned').exists())
+        self.assertFalse(self.alias.is_symlink())
+        self.assertTrue((self.state / 'login-pending').is_file())
+        self.assertEqual(set((self.state / 'added').read_text().splitlines()), self.packages() - before)
+        self.publisher.write_text(original)
+        self.run_command('install', self.local)
+        self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
+        self.run_command('remove', answer='y\n')
+        self.assertEqual(self.packages(), before)
+
+    def test_missing_shell_helper_with_existing_login_allows_removal(self):
+        before = self.packages()
+        self.alias.symlink_to('existing.service')
+        self.publisher.unlink()
+        result = self.run_command('install', self.local, success=False)
+        self.assertIn('LIMMA Shell', result.stderr)
+        self.assertNotIn('Choose LIMMA', result.stdout)
+        self.assertFalse((self.state / 'login-pending').exists())
+        self.run_command('remove', answer='y\n')
+        self.assertEqual(self.alias.readlink(), Path('existing.service'))
+        self.assertEqual(self.packages(), before)
 
     def test_retry_when_enabling_login_fails(self):
         before = self.packages()

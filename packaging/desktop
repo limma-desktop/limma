@@ -249,6 +249,10 @@ install_desktop() {
         printf 'Some packages were installed. Run the install command again to finish setup.\n' >&2
         return "$status"
     fi
+    # A failed post_install script can leave pacman reporting success. Repeat
+    # the idempotent publication before offering a session or enabling login.
+    python3 -IB "$root/usr/bin/limma-shell-generations" install ||
+        fail 'Could not prepare LIMMA Shell. Fix the error above and run the install command again.'
     if "$enable_login"; then
         user=${SUDO_USER:-}
         [[ $user != root ]] || user=

@@ -9,10 +9,13 @@ import "CaptureText.js" as CaptureText
 Scope {
     id: overlay
     required property CaptureController controller
+    // Mapping a panel changes its own screen. Decide visibility from the
+    // selected output so mapping cannot re-enter the visibility binding.
+    readonly property bool hasOutput: !!controller.screen
     PanelWindow {
         id: selectionSurface
         screen: overlay.controller.screen
-        visible: overlay.controller.opened && !!screen
+        visible: overlay.controller.opened && overlay.hasOutput
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.namespace: "limma-capture"
@@ -34,7 +37,7 @@ Scope {
     }
     PanelWindow {
         screen: overlay.controller.screen
-        visible: !!screen && overlay.controller.mode === "recording" && (overlay.controller.recording || (overlay.controller.busy && !overlay.controller.opened))
+        visible: overlay.hasOutput && overlay.controller.mode === "recording" && (overlay.controller.recording || (overlay.controller.busy && !overlay.controller.opened))
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.namespace: "limma-recording"

@@ -19,7 +19,6 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 import fcntl
 import json
-import math
 import os
 from pathlib import Path
 import re
@@ -58,7 +57,6 @@ class Paths:
     login_defs: Path = Path('/etc/login.defs')
     sessions: Path | None = None
     regreet: Path = Path('/var/lib/regreet/state.toml')
-    boot_id: Path = Path('/proc/sys/kernel/random/boot_id')
 
 
 @contextmanager
@@ -147,7 +145,7 @@ def locked_state(path):
 
 
 def empty_state():
-    return dict(version=1, last_user='', users={}, pending_launch=None, seeded=False)
+    return dict(version=1, last_user='', users={}, seeded=False)
 
 
 def valid_name(value):
@@ -160,8 +158,7 @@ def valid_session(value):
 
 def decode_state(raw):
     data = json.loads(raw)
-    if not isinstance(data, dict) or data.get('version') != 1 or not isinstance(data.get('users'), dict) \
-            or 'pending_launch' not in data:
+    if not isinstance(data, dict) or data.get('version') != 1 or not isinstance(data.get('users'), dict):
         raise ValueError('state schema')
     if data.get('last_user') != '' and not valid_name(data.get('last_user')):
         raise ValueError('last user')
@@ -172,19 +169,8 @@ def decode_state(raw):
             raise ValueError('user entry')
         if not valid_session(value.get('last_session')):
             raise ValueError('last session')
-        if value.get('failed_session') != '' and not valid_session(value.get('failed_session')):
-            raise ValueError('failed session')
-    pending = data.get('pending_launch')
-    if pending is not None:
-        if not isinstance(pending, dict) or not valid_name(pending.get('user')) \
-                or not valid_session(pending.get('session')):
-            raise ValueError('pending launch')
-        timestamp = pending.get('launched_at')
-        if type(timestamp) not in (int, float) or not math.isfinite(timestamp) or timestamp < 0:
-            raise ValueError('launch time')
-        if not isinstance(pending.get('boot_id'), str) or len(pending['boot_id']) > 64:
-            raise ValueError('boot id')
-    return data
+    return dict(version=1, last_user=data['last_user'], seeded=data['seeded'],
+                users={key: dict(last_session=value['last_session']) for key, value in data['users'].items()})
 
 
 def write_state(fd, data):
@@ -446,23 +432,7 @@ def seed_state(state, paths, users, catalog):
     for user, name in remembered.items():
         matches = [key for key, value in catalog.items() if value['name'] == name]
         if user in users and len(matches) == 1:
-            state['users'][user] = dict(last_session=matches[0], failed_session='')
-
-
-def reconcile(state, now, boot_id):
-    pending = state['pending_launch']
-    if pending is None:
-        return
-    state['pending_launch'] = None
-    if pending['boot_id'] != boot_id or not boot_id:
-        return
-    elapsed = now - pending['launched_at']
-    if pending['session'] == 'lili.desktop':
-        entry = state['users'].setdefault(pending['user'], dict(last_session=pending['session'], failed_session=''))
-        if 0 <= elapsed < 30:
-            entry['failed_session'] = pending['session']
-        elif elapsed >= 30:
-            entry['failed_session'] = ''
+            state['users'][user] = dict(last_session=matches[0])
 
 
 def selection(state, user, users, catalog, paths, message=''):
@@ -474,10 +444,8 @@ def selection(state, user, users, catalog, paths, message=''):
             chosen = remembered
         elif 'lili.desktop' in catalog:
             chosen = 'lili.desktop'
-        elif 'niri.desktop' in catalog:
-            chosen = 'niri.desktop'
-        if chosen == 'lili.desktop' and entry.get('failed_session') == chosen:
-            chosen = 'niri.desktop' if 'niri.desktop' in catalog else ''
+        # A quick logout is a normal operation. Only an explicit remembered
+        # selection may start another desktop. Leave recovery to the chooser.
         if not chosen:
             raise ValueError('no safe session available')
     return dict(version=1, ok=True, user=user, sessionId=chosen,
@@ -491,17 +459,14 @@ def selection(state, user, users, catalog, paths, message=''):
                 look=look(paths, user, users[user][0]) if user else {})
 
 
-def operate(request, paths=Paths(), now=None):
+def operate(request, paths=Paths()):
     if not isinstance(request, dict) or request.get('op') not in ('load', 'select', 'launch'):
         raise ValueError('operation')
-    now = time.time() if now is None else now
     users, catalog = accounts(paths), session_catalog(paths)
     if not users:
         # ReGreet can ask PAM/NSS for homed/LDAP accounts that local enumeration
         # cannot resolve. Never strand those users at our local-only name step.
         raise ValueError('no locally resolvable account')
-    # procfs exposes regular files with reported size zero; read_file still bounds reads.
-    boot_id = read_file(paths.boot_id).strip()
     with locked_state(paths.state) as fd:
         try:
             raw = read_at(fd, 'state.json', private=True)
@@ -516,7 +481,6 @@ def operate(request, paths=Paths(), now=None):
         seed_state(state, paths, users, catalog)
         op = request['op']
         if op == 'load':
-            reconcile(state, now, boot_id)
             # The remembered account, else the first listed one; a long list keeps the name step.
             user = state['last_user'] if state['last_user'] in users else (
                 next(iter(users)) if len(users) <= LIST_LIMIT else '')
@@ -534,15 +498,8 @@ def operate(request, paths=Paths(), now=None):
         if op == 'launch':
             if request.get('session') != result['sessionId']:
                 raise ValueError('session changed before launch')
-            entry = state['users'].setdefault(user, dict(last_session=result['sessionId'], failed_session=''))
-            if result['sessionId'] == 'niri.desktop' and entry['failed_session'] == 'lili.desktop':
-                # Consume exactly one authenticated fallback login without
-                # replacing the user's remembered LIMMA session.
-                entry['failed_session'] = ''
-            else:
-                entry['last_session'] = result['sessionId']
+            state['users'][user] = dict(last_session=result['sessionId'])
             state['last_user'] = user
-            state['pending_launch'] = dict(user=user, session=result['sessionId'], launched_at=now, boot_id=boot_id)
             write_state(fd, state)
         return result
 

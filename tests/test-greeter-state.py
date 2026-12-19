@@ -38,12 +38,11 @@ def populate(base):
         (base / name).mkdir(mode=0o700)
     (base / 'passwd').write_text('root:x:0:0:root:/root:/bin/bash\nalice:x:1000:1000::/home/alice:/bin/bash\n')
     (base / 'login.defs').write_text('UID_MIN 1000\nUID_MAX 60000\n')
-    (base / 'boot').write_text('fixture-boot\n')
     (base / 'sessions/lili.desktop').write_text('[Desktop Entry]\nName=LIMMA\nType=Application\nExec=lili-session\n')
     (base / 'sessions/niri.desktop').write_text('[Desktop Entry]\nName=Niri\nType=Application\nExec=niri-session\n')
     return helper.Paths(state=base / 'state', users=base / 'users', passwd=base / 'passwd',
                         login_defs=base / 'login.defs', sessions=base / 'sessions',
-                        regreet=base / 'regreet.toml', boot_id=base / 'boot')
+                        regreet=base / 'regreet.toml')
 
 
 class StateTests(unittest.TestCase):
@@ -73,16 +72,6 @@ class StateTests(unittest.TestCase):
         self.assertEqual(catalog['lili.desktop']['command'], ['first-session'])
         self.assertEqual(catalog['niri.desktop']['command'], ['fallback-session'])
 
-    def test_stock_session_override_is_hidden_without_replacing_system_entry(self):
-        import configparser
-        entry = configparser.ConfigParser()
-        entry.read(ROOT / 'greetd/data/wayland-sessions/niri.desktop')
-        desktop = entry['Desktop Entry']
-        self.assertEqual(desktop['Name'], 'Niri')
-        self.assertTrue(desktop.getboolean('Hidden'))
-        # The primary greeter's automatic stock-session recovery stays usable.
-        self.assertIn('niri.desktop', helper.session_catalog(self.paths))
-
     def test_greeter_command_keeps_original_console_silent(self):
         binary = self.base / 'bin'
         binary.mkdir()
@@ -99,7 +88,7 @@ class StateTests(unittest.TestCase):
             executable.write_text('#!/usr/bin/python3\nimport os,sys\nfrom pathlib import Path\n'
                                   'name=Path(sys.argv[0]).name\n'
                                   'if name=="qs": assert os.environ["LIMMA_LANGUAGE"]=="en_XA"\n'
-                                  'if name=="regreet": assert os.environ["XDG_DATA_DIRS"].split(":")[0]=="/usr/share/limma/greetd/data"\n'
+                                  'if name=="regreet": assert os.environ["XDG_DATA_DIRS"]=="/chooser/data"\n'
                                   'with open(os.environ["FIXTURE_COMMANDS"],"a") as f: f.write(name+"\\n")\n'
                                   'print(name+"-output"); print(name+"-error",file=sys.stderr)\n'
                                   'if name=="qs" and os.environ.get("FIXTURE_ACCEPTED")=="1":\n'
@@ -110,7 +99,7 @@ class StateTests(unittest.TestCase):
         command = str(ROOT / 'scripts/limma-greeter-run')
         env = dict(os.environ, PATH=str(binary), FIXTURE_JOURNAL=str(self.base / 'journal'),
                    FIXTURE_COMMANDS=str(self.base / 'commands'), XDG_RUNTIME_DIR=str(self.base),
-                   LIMMA_GREETER_COMPOSITOR='lili', FIXTURE_WRAPPER=command, LIMMA_LANGUAGE='en_XA')
+                   XDG_DATA_DIRS='/chooser/data', LIMMA_GREETER_COMPOSITOR='lili', FIXTURE_WRAPPER=command, LIMMA_LANGUAGE='en_XA')
         for logger in (True, False):
             if not logger:
                 journal.unlink()
@@ -211,8 +200,8 @@ class StateTests(unittest.TestCase):
                         for message in ('dbus-output', 'dbus-error', 'compositor-output', 'compositor-error'):
                             self.assertIn(message, logged)
 
-    def op(self, operation, now=100, **kwargs):
-        return helper.operate(dict(op=operation, **kwargs), self.paths, now)
+    def op(self, operation, **kwargs):
+        return helper.operate(dict(op=operation, **kwargs), self.paths)
 
     def state(self):
         return json.loads((self.paths.state / 'state.json').read_text())
@@ -226,8 +215,8 @@ class StateTests(unittest.TestCase):
         with self.paths.passwd.open('a') as output:
             output.write('bob:x:1001:1001::/home/bob:/bin/bash\n')
 
-    def launch(self, session='lili.desktop', now=100):
-        return self.op('launch', user='alice', session=session, now=now)
+    def launch(self, session='lili.desktop'):
+        return self.op('launch', user='alice', session=session)
 
     def test_missing_single_account_defaults_and_private_state(self):
         result = self.op('load')
@@ -373,7 +362,7 @@ class StateTests(unittest.TestCase):
                                               dict(login='bob', name='Bob Builder')])
         self.assertEqual(result['user'], 'alice')
         self.op('launch', user='bob', session='lili.desktop')
-        self.assertEqual(self.op('load', now=131)['user'], 'bob')
+        self.assertEqual(self.op('load')['user'], 'bob')
         self.assertEqual(self.op('select', user='ann')['accounts'], result['accounts'])
 
     def own_alice(self, uid=None):
@@ -431,7 +420,7 @@ class StateTests(unittest.TestCase):
         self.paths.regreet.write_text('last_user = "alice"\n')
         self.assertEqual(self.op('load')['user'], 'bob')
         self.op('launch', user='alice', session='lili.desktop')
-        self.assertEqual(self.op('load', now=131)['user'], 'alice')
+        self.assertEqual(self.op('load')['user'], 'alice')
 
     def test_bad_regreet_is_optional(self):
         self.paths.regreet.write_text('not toml')
@@ -454,12 +443,12 @@ class StateTests(unittest.TestCase):
             with self.subTest(request=request), self.assertRaisesRegex(ValueError, 'no locally resolvable'):
                 self.op(request, user='ldap-user')
 
-    def test_missing_pending_key_recovers(self):
+    def test_missing_session_key_recovers(self):
         state = helper.empty_state()
-        del state['pending_launch']
+        state['users']['test'] = {}
         self.write_state(state)
-        self.assertEqual(self.op('load')['user'], 'alice')
-        self.assertIsNone(self.state()['pending_launch'])
+        self.assertEqual(self.op('load')['sessionId'], 'lili.desktop')
+        self.assertEqual(self.state()['users'], {})
 
     def test_non_utf8_state_recovers(self):
         self.op('load')
@@ -467,70 +456,25 @@ class StateTests(unittest.TestCase):
         self.assertEqual(self.op('load')['sessionId'], 'lili.desktop')
         self.assertEqual(self.state()['version'], 1)
 
-    def test_invalid_pending_schema_recovers(self):
-        state = helper.empty_state()
-        state['pending_launch'] = dict(user='alice', session='lili.desktop', launched_at=float('nan'), boot_id='fixture-boot')
-        self.write_state(state)
-        self.assertEqual(self.op('load')['user'], 'alice')
-        self.assertIsNone(self.state()['pending_launch'])
-
     def test_removed_remembered_account_uses_single_remaining(self):
         state = helper.empty_state()
         state['last_user'] = 'deleted'
         self.write_state(state)
         self.assertEqual(self.op('load')['user'], 'alice')
 
-    def test_stock_default_when_limma_missing_or_broken(self):
+    def test_invalid_session_defers_to_the_explicit_chooser(self):
         self.paths.sessions.joinpath('lili.desktop').write_text('broken')
-        self.assertEqual(self.op('load')['command'], ['niri-session'])
-        self.paths.sessions.joinpath('niri.desktop').unlink()
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, 'no safe session'):
             self.op('load')
 
-    def test_early_limma_exit_uses_stock_next(self):
-        self.launch()
-        result = self.op('load', now=129.999)
-        self.assertEqual(result['sessionId'], 'niri.desktop')
-        self.assertEqual(self.state()['users']['alice']['failed_session'], 'lili.desktop')
-        self.assertIsNone(self.state()['pending_launch'])
-        self.assertEqual(self.op('load', now=150)['sessionId'], 'niri.desktop')
-
-    def test_thirty_seconds_is_not_early(self):
-        self.launch()
-        self.assertEqual(self.op('load', now=130)['sessionId'], 'lili.desktop')
-        self.assertEqual(self.state()['users']['alice']['failed_session'], '')
-
-    def test_boot_change_and_clock_reversal_do_not_mark_failure(self):
-        self.launch()
-        self.paths.boot_id.write_text('other-boot')
-        self.assertEqual(self.op('load', now=101)['sessionId'], 'lili.desktop')
-        self.launch()
-        self.assertEqual(self.op('load', now=99)['sessionId'], 'lili.desktop')
-
-    def test_stock_fallback_is_one_authenticated_login(self):
-        self.assertEqual(self.op('load')['sessionId'], 'lili.desktop')
-        self.launch()
-        self.assertEqual(self.op('load', now=101)['sessionId'], 'niri.desktop')
-        # Reopening the greeter or changing the name without authenticating
-        # must not consume the fallback.
-        self.assertEqual(self.op('load', now=105)['sessionId'], 'niri.desktop')
-        self.assertEqual(self.op('select', user='alice')['sessionId'], 'niri.desktop')
-        self.launch('niri.desktop', now=110)
-        self.assertEqual(self.state()['users']['alice'],
-                         dict(last_session='lili.desktop', failed_session=''))
-        result = self.op('load', now=500)
-        self.assertEqual(result['sessionId'], 'lili.desktop')
-        self.launch(now=510)
-        self.assertEqual(self.op('load', now=600)['sessionId'], 'lili.desktop')
-        self.assertEqual(self.state()['users']['alice']['failed_session'], '')
-
-    def test_short_stock_fallback_does_not_repeat_but_next_limma_failure_does(self):
-        self.launch()
-        self.assertEqual(self.op('load', now=101)['sessionId'], 'niri.desktop')
-        self.launch('niri.desktop', now=102)
-        self.assertEqual(self.op('load', now=103)['sessionId'], 'lili.desktop')
-        self.launch(now=104)
-        self.assertEqual(self.op('load', now=105)['sessionId'], 'niri.desktop')
+    def test_immediate_logout_never_switches_desktops(self):
+        for _ in range(3):
+            self.launch()
+            result = self.op('load')
+            self.assertEqual(result['sessionId'], 'lili.desktop')
+            self.assertEqual(result['command'], ['lili-session'])
+            with self.assertRaisesRegex(ValueError, 'session changed'):
+                self.op('launch', user=result['user'], session='niri.desktop')
 
     def test_launch_revalidates_session_and_user(self):
         self.op('load')
@@ -538,14 +482,13 @@ class StateTests(unittest.TestCase):
             self.op('launch', user='alice', session='arbitrary.desktop')
         with self.assertRaises(ValueError):
             self.op('launch', user='root', session='niri.desktop')
-        self.assertIsNone(self.state()['pending_launch'])
+        self.assertEqual(self.state()['users'], {})
 
-    def test_failed_limma_without_stock_requires_external_fallback(self):
-        self.launch()
-        self.op('load', now=101)
+    def test_repeated_login_needs_no_other_compositor(self):
         self.paths.sessions.joinpath('niri.desktop').unlink()
-        with self.assertRaises(ValueError):
-            self.op('load', now=102)
+        self.launch()
+        self.assertEqual(self.op('load')['sessionId'], 'lili.desktop')
+        self.launch()
 
     def test_owned_state_directory_permissions_repaired_but_symlink_refused(self):
         self.paths.state.chmod(0o750)
@@ -620,7 +563,8 @@ class StateTests(unittest.TestCase):
         entry = self.paths.sessions / 'lili.desktop'
         entry.rename(self.base / 'desktop')
         entry.symlink_to(self.base / 'desktop')
-        self.assertEqual(self.op('load')['sessionId'], 'niri.desktop')
+        with self.assertRaisesRegex(ValueError, 'no safe session'):
+            self.op('load')
 
     def test_no_home_reads_even_when_passwd_contains_home(self):
         original = os.open
@@ -639,12 +583,13 @@ class StateTests(unittest.TestCase):
         self.assertEqual(actual, ['/usr/bin/session', 'two words', 'literal;code', 'literal$HOME', '%', 'LIMMA session', str(path)])
         self.assertEqual(helper.exec_words('session ""'), ['session', ''])
 
-    def test_unsafe_or_unsupported_exec_uses_stock(self):
+    def test_unsafe_or_unsupported_exec_requires_manual_selection(self):
         path = self.paths.sessions / 'lili.desktop'
         for value in ('session; evil', "session 'single quotes'", 'session %Z', 'session %fembedded', 'session "unclosed'):
             path.write_text('[Desktop Entry]\nType=Application\nExec=' + value + '\n')
             with self.subTest(value=value):
-                self.assertEqual(self.op('load')['sessionId'], 'niri.desktop')
+                with self.assertRaisesRegex(ValueError, 'no safe session'):
+                    self.op('load')
 
 
 if __name__ == '__main__':
@@ -680,7 +625,7 @@ spec = importlib.util.spec_from_file_location('state_implementation', {str(imple
 module = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = module
 spec.loader.exec_module(module)
-value = module.operate(json.loads(sys.stdin.readline()), module.Paths({parameters}), now=100)
+value = module.operate(json.loads(sys.stdin.readline()), module.Paths({parameters}))
 print(json.dumps(value), flush=True)
 ''',
             'malformed': 'print("not JSON", flush=True)\n',
@@ -732,4 +677,4 @@ print(json.dumps(value), flush=True)
         assert process.returncode == 0 and 'GREETER_ENTRY_PASS' in process.stdout, process.stdout
         assert 'ReferenceError' not in process.stdout and 'TypeError' not in process.stdout and 'Binding loop' not in process.stdout, process.stdout
         print('PASS: greeter actual entry/components load, bind and pour offscreen')
-    print('PASS: greeter state, automatic session fallback, private paths and Exec quoting')
+    print('PASS: greeter state, repeat logins, private paths and Exec quoting')

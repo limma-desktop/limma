@@ -2222,17 +2222,16 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Не удалось открыть отчёт. Он находится по указанному ниже пути.</translation>
         </message>
         <message>
-            <source>Version %1 · %2 channel</source>
-            <extracomment>%2 is a translated channel name in running text, not a heading.</extracomment>
-            <translation>Версия %1 · канал %2</translation>
+            <source>Local build</source>
+            <translation>Локальная сборка</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>Версия %1</translation>
         </message>
         <message>
             <source>Unavailable</source>
             <translation>Недоступно</translation>
-        </message>
-        <message>
-            <source>Update channel</source>
-            <translation>Канал обновлений</translation>
         </message>
         <message>
             <source>This computer</source>
@@ -2341,29 +2340,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         <message>
             <source>Review report</source>
             <translation>Проверить отчёт</translation>
-        </message>
-        <message>
-            <source>Stable</source>
-            <translation>«Стабильный»</translation>
-        </message>
-        <message>
-            <source>Testing</source>
-            <translation>«Тестовый»</translation>
-        </message>
-        <message>
-            <source>Version %1 · channel unavailable</source>
-            <extracomment>Complete About summary when version or update channel details are missing.</extracomment>
-            <translation>Версия %1 · канал неизвестен</translation>
-        </message>
-        <message>
-            <source>Version unavailable · %1 channel</source>
-            <extracomment>Complete About summary when version or update channel details are missing.</extracomment>
-            <translation>Версия неизвестна · канал %1</translation>
-        </message>
-        <message>
-            <source>Version and channel unavailable</source>
-            <extracomment>Complete About summary when version or update channel details are missing.</extracomment>
-            <translation>Версия и канал неизвестны</translation>
         </message>
     </context>
     <context>

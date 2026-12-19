@@ -2550,14 +2550,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>System details or the report could not be read. Try again.</translation>
         </message>
         <message>
-            <source>Stable</source>
-            <translation>Stable</translation>
-        </message>
-        <message>
-            <source>Testing</source>
-            <translation>Testing</translation>
-        </message>
-        <message>
             <source>Report saved. Review it before sharing; it may contain private information. Nothing has been uploaded.</source>
             <translation>Report saved. Review it before sharing; it may contain private information. Nothing has been uploaded.</translation>
         </message>
@@ -2566,25 +2558,12 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>The report could not be opened. You can find it at the path below.</translation>
         </message>
         <message>
-            <source>Version %1 · %2 channel</source>
-            <extracomment>%2 is a translated channel name in running text, not a heading.</extracomment>
-            <translation>Version %1 · %2 channel</translation>
+            <source>Local build</source>
+            <translation>Local build</translation>
         </message>
         <message>
-            <source>Version %1 · channel unavailable</source>
-            <translation>Version %1 · channel unavailable</translation>
-        </message>
-        <message>
-            <source>Version unavailable · %1 channel</source>
-            <translation>Version unavailable · %1 channel</translation>
-        </message>
-        <message>
-            <source>Version and channel unavailable</source>
-            <translation>Version and channel unavailable</translation>
-        </message>
-        <message>
-            <source>Update channel</source>
-            <translation>Update channel</translation>
+            <source>Version %1</source>
+            <translation>Version %1</translation>
         </message>
         <message>
             <source>This computer</source>

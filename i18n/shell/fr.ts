@@ -2202,17 +2202,16 @@
             <translation>Le rapport n’a pas pu être ouvert. Vous le trouverez au chemin ci-dessous.</translation>
         </message>
         <message>
-            <source>Version %1 · %2 channel</source>
-            <extracomment>%2 is a translated channel name in running text, not a heading.</extracomment>
-            <translation>Version %1 · canal %2</translation>
+            <source>Local build</source>
+            <translation>Compilation locale</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>Version %1</translation>
         </message>
         <message>
             <source>Unavailable</source>
             <translation>Indisponible</translation>
-        </message>
-        <message>
-            <source>Update channel</source>
-            <translation>Canal de mise à jour</translation>
         </message>
         <message>
             <source>This computer</source>
@@ -2321,29 +2320,6 @@
         <message>
             <source>Review report</source>
             <translation>Examiner le rapport</translation>
-        </message>
-        <message>
-            <source>Stable</source>
-            <translation>Stable</translation>
-        </message>
-        <message>
-            <source>Testing</source>
-            <translation>Test</translation>
-        </message>
-        <message>
-            <source>Version %1 · channel unavailable</source>
-            <extracomment>Complete About summary when version or update channel details are missing.</extracomment>
-            <translation>Version %1 · canal indisponible</translation>
-        </message>
-        <message>
-            <source>Version unavailable · %1 channel</source>
-            <extracomment>Complete About summary when version or update channel details are missing.</extracomment>
-            <translation>Version indisponible · canal %1</translation>
-        </message>
-        <message>
-            <source>Version and channel unavailable</source>
-            <extracomment>Complete About summary when version or update channel details are missing.</extracomment>
-            <translation>Version et canal indisponibles</translation>
         </message>
     </context>
     <context>

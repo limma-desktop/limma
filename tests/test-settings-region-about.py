@@ -31,7 +31,15 @@ def run(mutation=None, missing=False, browser_fails=False):
         (base / 'runtime').mkdir(mode=0o700)
         report = base / 'problem.txt'
         report.write_text('Fixture report\n')
+        service = base / 'shell/UpdateService.qml'
+        launch = 'AppLaunch.command("limma-store", ["limma-store", "--updates"])'
+        assert service.read_text().count(launch) == 1
+        service.write_text(service.read_text().replace(launch, '["limma-store", "--updates"]'))
         scripts = {
+            'limma-store': f'''import sys
+with open({str(base / 'store-calls')!r}, 'a') as stream:
+    stream.write(' '.join(sys.argv[1:]) + '\\n')
+''',
             'limma-machine-settings': '''import json,sys
 args=sys.argv[1:]
 rows=[{'key':'locale.language','value':'en_US.UTF-8','editable':False,'source':'declared'}, {'key':'locale.formats','value':'','editable':True,'source':'machine'}, {'key':'time.zone','value':'UTC','editable':True,'source':'machine'}, {'key':'time.automatic','value':True,'editable':True,'source':'machine'}]
@@ -43,7 +51,7 @@ if args[0]=='busy': reply={'schema_version':1,'status':'rejected','reason':'mach
 print(json.dumps(reply))
 ''',
             'limma-settings-about': f'''import json,sys
-reply={{'schema_version':1,'status':'ready','details':{{'version':'0.5.0','channel':'testing'}}}}
+reply={{'schema_version':1,'status':'ready','details':{{'version':'local'}}}}
 if sys.argv[1]=='report': reply.update(status='saved',path={str(report)!r})
 if sys.argv[1]=='bad': reply['schema_version']=99
 with open({str(base / 'about-calls')!r},'a') as stream: stream.write(sys.argv[1]+'\\n')
@@ -96,7 +104,13 @@ Scope {
     check(region.options("locale.language")[0].label.indexOf("English") >= 0, "language name");
     find(region, "settings-24-hour-clock").valueRequested(false);
     check(catalog.saved === "false", "clock preference submitted");
-    check(about.details.version === "0.5.0", "about read");
+    const version = find(about, "settings-about-version");
+    check(version && version.visible && version.text === "Local build", "local desktop build");
+    about.details = { version: "preview" };
+    check(version.text === "Version preview", "desktop build without a distribution channel");
+    const updates = find(about, "settings-about-updates");
+    check(updates && updates.visible && updates.text === "Check for updates", "update entry");
+    updates.clicked();
     const wordmark = find(about, "settings-about-wordmark");
     check(wordmark && wordmark.visible && wordmark.available && wordmark.width === 200 && wordmark.height === 48,
           "the desktop wordmark is available without system artwork");
@@ -171,7 +185,8 @@ Scope {
         # Only Review report starts the viewer; the report button runs neither a browser nor the helper.
         opened = (base / 'opened').read_text().splitlines() if (base / 'opened').exists() else []
         about_calls = (base / 'about-calls').read_text().splitlines() if (base / 'about-calls').exists() else []
-        passed = (result.returncode == 0 and 'PAGES_PASS' in output
+        store_calls = (base / 'store-calls').read_text().splitlines() if (base / 'store-calls').exists() else []
+        passed = (store_calls == ([] if missing else ['--updates']) and result.returncode == 0 and 'PAGES_PASS' in output
                   and (missing or (opened == [str(report)] and about_calls == ['status', 'bad', 'report'])))
         for error in ('ReferenceError', 'TypeError', 'Binding loop', 'Unable to assign', 'Cannot assign'):
             passed = passed and error not in output
@@ -187,6 +202,7 @@ run(browser_fails=True)
 run(('SettingsRegionPage.qml', 'managed: page.row(modelData.key).source === "declared"', 'managed: false'))
 run(('SettingsRegionPage.qml', 'reply.schema_version !== 1', 'false'))
 run(('SettingsAboutPage.qml', 'reply.schema_version !== 1', 'false'))
+run(('SettingsAboutPage.qml', 'onClicked: UpdateService.open()', 'onClicked: {}'))
 # The licence card must remain present and visible.
 run(('SettingsAboutPage.qml', 'title: qsTranslate("SettingsAboutPage", "Licenses")', 'title: ""'))
 # The report button asks the shell's report window for the "other" part and says when it is missing.

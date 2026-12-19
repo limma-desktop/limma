@@ -2550,14 +2550,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Šÿšţéɱ ðéţàîļš öŕ ţĥé ŕéþöŕţ çöûļð ñöţ ƀé ŕéàð. Ţŕÿ àĝàîñ.···················]</translation>
         </message>
         <message>
-            <source>Stable</source>
-            <translation>[Šţàƀļé·]</translation>
-        </message>
-        <message>
-            <source>Testing</source>
-            <translation>[Ţéšţîñĝ·]</translation>
-        </message>
-        <message>
             <source>Report saved. Review it before sharing; it may contain private information. Nothing has been uploaded.</source>
             <translation>[Ŕéþöŕţ šàṽéð. Ŕéṽîéŵ îţ ƀéƒöŕé šĥàŕîñĝ; îţ ɱàÿ çöñţàîñ þŕîṽàţé îñƒöŕɱàţîöñ. Ñöţĥîñĝ ĥàš ƀééñ ûþļöàðéð.··································]</translation>
         </message>
@@ -2566,25 +2558,12 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ţĥé ŕéþöŕţ çöûļð ñöţ ƀé öþéñéð. Ÿöû çàñ ƒîñð îţ àţ ţĥé þàţĥ ƀéļöŵ.······················]</translation>
         </message>
         <message>
-            <source>Version %1 · %2 channel</source>
-            <extracomment>%2 is a translated channel name in running text, not a heading.</extracomment>
-            <translation>[Ṽéŕšîöñ %1 · %2 çĥàññéļ·······]</translation>
+            <source>Local build</source>
+            <translation>[Ļöçàļ ƀûîļð··]</translation>
         </message>
         <message>
-            <source>Version %1 · channel unavailable</source>
-            <translation>[Ṽéŕšîöñ %1 · çĥàññéļ ûñàṽàîļàƀļé··········]</translation>
-        </message>
-        <message>
-            <source>Version unavailable · %1 channel</source>
-            <translation>[Ṽéŕšîöñ ûñàṽàîļàƀļé · %1 çĥàññéļ··········]</translation>
-        </message>
-        <message>
-            <source>Version and channel unavailable</source>
-            <translation>[Ṽéŕšîöñ àñð çĥàññéļ ûñàṽàîļàƀļé·········]</translation>
-        </message>
-        <message>
-            <source>Update channel</source>
-            <translation>[Ûþðàţé çĥàññéļ···]</translation>
+            <source>Version %1</source>
+            <translation>[Ṽéŕšîöñ %1··]</translation>
         </message>
         <message>
             <source>This computer</source>

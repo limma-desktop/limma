@@ -2546,17 +2546,16 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Não foi possível abrir o relatório. Você pode encontrá-lo no caminho abaixo.</translation>
         </message>
         <message>
-            <source>Version %1 · %2 channel</source>
-            <extracomment>%2 is a translated channel name in running text, not a heading.</extracomment>
-            <translation>Versão %1 · canal %2</translation>
+            <source>Local build</source>
+            <translation>Compilação local</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>Versão %1</translation>
         </message>
         <message>
             <source>Unavailable</source>
             <translation>Indisponível</translation>
-        </message>
-        <message>
-            <source>Update channel</source>
-            <translation>Canal de atualização</translation>
         </message>
         <message>
             <source>This computer</source>
@@ -2665,29 +2664,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         <message>
             <source>Review report</source>
             <translation>Revisar relatório</translation>
-        </message>
-        <message>
-            <source>Stable</source>
-            <translation>Estável</translation>
-        </message>
-        <message>
-            <source>Testing</source>
-            <translation>Testes</translation>
-        </message>
-        <message>
-            <source>Version %1 · channel unavailable</source>
-            <extracomment>Complete About summary when version or update channel details are missing.</extracomment>
-            <translation>Versão %1 · canal indisponível</translation>
-        </message>
-        <message>
-            <source>Version unavailable · %1 channel</source>
-            <extracomment>Complete About summary when version or update channel details are missing.</extracomment>
-            <translation>Versão indisponível · canal %1</translation>
-        </message>
-        <message>
-            <source>Version and channel unavailable</source>
-            <extracomment>Complete About summary when version or update channel details are missing.</extracomment>
-            <translation>Versão e canal indisponíveis</translation>
         </message>
     </context>
     <context>

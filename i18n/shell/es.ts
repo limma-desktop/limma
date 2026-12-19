@@ -2546,17 +2546,16 @@
       <translation>No se pudo abrir el informe. Puedes encontrarlo en la ruta de abajo.</translation>
     </message>
     <message>
-      <source>Version %1 · %2 channel</source>
-            <extracomment>%2 is a translated channel name in running text, not a heading.</extracomment>
-      <translation>Versión %1 · canal %2</translation>
+      <source>Local build</source>
+      <translation>Compilación local</translation>
+    </message>
+    <message>
+      <source>Version %1</source>
+      <translation>Versión %1</translation>
     </message>
     <message>
       <source>Unavailable</source>
       <translation>No disponible</translation>
-    </message>
-    <message>
-      <source>Update channel</source>
-      <translation>Canal de actualizaciones</translation>
     </message>
     <message>
       <source>This computer</source>
@@ -2665,29 +2664,6 @@
     <message>
       <source>Review report</source>
       <translation>Revisar informe</translation>
-    </message>
-    <message>
-      <source>Stable</source>
-      <translation>Estable</translation>
-    </message>
-    <message>
-      <source>Testing</source>
-      <translation>Pruebas</translation>
-    </message>
-    <message>
-      <source>Version %1 · channel unavailable</source>
-      <extracomment>Complete About summary when version or update channel details are missing.</extracomment>
-      <translation>Versión %1 · canal no disponible</translation>
-    </message>
-    <message>
-      <source>Version unavailable · %1 channel</source>
-      <extracomment>Complete About summary when version or update channel details are missing.</extracomment>
-      <translation>Versión no disponible · canal %1</translation>
-    </message>
-    <message>
-      <source>Version and channel unavailable</source>
-      <extracomment>Complete About summary when version or update channel details are missing.</extracomment>
-      <translation>Versión y canal no disponibles</translation>
     </message>
   </context>
   <context>

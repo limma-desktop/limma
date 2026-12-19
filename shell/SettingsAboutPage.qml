@@ -15,8 +15,6 @@ Column {
     property string action: ""
     property bool received: false
     readonly property string failure: qsTranslate("SettingsAboutPage", "System details or the report could not be read. Try again.")
-    readonly property string channelLabel: details.channel === "stable" ? qsTranslate("SettingsAboutPage", "Stable") : details.channel === "testing" ? qsTranslate("SettingsAboutPage", "Testing") : ""
-    signal updatesRequested
     function start(next) {
         if (backend.running)
             return;
@@ -108,8 +106,7 @@ Column {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 objectName: "settings-about-version"
-                //: %2 is a translated channel name in running text, not a heading.
-                text: page.details.version ? (page.channelLabel ? qsTranslate("SettingsAboutPage", "Version %1 · %2 channel").arg(page.details.version + (page.details.label ? " " + page.details.label : "")).arg(page.channelLabel) : qsTranslate("SettingsAboutPage", "Version %1 · channel unavailable").arg(page.details.version + (page.details.label ? " " + page.details.label : ""))) : (page.channelLabel ? qsTranslate("SettingsAboutPage", "Version unavailable · %1 channel").arg(page.channelLabel) : qsTranslate("SettingsAboutPage", "Version and channel unavailable"))
+                text: page.details.version === "local" ? qsTranslate("SettingsAboutPage", "Local build") : page.details.version ? qsTranslate("SettingsAboutPage", "Version %1").arg(page.details.version) : ""
                 textFormat: Text.PlainText
                 wrapMode: Text.WordWrap
                 color: SettingsTheme.dim
@@ -118,8 +115,9 @@ Column {
             }
             SettingsButton {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTranslate("SettingsAboutPage", "Update channel")
-                onClicked: page.updatesRequested()
+                objectName: "settings-about-updates"
+                text: qsTranslate("Commands", "Check for updates")
+                onClicked: UpdateService.open()
             }
         }
     }

@@ -325,9 +325,7 @@ QtObject {
                     "about-diagnostics-file": "settings-diagnostics-file"
                 })
             component: Component {
-                SettingsAboutPage {
-                    onUpdatesRequested: registry.navigateRequested("updates", "")
-                }
+                SettingsAboutPage {}
             }
         },
         SettingsPageDefinition {

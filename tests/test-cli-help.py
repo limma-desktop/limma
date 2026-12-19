@@ -51,6 +51,7 @@ def application_help(root, source, domain, usage):
             result = subprocess.run(['bash', app, *args], env=env, text=True, capture_output=True, timeout=5)
             assert result.returncode == status, (app.name, args, result)
             assert (result.stdout, result.stderr) == (('', expected) if status else (expected, ''))
+    assert not (helpers / '__pycache__').exists(), f'{app.name} wrote bytecode into the installation'
     print(f'PASS: {app.name} help without a session')
 
 

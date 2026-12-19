@@ -13,7 +13,7 @@ source "$paths_file"
 translate() {
     local translated message="$1" argument index=0
     shift
-    if translated=$("$LIMMA_PYTHON" -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from limma_i18n import translation; print(translation(sys.argv[2]).gettext(sys.argv[3]).format(*sys.argv[4:]))' "$(dirname -- "$paths_file")" programs "$message" "$@" 2>/dev/null); then
+    if translated=$("$LIMMA_PYTHON" -IB -c 'import sys; sys.path.insert(0, sys.argv[1]); from limma_i18n import translation; print(translation(sys.argv[2]).gettext(sys.argv[3]).format(*sys.argv[4:]))' "$(dirname -- "$paths_file")" programs "$message" "$@" 2>/dev/null); then
         printf '%s\n' "$translated"
     else
         for argument in "$@"; do

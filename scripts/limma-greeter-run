@@ -9,7 +9,7 @@ limma_paths="${limma_script%/*}/paths"
 . "$limma_paths"
 # greetd supplies only its PAM environment; read the system language before showing UI.
 if [[ -z ${LIMMA_LANGUAGE:-} ]]; then
-    LIMMA_LANGUAGE=$("$LIMMA_PYTHON" -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from limma_i18n import system_languages; print(":".join(system_languages()))' "${limma_paths%/*}" 2>/dev/null) || LIMMA_LANGUAGE=en
+    LIMMA_LANGUAGE=$("$LIMMA_PYTHON" -IB -c 'import sys; sys.path.insert(0, sys.argv[1]); from limma_i18n import system_languages; print(":".join(system_languages()))' "${limma_paths%/*}" 2>/dev/null) || LIMMA_LANGUAGE=en
     export LIMMA_LANGUAGE
 fi
 unset limma_script limma_paths

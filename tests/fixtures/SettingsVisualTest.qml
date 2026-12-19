@@ -6,27 +6,34 @@ import Quickshell
 
 Item {
     id: root
+    readonly property bool translationsReady: Translation.initialize()
     width: 1240
     height: 810
     property string requestedPage: "displays"
     property bool navigationChecked: false
-    function findAbout(item) {
-        if (item && item.details !== undefined && item.received !== undefined)
+    function findItem(item, predicate) {
+        if (predicate(item))
             return item;
         for (const child of item.children || []) {
-            const found = findAbout(child);
+            const found = findItem(child, predicate);
             if (found)
                 return found;
         }
         return null;
     }
-    readonly property var aboutPage: requestedPage === "about" ? findAbout(view) : null
+    readonly property var aboutPage: requestedPage === "about" ? findItem(view, item => item.details !== undefined && item.received !== undefined) : null
+    readonly property var versionLabel: aboutPage ? findItem(aboutPage, item => item.objectName === "settings-about-version") : null
+    readonly property var wordmark: aboutPage ? findItem(aboutPage, item => item.objectName === "settings-about-wordmark") : null
+    readonly property bool privacyReady: requestedPage !== "privacy" || findItem(view, item => item.snapshot?.encryption?.state === "encrypted") !== null
+    readonly property bool storageReady: requestedPage !== "storage" || findItem(view, item => item.inventory?.filesystems?.length === 1) !== null
     readonly property bool aboutReady: requestedPage !== "about" || (aboutPage !== null && aboutPage.received && aboutPage.details.computer === "LIMMA Test Computer")
-    readonly property bool ready: navigationChecked && aboutReady && wallpaper.status === Image.Ready && view.children.some(item => item.objectName === "settings-glass" && item.ready)
+    readonly property bool ready: navigationChecked && aboutReady && privacyReady && storageReady && wallpaper.status === Image.Ready && view.children.some(item => item.objectName === "settings-glass" && item.ready)
     readonly property var renderStats: ({
             requested_page: requestedPage,
             actual_page: view.page,
             about_details: aboutPage ? aboutPage.details : null,
+            version_label: versionLabel ? versionLabel.text : "",
+            wordmark_visible: !!wordmark && wordmark.visible && wordmark.width > 0 && wordmark.height > 0,
             available: view.availablePages.includes(requestedPage),
             keyboard_connected: niri.connected,
             graphics_api: GraphicsInfo.api

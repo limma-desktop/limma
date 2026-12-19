@@ -31,27 +31,35 @@ with tempfile.TemporaryDirectory(prefix='settings-visual-') as temporary:
     shutil.copytree(ROOT / 'shell', qml)
     shutil.copyfile(ROOT / 'tests/fixtures/SettingsVisualTest.qml', qml / 'SettingsVisualTest.qml')
     # Exercise the real page's asynchronous helper protocol with stable details.
-    details = dict(version='0.5.0', label='Preview', channel='preview',
+    details = dict(version='local',
                    computer='LIMMA Test Computer', processor='Eight-core processor',
                    graphics='Integrated graphics', memory='16 GiB',
                    disk='512 GiB total, 320 GiB free', firmware='UEFI 1.2',
-                   kernel='6.12.0', window_manager='niri 25.05')
+                   kernel='6.12.0', window_manager='lili')
     binaries = profile / 'bin'
     binaries.mkdir()
-    helper = binaries / 'limma-settings-about'
-    helper.write_text('#!' + sys.executable + '\nprint(' + repr(json.dumps(
-        dict(schema_version=1, status='ready', details=details))) + ')\n')
-    helper.chmod(0o755)
-    # The isolated renderer has no installed icon theme; use the shipped asset.
-    about = qml / 'SettingsAboutPage.qml'
-    about.write_text(about.read_text().replace(
-        'Quickshell.iconPath("limma-welcome")',
-        json.dumps((ROOT / 'art/logo/mark.svg').as_uri())))
+
+    def status_helper(name, **payload):
+        helper = binaries / ('limma-settings-' + name)
+        response = dict(schema_version=1, status='ready', **payload)
+        helper.write_text('#!' + sys.executable + '\nimport sys\n'
+                          'assert sys.argv[1:] == ["status", "--json"]\n'
+                          'print(' + repr(json.dumps(response)) + ')\n')
+        helper.chmod(0o755)
+
+    status_helper('about', details=details)
+    status_helper('privacy', encryption=dict(state='encrypted', mounts=[dict(mount='/', state='encrypted')]),
+                  portals=dict(state='ready', rows=[], unavailable=[]), lock=dict(state='ready', delay=300),
+                  reports=dict(saved='/fixture/reports', runtime=None))
+    status_helper('storage', filesystems=[dict(path='/', filesystem='ext4', pool='fixture',
+                  total_bytes=80 << 30, used_bytes=25 << 30, available_bytes=55 << 30, shared_with=None)],
+                  categories={kind: dict(bytes=amount, reason='') for kind, amount in
+                              [('snapshots', 0), ('cache', 3 << 30), ('logs', 256 << 20), ('trash', 42 << 20)]})
     platform = qml / 'Platform.qml'
     platform.write_text(platform.read_text().replace(
         'readonly property string dataDir: "/usr/share/limma"',
         'readonly property string dataDir: ' + json.dumps(str(ROOT))))
-    for page in ('appearance', 'displays', 'keyboard', 'wifi', 'about', 'wallpaper', 'panel', 'windows'):
+    for page in ('appearance', 'displays', 'keyboard', 'wifi', 'about', 'privacy', 'storage', 'wallpaper', 'panel', 'windows'):
         stats = OUTPUT / (page + '.json')
         log = renderer.render(qml / 'SettingsVisualTest.qml',
                               png=OUTPUT / (page + '.png'), stats=stats,
@@ -59,6 +67,7 @@ with tempfile.TemporaryDirectory(prefix='settings-visual-') as temporary:
                               warmup=700, milliseconds=100, ready_property='ready',
                               shader_dir=ROOT / '.cache/shell-shaders',
                               extra_env={'PATH': str(binaries) + os.pathsep + os.environ['PATH'],
+                                         'LIMMA_LANGUAGE': 'en',
                                          'LIMMA_FIXTURE_WALLPAPER': wallpaper['texture'],
                                          'LIMMA_FIXTURE_ACCOUNT': json.dumps(account),
                                          'LIMMA_FIXTURE_PICTURE': str(ROOT / 'art/wallpaper/fallback.png'),
@@ -75,6 +84,8 @@ with tempfile.TemporaryDirectory(prefix='settings-visual-') as temporary:
         assert state['actual_page'] == expected, state
         if page == 'about':
             assert state['about_details'] == details, state
+            assert state['version_label'] == 'Local build', state
+            assert state['wordmark_visible'], state
             assert 'Could not load icon' not in log, log
         assert state['keyboard_connected'], state
         assert (OUTPUT / (page + '.png')).stat().st_size > 1000

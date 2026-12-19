@@ -84,7 +84,7 @@ function sections() {
         id: "wallpaper",
         title: qsTranslate("Shell", "Wallpaper"),
         group: qsTranslate("Shell", "Personal"),
-        description: qsTranslate("Shell", "Choose an LIMMA wallpaper or your own picture."),
+        description: qsTranslate("Shell", "Choose a LIMMA wallpaper or your own picture."),
         colors: ["sectionRedStart","sectionRedEnd"],
         items: [
             {"id":"wallpaper-limma-wallpapers","title":qsTranslate("Shell", "LIMMA wallpapers"),"keywords":qsTranslate("Shell", "LIMMA wallpapers background picture"),"source":"SettingsWallpaperPage.qml","explanation":""},

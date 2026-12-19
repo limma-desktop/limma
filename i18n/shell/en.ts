@@ -3436,8 +3436,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Choose which apps may notify you and when to stay quiet.</translation>
         </message>
         <message>
-            <source>Choose an LIMMA wallpaper or your own picture.</source>
-            <translation>Choose an LIMMA wallpaper or your own picture.</translation>
+            <source>Choose a LIMMA wallpaper or your own picture.</source>
+            <translation>Choose a LIMMA wallpaper or your own picture.</translation>
         </message>
         <message>
             <source>Choose your language, regional formats and clock settings.</source>
@@ -5688,8 +5688,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>cursor pointer glass white dark</translation>
         </message>
         <message>
-            <source>Choose an LIMMA wallpaper or your own picture.</source>
-            <translation>Choose an LIMMA wallpaper or your own picture.</translation>
+            <source>Choose a LIMMA wallpaper or your own picture.</source>
+            <translation>Choose a LIMMA wallpaper or your own picture.</translation>
         </message>
         <message>
             <source>LIMMA wallpapers</source>

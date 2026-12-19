@@ -2892,11 +2892,11 @@
         </message>
         <message>
             <source>Reset LIMMA settings</source>
-            <translation>Réinitialiser les paramètres d’LIMMA</translation>
+            <translation>Réinitialiser les paramètres de LIMMA</translation>
         </message>
         <message>
             <source>Return LIMMA's own settings to their defaults. Your files and app settings are not touched.</source>
-            <translation>Rétablissez les paramètres par défaut d’LIMMA. Vos fichiers et les paramètres de vos applications restent inchangés.</translation>
+            <translation>Rétablissez les paramètres par défaut de LIMMA. Vos fichiers et les paramètres de vos applications restent inchangés.</translation>
         </message>
         <message>
             <source>Undo</source>
@@ -2920,7 +2920,7 @@
         </message>
         <message>
             <source>A copy of your current LIMMA settings is kept, so you can undo the reset.</source>
-            <translation>Une copie de vos paramètres actuels d’LIMMA est conservée pour vous permettre d’annuler la réinitialisation.</translation>
+            <translation>Une copie de vos paramètres actuels de LIMMA est conservée pour vous permettre d’annuler la réinitialisation.</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -3076,7 +3076,7 @@
             <translation>Choisissez quelles applications peuvent vous notifier et quand rester silencieux.</translation>
         </message>
         <message>
-            <source>Choose an LIMMA wallpaper or your own picture.</source>
+            <source>Choose a LIMMA wallpaper or your own picture.</source>
             <translation>Choisissez un fond d’écran LIMMA ou votre propre image.</translation>
         </message>
         <message>
@@ -3097,7 +3097,7 @@
         </message>
         <message>
             <source>Your LIMMA version and this computer.</source>
-            <translation>Votre version d’LIMMA et cet ordinateur.</translation>
+            <translation>Votre version de LIMMA et cet ordinateur.</translation>
         </message>
         <message>
             <source>Check for updates or reset LIMMA settings.</source>
@@ -5042,7 +5042,7 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Fond d’écran</translation>
         </message>
         <message>
-            <source>Choose an LIMMA wallpaper or your own picture.</source>
+            <source>Choose a LIMMA wallpaper or your own picture.</source>
             <translation>Choisissez un fond d’écran LIMMA ou votre propre image.</translation>
         </message>
         <message>
@@ -6139,7 +6139,7 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
         </message>
         <message>
             <source>This LIMMA version and this computer’s hardware.</source>
-            <translation>Cette version d’LIMMA et le matériel de cet ordinateur.</translation>
+            <translation>Cette version de LIMMA et le matériel de cet ordinateur.</translation>
         </message>
         <message>
             <source>Version</source>
@@ -6227,7 +6227,7 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
         </message>
         <message>
             <source>Reset LIMMA settings</source>
-            <translation>Réinitialiser les paramètres d’LIMMA</translation>
+            <translation>Réinitialiser les paramètres de LIMMA</translation>
         </message>
         <message>
             <source>Reset LIMMA settings defaults restore undo</source>
@@ -6235,7 +6235,7 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
         </message>
         <message>
             <source>Return LIMMA's own settings to their defaults. Your files and app settings are not touched.</source>
-            <translation>Rétablissez les paramètres par défaut d’LIMMA. Vos fichiers et les paramètres de vos applications restent inchangés.</translation>
+            <translation>Rétablissez les paramètres par défaut de LIMMA. Vos fichiers et les paramètres de vos applications restent inchangés.</translation>
         </message>
         <message>
             <source>Your files and app settings are not touched.</source>
@@ -6418,7 +6418,7 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
         </message>
         <message>
             <source>LIMMA defaults · Personal changes may differ.</source>
-            <translation>Valeurs par défaut d’LIMMA · Vos modifications personnelles peuvent différer.</translation>
+            <translation>Valeurs par défaut de LIMMA · Vos modifications personnelles peuvent différer.</translation>
         </message>
         <message>
             <source>Search shortcuts</source>
@@ -7814,7 +7814,7 @@ Enregistrez d’abord votre travail.</translation>
         </message>
         <message>
             <source>Reset LIMMA settings</source>
-            <translation>Réinitialiser les paramètres d’LIMMA</translation>
+            <translation>Réinitialiser les paramètres de LIMMA</translation>
         </message>
         <message>
             <source>reset defaults restore settings</source>
@@ -8020,19 +8020,19 @@ Enregistrez d’abord votre travail.</translation>
         </message>
         <message>
             <source>LIMMA settings could not be reset. Try again.</source>
-            <translation>Impossible de réinitialiser les paramètres d’LIMMA. Réessayez.</translation>
+            <translation>Impossible de réinitialiser les paramètres de LIMMA. Réessayez.</translation>
         </message>
         <message>
             <source>Your previous LIMMA settings could not be restored. Try Undo again.</source>
-            <translation>Impossible de restaurer vos paramètres précédents d’LIMMA. Réessayez avec Annuler la modification.</translation>
+            <translation>Impossible de restaurer vos paramètres précédents de LIMMA. Réessayez avec Annuler la modification.</translation>
         </message>
         <message>
             <source>LIMMA settings are back to their defaults.</source>
-            <translation>Les paramètres d’LIMMA ont repris leurs valeurs par défaut.</translation>
+            <translation>Les paramètres de LIMMA ont repris leurs valeurs par défaut.</translation>
         </message>
         <message>
             <source>LIMMA settings could not be reset, but some may show their defaults until you change a setting or log in again. Try the reset again, or Undo.</source>
-            <translation>Impossible de réinitialiser les paramètres d’LIMMA, mais certains peuvent afficher leurs valeurs par défaut jusqu’à ce que vous modifiiez un paramètre ou rouvriez votre session. Réessayez la réinitialisation, ou choisissez Annuler la modification.</translation>
+            <translation>Impossible de réinitialiser les paramètres de LIMMA, mais certains peuvent afficher leurs valeurs par défaut jusqu’à ce que vous modifiiez un paramètre ou rouvriez votre session. Réessayez la réinitialisation, ou choisissez Annuler la modification.</translation>
         </message>
         <message>
             <source>The reset could not be confirmed. Undo puts back what it can; History shows the rest.</source>
@@ -8040,7 +8040,7 @@ Enregistrez d’abord votre travail.</translation>
         </message>
         <message>
             <source>Some LIMMA settings could not be reset. Undo puts everything back.</source>
-            <translation>Certains paramètres d’LIMMA n’ont pas pu être réinitialisés. Annuler la modification rétablit tout.</translation>
+            <translation>Certains paramètres de LIMMA n’ont pas pu être réinitialisés. Annuler la modification rétablit tout.</translation>
         </message>
         <message>
             <source>The reset could not be confirmed. Reopen Settings to check your settings.</source>
@@ -8048,11 +8048,11 @@ Enregistrez d’abord votre travail.</translation>
         </message>
         <message>
             <source>LIMMA settings could not be reset. Nothing was changed.</source>
-            <translation>Impossible de réinitialiser les paramètres d’LIMMA. Rien n’a été modifié.</translation>
+            <translation>Impossible de réinitialiser les paramètres de LIMMA. Rien n’a été modifié.</translation>
         </message>
         <message>
             <source>Your previous LIMMA settings are restored.</source>
-            <translation>Vos paramètres précédents d’LIMMA sont restaurés.</translation>
+            <translation>Vos paramètres précédents de LIMMA sont restaurés.</translation>
         </message>
         <message>
             <source>Dock pins, Night Light and screen blanking are restored. Other settings changed after the reset, so they stay as they are; see History.</source>
@@ -8064,7 +8064,7 @@ Enregistrez d’abord votre travail.</translation>
         </message>
         <message>
             <source>Your LIMMA settings were kept. Some may show their defaults until you change a setting or log in again.</source>
-            <translation>Vos paramètres d’LIMMA ont été conservés. Certains peuvent afficher leurs valeurs par défaut jusqu’à ce que vous modifiiez un paramètre ou rouvriez votre session.</translation>
+            <translation>Vos paramètres de LIMMA ont été conservés. Certains peuvent afficher leurs valeurs par défaut jusqu’à ce que vous modifiiez un paramètre ou rouvriez votre session.</translation>
         </message>
     </context>
     <context>

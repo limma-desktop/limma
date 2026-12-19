@@ -260,7 +260,7 @@ msgid "Installing with a full repository update. Closing this window does not st
 msgstr "Installation avec mise à jour complète des dépôts. Fermer cette fenêtre ne l’arrête pas."
 
 msgid "Installs the supported NVIDIA driver, graphics libraries and LIMMA's session settings."
-msgstr "Installe le pilote NVIDIA pris en charge, les bibliothèques graphiques et les paramètres de session d’LIMMA."
+msgstr "Installe le pilote NVIDIA pris en charge, les bibliothèques graphiques et les paramètres de session de LIMMA."
 
 msgid "Invalid AUR counters"
 msgstr "Compteurs AUR invalides"
@@ -508,7 +508,7 @@ msgid "Read the package list and notices before updating. These checks cannot gu
 msgstr "Lisez la liste des paquets et les annonces avant la mise à jour. Ces vérifications ne peuvent pas garantir qu’une mise à jour fonctionnera."
 
 msgid "Reading what is new in LIMMA…"
-msgstr "Lecture des nouveautés d’LIMMA…"
+msgstr "Lecture des nouveautés de LIMMA…"
 
 msgid "Refresh the installation preview."
 msgstr "Actualisez l’aperçu de l’installation."
@@ -520,7 +520,7 @@ msgid "Removing packages added by the failed install. The completed system updat
 msgstr "Suppression des paquets ajoutés par l’installation échouée. La mise à jour du système terminée sera conservée."
 
 msgid "Removing this program would remove part of LIMMA, so it stays."
-msgstr "Supprimer ce programme supprimerait une partie d’LIMMA ; il est donc conservé."
+msgstr "Supprimer ce programme supprimerait une partie de LIMMA ; il est donc conservé."
 
 msgid "Removing this program would remove part of the system, so it stays."
 msgstr "Supprimer ce programme supprimerait une partie du système ; il est donc conservé."
@@ -1013,7 +1013,7 @@ msgid "Updates always include the full system"
 msgstr "Les mises à jour incluent toujours le système complet"
 
 msgid "Updating LIMMA"
-msgstr "Mise à jour d’LIMMA"
+msgstr "Mise à jour de LIMMA"
 
 #,  python-brace-format
 msgid "Updating Flatpak applications ({scope})…"

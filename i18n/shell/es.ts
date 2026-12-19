@@ -3420,7 +3420,7 @@
       <translation>Elige qué aplicaciones pueden notificarte y cuándo deben permanecer en silencio.</translation>
     </message>
     <message>
-      <source>Choose an LIMMA wallpaper or your own picture.</source>
+      <source>Choose a LIMMA wallpaper or your own picture.</source>
       <translation>Elige un fondo de pantalla de LIMMA o tu propia imagen.</translation>
     </message>
     <message>
@@ -5445,7 +5445,7 @@ Las extensiones compartidas o comprimidas pueden reducir el espacio recuperado. 
       <translation>Fondo de pantalla</translation>
     </message>
     <message>
-      <source>Choose an LIMMA wallpaper or your own picture.</source>
+      <source>Choose a LIMMA wallpaper or your own picture.</source>
       <translation>Elige un fondo de pantalla de LIMMA o tu propia imagen.</translation>
     </message>
     <message>

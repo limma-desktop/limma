@@ -247,7 +247,7 @@ QtObject {
             pageId: "wallpaper"
             keys: ["appearance.wallpaper", "appearance.overview_video", "appearance.overview_still"]
             resetKeys: ["appearance.wallpaper", "appearance.overview_background"]
-            description: qsTranslate("SettingsPageRegistry", "Choose an LIMMA wallpaper or your own picture.")
+            description: qsTranslate("SettingsPageRegistry", "Choose a LIMMA wallpaper or your own picture.")
             searchAnchors: ({
                     "wallpaper-limma-wallpapers": "appearance.wallpaper"
                 })

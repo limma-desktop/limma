@@ -3076,7 +3076,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Wählen Sie, welche Apps Sie benachrichtigen dürfen und wann Ruhe sein soll.</translation>
         </message>
         <message>
-            <source>Choose an LIMMA wallpaper or your own picture.</source>
+            <source>Choose a LIMMA wallpaper or your own picture.</source>
             <translation>Wählen Sie ein LIMMA-Hintergrundbild oder ein eigenes Bild.</translation>
         </message>
         <message>
@@ -5042,7 +5042,7 @@ Gemeinsame oder komprimierte Extents können den freigegebenen Speicher verringe
             <translation>Hintergrundbild</translation>
         </message>
         <message>
-            <source>Choose an LIMMA wallpaper or your own picture.</source>
+            <source>Choose a LIMMA wallpaper or your own picture.</source>
             <translation>Wählen Sie ein LIMMA-Hintergrundbild oder ein eigenes Bild.</translation>
         </message>
         <message>

@@ -3420,7 +3420,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Escolha quais aplicativos podem notificar você e quando manter o silêncio.</translation>
         </message>
         <message>
-            <source>Choose an LIMMA wallpaper or your own picture.</source>
+            <source>Choose a LIMMA wallpaper or your own picture.</source>
             <translation>Escolha um papel de parede do LIMMA ou sua própria imagem.</translation>
         </message>
         <message>
@@ -5445,7 +5445,7 @@ Blocos de dados (extents) compartilhados ou compactados podem reduzir o espaço 
             <translation>Papel de parede</translation>
         </message>
         <message>
-            <source>Choose an LIMMA wallpaper or your own picture.</source>
+            <source>Choose a LIMMA wallpaper or your own picture.</source>
             <translation>Escolha um papel de parede do LIMMA ou sua própria imagem.</translation>
         </message>
         <message>

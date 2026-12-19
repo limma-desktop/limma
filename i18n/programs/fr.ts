@@ -72,7 +72,7 @@
         </message>
         <message>
             <source>Part of LIMMA</source>
-            <translation>Fait partie d’LIMMA</translation>
+            <translation>Fait partie de LIMMA</translation>
         </message>
         <message>
             <source>Needed by other software</source>
@@ -96,7 +96,7 @@
         </message>
         <message>
             <source>part of LIMMA</source>
-            <translation>fait partie d’LIMMA</translation>
+            <translation>fait partie de LIMMA</translation>
         </message>
         <message>
             <source>you installed it yourself</source>
@@ -123,7 +123,7 @@
         </message>
         <message>
             <source>This install can no longer be taken back as it was. It is now part of LIMMA.</source>
-            <translation>Cette installation ne peut plus être annulée telle quelle. Le programme fait désormais partie d’LIMMA.</translation>
+            <translation>Cette installation ne peut plus être annulée telle quelle. Le programme fait désormais partie de LIMMA.</translation>
         </message>
         <message>
             <source>This install can no longer be taken back as it was. You installed it yourself since.</source>
@@ -511,7 +511,7 @@
         </message>
         <message>
             <source>What’s new in LIMMA %1</source>
-            <translation>Nouveautés d’LIMMA %1</translation>
+            <translation>Nouveautés de LIMMA %1</translation>
         </message>
         <message>
             <source>LIMMA %1 is installed.</source>
@@ -527,7 +527,7 @@
         </message>
         <message>
             <source>See LIMMA releases</source>
-            <translation>Voir les versions d’LIMMA</translation>
+            <translation>Voir les versions de LIMMA</translation>
         </message>
         <message>
             <source>The notes for this release are not published yet.</source>
@@ -535,7 +535,7 @@
         </message>
         <message>
             <source>Updating LIMMA</source>
-            <translation>Mise à jour d’LIMMA</translation>
+            <translation>Mise à jour de LIMMA</translation>
         </message>
         <message>
             <source>Checking for updates…</source>
@@ -712,7 +712,7 @@
         </message>
         <message>
             <source>Programs marked “Part of LIMMA” keep the system working and cannot be removed here.</source>
-            <translation>Les programmes indiqués « Fait partie d’LIMMA » assurent le fonctionnement du système et ne peuvent pas être supprimés ici.</translation>
+            <translation>Les programmes indiqués « Fait partie de LIMMA » assurent le fonctionnement du système et ne peuvent pas être supprimés ici.</translation>
         </message>
         <message>
             <source>Updates</source>
@@ -912,7 +912,7 @@
         </message>
         <message>
             <source>Part of LIMMA</source>
-            <translation>Fait partie d’LIMMA</translation>
+            <translation>Fait partie de LIMMA</translation>
         </message>
         <message>
             <source>Remove</source>

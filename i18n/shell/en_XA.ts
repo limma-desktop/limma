@@ -3436,8 +3436,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Çĥööšé ŵĥîçĥ àþþš ɱàÿ ñöţîƒÿ ÿöû àñð ŵĥéñ ţö šţàÿ ǫûîéţ.··················]</translation>
         </message>
         <message>
-            <source>Choose an LIMMA wallpaper or your own picture.</source>
-            <translation>[Çĥööšé àñ ĻÎṀṀÀ ŵàļļþàþéŕ öŕ ÿöûŕ öŵñ þîçţûŕé.···············]</translation>
+            <source>Choose a LIMMA wallpaper or your own picture.</source>
+            <translation>[Çĥööšé à ĻÎṀṀÀ ŵàļļþàþéŕ öŕ ÿöûŕ öŵñ þîçţûŕé.··············]</translation>
         </message>
         <message>
             <source>Choose your language, regional formats and clock settings.</source>
@@ -5688,8 +5688,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>[çûŕšöŕ þöîñţéŕ ĝļàšš ŵĥîţé ðàŕķ·········]</translation>
         </message>
         <message>
-            <source>Choose an LIMMA wallpaper or your own picture.</source>
-            <translation>[Çĥööšé àñ ĻÎṀṀÀ ŵàļļþàþéŕ öŕ ÿöûŕ öŵñ þîçţûŕé.···············]</translation>
+            <source>Choose a LIMMA wallpaper or your own picture.</source>
+            <translation>[Çĥööšé à ĻÎṀṀÀ ŵàļļþàþéŕ öŕ ÿöûŕ öŵñ þîçţûŕé.··············]</translation>
         </message>
         <message>
             <source>LIMMA wallpapers</source>

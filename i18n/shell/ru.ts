@@ -3097,7 +3097,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Выберите, какие приложения могут присылать уведомления и когда соблюдать тишину.</translation>
         </message>
         <message>
-            <source>Choose an LIMMA wallpaper or your own picture.</source>
+            <source>Choose a LIMMA wallpaper or your own picture.</source>
             <translation>Выберите обои LIMMA или своё изображение.</translation>
         </message>
         <message>
@@ -5069,7 +5069,7 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Обои</translation>
         </message>
         <message>
-            <source>Choose an LIMMA wallpaper or your own picture.</source>
+            <source>Choose a LIMMA wallpaper or your own picture.</source>
             <translation>Выберите обои LIMMA или своё изображение.</translation>
         </message>
         <message>

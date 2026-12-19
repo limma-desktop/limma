@@ -78,8 +78,8 @@ REVIEWED = {
         '6ceb4cb116e393f263cfbe53107f374eceb8236faef3c9ef734496053f9737ab',
         'new navigation actions and the wildcard match (753)'),
     'src/input/mod.rs': (
-        '28e671c10d5ba3e83edba9a79c42cdcc90fdad87e3fc6a6519aea774d61b9804',
-        'navigation action classification, safety dispatch and atomic window keyboard handover (753, B2b, X9c)'),
+        'd32bc29d6d5298f76cafd3e5ea10816a881bd8be22c8936f4d98ea5e0d40aee0',
+        'session exit, navigation action classification, safety dispatch and atomic window keyboard handover (753, B2b, X9c)'),
     'src/tests/limma_switcher_handover.rs': (
         '93e02f4620cf95386d885ee1fdafdd2fa87244195605f8e760398c51e040d681',
         'window and previous-window keyboard delivery, both layer commit orders and focus boundaries (X9c)'),

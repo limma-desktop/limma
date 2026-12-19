@@ -1,0 +1,72 @@
+Subject: [PATCH] Stop graphical services before the compositor on logout
+
+Keep Wayland alive while the user manager shuts down the graphical
+session. This allows the portal services to stop cleanly. Retain an
+independent exit path for nested instances and the login screen.
+
+diff --git a/src/input/mod.rs b/src/input/mod.rs
+--- a/src/input/mod.rs
++++ b/src/input/mod.rs
+@@ -649,7 +649,7 @@
+                 if this.niri.exit_confirm_dialog.is_open() && pressed {
+                     if raw == Some(Keysym::Return) {
+                         info!("quitting after confirming exit dialog");
+-                        this.niri.stop_signal.stop();
++                        this.request_quit();
+                     }
+
+                     // Don't send this press to any clients.
+@@ -846,6 +846,44 @@
+         }
+     }
+
++    fn request_quit(&mut self) {
++        use std::sync::atomic::Ordering;
++
++        // Leave the display available while the user manager stops graphical
++        // clients. The service ordering sends SIGTERM to lili after the portals
++        // have stopped. Greeters and nested instances own only their own loop.
++        if !self.niri.is_session_instance
++            || !crate::utils::IS_SYSTEMD_SERVICE.load(Ordering::Relaxed)
++        {
++            self.niri.stop_signal.stop();
++            return;
++        }
++
++        // Keep logout available even if the user manager has gone away.
++        let timeout = Timer::from_duration(Duration::from_secs(5));
++        if let Err(err) = self.niri.event_loop.insert_source(timeout, |_, _, state| {
++            warn!("session shutdown timed out, quitting the compositor");
++            state.niri.stop_signal.stop();
++            TimeoutAction::Drop
++        }) {
++            warn!("could not schedule session shutdown timeout: {err:?}");
++            self.niri.stop_signal.stop();
++            return;
++        }
++
++        spawn(
++            vec![
++                "/usr/bin/systemctl",
++                "--user",
++                "start",
++                "--no-block",
++                "--job-mode=replace-irreversibly",
++                "limma-shutdown.target",
++            ],
++            None,
++        );
++    }
++
+     pub fn do_action(&mut self, action: Action, allow_when_locked: bool) {
+         self.do_action_with_key(action, allow_when_locked, None);
+     }
+@@ -912,7 +950,7 @@
+                 }
+
+                 info!("quitting as requested");
+-                self.niri.stop_signal.stop()
++                self.request_quit()
+             }
+             Action::ChangeVt(vt) => {
+                 self.backend.change_vt(vt);

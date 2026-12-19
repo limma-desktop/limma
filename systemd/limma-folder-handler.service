@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Preserve the selected folder handler when Luciole shares its bus name
+Before=graphical-session-pre.target
+PartOf=graphical-session.target
+ConditionEnvironment=XDG_CURRENT_DESKTOP
+ConditionEnvironment=!XDG_CURRENT_DESKTOP=limma
+ConditionPathExists=/usr/share/dbus-1/services/org.freedesktop.FileManager1.service
+ConditionPathExistsGlob=/usr/share/dbus-1/services/*luciole*FileManager1.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutSec=4s
+ExecStart=@LIMMA_PYTHON@ -IB @LIMMA_LIBEXECDIR@/session-apps.py --preserve
+ExecStopPost=@LIMMA_PYTHON@ -IB @LIMMA_LIBEXECDIR@/session-apps.py --release

@@ -99,6 +99,10 @@ echo "$LIMMA_PREFIX" >> "$CARGO_TARGET_DIR/builds"
                                   (units / 'limma-calendar-reminders.service').read_text())
                     self.assertIn(interpreter + ' -IB /opt/limma/libexec/limma/session-cursor.py restore',
                                   (units / 'lili.service').read_text())
+                    handler = (units / 'limma-folder-handler.service').read_text()
+                    for directive, action in [('ExecStart', '--preserve'), ('ExecStopPost', '--release')]:
+                        self.assertIn(f'{directive}={interpreter} -IB /opt/limma/libexec/limma/session-apps.py {action}',
+                                      handler)
 
 
 class StageTests(unittest.TestCase):
@@ -152,6 +156,18 @@ class StageTests(unittest.TestCase):
         self.installed('session', '/usr/bin/lili-session')
         self.installed('session', '/usr/share/limma/xdg/mimeapps.list')
         self.installed('session', '/usr/share/limma/niri/sudo-key.kdl')
+
+    def test_folder_service_only_runs_for_conflicting_providers_in_other_sessions(self):
+        units = '/usr/lib/systemd/user/'
+        drop_in = self.installed('session', units + 'graphical-session-pre.target.d/limma-folder-handler.conf')
+        self.assertIn('Wants=limma-folder-handler.service', drop_in.read_text().splitlines())
+        service = self.installed('session', units + 'limma-folder-handler.service').read_text().splitlines()
+        for line in ('Before=graphical-session-pre.target', 'PartOf=graphical-session.target',
+                     'ConditionEnvironment=!XDG_CURRENT_DESKTOP=limma',
+                     'ConditionPathExists=/usr/share/dbus-1/services/org.freedesktop.FileManager1.service',
+                     'ConditionPathExistsGlob=/usr/share/dbus-1/services/*luciole*FileManager1.service',
+                     'Type=oneshot', 'RemainAfterExit=yes'):
+            self.assertIn(line, service)
 
     def test_isolated_helpers_disable_bytecode_in_package_directories(self):
         for path in ('/usr/bin/limma-shell', '/usr/bin/limma-shell-health',

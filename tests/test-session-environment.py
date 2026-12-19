@@ -169,14 +169,16 @@ exit 0
 ''')
         stub.chmod(0o700)
     calls = base / 'calls'
-    for code, original, cursor in ((0, None, None), (7, '/custom:/etc/xdg', 'Profile Cursor'),
-                                   (0, '/etc/xdg', '')):
+    for code, original, cursor, menu in ((0, None, None, None), (7, '/custom:/etc/xdg', 'Profile Cursor', 'site-'),
+                                         (0, '/etc/xdg', '', ''), (0, None, None, 'personal-')):
         env = dict(HOME=tmp, PATH=tmp, SHELL='', CALLS=str(calls), RESULT=str(code))
         if original:
             env['XDG_CONFIG_DIRS'] = original
             env['XDG_DATA_DIRS'] = '/custom:/system'
         if cursor is not None:
             env['XCURSOR_THEME'] = cursor
+        if menu is not None:
+            env['XDG_MENU_PREFIX'] = menu
         calls.write_text('')
         result = subprocess.run(['/bin/bash', str(wrapper)], env=env, timeout=5)
         assert result.returncode == code, result.returncode
@@ -195,6 +197,13 @@ exit 0
         assert 'systemctl --user ' + reset in events[stop:], events
         assert any(line.startswith('dbus-update-activation-environment ') and
                    'XDG_DATA_DIRS=' + (data or '/local:/system') in line.split() for line in events[stop:]), events
+        assert any(line.startswith('dbus-update-activation-environment ') and
+                   'XDG_MENU_PREFIX=' + (menu or '') in line.split() for line in events[stop:]), events
+        menu_events = [line for line in events[stop:] if line.startswith('systemctl ') and 'XDG_MENU_PREFIX' in line]
+        if menu is None:
+            assert len(menu_events) == 1 and 'unset-environment' in menu_events[0], menu_events
+        else:
+            assert menu_events == ['systemctl --user set-environment XDG_MENU_PREFIX=' + menu], menu_events
         assert any('unset-environment' in line and 'NIRI_SOCKET' in line for line in events[stop:])
         assert any('unset-environment' in line and 'LIMMA_SOFTWARE_RENDERING' in line for line in events[stop:])
         assert any(line.startswith('dbus-update-activation-environment ') and

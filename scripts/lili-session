@@ -147,6 +147,8 @@ limma_previous_dirs=${XDG_CONFIG_DIRS-}
 limma_had_dirs=${XDG_CONFIG_DIRS+x}
 limma_previous_data_dirs=${XDG_DATA_DIRS-}
 limma_had_data_dirs=${XDG_DATA_DIRS+x}
+limma_previous_menu=${XDG_MENU_PREFIX-}
+limma_had_menu=${XDG_MENU_PREFIX+x}
 unset LIMMA_FILE_MANAGER_ID
 limma_session_environment
 
@@ -183,7 +185,7 @@ systemctl --user start --job-mode=replace-irreversibly limma-shutdown.target
 if hash dbus-update-activation-environment 2>/dev/null; then
     dbus-update-activation-environment "XDG_CONFIG_DIRS=${limma_previous_dirs:-/etc/xdg}" \
         "XDG_DATA_DIRS=${limma_previous_data_dirs:-$LIMMA_XDG_DATA_DIRS_DEFAULT}" \
-        XDG_CURRENT_DESKTOP= XDG_SESSION_DESKTOP= XDG_SESSION_TYPE= XDG_MENU_PREFIX= LIMMA_SOFTWARE_RENDERING= \
+        XDG_CURRENT_DESKTOP= XDG_SESSION_DESKTOP= XDG_SESSION_TYPE= "XDG_MENU_PREFIX=$limma_previous_menu" LIMMA_SOFTWARE_RENDERING= \
         "XCURSOR_THEME=${XCURSOR_THEME-}"
 fi
 if [[ $limma_had_dirs ]]; then
@@ -196,6 +198,11 @@ if [[ $limma_had_data_dirs ]]; then
 else
     systemctl --user unset-environment XDG_DATA_DIRS
 fi
+if [[ $limma_had_menu ]]; then
+    systemctl --user set-environment "XDG_MENU_PREFIX=$limma_previous_menu"
+else
+    systemctl --user unset-environment XDG_MENU_PREFIX
+fi
 # The compositor changed the activation environment, while this wrapper
 # still holds the original login profile, including an explicitly empty value.
 if [[ -v XCURSOR_THEME ]]; then
@@ -203,7 +210,7 @@ if [[ -v XCURSOR_THEME ]]; then
 else
     systemctl --user unset-environment XCURSOR_THEME
 fi
-systemctl --user unset-environment PAM_KWALLET5_LOGIN WAYLAND_DISPLAY DISPLAY XDG_SESSION_TYPE XDG_SESSION_DESKTOP XDG_CURRENT_DESKTOP XDG_MENU_PREFIX NIRI_SOCKET LIMMA_SHELL_DOCK_BACKDROP LIMMA_LOGIN_HANDOFF LIMMA_SOFTWARE_RENDERING
+systemctl --user unset-environment PAM_KWALLET5_LOGIN WAYLAND_DISPLAY DISPLAY XDG_SESSION_TYPE XDG_SESSION_DESKTOP XDG_CURRENT_DESKTOP NIRI_SOCKET LIMMA_SHELL_DOCK_BACKDROP LIMMA_LOGIN_HANDOFF LIMMA_SOFTWARE_RENDERING
 if [[ -n ${LIMMA_FILE_MANAGER_ID:-} ]]; then
     systemctl --user unset-environment LIMMA_FILE_MANAGER_ID
     python3 -I -B "$LIMMA_LIBEXECDIR/session-apps.py" --clear

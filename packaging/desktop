@@ -1,0 +1,91 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Install packages built from a trusted checkout in one transaction.
+set -euo pipefail
+export LC_ALL=C
+
+components=(
+    limma-desktop limma-session limma-shell limma-store limma-notes
+    limma-font-iosevka limma-themes lili limma-quickshell limma-portal
+)
+root=
+
+fail() {
+    printf 'LIMMA: %s\n' "$*" >&2
+    exit 1
+}
+
+has_display_manager() {
+    local directory alias
+    systemctl is-active --quiet display-manager.service && return 0
+    for directory in "$root"/{etc,run,usr/local/lib,usr/lib}/systemd/system; do
+        alias=$directory/display-manager.service
+        # Preserve masks and dangling links too. An installed manager may be disabled.
+        [[ -e $alias || -L $alias ]] && return 0
+        grep -qsE '^[[:space:]]*Alias[[:space:]]*=([^#]*[[:space:]])?display-manager\.service([[:space:]]|$)' \
+            "$directory"/*.service && return 0
+    done
+    return 1
+}
+
+installed() {
+    grep -Fxq -- "$1" "$work/before"
+}
+
+install_desktop() {
+    local directory name file user enable_login=false
+    local -a packages=("${components[@]}") files=() matches
+    directory=$(realpath -e -- "$1") || fail 'Package directory not found.'
+    if installed limma-login; then
+        packages+=(limma-login)
+    elif ! has_display_manager; then
+        packages+=(limma-login)
+        enable_login=true
+    fi
+    if installed limma-sudo-key; then
+        packages+=(limma-sudo-key)
+    fi
+
+    shopt -s nullglob
+    for name in "${packages[@]}"; do
+        matches=("$directory/$name-"*.pkg.tar.zst)
+        (( ${#matches[@]} == 1 )) || fail "Expected one archive for $name in $directory."
+        file=${matches[0]}
+        [[ $(pacman -Qqp -- "$file") == "$name" ]] || fail "Wrong package in $file."
+        files+=("$file")
+    done
+    shopt -u nullglob
+
+    pacman -U -- "${files[@]}"
+    pacman -Qq | sort -u > "$work/after"
+    comm -13 "$work/before" "$work/after" > "$work/added"
+    # Preserve the original boundary across reinstalls and upgrades.
+    install -d -m700 "$state"
+    if [[ -f $state/added ]]; then
+        cat "$state/added" >> "$work/added"
+    fi
+    sort -u "$work/added" > "$state/added.new"
+    mv -f "$state/added.new" "$state/added"
+
+    if "$enable_login"; then
+        user=${SUDO_USER:-}
+        [[ $user != root ]] || user=
+        python -I "$root/usr/bin/limma-greeter-provision" --user "$user"
+        systemctl enable limma-login.service
+    fi
+    printf 'LIMMA is installed. Choose LIMMA at the next login.\n'
+}
+
+desktop() {
+    [[ $# == 2 && $1 == install ]] || fail 'Usage: desktop install PACKAGE_DIRECTORY'
+    (( EUID == 0 )) || fail 'Run as root.'
+    state=$root/var/lib/limma-desktop
+    work=$(mktemp -d)
+    trap 'rm -rf -- "$work"' EXIT
+    pacman -Qq | sort -u > "$work/before"
+    install_desktop "$2"
+}
+
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+    desktop "$@"
+fi

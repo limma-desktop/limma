@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Run the installer against isolated package databases and a local file repository."""
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+INSTALLER = Path(__file__).resolve().parents[1] / 'packaging/desktop'
+COMPONENTS = {'limma-desktop', 'limma-session', 'limma-shell', 'limma-store', 'limma-notes',
+              'limma-themes', 'limma-font-iosevka', 'lili', 'limma-quickshell', 'limma-portal'}
+RUNNER = r'''
+source "$1"
+root=$2
+shift 2
+pacman() {
+    command pacman --config "$root/pacman.conf" --root "$root" --dbpath "$root/db" \
+        --hookdir "$root/hooks" --noconfirm "$@"
+}
+systemctl() {
+    case "$*" in
+        'is-active --quiet display-manager.service') test -e "$root/active" ;;
+        'enable limma-login.service') ln -s limma-login.service "$root/etc/systemd/system/display-manager.service" ;;
+        *) fail "Unexpected service operation: $*" ;;
+    esac
+}
+if [[ $1 == pacman ]]; then
+    shift
+    pacman "$@"
+else
+    desktop "$@"
+fi
+'''
+
+
+def archive(directory, name, *dependencies):
+    metadata = directory / '.PKGINFO'
+    metadata.write_text(f'pkgname = {name}\npkgver = 1-1\npkgdesc = {name}\narch = any\nsize = 0\n'
+                        + ''.join(f'depend = {dep}\n' for dep in dependencies))
+    path = directory / f'{name}-1-1-any.pkg.tar.zst'
+    subprocess.run(['bsdtar', '--zstd', '-cf', path, '-C', directory, '.PKGINFO'], check=True)
+    return path
+
+
+class DesktopInstall(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.repo = Path(tmp.name) / 'packages'
+        cls.repo.mkdir()
+        for name in ('existing', 'common', 'old-dependency', 'untouched', 'luciole'):
+            archive(cls.repo, name)
+        archive(cls.repo, 'kitty', 'common')
+        archive(cls.repo, 'firefox', 'common')
+        archive(cls.repo, 'library', 'common')
+        archive(cls.repo, 'other-tool', 'library')
+        subprocess.run(['repo-add', '-q', cls.repo / 'fixture.db.tar.gz', *cls.repo.glob('*.zst')],
+                       check=True)
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.local = self.root / 'local packages'
+        self.alias = self.root / 'etc/systemd/system/display-manager.service'
+        self.state = self.root / 'var/lib/limma-desktop'
+        for path in ('db', 'cache', 'hooks', 'usr/bin', 'usr/lib/systemd/system',
+                     self.alias.parent, self.local):
+            (self.root / path).mkdir(parents=True)
+        (self.root / 'pacman.conf').write_text(
+            f'[options]\nArchitecture = auto\nCacheDir = {self.root}/cache\nLogFile = {self.root}/log\n'
+            f'LocalFileSigLevel = Optional\nSigLevel = Optional\n[fixture]\nServer = file://{self.repo}\n')
+        (self.root / 'usr/bin/limma-greeter-provision').write_text(
+            'from pathlib import Path\nPath(__file__).with_name("provisioned").touch()\n')
+        for name in COMPONENTS - {'limma-desktop'} | {'limma-login', 'limma-sudo-key'}:
+            archive(self.local, name)
+        archive(self.local, 'limma-desktop', *sorted(COMPONENTS - {'limma-desktop'}),
+                'kitty', 'luciole', 'firefox', 'library', 'old-dependency')
+        self.run_command('pacman', '-Sy', 'existing')
+        self.run_command('pacman', '-S', '--asdeps', 'old-dependency', 'untouched')
+
+    def run_command(self, *args, answer='', success=True):
+        result = subprocess.run(['fakeroot', 'bash', '-c', RUNNER, '_', INSTALLER, self.root, *args],
+                                input=answer, text=True, capture_output=True)
+        self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
+        return result
+
+    def packages(self, query='-Qq'):
+        return set(self.run_command('pacman', query).stdout.splitlines())
+
+    def test_keep_display_manager_and_track_only_new_packages(self):
+        self.alias.symlink_to('existing.service')
+        before = self.packages()
+        for _ in range(2):
+            self.run_command('install', self.local)
+            self.assertEqual(self.alias.readlink(), Path('existing.service'))
+            after = self.packages()
+            self.assertEqual(after - before,
+                             COMPONENTS | {'kitty', 'luciole', 'firefox', 'library', 'common'})
+            self.assertEqual(set((self.state / 'added').read_text().splitlines()), after - before)
+            self.assertFalse((self.root / 'usr/bin/provisioned').exists())
+
+    def test_disabled_manager(self):
+        unit = self.root / 'usr/lib/systemd/system/other.service'
+        unit.write_text('[Install]\nAlias=display-manager.service\n')
+        self.run_command('install', self.local)
+        self.assertNotIn('limma-login', self.packages())
+        self.assertFalse(self.alias.is_symlink())
+
+    def test_running_manager(self):
+        (self.root / 'active').touch()
+        self.run_command('install', self.local)
+        self.assertNotIn('limma-login', self.packages())
+
+    def test_install_login_once(self):
+        for _ in range(2):
+            self.run_command('install', self.local)
+            self.assertEqual(self.alias.readlink(), Path('limma-login.service'))
+            self.assertIn('limma-login', self.packages())
+            self.assertTrue((self.root / 'usr/bin/provisioned').exists())
+
+    def test_reject_wrong_archive_before_install(self):
+        before = self.packages()
+        (self.local / 'limma-sudo-key-1-1-any.pkg.tar.zst').replace(
+            self.local / 'limma-shell-1-1-any.pkg.tar.zst')
+        self.run_command('install', self.local, success=False)
+        self.assertEqual(before, self.packages())
+        self.assertFalse(self.state.exists())
+
+
+if __name__ == '__main__':
+    unittest.main()

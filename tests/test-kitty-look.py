@@ -139,6 +139,8 @@ class FontPackage(unittest.TestCase):
                         '_', str(self.recipe), str(source), str(destination)], check=True)
 
     def test_only_four_faces_and_upstream_notices_are_packaged(self):
+        for license_id in ('OFL-1.1-no-RFN', 'OFL-1.1-RFN'):
+            self.assertIn(repr(license_id), self.recipe.read_text())
         with tempfile.TemporaryDirectory(prefix='font-package-') as directory:
             base = Path(directory)
             source, destination = base / 'source', base / 'package'

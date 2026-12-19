@@ -216,15 +216,33 @@ checksum="abc"
         for recipe in recipes:
             text = recipe.read_text()
             if recipe.parent.name == 'limma-config':
-                self.assertIn('_limma_make prepare-core || return 1', text)
-                self.assertLess(text.index('_limma_make prepare-core'), text.index('cargo metadata'))
+                self.assertIn('make prepare-core PREFIX=/usr', text)
+                self.assertLess(text.index('make prepare-core'), text.index('cargo metadata'))
             self.assertIn('cargo metadata --locked --offline --filter-platform "$(rustc --print host-tuple)"', text)
             self.assertIn('--lock Cargo.lock --metadata "$srcdir/rust-metadata.json"', text)
             self.assertNotIn('cargo vendor', text)
-            self.assertIn('"$pkgdir/usr/share/licenses/$pkgname/THIRD-PARTY-NOTICES"', text)
-        self.assertIn('/usr/share/licenses/limma-config/THIRD-PARTY-NOTICES',
-                      (ROOT / 'packaging/limma-config/expected-files.list').read_text())
-        self.assertIn("'OFL-1.1'", (ROOT / 'packaging/limma-config/PKGBUILD').read_text())
+            if recipe.parent.name == 'lili':
+                self.assertIn('"$pkgdir/usr/share/licenses/$pkgname/THIRD-PARTY-NOTICES"', text)
+
+    def test_shell_package_installs_core_notices(self):
+        recipe = ROOT / 'packaging/limma-config/PKGBUILD'
+        src = self.root / 'sources'
+        src.mkdir()
+        (src / 'qt-version').write_text('fixture')
+        (src / 'THIRD-PARTY-NOTICES').write_text('Core notices\n')
+        stage = self.root / 'package'
+        subprocess.run(['bash', '-eu', '-c', '''
+            source "$1"
+            srcdir=$2
+            pkgdir=$3
+            _qtver=fixture
+            pkgname=limma-shell
+            _stage() { :; }
+            package_limma-shell
+        ''', 'test', recipe, src, stage], check=True)
+        notice = stage / 'usr/share/licenses/limma-shell/THIRD-PARTY-NOTICES'
+        self.assertEqual(notice.read_bytes(), (src / 'THIRD-PARTY-NOTICES').read_bytes())
+        self.assertEqual(notice.stat().st_mode & 0o777, 0o644)
 
 
 if __name__ == '__main__':

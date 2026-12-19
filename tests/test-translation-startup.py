@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCALE = ROOT / 'i18n/locale'
@@ -33,6 +34,28 @@ class TranslationStartup(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertNotIn('Binding loop', result.stdout)
         return result.stdout
+
+    def test_binding_that_loads_the_plugin_receives_the_selected_language(self):
+        source = """import QtQuick
+import Quickshell
+import "file:@ROOT@/shell" as Shell
+ShellRoot {
+    readonly property string title: {
+        const label = qsTranslate("ManagerView", "Updates");
+        return Shell.Translation.initialize() ? label : "";
+    }
+    Component.onCompleted: Qt.callLater(() => {
+        console.log("FIRST_TRANSLATION", title);
+        Qt.quit();
+    })
+}
+""".replace('@ROOT@', str(ROOT))
+        for language in ('en', 'de', 'es', 'fr', 'pt_BR', 'ru', 'en_XA'):
+            with self.subTest(language=language):
+                catalogue = ElementTree.parse(ROOT / 'i18n/programs' / (language + '.ts'))
+                title = catalogue.findtext("./context[name='ManagerView']/message[source='Updates']/translation")
+                self.assertTrue(title)
+                self.assertIn('FIRST_TRANSLATION ' + title, self.probe(source, language))
 
     def test_installer_catalogue_cannot_override_desktop_messages(self):
         shutil.copy(LOCALE / 'programs_en.qm', self.work / 'programs_en.qm')

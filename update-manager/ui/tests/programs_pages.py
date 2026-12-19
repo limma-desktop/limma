@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory(prefix='programs-pages-') as directory:
     for scenario in args.cases or ('confirmation', 'add', 'guidance', 'style', 'loading', 'present', 'finish'):
         try:
             interactions.run(entry='ProgramsPagesTest.qml', source=source,
-                             extra={'TEST_PAGE_CASE': scenario}, allow_restore_binding_warning=True)
+                             extra={'TEST_PAGE_CASE': scenario})
             print('PASS programs pages', scenario)
         except AssertionError as error:
             failures.append(scenario)

@@ -310,7 +310,7 @@ MUTANTS = {
     'shelf-install':('ManagerView.qml', 'onClicked: view.programs.preparePackage(shelfItem.modelData, "install")', 'onClicked: {}'),
 }
 
-def run(width=1180, height=780, mutant=None, reopen=False, entry='InteractionTest.qml', source=UI, extra=None, timeout=30, allow_restore_binding_warning=False, platform_theme=None):
+def run(width=1180, height=780, mutant=None, reopen=False, entry='InteractionTest.qml', source=UI, extra=None, timeout=30, platform_theme=None):
     """Runs a QML entry from tests/ against the UI files in `source`, with the fixture controllers."""
     with tempfile.TemporaryDirectory(prefix='limma-manager-ui-') as directory:
         root = Path(directory)
@@ -366,11 +366,6 @@ def run(width=1180, height=780, mutant=None, reopen=False, entry='InteractionTes
             except subprocess.TimeoutExpired as error:
                 raise AssertionError((root / 'runtime.log').read_text()) from error
         log = (root / 'runtime.log').read_text()
-        if allow_restore_binding_warning:
-            # This pre-existing Updates warning is outside the Programs page assertions.
-            log, ignored = re.subn(r'[^\n]*QML ComboBox at @ManagerUpdates\.qml\[\d+:\d+\]: Binding loop detected for property "displayText":\n[^\n]*\n', '', log)
-            if ignored:
-                print('KNOWN baseline warning: Updates restore-date ComboBox displayText binding')
         if mutant:
             assert 'ASSERTION_FAILED' in log, log
         else:

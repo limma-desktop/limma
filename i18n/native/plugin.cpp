@@ -219,7 +219,8 @@ public:
                 }
             }
         }
-        engine->retranslate();
+        // A translation binding can load this plugin. Refresh it after its first evaluation.
+        QMetaObject::invokeMethod(engine, &QQmlEngine::retranslate, Qt::QueuedConnection);
     }
 private:
     std::vector<std::unique_ptr<QTranslator>> translators;

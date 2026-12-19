@@ -39,8 +39,7 @@ def main():
         interactions.run(width, height, entry='StorefrontTest.qml', timeout=45,
                          extra={'TEST_SHOTS': str(args.shots.resolve()), 'TEST_STORE_CASE': name,
                                 'TEST_STORE_AVAILABILITY': availability, 'TEST_STORE_INSTALLED': installed,
-                                'TEST_STORE_THEME': theme, 'QT_SCALE_FACTOR': str(scale)},
-                         allow_restore_binding_warning=True)
+                                'TEST_STORE_THEME': theme, 'QT_SCALE_FACTOR': str(scale)})
         for suffix in ('top', 'lower', 'restored'):
             png = (args.shots / f'{name}-{suffix}.png').read_bytes()
             assert png[:8] == b'\x89PNG\r\n\x1a\n'

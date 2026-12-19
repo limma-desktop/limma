@@ -20,6 +20,7 @@ root=Path(tempfile.mkdtemp(prefix='bp-',dir=ROOT/'.cache'))
 for d in ('r','cache','config','state','data','tmp'): (root/d).mkdir(mode=0o700)
 q=root/'q';shutil.copytree(ROOT/'shell',q);shutil.copyfile(ROOT/'tests/fixtures/ClockTest.qml',q/'shell.qml')
 env=dict(os.environ,QT_QPA_PLATFORM='offscreen',QT_QUICK_BACKEND='software',QML_DISABLE_DISK_CACHE='1',PYTHONDONTWRITEBYTECODE='1',
+         PATH=str(ROOT/'tests/fixtures/compositor') + os.pathsep + os.environ['PATH'],
          LIMMA_BIN='',LIMMA_SETTINGS_PROFILE='',LIMMA_TEST_SYSTEM='0',LIMMA_TEST_MPRIS='0',LIMMA_SHELL_TRAY='0',LIMMA_SHELL_NOTIFICATIONS='0',
          LIMMA_SHELL_BAR_AUTOHIDE='0',LIMMA_SHELL_OVERVIEW_WORKSPACES='1',
          XDG_RUNTIME_DIR=str(runtime_path(root)),XDG_CACHE_HOME=str(root/'cache'),XDG_CONFIG_HOME=str(root/'config'),XDG_STATE_HOME=str(root/'state'),XDG_DATA_HOME=str(root/'data'),XDG_DATA_DIRS=str(root/'data'),TMPDIR=str(root/'tmp'),

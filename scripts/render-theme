@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Generate the lili theme from the same design tokens as the shell."""
+import argparse
+from pathlib import Path
+import tomllib
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--check', action='store_true', help='Compare without writing files')
+args = parser.parse_args()
+root = Path(__file__).resolve().parents[1]
+tokens = tomllib.loads((root / 'tokens.toml').read_text())
+colors = tokens['color']
+geometry = tokens['geometry']
+effects = tokens['effect']
+duration = tokens['motion']['duration_ms']
+shadow_alpha = round(255 * tokens['opacity']['shadow'])
+accent = tokens['accents'][tokens['defaults']['accent']]
+if (colors['accent'], colors['on_accent']) != (accent['base'], accent['text']):
+    raise SystemExit('The default accent and text colors must match the selected swatch.')
+
+theme = f"""// GENERATED from tokens.toml — manual edits will be overwritten.
+// Source: tokens.toml, generator: scripts/render-theme
+
+layout {{
+    gaps {geometry["gaps"]}
+
+    focus-ring {{
+        off
+    }}
+
+    // `on` is required: this file is included, and a border block without `on`
+    // does not enable borders in an included file (it would in the main config).
+    border {{
+        on
+        width {geometry["border_width"]}
+        active-color "#{accent["base"]}ff"
+        inactive-color "#{colors["border_inactive"]}ff"
+    }}
+
+    shadow {{
+        on
+        softness {effects["shadow_softness"]}
+        spread 0
+        offset x=0 y=0
+        color "#{colors["shadow"]}{shadow_alpha:02x}"
+    }}
+}}
+
+blur {{
+    passes {effects["blur_passes"]}
+    offset {effects["blur_offset"]}
+    noise 0.02
+    saturation 1.5
+}}
+
+window-rule {{
+    geometry-corner-radius {geometry["radius"]}
+    clip-to-geometry true
+}}
+
+animations {{
+    window-open {{
+        duration-ms {duration}
+        curve "ease-out-expo"
+    }}
+    window-close {{
+        duration-ms {duration}
+        curve "ease-out-quad"
+    }}
+}}
+"""
+target = root / 'niri/theme.kdl'
+if args.check:
+    if not target.is_file() or target.read_text() != theme:
+        raise SystemExit('Run scripts/render-theme to update niri/theme.kdl.')
+else:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(theme)

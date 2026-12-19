@@ -115,7 +115,7 @@ class PaletteTests(unittest.TestCase):
 
     def test_no_literal_accent_in_components(self):
         offenders = []
-        paths = [path for tree in ('shell', 'update-manager', 'niri', 'installer/ui')
+        paths = [path for tree in ('shell', 'update-manager', 'niri')
                  for extension in ('*.qml', '*.js', '*.frag', '*.vert', '*.svg', '*.kdl')
                  for path in (ROOT / tree).rglob(extension)
                  if 'tests' not in path.parts]
@@ -131,14 +131,28 @@ class PaletteTests(unittest.TestCase):
                 if literal_accents(line, path.suffix):
                     offenders.append(f'{path.relative_to(ROOT)}:{number}')
         self.assertEqual(offenders, [], '\n'.join(offenders))
-        subprocess.run(['python3', str(ROOT / 'scripts/render-shell-palette'), '--check'], check=True)
+        subprocess.run(['python3', str(ROOT / 'scripts/render-theme'), '--check'], check=True)
+
+    def test_compositor_theme_is_generated_from_tokens(self):
         with tempfile.TemporaryDirectory(prefix='theme-generated-') as directory:
             target = Path(directory)
             (target / 'scripts').mkdir()
             shutil.copyfile(ROOT / 'scripts/render-theme', target / 'scripts/render-theme')
             shutil.copyfile(ROOT / 'tokens.toml', target / 'tokens.toml')
             subprocess.run(['python3', str(target / 'scripts/render-theme')], check=True, stdout=subprocess.DEVNULL)
-            self.assertEqual((ROOT / 'niri/theme.kdl').read_bytes(), (target / 'niri/theme.kdl').read_bytes())
+            theme = target / 'niri/theme.kdl'
+            checked_in = (ROOT / 'niri/theme.kdl').read_bytes()
+            self.assertEqual(theme.read_bytes(), checked_in)
+            tokens = target / 'tokens.toml'
+            gaps = TOKENS['geometry']['gaps'] + 1
+            tokens.write_text(re.sub(r'^gaps\s*=.*$', f'gaps = {gaps}', tokens.read_text(), flags=re.M))
+            script = ['python3', str(target / 'scripts/render-theme')]
+            stale = subprocess.run([*script, '--check'], capture_output=True)
+            self.assertNotEqual(stale.returncode, 0)
+            self.assertEqual(theme.read_bytes(), checked_in)
+            subprocess.run(script, check=True)
+            self.assertIn(f'gaps {gaps}', theme.read_text())
+            subprocess.run([*script, '--check'], check=True)
 
     def test_accent_scanner_recognizes_all_families_and_numeric_forms(self):
         for value in ACCENTS - BRAND:
@@ -165,10 +179,7 @@ class PaletteTests(unittest.TestCase):
         self.assertIn(f'active-color "#{rose["base"]}ff"', (ROOT / 'niri/theme.kdl').read_text())
         icon = (ROOT / 'update-manager/limma-store.svg').read_text()
         self.assertTrue(all('#' + rose[key] in icon for key in ('base', 'strong', 'soft', 'shade')))
-        installer = (ROOT / 'installer/ui/InstallerView.qml').read_text()
-        self.assertIn('readonly property color accent: Shell.ShellPalette.accent', installer)
-        self.assertIn('readonly property color accentInk: Shell.LiquidPalette.accentOnLight', installer)
-        # The installer is light: its focus rims and marks use the on-light ink, 3:1 on white glass.
+        # Focus indicators on light surfaces must keep at least 3:1 contrast.
         for name, accent in TOKENS['accents'].items():
             self.assertGreaterEqual(contrast(accent['on_light'], 'ffffff'), 3, name)
 

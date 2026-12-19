@@ -17,9 +17,11 @@ pacman() {
     local -a confirm=(--noconfirm)
     if [[ $1 == -U && -f $root/interactive ]]; then confirm=(); fi
     if [[ $1 == -Qqd && -f $root/query-error ]]; then return 1; fi
+    if [[ $1 == -D && -f $root/reason-error ]]; then return 1; fi
     command pacman --config "$root/pacman.conf" --root "$root" --dbpath "$root/db" \
         --hookdir "$root/hooks" "${confirm[@]}" "$@" || return $?
     if [[ $1 == -U && -f $root/interrupted ]]; then return 130; fi
+    if [[ $1 == -R && -f $root/stop-after-remove ]]; then exit 130; fi
 }
 systemctl() {
     case "$*" in
@@ -331,6 +333,37 @@ class DesktopInstall(unittest.TestCase):
         self.assertTrue(apps <= self.packages('-Qqe'))
         self.assertFalse(self.state.exists())
         self.assertFalse(self.alias.is_symlink())
+
+    def test_retry_removal_after_interruption_keeps_the_original_answer(self):
+        before = self.packages()
+        self.run_command('install', self.local)
+        flag = self.root / 'stop-after-remove'
+        flag.touch()
+        first = self.run_command('remove', answer='\n', success=False)
+        self.assertEqual(first.returncode, 130)
+        self.assertNotIn('limma-desktop', self.packages())
+        flag.unlink()
+        result = self.run_command('remove', answer='yes\n')
+        self.assertNotIn('[y/N]', result.stderr)
+        apps = {'firefox', 'kitty', 'luciole'}
+        self.assertEqual(self.packages(), before | apps | {'common'})
+        self.assertTrue(apps <= self.packages('-Qqe'))
+        self.assertFalse(self.alias.is_symlink())
+        self.assertFalse(self.state.exists())
+
+    def test_retry_after_marking_applications_fails_respects_replacement_manager(self):
+        self.run_command('install', self.local)
+        flag = self.root / 'reason-error'
+        flag.touch()
+        self.run_command('remove', answer='\n', success=False)
+        flag.unlink()
+        self.alias.unlink(missing_ok=True)
+        self.alias.symlink_to('replacement.service')
+        result = self.run_command('remove')
+        self.assertNotIn('[y/N]', result.stderr)
+        self.assertEqual(self.alias.readlink(), Path('replacement.service'))
+        self.assertTrue({'firefox', 'kitty', 'luciole'} <= self.packages('-Qqe'))
+        self.assertFalse(self.state.exists())
 
     def test_remove_after_upgrade_restores_original_installation(self):
         self.run_command('pacman', '-S', 'firefox')

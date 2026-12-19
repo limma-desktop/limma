@@ -34,7 +34,8 @@ To uninstall LIMMA, run
     sudo packaging/desktop remove
 
 Press Enter to keep Firefox, kitty and Luciole. Removal only offers to
-uninstall applications added with LIMMA.
+uninstall applications added with LIMMA. If interrupted, repeat the removal
+command to finish cleanup.
 EOF
 }
 
@@ -161,7 +162,7 @@ install_desktop() {
         python -I "$root/usr/bin/limma-greeter-provision" --user "$user"
         systemctl enable limma-login.service
     fi
-    rm -f -- "$state/login-pending"
+    rm -f -- "$state/login-pending" "$state/removing"
     printf 'LIMMA is installed.\n'
     if ! systemctl is-active --quiet display-manager.service; then
         target=$(readlink -- "$root/etc/systemd/system/display-manager.service") || target=
@@ -174,8 +175,33 @@ install_desktop() {
     printf 'Choose LIMMA in the session menu at login.\n'
 }
 
+finish_removal() {
+    local name alias target
+    local -a keep=()
+    for name in firefox kitty luciole; do
+        if installed "$name" && grep -Fxq "$name" "$state/removing"; then
+            keep+=("$name")
+        fi
+    done
+    if (( ${#keep[@]} )); then
+        pacman -D --asexplicit -- "${keep[@]}" ||
+            fail 'Could not mark retained applications. Retry with sudo packaging/desktop remove.'
+    fi
+    alias=$root/etc/systemd/system/display-manager.service
+    if [[ -L $alias ]] && grep -Fxq limma-login "$state/removing"; then
+        target=$(readlink -- "$alias")
+        if [[ ${target##*/} == limma-login.service ]]; then
+            rm -- "$alias"
+            systemctl daemon-reload
+        fi
+    fi
+    rm -f -- "$state/added" "$state/login-pending" "$state/removing"
+    rmdir "$state"
+    printf 'LIMMA has been removed.\n'
+}
+
 remove_desktop() {
-    local name answer alias target
+    local name answer
     local -a packages=() apps=() candidates=() keep=() plan=()
     for name in "${components[@]}" limma-login limma-sudo-key; do
         if installed "$name"; then
@@ -183,7 +209,11 @@ remove_desktop() {
         fi
     done
     if (( ${#packages[@]} == 0 )); then
-        printf 'LIMMA is not installed.\n'
+        if [[ -f $state/removing ]]; then
+            finish_removal
+        else
+            printf 'LIMMA is not installed.\n'
+        fi
         return 0
     fi
 
@@ -226,23 +256,13 @@ remove_desktop() {
         grep -Fxq "$name" "$work/plan" || fail "$name is required by another package."
     done
     mapfile -t plan < "$work/plan"
+    # The transaction can finish before we promote retained applications
+    # or remove the login alias. Keep the original answer for a retry.
+    install -d -m700 "$state"
+    printf '%s\n' "${packages[@]}" "${keep[@]}" > "$state/removing.new"
+    mv -f "$state/removing.new" "$state/removing"
     pacman -R --noconfirm -- "${plan[@]}"
-    if (( ${#keep[@]} )); then
-        pacman -D --asexplicit -- "${keep[@]}"
-    fi
-    alias=$root/etc/systemd/system/display-manager.service
-    if installed limma-login && [[ -L $alias ]]; then
-        target=$(readlink -- "$alias")
-        if [[ ${target##*/} == limma-login.service ]]; then
-            rm -- "$alias"
-            systemctl daemon-reload
-        fi
-    fi
-    if [[ -d $state ]]; then
-        rm -f -- "$state/added" "$state/login-pending"
-        rmdir "$state"
-    fi
-    printf 'LIMMA has been removed.\n'
+    finish_removal
 }
 
 desktop() {

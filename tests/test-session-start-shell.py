@@ -175,21 +175,25 @@ DRIVER = '''
                         stage = 3;
                     }
                     if (NO_OVERLAY_FRAMES) {
-                        if (Date.now() - began < 800) return;
+                        // Observe the full cover lifetime. At a fixed offset from
+                        // construction, the initial materials may still be loading.
+                        check(startupObject.frameCounts.overlay === 0, "negative control counted a missing overlay frame");
+                        check(!startupObject.ready && !startupObject._reportStarted && !startupObject.reported,
+                              "mapping without overlay frames claimed readiness");
+                        if (startupObject.coverActive) return;
                         check(startupObject.settled && startupObject.barMapped && startupObject.dockMapped && startupObject.overlayMapped,
                               "negative control did not map/settle surfaces");
-                        check(startupObject.frameCounts.bar >= 2 && startupObject.frameCounts.dock >= 2
-                              && startupObject.frameCounts.overlay === 0, "negative control counted a missing overlay frame");
-                        check(!startupObject.ready && !startupObject.reported, "mapping without overlay frames claimed readiness");
+                        check(startupObject.frameCounts.bar >= 2 && startupObject.frameCounts.dock >= 2,
+                              "negative control did not paint the bar and dock");
                         console.log("SESSION_START_SHELL_COMPLETE");
                         stop();
                         Qt.exit(0);
                         return;
                     }
                     if (FAILED_REPORT) {
-                        if (Date.now() - began < 800) return;
-                        check(startupObject.ready && startupObject._reportStarted && !startupObject.reported,
-                              "failed report was treated as a successful acknowledgement");
+                        check(!startupObject.reported, "failed report was treated as a successful acknowledgement");
+                        if (startupObject.coverActive) return;
+                        check(startupObject.ready && startupObject._reportStarted, "shell never attempted the report");
                         stage = 2;
                     }
                     if (stage === 1) {

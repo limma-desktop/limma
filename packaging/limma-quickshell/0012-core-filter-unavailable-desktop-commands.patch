@@ -1,0 +1,128 @@
+Subject: [PATCH] Filter unavailable desktop commands in the application list
+SPDX-License-Identifier: LGPL-3.0-only
+
+Avoid offering an application that the desktop launcher cannot start.
+Check TryExec and the first Exec argument during the directory scan.
+Leave entries available to consumers that need window metadata.
+
+diff --git a/src/core/desktopentry.cpp b/src/core/desktopentry.cpp
+--- a/src/core/desktopentry.cpp
++++ b/src/core/desktopentry.cpp
+@@ -15,6 +15,7 @@
+ #include <qpair.h>
+ #include <qproperty.h>
+ #include <qscopeguard.h>
++#include <qstandardpaths.h>
+ #include <qtenvironmentvariables.h>
+ #include <qthreadpool.h>
+ #include <qtmetamacros.h>
+@@ -101,9 +102,11 @@
+
+ namespace {
+
++enum class StringKind { List, Single };
++
+ // A desktop entry string list (specification, "Possible value types"): an unescaped ';'
+ // ends an element, and \s, \n, \t, \r, \\ and \; decode inside elements as GLib does.
+-QVector<QString> parseStringList(const QString& value) {
++QVector<QString> parseStrings(const QString& value, StringKind kind = StringKind::List) {
+ 	auto list = QVector<QString>();
+ 	auto element = QString();
+
+@@ -121,7 +124,7 @@
+ 				element += c;
+ 				element += next;
+ 			}
+-		} else if (c == u';') {
++		} else if (kind == StringKind::List && c == u';') {
+ 			list.append(element);
+ 			element.clear();
+ 		} else {
+@@ -131,6 +134,22 @@
+
+ 	if (!element.isEmpty()) list.append(element);
+ 	return list;
++}
++
++// Check the same programs the desktop launcher needs. A bus-activated
++// application can omit Exec. TryExec is a single path, even with spaces.
++bool programsAvailable(const ParsedDesktopEntryData& data) {
++	if (!data.command.isEmpty() && QStandardPaths::findExecutable(data.command.first()).isEmpty()) {
++		return false;
++	}
++
++	const auto value = data.entries.value("TryExec");
++	qsizetype start = 0;
++	while (start < value.size() && (value.at(start) == u' ' || value.at(start) == u'\t')) ++start;
++	if (start == value.size()) return true;
++
++	const auto program = parseStrings(value.sliced(start), StringKind::Single).value(0);
++	return !QStandardPaths::findExecutable(program).isEmpty();
+ }
+
+ } // namespace
+@@ -161,8 +180,8 @@
+ 				else if (key == "Hidden") data.hidden = value == "true";
+ 				else if (key == "OnlyShowIn") {
+ 					data.hasOnlyShowIn = true;
+-					data.onlyShowIn = parseStringList(value);
+-				} else if (key == "NotShowIn") data.notShowIn = parseStringList(value);
++					data.onlyShowIn = parseStrings(value);
++				} else if (key == "NotShowIn") data.notShowIn = parseStrings(value);
+ 				else if (key == "Comment") data.comment = value;
+ 				else if (key == "Icon") data.icon = value;
+ 				else if (key == "Exec") {
+@@ -357,7 +376,7 @@
+ 			percent = true;
+ 		} else if (c == u'"' || c == u'\'') {
+ 			parsingString = true;
+-		} else if (c == u' ') {
++		} else if (c == u' ' || c == u'\t') {
+ 			if (!currentArgument.isEmpty()) {
+ 				arguments.push_back(currentArgument);
+ 				currentArgument.clear();
+@@ -438,6 +457,9 @@
+ 			auto content = QString::fromUtf8(file.readAll());
+
+ 			auto data = DesktopEntry::parseText(id, content);
++			// Filesystem lookups belong on the scanning thread. Keep the entry
++			// available by ID for window icons even when it cannot be launched.
++			if (!data.hidden && !data.noDisplay) data.executableAvailable = programsAvailable(data);
+ 			entries.append(std::move(data));
+ 		}
+ 	}
+@@ -623,6 +645,7 @@
+ 	// empty one.
+ 	const auto desktops = qEnvironmentVariable("XDG_CURRENT_DESKTOP").split(u':', Qt::SkipEmptyParts);
+ 	auto shownHere = [&desktops](const ParsedDesktopEntryData& data) {
++		if (!data.executableAvailable) return false;
+ 		for (const auto& desktop: desktops) {
+ 			if (data.onlyShowIn.contains(desktop)) return true;
+ 			if (data.notShowIn.contains(desktop)) return false;
+diff --git a/src/core/desktopentry.hpp b/src/core/desktopentry.hpp
+--- a/src/core/desktopentry.hpp
++++ b/src/core/desktopentry.hpp
+@@ -34,6 +34,7 @@
+ 	QString startupClass;
+ 	bool noDisplay = false;
+ 	bool hidden = false;
++	bool executableAvailable = true;
+ 	bool hasOnlyShowIn = false;
+ 	QVector<QString> onlyShowIn;
+ 	QVector<QString> notShowIn;
+diff --git a/src/core/test-desktop-entry-monitor.py b/src/core/test-desktop-entry-monitor.py
+--- a/src/core/test-desktop-entry-monitor.py
++++ b/src/core/test-desktop-entry-monitor.py
+@@ -27,7 +27,11 @@
+     # parents of the user directory and of both flatpak export directories, which
+     # flatpak creates on its first install.
+     (system / 'applications').mkdir(parents=True)
+-    (system / 'applications/present.desktop').write_text(ENTRY.format('Present'))
++    helper = root / 'available helper'
++    helper.symlink_to('/usr/bin/true')
++    (system / 'applications/present.desktop').write_text(ENTRY.format('Present') + f'TryExec={helper}\n')
++    (system / 'applications/no-helper.desktop').write_text(ENTRY.format('Missing helper') + f'TryExec={root}/missing\n')
++    (system / 'applications/no-command.desktop').write_text(ENTRY.format('Missing command').replace('Exec=true', f'Exec={root}/missing'))
+     flatpak.mkdir(parents=True)
+     user_flatpak.mkdir(parents=True)
+     for name in ('config', 'cache', 'state', 'runtime'):

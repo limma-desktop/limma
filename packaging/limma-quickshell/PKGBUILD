@@ -51,6 +51,7 @@ source=("$_archive.tar.gz::$url/archive/v$pkgver.tar.gz"
         0009-core-query-keyboard-modifiers.patch
         0010-screencopy-completed-frame-damage.patch
         0011-core-clock-preserve-dst-occurrence.patch
+        0012-core-filter-unavailable-desktop-commands.patch
         expected-files.list)
 sha256sums=('218f6327293928bcb1f9b25728b336c4ab125f67fe1babd7d47313f890a16c99'
             '2e96b5360c0dffad47a0e95e0069bc183c05f15abc9217db2cc8a52f607cb581'
@@ -64,6 +65,7 @@ sha256sums=('218f6327293928bcb1f9b25728b336c4ab125f67fe1babd7d47313f890a16c99'
             'fe5d8ac271ed0622ee00feebfab59a4b6353414ea66ffe2aefdd077e8fccf58b'
             'e7d43c87482431b904b46598b50ccb1b85a31d5b7424e9cfd3063d4680d1cef5'
             'a81230b4dff0726feb98c1df0b6f0e6ce09120598cd9ee69a8632986855a98df'
+            '86deb70bd22ffa65277fa50067d4dded5b752afffa94cd4eb9b1c63886cc3f8a'
             '38f3a8182d2be34d61a2699e145c02229c48c935403fb3862ac5fe8fcfb28cc5')
 
 prepare() {
@@ -79,6 +81,7 @@ prepare() {
 	patch -Np1 -i "$srcdir/0009-core-query-keyboard-modifiers.patch"
 	patch -Np1 -i "$srcdir/0010-screencopy-completed-frame-damage.patch"
 	patch -Np1 -i "$srcdir/0011-core-clock-preserve-dst-occurrence.patch"
+	patch -Np1 -i "$srcdir/0012-core-filter-unavailable-desktop-commands.patch"
 }
 
 # Qt private headers require matching development packages.

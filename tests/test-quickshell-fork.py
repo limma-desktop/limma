@@ -11,7 +11,7 @@ check fails first, names each missing patch and says how to get the right qs.
 
 Probed offscreen: 0005 (no WAYLAND_SOCKET in children), 0006 (OnlyShowIn/NotShowIn),
 0007 (the desktop-entry watcher), 0008 (Quickshell.iconThemeRevision), 0009
-(Quickshell.queryKeyboardModifiers), 0010 (completed-frame damage API). Not observable here:
+(Quickshell.queryKeyboardModifiers), 0010 (completed-frame damage API), 0012 (desktop command availability). Not observable here:
 0001 (needs a compositor's screencopy), 0002 (needs NetworkManager), 0003 (a build fix),
 0004 (needs polkitd), 0011 (needs controlled wall time; tested separately)."""
 import os
@@ -26,7 +26,7 @@ import time
 
 ROOT = Path(__file__).resolve().parent.parent
 ENTRY = '[Desktop Entry]\nType=Application\nName={}\nExec=true\n'
-PROBED = {'0005', '0006', '0007', '0008', '0009', '0010'}
+PROBED = {'0005', '0006', '0007', '0008', '0009', '0010', '0012'}
 # The patches this check was reviewed against: what the recipe applies, in order, with the
 # sha256 the PKGBUILD pins. Any change (a patch added, removed, renamed, reordered, applied
 # twice or edited) fails here, so that someone decides whether the probe can observe it and
@@ -54,6 +54,8 @@ REVIEWED = (
      'e7d43c87482431b904b46598b50ccb1b85a31d5b7424e9cfd3063d4680d1cef5'),
     ('0011-core-clock-preserve-dst-occurrence.patch',
      'a81230b4dff0726feb98c1df0b6f0e6ce09120598cd9ee69a8632986855a98df'),
+    ('0012-core-filter-unavailable-desktop-commands.patch',
+     '86deb70bd22ffa65277fa50067d4dded5b752afffa94cd4eb9b1c63886cc3f8a'),
 )
 # tests/build-quickshell-fork.sh installs qs into <directory>/bin.
 REMEDY = 'tests/build-quickshell-fork.sh <directory>, then PATH=<directory>/bin:$PATH'
@@ -105,6 +107,11 @@ def main():
         (system / 'applications/inside.desktop').write_text(ENTRY.format('Inside') + 'OnlyShowIn=limma;\n')
         (system / 'applications/elsewhere.desktop').write_text(ENTRY.format('Elsewhere') + 'OnlyShowIn=other;\n')
         (system / 'applications/excluded.desktop').write_text(ENTRY.format('Excluded') + 'NotShowIn=limma;\n')
+        (system / 'applications/available.desktop').write_text(ENTRY.format('Available') + 'TryExec=true\n')
+        (system / 'applications/unavailable.desktop').write_text(
+            ENTRY.format('Unavailable') + f'TryExec={base}/missing\n')
+        (system / 'applications/missing.desktop').write_text(
+            ENTRY.format('Missing').replace('Exec=true', f'Exec={base}/missing'))
         for name in ('home', 'config', 'cache', 'state', 'shell'):
             (base / name).mkdir(mode=0o700)
         (base / 'shell/shell.qml').write_text(
@@ -155,7 +162,10 @@ def main():
                 'the probe never reported its first state\n' + ''.join(log[-40:])
             if seen['socket'] != 'unset':
                 missing.append(('0005', f'a child inherits WAYLAND_SOCKET={seen["socket"]}'))
-            if seen['ids'] != ['inside', 'present']:
+            probes = {'available', 'unavailable', 'missing'}
+            if probes.intersection(seen['ids']) != {'available'}:
+                missing.append(('0012', f'unexpected desktop command availability: {seen["ids"]}'))
+            if [entry for entry in seen['ids'] if entry not in probes] != ['inside', 'present']:
                 missing.append(('0006', f'unexpected application visibility in LIMMA: {seen["ids"]}'))
             if seen['revision'] != 'number':
                 missing.append(('0008', f'typeof Quickshell.iconThemeRevision is {seen["revision"]!r}'))

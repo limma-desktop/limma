@@ -45,10 +45,13 @@ for desktop_id, name in (('firefox', 'Firefox'), ('kitty', 'kitty'), ('fixture.l
     '[Desktop Entry]\nType=Application\nName=Dotted\nExec=/usr/bin/true\nTerminal=false\n')
 # Windows whose app_id names no desktop file: a Steam game (steam_app_<id>) and a tool whose
 # Exec file name is the app_id, as Electron and wine programs report themselves.
+for tool in ('steam', 'suite-tool'):
+    (profile / 'bin' / tool).symlink_to('/usr/bin/true')
 (apps / 'fixture-game.desktop').write_text(
-    '[Desktop Entry]\nType=Application\nName=Game\nExec=steam steam://rungameid/42\nTerminal=false\nCategories=Game;\n')
+    f'[Desktop Entry]\nType=Application\nName=Game\nExec="{profile}/bin/steam" steam://rungameid/42\n'
+    'Terminal=false\nCategories=Game;\n')
 (apps / 'fixture-suite.desktop').write_text(
-    '[Desktop Entry]\nType=Application\nName=Suite\nExec=/opt/suite/bin/suite-tool %U\nTerminal=false\n')
+    f'[Desktop Entry]\nType=Application\nName=Suite\nExec="{profile}/bin/suite-tool" %U\nTerminal=false\n')
 # Fake gtk-launch records the desktop ID only; the real program is a live check.
 launcher = profile / 'bin/gtk-launch'
 # Hold the first slow launch until the test has observed the pulse.

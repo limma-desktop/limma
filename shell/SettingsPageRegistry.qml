@@ -332,9 +332,9 @@ QtObject {
         },
         SettingsPageDefinition {
             pageId: "updates"
-            description: qsTranslate("SettingsPageRegistry", "Choose the release channel for future updates.")
+            description: qsTranslate("SettingsPageRegistry", "Check for updates or reset LIMMA settings.")
             searchAnchors: ({
-                    "updates-update-channel": "settings-update-channel",
+                    "updates-check-for-updates": "settings-check-for-updates",
                     "updates-reset-limma-settings": "settings-reset-limma"
                 })
             component: Component {

@@ -2839,48 +2839,12 @@
     <context>
         <name>SettingsMaintenancePage</name>
         <message>
-            <source>Update channel settings could not be opened. Try again.</source>
-            <translation>Les paramètres du canal de mise à jour n’ont pas pu être ouverts. Réessayez.</translation>
-        </message>
-        <message>
-            <source>The update channel could not be changed.</source>
-            <translation>Le canal de mise à jour n’a pas pu être modifié.</translation>
-        </message>
-        <message>
-            <source>Authentication was cancelled.</source>
-            <translation>L’authentification a été annulée.</translation>
-        </message>
-        <message>
-            <source>The update channel could not be confirmed. Reopen Settings to check.</source>
-            <translation>Le canal de mise à jour n’a pas pu être confirmé. Rouvrez les Paramètres pour vérifier.</translation>
-        </message>
-        <message>
             <source>The password window could not be opened.</source>
             <translation>La fenêtre du mot de passe n’a pas pu être ouverte.</translation>
         </message>
         <message>
             <source>The password change could not be confirmed. Check the password window.</source>
             <translation>Le changement de mot de passe n’a pas pu être confirmé. Vérifiez la fenêtre du mot de passe.</translation>
-        </message>
-        <message>
-            <source>Update channel</source>
-            <translation>Canal de mise à jour</translation>
-        </message>
-        <message>
-            <source>Channel</source>
-            <translation>Canal</translation>
-        </message>
-        <message>
-            <source>Choose which releases your next update uses.</source>
-            <translation>Choisissez les versions à utiliser lors de la prochaine mise à jour.</translation>
-        </message>
-        <message>
-            <source>Stable</source>
-            <translation>Stable</translation>
-        </message>
-        <message>
-            <source>Testing</source>
-            <translation>Test</translation>
         </message>
         <message>
             <source>Recovery snapshot</source>
@@ -3176,8 +3140,8 @@
             <translation>Votre version d’LIMMA et cet ordinateur.</translation>
         </message>
         <message>
-            <source>Choose the release channel for future updates.</source>
-            <translation>Choisissez le canal de publication pour les futures mises à jour.</translation>
+            <source>Check for updates or reset LIMMA settings.</source>
+            <translation>Rechercher des mises à jour ou réinitialiser les paramètres de LIMMA.</translation>
         </message>
         <message>
             <source>Change your password and choose when to lock.</source>
@@ -6150,24 +6114,12 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Démarrer cette application à l’ouverture de session.</translation>
         </message>
         <message>
-            <source>Updates &amp; Recovery</source>
-            <translation>Mises à jour et récupération</translation>
+            <source>Updates &amp; Reset</source>
+            <translation>Mises à jour et réinitialisation</translation>
         </message>
         <message>
-            <source>Choose an update channel and review snapshot recovery.</source>
-            <translation>Choisissez un canal de mise à jour et consultez la restauration par instantanés.</translation>
-        </message>
-        <message>
-            <source>Channel</source>
-            <translation>Canal</translation>
-        </message>
-        <message>
-            <source>Update channel</source>
-            <translation>Canal de mise à jour</translation>
-        </message>
-        <message>
-            <source>Choose which releases your next update uses.</source>
-            <translation>Choisissez les versions à utiliser lors de la prochaine mise à jour.</translation>
+            <source>Check for updates or reset LIMMA settings.</source>
+            <translation>Rechercher des mises à jour ou réinitialiser les paramètres de LIMMA.</translation>
         </message>
         <message>
             <source>Privacy &amp; Security</source>
@@ -8187,8 +8139,8 @@ Enregistrez d’abord votre travail.</translation>
             <translation>applications défaut navigateur courriel</translation>
         </message>
         <message>
-            <source>updates recovery snapshots maintenance reset</source>
-            <translation>mises à jour restauration instantanés entretien réinitialiser</translation>
+            <source>updates store maintenance reset</source>
+            <translation>mises à jour boutique maintenance réinitialisation</translation>
         </message>
         <message>
             <source>privacy security encryption permissions</source>

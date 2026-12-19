@@ -4,7 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 
-// "Reset LIMMA settings" (Settings > Updates & Recovery). Lives with the settings controller, not
+// "Reset LIMMA settings" (Settings > Updates & Reset). Lives with the settings controller, not
 // the page, so the Undo action of its notification still works after Settings is closed. The
 // helper backs up LIMMA's own preference files, resets them (the managed settings through the
 // core), and restores the backup on Undo; the shell's stores then read their files again.

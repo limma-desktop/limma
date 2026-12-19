@@ -2860,48 +2860,12 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
     <context>
         <name>SettingsMaintenancePage</name>
         <message>
-            <source>Update channel settings could not be opened. Try again.</source>
-            <translation>Не удалось открыть настройки канала обновлений. Повторите попытку.</translation>
-        </message>
-        <message>
-            <source>The update channel could not be changed.</source>
-            <translation>Не удалось изменить канал обновлений.</translation>
-        </message>
-        <message>
-            <source>Authentication was cancelled.</source>
-            <translation>Аутентификация отменена.</translation>
-        </message>
-        <message>
-            <source>The update channel could not be confirmed. Reopen Settings to check.</source>
-            <translation>Не удалось подтвердить канал обновлений. Откройте Настройки заново и проверьте.</translation>
-        </message>
-        <message>
             <source>The password window could not be opened.</source>
             <translation>Не удалось открыть окно пароля.</translation>
         </message>
         <message>
             <source>The password change could not be confirmed. Check the password window.</source>
             <translation>Не удалось подтвердить смену пароля. Проверьте окно пароля.</translation>
-        </message>
-        <message>
-            <source>Update channel</source>
-            <translation>Канал обновлений</translation>
-        </message>
-        <message>
-            <source>Channel</source>
-            <translation>Канал</translation>
-        </message>
-        <message>
-            <source>Choose which releases your next update uses.</source>
-            <translation>Выберите выпуски для следующего обновления.</translation>
-        </message>
-        <message>
-            <source>Stable</source>
-            <translation>«Стабильный»</translation>
-        </message>
-        <message>
-            <source>Testing</source>
-            <translation>«Тестовый»</translation>
         </message>
         <message>
             <source>Recovery snapshot</source>
@@ -3197,8 +3161,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Версия LIMMA и сведения о компьютере.</translation>
         </message>
         <message>
-            <source>Choose the release channel for future updates.</source>
-            <translation>Выберите канал выпусков для будущих обновлений.</translation>
+            <source>Check for updates or reset LIMMA settings.</source>
+            <translation>Проверить обновления или сбросить настройки LIMMA.</translation>
         </message>
         <message>
             <source>Change your password and choose when to lock.</source>
@@ -6177,24 +6141,12 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Запускать это приложение при входе.</translation>
         </message>
         <message>
-            <source>Updates &amp; Recovery</source>
-            <translation>Обновления и восстановление</translation>
+            <source>Updates &amp; Reset</source>
+            <translation>Обновления и сброс</translation>
         </message>
         <message>
-            <source>Choose an update channel and review snapshot recovery.</source>
-            <translation>Канал обновлений и восстановление из снимков.</translation>
-        </message>
-        <message>
-            <source>Channel</source>
-            <translation>Канал</translation>
-        </message>
-        <message>
-            <source>Update channel</source>
-            <translation>Канал обновлений</translation>
-        </message>
-        <message>
-            <source>Choose which releases your next update uses.</source>
-            <translation>Выберите выпуски для следующего обновления.</translation>
+            <source>Check for updates or reset LIMMA settings.</source>
+            <translation>Проверить обновления или сбросить настройки LIMMA.</translation>
         </message>
         <message>
             <source>Privacy &amp; Security</source>
@@ -8220,8 +8172,8 @@ Save your work first.</source>
             <translation>приложения по умолчанию браузер почта</translation>
         </message>
         <message>
-            <source>updates recovery snapshots maintenance reset</source>
-            <translation>обновления восстановление снимки обслуживание сброс</translation>
+            <source>updates store maintenance reset</source>
+            <translation>обновления магазин обслуживание сброс</translation>
         </message>
         <message>
             <source>privacy security encryption permissions</source>

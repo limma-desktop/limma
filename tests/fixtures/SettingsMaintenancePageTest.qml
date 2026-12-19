@@ -17,6 +17,11 @@ ShellRoot {
         page: "lock"
         service: service
     }
+    SignalSpy {
+        id: opened
+        target: UpdateService
+        signalName: "opening"
+    }
     TestCase {
         name: "SettingsMaintenancePage"
         when: true
@@ -27,16 +32,8 @@ ShellRoot {
             }
             return false;
         }
-        function test_channel_password_and_navigation() {
+        function test_updates_password_and_navigation() {
             const mode = Quickshell.env("MAINTENANCE_FIXTURE_MODE");
-            if (mode === "missing-channel") {
-                page.page = "updates";
-                tryCompare(page, "message", "Update channel settings could not be opened. Try again.");
-                compare(page.pending, false);
-                compare(page.channel.channel, undefined);
-                verify(visibleMessage(page.message));
-                return;
-            }
             if (mode === "missing-terminal") {
                 const button = findChild(page, "settings-password");
                 verify(button.controlItem !== null);
@@ -45,7 +42,9 @@ ShellRoot {
                 verify(visibleMessage(page.message));
                 return;
             }
-            compare(page.channel.channel, undefined);
+            const updates = findChild(page, "settings-check-for-updates");
+            verify(updates !== null);
+            verify(!updates.visible);
             const password = findChild(page, "settings-password");
             verify(password !== null);
             verify(password.visible);
@@ -57,22 +56,18 @@ ShellRoot {
             password.controlItem.clicked();
             tryCompare(page, "message", "The password change could not be confirmed. Check the password window.");
             page.page = "updates";
-            tryVerify(() => page.channel.channel === "stable" && !page.pending);
-            const channel = findChild(page, "settings-update-channel");
-            verify(channel !== null);
-            verify(channel.visible);
-            compare(channel.value, "stable");
-            channel.requestValue("testing");
-            tryVerify(() => page.channel.channel === "testing" && !page.pending);
-            compare(channel.value, "testing");
-            channel.requestReset();
-            tryVerify(() => page.channel.channel === "stable" && !page.pending);
-            compare(channel.value, "stable");
-            channel.requestValue("testing");
-            tryCompare(page, "message", "Fixture refused the channel change.");
-            tryCompare(page, "pending", false);
-            compare(channel.value, "stable");
-            verify(visibleMessage("Fixture refused the channel change."));
+            compare(page.message, "");
+            verify(updates.visible);
+            verify(!password.visible);
+            verify(updates.controlItem !== null);
+            compare(updates.title, "Check for updates");
+            updates.controlItem.clicked();
+            tryCompare(opened, "count", 1);
+            tryCompare(UpdateService, "storeOpened", true);
+            page.page = "lock";
+            verify(!updates.visible);
+            verify(password.visible);
+            compare(opened.count, 1);
         }
         onCompletedChanged: if (completed)
             console.log("MAINTENANCE_PAGE_RESULT " + qtest_results.passCount + " " + qtest_results.failCount)

@@ -861,8 +861,8 @@
       <translation>aplicaciones predeterminadas navegador correo</translation>
     </message>
     <message>
-      <source>updates recovery snapshots maintenance reset</source>
-      <translation>actualizaciones recuperación instantáneas mantenimiento restablecer</translation>
+      <source>updates store maintenance reset</source>
+      <translation>actualizaciones tienda mantenimiento restablecer</translation>
     </message>
     <message>
       <source>privacy security encryption permissions</source>
@@ -3183,48 +3183,12 @@
   <context>
     <name>SettingsMaintenancePage</name>
     <message>
-      <source>Update channel settings could not be opened. Try again.</source>
-      <translation>No se pudo abrir la configuración del canal de actualizaciones. Inténtalo de nuevo.</translation>
-    </message>
-    <message>
-      <source>The update channel could not be changed.</source>
-      <translation>No se pudo cambiar el canal de actualizaciones.</translation>
-    </message>
-    <message>
-      <source>Authentication was cancelled.</source>
-      <translation>Se canceló la autenticación.</translation>
-    </message>
-    <message>
-      <source>The update channel could not be confirmed. Reopen Settings to check.</source>
-      <translation>No se pudo confirmar el canal de actualizaciones. Vuelve a abrir Configuración para comprobarlo.</translation>
-    </message>
-    <message>
       <source>The password window could not be opened.</source>
       <translation>No se pudo abrir la ventana de contraseña.</translation>
     </message>
     <message>
       <source>The password change could not be confirmed. Check the password window.</source>
       <translation>No se pudo confirmar el cambio de contraseña. Revisa la ventana de contraseña.</translation>
-    </message>
-    <message>
-      <source>Update channel</source>
-      <translation>Canal de actualizaciones</translation>
-    </message>
-    <message>
-      <source>Channel</source>
-      <translation>Canal</translation>
-    </message>
-    <message>
-      <source>Choose which releases your next update uses.</source>
-      <translation>Elige qué versiones usará tu próxima actualización.</translation>
-    </message>
-    <message>
-      <source>Stable</source>
-      <translation>Estable</translation>
-    </message>
-    <message>
-      <source>Testing</source>
-      <translation>Pruebas</translation>
     </message>
     <message>
       <source>Recovery snapshot</source>
@@ -3520,8 +3484,8 @@
       <translation>Tu versión de LIMMA y esta computadora.</translation>
     </message>
     <message>
-      <source>Choose the release channel for future updates.</source>
-      <translation>Elige el canal de versiones para las próximas actualizaciones.</translation>
+      <source>Check for updates or reset LIMMA settings.</source>
+      <translation>Busca actualizaciones o restablece los ajustes de LIMMA.</translation>
     </message>
     <message>
       <source>Change your password and choose when to lock.</source>
@@ -6553,24 +6517,12 @@ Las extensiones compartidas o comprimidas pueden reducir el espacio recuperado. 
       <translation>Abre esta aplicación al iniciar sesión.</translation>
     </message>
     <message>
-      <source>Updates &amp; Recovery</source>
-      <translation>Actualizaciones y recuperación</translation>
+      <source>Updates &amp; Reset</source>
+      <translation>Actualizaciones y restablecimiento</translation>
     </message>
     <message>
-      <source>Choose an update channel and review snapshot recovery.</source>
-      <translation>Elige un canal de actualizaciones y revisa la recuperación con instantáneas.</translation>
-    </message>
-    <message>
-      <source>Channel</source>
-      <translation>Canal</translation>
-    </message>
-    <message>
-      <source>Update channel</source>
-      <translation>Canal de actualizaciones</translation>
-    </message>
-    <message>
-      <source>Choose which releases your next update uses.</source>
-      <translation>Elige qué versiones usará tu próxima actualización.</translation>
+      <source>Check for updates or reset LIMMA settings.</source>
+      <translation>Busca actualizaciones o restablece los ajustes de LIMMA.</translation>
     </message>
     <message>
       <source>Privacy &amp; Security</source>

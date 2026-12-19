@@ -2839,48 +2839,12 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
     <context>
         <name>SettingsMaintenancePage</name>
         <message>
-            <source>Update channel settings could not be opened. Try again.</source>
-            <translation>Die Einstellungen des Aktualisierungskanals konnten nicht geöffnet werden. Versuchen Sie es erneut.</translation>
-        </message>
-        <message>
-            <source>The update channel could not be changed.</source>
-            <translation>Der Aktualisierungskanal konnte nicht geändert werden.</translation>
-        </message>
-        <message>
-            <source>Authentication was cancelled.</source>
-            <translation>Authentifizierung wurde abgebrochen.</translation>
-        </message>
-        <message>
-            <source>The update channel could not be confirmed. Reopen Settings to check.</source>
-            <translation>Der Aktualisierungskanal konnte nicht bestätigt werden. Öffnen Sie zur Prüfung die Einstellungen erneut.</translation>
-        </message>
-        <message>
             <source>The password window could not be opened.</source>
             <translation>Das Passwortfenster konnte nicht geöffnet werden.</translation>
         </message>
         <message>
             <source>The password change could not be confirmed. Check the password window.</source>
             <translation>Die Passwortänderung konnte nicht bestätigt werden. Prüfen Sie das Passwortfenster.</translation>
-        </message>
-        <message>
-            <source>Update channel</source>
-            <translation>Aktualisierungskanal</translation>
-        </message>
-        <message>
-            <source>Channel</source>
-            <translation>Kanal</translation>
-        </message>
-        <message>
-            <source>Choose which releases your next update uses.</source>
-            <translation>Wählen Sie, welche Veröffentlichungen Ihre nächste Aktualisierung verwendet.</translation>
-        </message>
-        <message>
-            <source>Stable</source>
-            <translation>Stabil</translation>
-        </message>
-        <message>
-            <source>Testing</source>
-            <translation>Test</translation>
         </message>
         <message>
             <source>Recovery snapshot</source>
@@ -3176,8 +3140,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Ihre LIMMA-Version und dieser Computer.</translation>
         </message>
         <message>
-            <source>Choose the release channel for future updates.</source>
-            <translation>Wählen Sie den Veröffentlichungskanal für künftige Aktualisierungen.</translation>
+            <source>Check for updates or reset LIMMA settings.</source>
+            <translation>Nach Aktualisierungen suchen oder die LIMMA-Einstellungen zurücksetzen.</translation>
         </message>
         <message>
             <source>Change your password and choose when to lock.</source>
@@ -6150,24 +6114,12 @@ Gemeinsame oder komprimierte Extents können den freigegebenen Speicher verringe
             <translation>Diese App bei der Anmeldung starten.</translation>
         </message>
         <message>
-            <source>Updates &amp; Recovery</source>
-            <translation>Aktualisierungen &amp; Wiederherstellung</translation>
+            <source>Updates &amp; Reset</source>
+            <translation>Aktualisierungen und Zurücksetzen</translation>
         </message>
         <message>
-            <source>Choose an update channel and review snapshot recovery.</source>
-            <translation>Aktualisierungskanal wählen und Schnappschuss-Wiederherstellung prüfen.</translation>
-        </message>
-        <message>
-            <source>Channel</source>
-            <translation>Kanal</translation>
-        </message>
-        <message>
-            <source>Update channel</source>
-            <translation>Aktualisierungskanal</translation>
-        </message>
-        <message>
-            <source>Choose which releases your next update uses.</source>
-            <translation>Wählen Sie, welche Veröffentlichungen Ihre nächste Aktualisierung verwendet.</translation>
+            <source>Check for updates or reset LIMMA settings.</source>
+            <translation>Nach Aktualisierungen suchen oder die LIMMA-Einstellungen zurücksetzen.</translation>
         </message>
         <message>
             <source>Privacy &amp; Security</source>
@@ -8187,8 +8139,8 @@ Speichern Sie zuerst Ihre Arbeit.</translation>
             <translation>Standard-Apps Browser E-Mail Vorgaben</translation>
         </message>
         <message>
-            <source>updates recovery snapshots maintenance reset</source>
-            <translation>Aktualisierungen Wiederherstellung Schnappschüsse zurücksetzen Wartung</translation>
+            <source>updates store maintenance reset</source>
+            <translation>Aktualisierungen Store Wartung Zurücksetzen</translation>
         </message>
         <message>
             <source>privacy security encryption permissions</source>

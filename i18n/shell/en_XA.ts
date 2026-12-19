@@ -955,8 +955,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[ðéƒàûļţ àþþš ƀŕöŵšéŕ ɱàîļ·······]</translation>
         </message>
         <message>
-            <source>updates recovery snapshots maintenance reset</source>
-            <translation>[ûþðàţéš ŕéçöṽéŕÿ šñàþšĥöţš ɱàîñţéñàñçé ŕéšéţ··············]</translation>
+            <source>updates store maintenance reset</source>
+            <translation>[ûþðàţéš šţöŕé ɱàîñţéñàñçé ŕéšéţ·········]</translation>
         </message>
         <message>
             <source>privacy security encryption permissions</source>
@@ -3244,48 +3244,12 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Çļîþƀöàŕð àñð ñöţîƒîçàţîöñ ĥîšţöŕÿ··········]</translation>
         </message>
         <message>
-            <source>Update channel settings could not be opened. Try again.</source>
-            <translation>[Ûþðàţé çĥàññéļ šéţţîñĝš çöûļð ñöţ ƀé öþéñéð. Ţŕÿ àĝàîñ.··················]</translation>
-        </message>
-        <message>
-            <source>The update channel could not be changed.</source>
-            <translation>[Ţĥé ûþðàţé çĥàññéļ çöûļð ñöţ ƀé çĥàñĝéð.············]</translation>
-        </message>
-        <message>
-            <source>Authentication was cancelled.</source>
-            <translation>[Àûţĥéñţîçàţîöñ ŵàš çàñçéļļéð.·········]</translation>
-        </message>
-        <message>
-            <source>The update channel could not be confirmed. Reopen Settings to check.</source>
-            <translation>[Ţĥé ûþðàţé çĥàññéļ çöûļð ñöţ ƀé çöñƒîŕɱéð. Ŕéöþéñ Šéţţîñĝš ţö çĥéçķ.······················]</translation>
-        </message>
-        <message>
             <source>The password window could not be opened.</source>
             <translation>[Ţĥé þàššŵöŕð ŵîñðöŵ çöûļð ñöţ ƀé öþéñéð.············]</translation>
         </message>
         <message>
             <source>The password change could not be confirmed. Check the password window.</source>
             <translation>[Ţĥé þàššŵöŕð çĥàñĝé çöûļð ñöţ ƀé çöñƒîŕɱéð. Çĥéçķ ţĥé þàššŵöŕð ŵîñðöŵ.·······················]</translation>
-        </message>
-        <message>
-            <source>Update channel</source>
-            <translation>[Ûþðàţé çĥàññéļ···]</translation>
-        </message>
-        <message>
-            <source>Channel</source>
-            <translation>[Çĥàññéļ·]</translation>
-        </message>
-        <message>
-            <source>Choose which releases your next update uses.</source>
-            <translation>[Çĥööšé ŵĥîçĥ ŕéļéàšéš ÿöûŕ ñéẋţ ûþðàţé ûšéš.··············]</translation>
-        </message>
-        <message>
-            <source>Stable</source>
-            <translation>[Šţàƀļé·]</translation>
-        </message>
-        <message>
-            <source>Testing</source>
-            <translation>[Ţéšţîñĝ·]</translation>
         </message>
         <message>
             <source>Recovery snapshot</source>
@@ -3533,8 +3497,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ÿöûŕ Éɱàķî ṽéŕšîöñ àñð ţĥîš çöɱþûţéŕ.···········]</translation>
         </message>
         <message>
-            <source>Choose the release channel for future updates.</source>
-            <translation>[Çĥööšé ţĥé ŕéļéàšé çĥàññéļ ƒöŕ ƒûţûŕé ûþðàţéš.···············]</translation>
+            <source>Check for updates or reset LIMMA settings.</source>
+            <translation>[Çĥéçķ ƒöŕ ûþðàţéš öŕ ŕéšéţ ĻÎṀṀÀ šéţţîñĝš.·············]</translation>
         </message>
         <message>
             <source>Change your password and choose when to lock.</source>
@@ -5223,8 +5187,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>[Àþþš]</translation>
         </message>
         <message>
-            <source>Updates &amp; Recovery</source>
-            <translation>[Ûþðàţéš &amp; Ŕéçöṽéŕÿ·····]</translation>
+            <source>Updates &amp; Reset</source>
+            <translation>[Ûþðàţéš &amp; Ŕéšéţ····]</translation>
         </message>
         <message>
             <source>Privacy &amp; Security</source>
@@ -6789,20 +6753,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>[Šţàŕţ ţĥîš àþþ ŵĥéñ ÿöû šîĝñ îñ.··········]</translation>
         </message>
         <message>
-            <source>Choose an update channel and review snapshot recovery.</source>
-            <translation>[Çĥööšé àñ ûþðàţé çĥàññéļ àñð ŕéṽîéŵ šñàþšĥöţ ŕéçöṽéŕÿ.·················]</translation>
-        </message>
-        <message>
-            <source>Channel</source>
-            <translation>[Çĥàññéļ·]</translation>
-        </message>
-        <message>
-            <source>Update channel</source>
-            <translation>[Ûþðàţé çĥàññéļ···]</translation>
-        </message>
-        <message>
-            <source>Choose which releases your next update uses.</source>
-            <translation>[Çĥööšé ŵĥîçĥ ŕéļéàšéš ÿöûŕ ñéẋţ ûþðàţé ûšéš.··············]</translation>
+            <source>Check for updates or reset LIMMA settings.</source>
+            <translation>[Çĥéçķ ƒöŕ ûþðàţéš öŕ ŕéšéţ ĻÎṀṀÀ šéţţîñĝš.·············]</translation>
         </message>
         <message>
             <source>Reset LIMMA settings</source>

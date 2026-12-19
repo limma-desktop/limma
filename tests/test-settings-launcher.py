@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory(prefix='settings-launcher-') as temporary:
     helpers.mkdir()
     # Opening every section must not invoke installed machine helpers.
     for name in ('limma-settings-apps', 'limma-machine-settings', 'limma-settings-about',
-                 'limma-settings-power', 'limma-update-channel', 'limma-settings-storage',
+                 'limma-settings-power', 'limma-settings-storage',
                  'limma-settings-privacy', 'limma-settings-users'):
         helper = helpers / name
         helper.write_text('#!/bin/sh\nexit 1\n')

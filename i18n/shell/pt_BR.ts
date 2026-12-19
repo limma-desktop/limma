@@ -861,8 +861,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>aplicativos padrão navegador e-mail</translation>
         </message>
         <message>
-            <source>updates recovery snapshots maintenance reset</source>
-            <translation>atualizações recuperação snapshots manutenção redefinir</translation>
+            <source>updates store maintenance reset</source>
+            <translation>atualizações loja manutenção redefinir</translation>
         </message>
         <message>
             <source>privacy security encryption permissions</source>
@@ -3183,48 +3183,12 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
     <context>
         <name>SettingsMaintenancePage</name>
         <message>
-            <source>Update channel settings could not be opened. Try again.</source>
-            <translation>Não foi possível abrir as configurações do canal de atualização. Tente novamente.</translation>
-        </message>
-        <message>
-            <source>The update channel could not be changed.</source>
-            <translation>Não foi possível alterar o canal de atualização.</translation>
-        </message>
-        <message>
-            <source>Authentication was cancelled.</source>
-            <translation>A autenticação foi cancelada.</translation>
-        </message>
-        <message>
-            <source>The update channel could not be confirmed. Reopen Settings to check.</source>
-            <translation>Não foi possível confirmar o canal de atualização. Reabra Configurações para verificar.</translation>
-        </message>
-        <message>
             <source>The password window could not be opened.</source>
             <translation>Não foi possível abrir a janela de senha.</translation>
         </message>
         <message>
             <source>The password change could not be confirmed. Check the password window.</source>
             <translation>Não foi possível confirmar a alteração da senha. Verifique a janela de senha.</translation>
-        </message>
-        <message>
-            <source>Update channel</source>
-            <translation>Canal de atualização</translation>
-        </message>
-        <message>
-            <source>Channel</source>
-            <translation>Canal</translation>
-        </message>
-        <message>
-            <source>Choose which releases your next update uses.</source>
-            <translation>Escolha quais versões sua próxima atualização usa.</translation>
-        </message>
-        <message>
-            <source>Stable</source>
-            <translation>Estável</translation>
-        </message>
-        <message>
-            <source>Testing</source>
-            <translation>Testes</translation>
         </message>
         <message>
             <source>Recovery snapshot</source>
@@ -3520,8 +3484,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Sua versão do LIMMA e este computador.</translation>
         </message>
         <message>
-            <source>Choose the release channel for future updates.</source>
-            <translation>Escolha o canal de versões para atualizações futuras.</translation>
+            <source>Check for updates or reset LIMMA settings.</source>
+            <translation>Verifique se há atualizações ou redefina as configurações do LIMMA.</translation>
         </message>
         <message>
             <source>Change your password and choose when to lock.</source>
@@ -6553,24 +6517,12 @@ Blocos de dados (extents) compartilhados ou compactados podem reduzir o espaço 
             <translation>Inicie este aplicativo ao entrar na sessão.</translation>
         </message>
         <message>
-            <source>Updates &amp; Recovery</source>
-            <translation>Atualizações e recuperação</translation>
+            <source>Updates &amp; Reset</source>
+            <translation>Atualizações e redefinição</translation>
         </message>
         <message>
-            <source>Choose an update channel and review snapshot recovery.</source>
-            <translation>Escolha um canal de atualização e confira a recuperação por snapshots.</translation>
-        </message>
-        <message>
-            <source>Channel</source>
-            <translation>Canal</translation>
-        </message>
-        <message>
-            <source>Update channel</source>
-            <translation>Canal de atualização</translation>
-        </message>
-        <message>
-            <source>Choose which releases your next update uses.</source>
-            <translation>Escolha quais versões serão usadas na próxima atualização.</translation>
+            <source>Check for updates or reset LIMMA settings.</source>
+            <translation>Verifique se há atualizações ou redefina as configurações do LIMMA.</translation>
         </message>
         <message>
             <source>Privacy &amp; Security</source>

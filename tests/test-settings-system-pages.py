@@ -34,7 +34,6 @@ with tempfile.TemporaryDirectory(prefix='settings-system-pages-') as temporary:
             'processor': 'Example processor', 'memory': '16 GiB', 'graphics': 'Integrated graphics',
             'disk': '512 GiB total · 240 GiB free', 'firmware': 'Firmware 1.0',
             'kernel': '6.18', 'window_manager': 'niri 26.04'}},
-        'limma-update-channel': {'schema_version': 1, 'status': 'read', 'channel': 'stable', 'editable': True},
         'limma-machine-settings': {'schema_version': 1, 'status': 'read', 'settings': [
             {'key': key, 'value': value, 'editable': True, 'source': 'machine'} for key, value in
             [('locale.language', 'en_US.UTF-8'), ('locale.formats', ''), ('time.zone', 'UTC'), ('time.automatic', True)]]},

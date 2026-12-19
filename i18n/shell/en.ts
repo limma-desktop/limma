@@ -955,8 +955,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>default apps browser mail</translation>
         </message>
         <message>
-            <source>updates recovery snapshots maintenance reset</source>
-            <translation>updates recovery snapshots maintenance reset</translation>
+            <source>updates store maintenance reset</source>
+            <translation>updates store maintenance reset</translation>
         </message>
         <message>
             <source>privacy security encryption permissions</source>
@@ -3244,48 +3244,12 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Clipboard and notification history</translation>
         </message>
         <message>
-            <source>Update channel settings could not be opened. Try again.</source>
-            <translation>Update channel settings could not be opened. Try again.</translation>
-        </message>
-        <message>
-            <source>The update channel could not be changed.</source>
-            <translation>The update channel could not be changed.</translation>
-        </message>
-        <message>
-            <source>Authentication was cancelled.</source>
-            <translation>Authentication was cancelled.</translation>
-        </message>
-        <message>
-            <source>The update channel could not be confirmed. Reopen Settings to check.</source>
-            <translation>The update channel could not be confirmed. Reopen Settings to check.</translation>
-        </message>
-        <message>
             <source>The password window could not be opened.</source>
             <translation>The password window could not be opened.</translation>
         </message>
         <message>
             <source>The password change could not be confirmed. Check the password window.</source>
             <translation>The password change could not be confirmed. Check the password window.</translation>
-        </message>
-        <message>
-            <source>Update channel</source>
-            <translation>Update channel</translation>
-        </message>
-        <message>
-            <source>Channel</source>
-            <translation>Channel</translation>
-        </message>
-        <message>
-            <source>Choose which releases your next update uses.</source>
-            <translation>Choose which releases your next update uses.</translation>
-        </message>
-        <message>
-            <source>Stable</source>
-            <translation>Stable</translation>
-        </message>
-        <message>
-            <source>Testing</source>
-            <translation>Testing</translation>
         </message>
         <message>
             <source>Recovery snapshot</source>
@@ -3533,8 +3497,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Your LIMMA version and this computer.</translation>
         </message>
         <message>
-            <source>Choose the release channel for future updates.</source>
-            <translation>Choose the release channel for future updates.</translation>
+            <source>Check for updates or reset LIMMA settings.</source>
+            <translation>Check for updates or reset LIMMA settings.</translation>
         </message>
         <message>
             <source>Change your password and choose when to lock.</source>
@@ -5223,8 +5187,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Apps</translation>
         </message>
         <message>
-            <source>Updates &amp; Recovery</source>
-            <translation>Updates &amp; Recovery</translation>
+            <source>Updates &amp; Reset</source>
+            <translation>Updates &amp; Reset</translation>
         </message>
         <message>
             <source>Privacy &amp; Security</source>
@@ -6789,20 +6753,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Start this app when you sign in.</translation>
         </message>
         <message>
-            <source>Choose an update channel and review snapshot recovery.</source>
-            <translation>Choose an update channel and review snapshot recovery.</translation>
-        </message>
-        <message>
-            <source>Channel</source>
-            <translation>Channel</translation>
-        </message>
-        <message>
-            <source>Update channel</source>
-            <translation>Update channel</translation>
-        </message>
-        <message>
-            <source>Choose which releases your next update uses.</source>
-            <translation>Choose which releases your next update uses.</translation>
+            <source>Check for updates or reset LIMMA settings.</source>
+            <translation>Check for updates or reset LIMMA settings.</translation>
         </message>
         <message>
             <source>Reset LIMMA settings</source>

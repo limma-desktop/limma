@@ -103,7 +103,7 @@ const actions = [
     page("battery", QT_TRANSLATE_NOOP("Shell", "Battery & Power"), QT_TRANSLATE_NOOP("Commands", "battery power sleep energy"), "battery-symbolic"),
     page("lock", QT_TRANSLATE_NOOP("Shell", "Lock & Login"), QT_TRANSLATE_NOOP("Commands", "lock login password screen"), "system-lock-screen-symbolic"),
     page("apps", QT_TRANSLATE_NOOP("Shell", "Apps"), QT_TRANSLATE_NOOP("Commands", "default apps browser mail"), "preferences-desktop-apps-symbolic"),
-    page("updates", QT_TRANSLATE_NOOP("Shell", "Updates & Recovery"), QT_TRANSLATE_NOOP("Commands", "updates recovery snapshots maintenance reset"), "software-update-available-symbolic"),
+    page("updates", QT_TRANSLATE_NOOP("Shell", "Updates & Reset"), QT_TRANSLATE_NOOP("Commands", "updates store maintenance reset"), "software-update-available-symbolic"),
     page("privacy", QT_TRANSLATE_NOOP("Shell", "Privacy & Security"), QT_TRANSLATE_NOOP("Commands", "privacy security encryption permissions"), "security-high-symbolic"),
     page("region", QT_TRANSLATE_NOOP("Shell", "Region & Time"), QT_TRANSLATE_NOOP("Commands", "language region time date format"), "preferences-desktop-locale-symbolic"),
     page("users", QT_TRANSLATE_NOOP("Shell", "Users"), QT_TRANSLATE_NOOP("Commands", "users accounts password picture"), "system-users-symbolic"),

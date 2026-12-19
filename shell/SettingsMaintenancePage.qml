@@ -10,10 +10,7 @@ Column {
     id: root
     required property string page
     required property SystemService service
-    property var channel: ({})
     property string message: ""
-    property bool pending: false
-    property string reply: ""
     // Reset LIMMA settings: the controller's SettingsReset (it keeps Undo after the page closes).
     property var resetter: SettingsBridge.controller?.settingsReset ?? null
     property bool resetReview: false
@@ -70,69 +67,10 @@ Column {
         }
     }
     spacing: 16
-    function readChannel(): void {
-        if (pending)
-            return;
-        channelProcess.command = ["limma-update-channel", "status", "--json"];
-        reply = "";
-        pending = true;
-        channelProcess.completed = false;
-        channelProcess.running = true;
-    }
-    function changeChannel(value: string): void {
-        if (pending || !["stable", "testing"].includes(value))
-            return;
-        message = "";
-        reply = "";
-        pending = true;
-        channelProcess.completed = false;
-        channelProcess.command = ["pkexec", Platform.binDir + "/limma-update-channel", "set", value, "--json"];
-        channelProcess.running = true;
-    }
-    Component.onCompleted: {
-        if (page === "updates")
-            readChannel();
-    }
     onPageChanged: {
         message = "";
         resetReview = false;
         resetHere = false;
-        if (page === "updates")
-            readChannel();
-    }
-    Process {
-        id: channelProcess
-        property bool completed: false
-        onRunningChanged: {
-            if (!running)
-                Qt.callLater(function () {
-                    if (!channelProcess.completed) {
-                        root.pending = false;
-                        root.message = qsTranslate("SettingsMaintenancePage", "Update channel settings could not be opened. Try again.");
-                    }
-                });
-        }
-        stdout: StdioCollector {
-            onStreamFinished: root.reply = text
-        }
-        onExited: code => {
-            completed = true;
-            root.pending = false;
-            try {
-                const result = JSON.parse(root.reply);
-                if (code !== 0 || result.schema_version !== 1 || !["read", "applied", "unchanged"].includes(result.status))
-                    throw new Error(result.message || qsTranslate("SettingsMaintenancePage", "The update channel could not be changed."));
-                root.channel = result;
-                root.message = result.message || "";
-            } catch (error) {
-                root.message = code === 126 ? qsTranslate("SettingsMaintenancePage", "Authentication was cancelled.") : qsTranslate("SettingsMaintenancePage", "The update channel could not be confirmed. Reopen Settings to check.");
-                try {
-                    const result = JSON.parse(root.reply);
-                    if (result.message)
-                        root.message = result.message;
-                } catch (_) {}
-            }
-        }
     }
     Process {
         id: passwordProcess
@@ -173,28 +111,20 @@ Column {
     }
     SettingsCard {
         width: parent.width
-        visible: root.page === "updates" && root.channel.editable === true
-        title: qsTranslate("SettingsMaintenancePage", "Update channel")
-        SettingsChoiceRow {
-            objectName: "settings-update-channel"
+        visible: root.page === "updates"
+        title: qsTranslate("Shell", "LIMMA Store")
+        SettingsRow {
+            objectName: "settings-check-for-updates"
             width: parent.width
-            title: qsTranslate("SettingsMaintenancePage", "Channel")
-            explanation: qsTranslate("SettingsMaintenancePage", "Choose which releases your next update uses.")
-            value: root.channel.channel || ""
-            defaultValue: "stable"
-            busy: root.pending
-            options: [
-                {
-                    label: qsTranslate("SettingsMaintenancePage", "Stable"),
-                    value: "stable"
-                },
-                {
-                    label: qsTranslate("SettingsMaintenancePage", "Testing"),
-                    value: "testing"
+            title: qsTranslate("Commands", "Check for updates")
+            explanation: qsTranslate("Commands", "Open LIMMA Store to check for updates.")
+            controlWidth: 150
+            control: Component {
+                SettingsButton {
+                    text: qsTranslate("UpdatesNotice", "Open")
+                    onClicked: UpdateService.open()
                 }
-            ]
-            onValueRequested: value => root.changeChannel(value)
-            onResetRequested: root.changeChannel("stable")
+            }
         }
     }
     SettingsCard {

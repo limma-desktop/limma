@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Exercise channel navigation, fixed commands, reset and visible failure feedback."""
+"""Exercise Store navigation, password changes and missing terminal feedback."""
 import json
 import os
 from pathlib import Path
@@ -24,8 +24,13 @@ with tempfile.TemporaryDirectory(prefix='settings-maintenance-page-') as tempora
                 stream.write(f'\n{name} 1.0 {name}.qml\n')
     for part in ('home', 'config', 'data', 'cache', 'state', 'bin'):
         (base / part).mkdir(mode=0o700)
-    # All executable entry points are stubs, including the privilege broker:
-    # it records the fixed target but never executes it.
+    # Keep the shared update launcher and replace only the external program.
+    service = base / 'shell/UpdateService.qml'
+    launch = 'AppLaunch.command("limma-store", ["limma-store", "--updates"])'
+    assert service.read_text().count(launch) == 1
+    content = service.read_text().replace('id: service', 'id: service\n    property bool storeOpened: false')
+    service.write_text(content.replace(launch, '["limma-store", "--updates"]\n'
+                                              '        onExited: code => service.storeOpened = code === 0'))
     helper_source = '''#!/usr/bin/env python3
 import json, os, sys
 from pathlib import Path
@@ -46,23 +51,9 @@ if name == 'limma-terminal':
 if name == 'limma-settings-power':
     print(json.dumps({'state': 'ready', 'values': {}, 'defaults': {}, 'batteries': []}))
     sys.exit(0)
-if name == 'limma-update-channel':
-    assert sys.argv[1:] == ['status', '--json']
-    print(json.dumps({'schema_version': 1, 'status': 'read', 'editable': True, 'channel': 'stable'}))
-    sys.exit(0)
-assert name == 'pkexec'
-assert Path(sys.argv[1]).name == 'limma-update-channel'
-assert sys.argv[2] == 'set' and sys.argv[4:] == ['--json']
-value = sys.argv[3]
-marker = base / 'testing-seen'
-if value == 'testing' and marker.exists():
-    print(json.dumps({'schema_version': 1, 'status': 'error', 'message': 'Fixture refused the channel change.'}))
-    sys.exit(1)
-if value == 'testing':
-    marker.touch()
-print(json.dumps({'schema_version': 1, 'status': 'applied', 'editable': True, 'channel': value}))
+assert name == 'limma-store' and sys.argv[1:] == ['--updates']
 '''
-    for command in ('limma-update-channel', 'pkexec', 'limma-terminal', 'limma-settings-power'):
+    for command in ('limma-store', 'limma-terminal', 'limma-settings-power'):
         helper = base / 'bin' / command
         helper.write_text(helper_source)
         helper.chmod(0o700)
@@ -87,29 +78,19 @@ print(json.dumps({'schema_version': 1, 'status': 'applied', 'editable': True, 'c
     calls = [json.loads(line) for line in (base / 'calls.jsonl').read_text().splitlines()]
     assert [call for call in calls if call[0] == 'limma-terminal'] == [
         ['limma-terminal', '--change-password', '--json']] * 3, calls
-    assert [call for call in calls if call[0] == 'limma-update-channel'] == [
-        ['limma-update-channel', 'status', '--json']], calls
-    privileged = [call for call in calls if call[0] == 'pkexec']
-    assert len(privileged) == 3, calls
-    target = privileged[0][1]
-    assert Path(target).is_absolute() and Path(target).name == 'limma-update-channel', calls
-    assert privileged == [['pkexec', target, 'set', value, '--json']
-                          for value in ('testing', 'stable', 'testing')], calls
+    assert [call for call in calls if call[0] == 'limma-store'] == [['limma-store', '--updates']], calls
+    assert calls[-1] == ['limma-store', '--updates'], calls
     assert [call for call in calls if call[0] == 'limma-settings-power'] == [
         ['limma-settings-power', 'status', '--json']], calls
     # Restrict lookup to the fixture executables for missing-command cases.
     # The interpreter symlink is the only additional executable they need.
     (base / 'bin/python3').symlink_to(shutil.which('python3'))
-    for mode, command in (('missing-channel', 'limma-update-channel'),
-                          ('missing-terminal', 'limma-terminal')):
-        helper = base / 'bin' / command
-        helper.rename(helper.with_suffix('.disabled'))
-        missing_env = dict(env, PATH=str(base / 'bin'), MAINTENANCE_FIXTURE_MODE=mode)
-        result = subprocess.run([shutil.which('qs'), '-p', str(base / 'shell/test.qml'), '--no-color'],
-                                env=missing_env, capture_output=True, text=True, timeout=30)
-        output = result.stdout + result.stderr
-        assert result.returncode == 0 and 'MAINTENANCE_PAGE_RESULT 2 0' in output, output
-        for error in ('ReferenceError', 'TypeError', 'Binding loop', 'Unable to assign', 'Cannot assign'):
-            assert error not in output, output
-        helper.with_suffix('.disabled').rename(helper)
-print('PASS: Maintenance channel, reset, rejection, password, navigation and missing helpers')
+    (base / 'bin/limma-terminal').unlink()
+    missing_env = dict(env, PATH=str(base / 'bin'), MAINTENANCE_FIXTURE_MODE='missing-terminal')
+    result = subprocess.run([shutil.which('qs'), '-p', str(base / 'shell/test.qml'), '--no-color'],
+                            env=missing_env, capture_output=True, text=True, timeout=30)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0 and 'MAINTENANCE_PAGE_RESULT 2 0' in output, output
+    for error in ('ReferenceError', 'TypeError', 'Binding loop', 'Unable to assign', 'Cannot assign'):
+        assert error not in output, output
+print('PASS: Store opening, password changes, navigation and missing terminal')

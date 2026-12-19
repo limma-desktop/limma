@@ -248,12 +248,12 @@ function sections() {
     },
     {
         id: "updates",
-        title: qsTranslate("Shell", "Updates & Recovery"),
+        title: qsTranslate("Shell", "Updates & Reset"),
         group: qsTranslate("Shell", "System"),
-        description: qsTranslate("Shell", "Choose an update channel and review snapshot recovery."),
+        description: qsTranslate("Shell", "Check for updates or reset LIMMA settings."),
         colors: ["accentSoft","accent"],
         items: [
-            {"id":"updates-update-channel","title":qsTranslate("Shell", "Channel"),"keywords":qsTranslate("Shell", "Update channel"),"source":"SettingsMaintenancePage.qml","explanation":qsTranslate("Shell", "Choose which releases your next update uses."),"staticExplanation":true},
+            {"id":"updates-check-for-updates","title":qsTranslate("Commands", "Check for updates"),"keywords":qsTranslate("Shell", "LIMMA Store"),"source":"SettingsMaintenancePage.qml","explanation":qsTranslate("Commands", "Open LIMMA Store to check for updates."),"staticExplanation":true},
             {"id":"updates-reset-limma-settings","title":qsTranslate("Shell", "Reset LIMMA settings"),"keywords":qsTranslate("Shell", "Reset LIMMA settings defaults restore undo"),"source":"SettingsMaintenancePage.qml","explanation":qsTranslate("Shell", "Return LIMMA's own settings to their defaults. Your files and app settings are not touched."),"searchExplanation":qsTranslate("Shell", "Your files and app settings are not touched.")}
         ]
     },

@@ -61,9 +61,9 @@ ShellRoot {
     compare(result.explanation,"Change your password and choose when to lock.");
    }
    function test_updates_description() {
-    view.search.text = "Updates & Recovery";
+    view.search.text = "Updates & Reset";
     compare(view.results.length,1);
-    compare(view.results[0].explanation,"Choose an update channel and review snapshot recovery.");
+    compare(view.results[0].explanation,"Check for updates or reset LIMMA settings.");
    }
    onCompletedChanged: if (completed) console.log("SETTINGS_NAVIGATION_RESULT " + qtest_results.passCount + " " + qtest_results.failCount)
   }

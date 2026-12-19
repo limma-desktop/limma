@@ -417,7 +417,7 @@ print('applied')
 fn installed_run(f: &Fixture, args: &[&str]) -> (Output, Value) {
     let out = f
         .fake("ok")
-        .env("XDG_CURRENT_DESKTOP", "niri")
+        .env("XDG_CURRENT_DESKTOP", "limma")
         .args(["settings"])
         .args(args)
         .arg("--json")
@@ -435,7 +435,7 @@ fn installed_helper(f: &Fixture, name: &str, body: &str) {
 
 #[test]
 fn installed_mime_requires_the_session_desktop_before_writing_associations() {
-    for desktop in ["", "other", "niri-other"] {
+    for desktop in ["", "other", "niri", "limma-other"] {
         let f = Fixture::new();
         installed_helper(&f, "limma-terminal", "pass\n");
         installed_helper(&f, "gio", "print('Default application: test.desktop')\n");
@@ -464,6 +464,7 @@ fn installed_mime_requires_the_session_desktop_before_writing_associations() {
             assert_eq!(reply["reason"], "desktop_defaults_unavailable");
             assert!(!f.source().exists());
             assert!(!f.root.join("config/niri-mimeapps.list").exists());
+            assert!(!f.root.join("state/limma/defaults/mimeapps.list").exists());
             assert!(
                 !f.root
                     .join("state/limma/history/live-pending.json")
@@ -603,7 +604,7 @@ fn a_refusal_after_live_apply_says_whether_the_session_was_put_back() {
         );
         let out = f
             .fake("ok")
-            .env("XDG_CURRENT_DESKTOP", "niri")
+            .env("XDG_CURRENT_DESKTOP", "limma")
             .env("WAYLAND_DISPLAY", "settings-test-session")
             .args(["settings", "reset", "all", "--json", "--timeout-ms"])
             .arg(SLOW_MACHINE_TIMEOUT_MS)
@@ -1173,7 +1174,7 @@ fn installed_undo_of_a_hand_edited_keyboard_value_is_not_replayed() {
 
 #[test]
 fn installed_application_defaults_preserve_personal_mime_file() {
-    for filename in ["niri-mimeapps.list", "mimeapps.list"] {
+    for filename in ["limma-mimeapps.list", "mimeapps.list"] {
         let f = Fixture::new();
         installed_helper(&f, "limma-terminal", "pass\n");
         let mime = f.root.join("config").join(filename);
@@ -1338,7 +1339,7 @@ if sys.argv[1] == 'snapshot':
     );
     let out = f
         .fake("ok")
-        .env("XDG_CURRENT_DESKTOP", "niri")
+        .env("XDG_CURRENT_DESKTOP", "limma")
         .args([
             "settings",
             "set",

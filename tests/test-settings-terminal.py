@@ -145,7 +145,7 @@ class Terminal(unittest.TestCase):
         (packaged / 'mimeapps.list').write_text(associations.format('package'))
         environment = dict(os.environ, XDG_CONFIG_HOME=str(self.root),
                            XDG_DATA_HOME=str(self.root / 'data'), XDG_DATA_DIRS=str(self.root / 'empty'),
-                           XDG_CONFIG_DIRS=str(managed) + ':' + str(packaged), XDG_CURRENT_DESKTOP='niri',
+                           XDG_CONFIG_DIRS=str(managed) + ':' + str(packaged), XDG_CURRENT_DESKTOP='limma',
                            LC_ALL='C')
         def selected():
             reply = subprocess.run(['/usr/bin/gio', 'mime', 'text/html'], env=environment,

@@ -1107,7 +1107,7 @@ pub(super) fn session_config(timeout: Duration) -> Result<PathBuf> {
             "Settings recovery is pending ({}); using your current managed overrides.",
             error.reason
         );
-    } else if let Err(error) = live::migrate_mime(&profile, &document) {
+    } else if let Err(error) = live::sync_mime(&profile, &document) {
         eprintln!(
             "Default application recovery is pending ({}); using your current compositor overrides.",
             error.reason

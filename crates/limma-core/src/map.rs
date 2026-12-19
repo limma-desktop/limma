@@ -190,15 +190,6 @@ pub fn collect() -> Map {
         MANAGED,
     );
     add(
-        "legacy_managed_mimeapps",
-        "limma_generator",
-        &config,
-        "niri-mimeapps.list",
-        &config_source,
-        "installed",
-        MANAGED,
-    );
-    add(
         "managed_mimeapps",
         "limma_generator",
         &state,

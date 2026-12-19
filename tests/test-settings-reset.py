@@ -351,7 +351,7 @@ for session in (False, True):
         (base / 'state/limma/history/entries.jsonl').unlink()
         runtime = base / 'runtime'
         runtime.mkdir(mode=0o700)
-        env.update(LIMMA_BIN=str(BINARY), XDG_RUNTIME_DIR=str(runtime), XDG_CURRENT_DESKTOP='niri',
+        env.update(LIMMA_BIN=str(BINARY), XDG_RUNTIME_DIR=str(runtime), XDG_CURRENT_DESKTOP='limma',
                    PATH=str(base / 'bin') + os.pathsep + os.environ['PATH'])
         for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'DBUS_SESSION_BUS_ADDRESS',
                     'LIMMA_SETTINGS_PROFILE'):

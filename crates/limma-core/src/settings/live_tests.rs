@@ -46,10 +46,8 @@ impl Fixture {
             niri: true,
             shell: true,
             mime: true,
-            mime_fallback: true,
             wallpaper: Some("previous-wallpaper".into()),
             mime_before: Some("previous MIME contents\n".into()),
-            legacy_mime_before: None,
             cursor_before: None,
         }
     }
@@ -356,40 +354,34 @@ fn personal_defaults_follow_active_includes_and_preserve_unreadable_choices() {
 }
 
 #[test]
-fn legacy_pending_mime_snapshot_restores_its_original_location() {
+fn rollback_restores_only_the_session_defaults() {
     let fixture = Fixture::new();
-    let mut marker = fixture.marker();
-    marker.mime_fallback = false;
-    fixture.stage(&marker);
-    replace(
-        &legacy_mime_path(&fixture.profile),
-        Some(b"candidate legacy associations"),
-    )
-    .unwrap();
+    let personal = fixture.root.join("config/niri-mimeapps.list");
+    fs::write(&personal, MIME_HEADER).unwrap();
+    fixture.stage(&fixture.marker());
     fixture.recover().unwrap();
+    assert_eq!(fs::read_to_string(&personal).unwrap(), MIME_HEADER);
     assert_eq!(
-        fs::read(legacy_mime_path(&fixture.profile)).unwrap(),
+        fs::read(mime_path(&fixture.profile)).unwrap(),
         b"previous MIME contents\n"
     );
     assert!(!pending_path(&fixture.profile).exists());
 }
 
 #[test]
-fn login_rebuilds_mime_from_current_source_and_migrates_only_owned_legacy_files() {
+fn login_rebuilds_defaults_without_opening_other_desktops_associations() {
     let fixture = Fixture::new();
-    let legacy = legacy_mime_path(&fixture.profile);
-    let personal = b"[Default Applications]\ntext/html=personal.desktop;\n";
-    replace(&legacy, Some(personal)).unwrap();
-    migrate_mime(&fixture.profile, &fixture.after).unwrap();
+    let personal = fixture.root.join("config/niri-mimeapps.list");
+    fs::write(&personal, MIME_HEADER).unwrap();
+    sync_mime(&fixture.profile, &fixture.after).unwrap();
     assert!(
         fs::read_to_string(mime_path(&fixture.profile))
             .unwrap()
             .contains("browser.desktop")
     );
-    assert_eq!(fs::read(&legacy).unwrap(), personal);
-    replace(&legacy, Some(MIME_HEADER.as_bytes())).unwrap();
-    migrate_mime(&fixture.profile, &fixture.after).unwrap();
-    assert!(!legacy.exists());
-    migrate_mime(&fixture.profile, &fixture.before).unwrap();
+    assert_eq!(fs::read_to_string(&personal).unwrap(), MIME_HEADER);
+    fs::remove_file(&personal).unwrap();
+    fs::create_dir(&personal).unwrap();
+    sync_mime(&fixture.profile, &fixture.before).unwrap();
     assert!(!mime_path(&fixture.profile).exists());
 }

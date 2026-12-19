@@ -136,7 +136,7 @@ class Defaults(unittest.TestCase):
             (root / 'system/mimeapps.list').write_text(association.format('System'))
             env = dict(os.environ, XDG_CONFIG_HOME=str(root / 'config'),
                        XDG_CONFIG_DIRS=str(root / 'system'), XDG_DATA_HOME=str(root / 'data'),
-                       XDG_DATA_DIRS=str(root / 'empty'), XDG_CURRENT_DESKTOP='niri',
+                       XDG_DATA_DIRS=str(root / 'empty'), XDG_CURRENT_DESKTOP='limma',
                        PATH=str(root / 'bin') + os.pathsep + os.environ['PATH'])
             def read():
                 command = ['python3', '-c', 'import runpy,json; m=runpy.run_path(' + repr(str(SOURCE)) + '); print(json.dumps(m["resolved_defaults"]()))']
@@ -147,7 +147,7 @@ class Defaults(unittest.TestCase):
             self.assertIsNone(result['mail'])
             (root / 'config/mimeapps.list').write_text(association.format('Personal'))
             self.assertEqual(read()['browser']['name'], 'Personal Browser')
-            (root / 'config/niri-mimeapps.list').write_text(association.format('Desktop'))
+            (root / 'config/limma-mimeapps.list').write_text(association.format('Desktop'))
             self.assertEqual(read()['browser']['name'], 'Desktop Browser')
 
 

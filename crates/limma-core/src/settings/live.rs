@@ -19,24 +19,13 @@ struct Pending {
     niri: bool,
     shell: bool,
     mime: bool,
-    #[serde(default)]
-    mime_fallback: bool,
     wallpaper: Option<String>,
     mime_before: Option<String>,
-    #[serde(default)]
-    legacy_mime_before: Option<String>,
     #[serde(default)]
     cursor_before: Option<String>,
 }
 fn pending_path(profile: &Profile) -> PathBuf {
     profile.history().join("live-pending.json")
-}
-fn legacy_mime_path(profile: &Profile) -> PathBuf {
-    profile
-        .config
-        .parent()
-        .expect("config parent")
-        .join("niri-mimeapps.list")
 }
 pub(super) fn replace(path: &Path, contents: Option<&[u8]>) -> Result<()> {
     if let Some(bytes) = contents {
@@ -185,17 +174,8 @@ impl Pending {
         // Try every compensation even when one service is unavailable.
         if self.mime {
             storage::mkdir(mime_path(profile).parent().expect("MIME parent"))?;
-            if let Some(contents) = &self.legacy_mime_before {
-                if let Err(e) = replace(&legacy_mime_path(profile), Some(contents.as_bytes())) {
-                    failure = Some(e);
-                }
-            }
             if let Err(e) = replace(
-                &if self.mime_fallback {
-                    mime_path(profile)
-                } else {
-                    legacy_mime_path(profile)
-                },
+                &mime_path(profile),
                 self.mime_before.as_deref().map(str::as_bytes),
             ) {
                 failure = Some(e);
@@ -325,7 +305,7 @@ pub(super) fn apply(
         && !std::env::var("XDG_CURRENT_DESKTOP")
             .unwrap_or_default()
             .split(':')
-            .any(|v| v.eq_ignore_ascii_case("niri"))
+            .any(|v| v.eq_ignore_ascii_case("limma"))
     {
         return Err(err("desktop_defaults_unavailable"));
     }
@@ -342,14 +322,6 @@ pub(super) fn apply(
     {
         return Err(err("personal_desktop_defaults_conflict"));
     }
-    let legacy_mime_before = if mime {
-        read(&legacy_mime_path(profile))?
-            .map(|bytes| String::from_utf8(bytes).map_err(|_| err("invalid_mime_file")))
-            .transpose()?
-            .filter(|text| text.starts_with(MIME_HEADER))
-    } else {
-        None
-    };
     let wallpaper = if wallpaper_changed {
         Some(command(
             profile,
@@ -377,10 +349,8 @@ pub(super) fn apply(
         niri,
         shell: shell_changed,
         mime,
-        mime_fallback: true,
         wallpaper,
         mime_before,
-        legacy_mime_before,
         cursor_before,
     };
     let snapshot = serde_json::to_vec(&pending).unwrap();
@@ -423,9 +393,6 @@ pub(super) fn apply(
         }
         if mime {
             publish_mime(profile, after, gaps)?;
-            if pending.legacy_mime_before.is_some() {
-                replace(&legacy_mime_path(profile), None)?;
-            }
             mime::verify(profile, after, timeout)?;
         }
         if shell_changed && !shell_first {
@@ -442,12 +409,8 @@ pub(super) fn apply(
     }
     Ok(())
 }
-pub(super) fn migrate_mime(profile: &Profile, doc: &Document) -> Result<()> {
-    let legacy = legacy_mime_path(profile);
-    let owned_legacy =
-        read(&legacy)?.is_some_and(|bytes| bytes.starts_with(MIME_HEADER.as_bytes()));
-    if owned_legacy
-        || doc.defaults.browser.is_some()
+pub(super) fn sync_mime(profile: &Profile, doc: &Document) -> Result<()> {
+    if doc.defaults.browser.is_some()
         || doc.defaults.files.is_some()
         || doc.defaults.mail.is_some()
         || doc.defaults.editor.is_some()
@@ -455,9 +418,6 @@ pub(super) fn migrate_mime(profile: &Profile, doc: &Document) -> Result<()> {
     {
         // Rebuild disposable associations from the current source at login too.
         publish_mime(profile, doc, default_gaps()?)?;
-    }
-    if owned_legacy {
-        replace(&legacy, None)?;
     }
     Ok(())
 }
@@ -500,7 +460,7 @@ pub(super) fn recover(profile: &Profile, timeout: Duration, offline: bool) -> Re
         // The source belongs to the person: converge to it, never overwrite it.
         if pending.mime {
             publish_mime(profile, &current, default_gaps()?)?;
-            migrate_mime(profile, &current)?;
+            sync_mime(profile, &current)?;
         }
         if !offline {
             if pending.niri {

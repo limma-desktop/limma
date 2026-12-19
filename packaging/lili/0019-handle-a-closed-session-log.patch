@@ -1,0 +1,18 @@
+Subject: [PATCH] Tolerate a closed log pipe during shutdown
+
+A reader can disappear while the compositor is still dispatching
+events. Avoid reporting a failed log write back to the same stream.
+
+diff --git a/src/main.rs b/src/main.rs
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -61,6 +61,9 @@
+     tracing_subscriber::fmt()
+         .compact()
+         .with_writer(io::stderr)
++        // The journal reader can exit before the compositor. Retrying a
++        // failed write with eprintln! can abort a native callback at logout.
++        .log_internal_errors(false)
+         .with_env_filter(env_filter)
+         .with_ansi_sanitization(false)
+         .init();

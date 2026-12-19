@@ -31,8 +31,7 @@ confirm() {
 }
 
 lock() {
-    # The passwordless ISO has no lock; installed sessions wait for the complete pour.
-    [ -f /etc/limma-live/greetd.toml ] || limma-lock --wait
+    limma-lock --wait
 }
 
 can_hibernate() {
@@ -44,8 +43,7 @@ flush_wallet() {
     timeout --kill-after=1s 3s limma-wallet-start --flush || :
 }
 
-set -- "Sleep"
-[ -f /etc/limma-live/greetd.toml ] || set -- "Lock" "$@"
+set -- "Lock" "Sleep"
 if can_hibernate; then
     set -- "$@" "Hibernate"
 fi

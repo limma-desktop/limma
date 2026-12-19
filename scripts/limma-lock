@@ -962,9 +962,6 @@ def client(directory, command):
 
 
 def main():
-    # The passwordless ISO cannot promise a protected session.
-    if Path("/etc/limma-live/greetd.toml").is_file():
-        return 1
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', nargs='?', choices=('lock', 'status'), default='lock')
     confirmation = parser.add_mutually_exclusive_group()

@@ -88,7 +88,6 @@ esac
 
 DIM="${LIMMA_IDLE_DIM:-150}"; LOCK="${LIMMA_IDLE_LOCK:-300}"; OFF="${LIMMA_IDLE_OFF:-330}"
 seconds LIMMA_IDLE_DIM "$DIM"; seconds LIMMA_IDLE_LOCK "$LOCK"; seconds LIMMA_IDLE_OFF "$OFF"
-[ ! -f /etc/limma-live/greetd.toml ] || LOCK=0
 
 only=
 if [ "${1:-}" = "--only" ]; then

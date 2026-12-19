@@ -147,8 +147,6 @@ PORTAL_URL = 'http://nmcheck.gnome.org/'
 
 def lock(prepare_sleep=False):
     """Wait for compositor lock acknowledgement and full pour; process liveness is insufficient."""
-    if Path('/etc/limma-live/greetd.toml').is_file():
-        return dict(state='unavailable')
     argv = [os.environ.get('LIMMA_LOCK', 'limma-lock'), '--wait' if prepare_sleep else '--confirm']
     try:
         # The locker applies its own qs default; its supervisor and hyprlock
@@ -284,7 +282,7 @@ def operation(r):
         value = r.get('value')
         if value not in ('reboot', 'poweroff', 'suspend', 'logout', 'hibernate') or r.get('confirmed') is not True: return dict(state='confirmation_required')
         if value == 'hibernate' and not can_hibernate(): return dict(state='hibernate_unavailable')
-        if value in ('suspend', 'hibernate') and not Path('/etc/limma-live/greetd.toml').is_file():
+        if value in ('suspend', 'hibernate'):
             # Never sleep before the compositor confirms the lock and the pour completes.
             locked = lock(prepare_sleep=True)
             if locked['state'] != 'locked': return locked

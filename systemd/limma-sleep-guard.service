@@ -10,7 +10,6 @@ PartOf=graphical-session.target
 # adding the After= ordering that Requisite would need.
 Before=graphical-session.target lili.service niri.service
 ConditionUser=!root
-ConditionPathExists=!/etc/limma-live/greetd.toml
 StartLimitIntervalSec=0
 
 [Service]

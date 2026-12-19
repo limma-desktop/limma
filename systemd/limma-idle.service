@@ -9,9 +9,6 @@ PartOf=graphical-session.target
 After=graphical-session.target
 Requisite=graphical-session.target
 ConditionUser=!root
-# The live session has no password: its "lock" opens on any text, and the
-# installer must not be dimmed or blanked under a running installation.
-ConditionPathIsDirectory=!/etc/limma-live
 # Only 0 disables rate limiting; a missing key means the manager default (5 in 10 s).
 StartLimitIntervalSec=0
 

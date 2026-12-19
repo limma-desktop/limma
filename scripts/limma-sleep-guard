@@ -362,8 +362,6 @@ class SleepGuard:
 
 
 def main():
-    if Path("/etc/limma-live/greetd.toml").is_file():
-        return 0
     loop = GLib.MainLoop()
     guard = None
     failed = False

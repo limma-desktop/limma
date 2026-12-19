@@ -9,7 +9,6 @@ mkdir -p "$ROOT/.cache"
 T=$(mktemp -d "$ROOT/.cache/idle-XXXXXXXX")
 S="$ROOT/scripts/limma-idle"
 UNIT="$ROOT/systemd/limma-idle.service"
-REAL_RUNTIME="${XDG_RUNTIME_DIR:-}"
 export XDG_RUNTIME_DIR="$T/runtime"
 mkdir -p "$XDG_RUNTIME_DIR"
 
@@ -109,7 +108,7 @@ if [ -f "$UNIT" ]; then
     python3 "$ROOT/scripts/render-paths" --text "$UNIT" > "$T/limma-idle.service"
     UNIT="$T/limma-idle.service"
     if grep -v '^[[:space:]]*#' "$UNIT" | grep -Eqi "$sleepers"; then bad "no sleep in the unit" "$(grep -Ei "$sleepers" "$UNIT")"; else ok "no sleep words in limma-idle.service"; fi
-    for line in 'ConditionPathIsDirectory=!/etc/limma-live' 'StartLimitIntervalSec=0' 'Restart=on-failure' 'RestartSec=2' 'RestartPreventExitStatus=2 127 255' 'ExecStart=/usr/bin/limma-settings-power run' 'ConditionUser=!root' 'Requisite=graphical-session.target'; do
+    for line in 'StartLimitIntervalSec=0' 'Restart=on-failure' 'RestartSec=2' 'RestartPreventExitStatus=2 127 255' 'ExecStart=/usr/bin/limma-settings-power run' 'ConditionUser=!root' 'Requisite=graphical-session.target'; do
         grep -qxF "$line" "$UNIT" && ok "unit: $line" || bad "unit: $line" "missing"
     done
     grep -q 'StartLimitBurst' "$UNIT" && bad "unit: StartLimitBurst" "present (only StartLimitIntervalSec=0 disables rate limiting)" || ok "unit: no StartLimitBurst"
@@ -123,7 +122,7 @@ if [ -f "$UNIT" ]; then
     fi
     # Only an explicit personal settings choice enables the policy for future sessions.
     grep -qxF 'WantedBy=graphical-session.target' "$UNIT" && ok "unit: personal session enablement" || bad "unit: personal session enablement" "missing"
-    if grep -q '^enable limma-idle.service' "$ROOT/systemd/50-limma.preset"; then bad "unit: inert by default" "distribution preset enables idle"; else ok "unit: inert by default"; fi
+    if [ -e "$ROOT/systemd/50-limma.preset" ] && grep -q '^enable limma-idle.service' "$ROOT/systemd/50-limma.preset"; then bad "unit: inert by default" "distribution preset enables idle"; else ok "unit: inert by default"; fi
     if grep -v '^[[:space:]]*//' "$ROOT/niri/default.kdl" | grep -q 'limma-idle'; then bad "default.kdl starts limma-idle" "it must not before the live trials"; else ok "default.kdl does not start limma-idle"; fi
     if command -v systemd-analyze >/dev/null 2>&1; then
         # Exit 0 with a misspelt key: only the message tells. Exit non-zero: the unit was
@@ -133,7 +132,7 @@ if [ -f "$UNIT" ]; then
         cp "$ROOT/scripts/limma-settings-power" "$T/payload/bin/"
         python3 "$ROOT/scripts/render-paths" --prefix "$T/payload" \
             --text "$ROOT/systemd/limma-idle.service" > "$T/verify/limma-idle.service"
-        out=$(XDG_RUNTIME_DIR="$REAL_RUNTIME" systemd-analyze --user verify "$T/verify/limma-idle.service" 2>&1); rc=$?
+        out=$(systemd-analyze --user verify "$T/verify/limma-idle.service" 2>&1); rc=$?
         if [ "$rc" -ne 0 ]; then
             case "$out" in
                 *"Failed to initialize manager"*) echo "skip unit: systemd-analyze could not start a user manager here; the unit was not checked" ;;

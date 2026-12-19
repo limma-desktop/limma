@@ -175,9 +175,27 @@ def purge_checks(base):
             except ValueError:
                 pass
             ownership.assert_not_called()
+            with patch.object(provisioner, 'mount_id', side_effect=[11, 12]):
+                try:
+                    provisioner.purge_tree(mount_fd, 'mounted', os.fstat(mount_fd).st_dev,
+                                           {'entries': 0, 'deadline': time.monotonic() + 10})
+                    raise AssertionError('purge crossed a bind mount on the same device')
+                except ValueError as error:
+                    assert 'mount' in str(error)
+                ownership.assert_not_called()
     finally:
         os.close(mount_fd)
     assert (mount_parent / 'mounted').is_dir()
+    users.mkdir()
+    context, ownership = root_context()
+    with context, patch.object(provisioner, 'mount_id', side_effect=[11, 12]):
+        try:
+            provisioner.purge_published(offline)
+            raise AssertionError('purge detached a directory inside a mounted greeter root')
+        except ValueError as error:
+            assert 'mounted greeter' in str(error)
+        ownership.assert_not_called()
+    assert users.is_dir()
     # The entry bound must also bound enumeration: never materialize an entire
     # user-controlled directory before checking the deletion budget.
     limited = mount_parent / 'limited'

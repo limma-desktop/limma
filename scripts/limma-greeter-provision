@@ -115,6 +115,15 @@ def require_root_directory(descriptor):
         raise ValueError('unsafe system directory')
 
 
+def mount_id(descriptor):
+    """A bind mount can have the same device number as its parent."""
+    with open(f'/proc/self/fdinfo/{descriptor}', encoding='ascii') as info:
+        for line in info:
+            if line.startswith('mnt_id:'):
+                return int(line.split(':', 1)[1])
+    raise ValueError('cannot verify mount boundary')
+
+
 def purge_tree(parent, name, device, budget, depth=0):
     """Unlink a quarantined tree through pinned descriptors, never reading files."""
     budget['entries'] += 1
@@ -130,7 +139,7 @@ def purge_tree(parent, name, device, budget, depth=0):
     try:
         opened = os.fstat(descriptor)
         if (opened.st_dev != device or opened.st_ino != metadata.st_ino
-                or opened.st_dev != metadata.st_dev):
+                or opened.st_dev != metadata.st_dev or mount_id(descriptor) != mount_id(parent)):
             raise ValueError('purge mount or replacement refused')
         # Stop writers that already hold directory fds from before the rename.
         # File fds may finish writes after unlink, but cannot recreate any entry.
@@ -159,6 +168,12 @@ def purge_published(root):
         if os.getuid() != 0 or os.geteuid() != 0:
             raise ValueError('purging published copies requires root')
         require_root_directory(base)
+        parent = open_directory(Path(root) / 'var/lib')
+        try:
+            if mount_id(base) != mount_id(parent):
+                raise ValueError('refusing to purge a mounted greeter directory')
+        finally:
+            os.close(parent)
         quarantines = [name for name in os.listdir(base) if QUARANTINE_NAME.fullmatch(name)]
         try:
             users_metadata = os.stat('users', dir_fd=base, follow_symlinks=False)

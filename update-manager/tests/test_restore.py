@@ -18,6 +18,7 @@ from xml.sax.saxutils import escape
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import restore
+import limma_update_root as guard
 
 
 class RestorePoints(unittest.TestCase):
@@ -211,6 +212,41 @@ assert restore.list_points(root) == []
             self.assertFalse(json.loads(output.getvalue())['ok'])
             run.assert_not_called()
             listing.assert_not_called()
+
+    def test_no_restore_provider_allows_repository_changes_but_never_restore(self):
+        missing = str(self.root / 'missing')
+        output = io.StringIO()
+        with patch.object(restore, 'ROLLBACK', missing), patch.object(guard, 'ROLLBACK', missing), \
+                patch.object(restore, 'read_index') as index, redirect_stdout(output):
+            self.assertEqual(restore.main(['list']), 0)
+            self.assertEqual(json.loads(output.getvalue()), dict(
+                type='restorePoints', points=[], error='', restorePending=False, restoreSupported=False))
+            index.assert_not_called()
+            guard.require_update_root(restore.run, 'restart', 'unknown')
+            with self.assertRaises(restore.Refused):
+                restore.restore_point('1:' + '0' * 64)
+
+    def test_unsupported_root_never_reads_an_old_index(self):
+        with patch.object(restore, 'boot_state', return_value={'mode': 'unsupported'}), \
+                patch.object(restore, 'read_index') as index:
+            answer = restore.public_points()
+            self.assertFalse(answer['restoreSupported'])
+            self.assertEqual(answer['error'], '')
+            self.assertEqual(answer['points'], [])
+            index.assert_not_called()
+
+    def test_failed_or_pending_status_still_blocks_package_changes(self):
+        broken = self.root / 'broken'
+        broken.symlink_to(self.root / 'absent')
+        with patch.object(guard, 'ROLLBACK', str(broken)), self.assertRaises(FileNotFoundError):
+            guard.require_update_root(restore.run, 'restart', 'unknown')
+        for status, reason in [('pending', 'restart'), ('snapshot', 'restart'), ('invalid', 'unknown')]:
+            with self.subTest(status=status), self.assertRaisesRegex(RuntimeError, reason):
+                guard.require_update_root(
+                    lambda _: SimpleNamespace(returncode=0, stdout=json.dumps({'mode': status})),
+                    'restart', 'unknown')
+        with self.assertRaisesRegex(RuntimeError, 'unknown'):
+            guard.require_update_root(lambda _: SimpleNamespace(returncode=1, stdout=''), 'restart', 'unknown')
 
     def test_list_reports_pending_restore_without_index_or_lock(self):
         output = io.StringIO()

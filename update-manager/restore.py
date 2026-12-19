@@ -30,6 +30,8 @@ import time
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from limma_update_root import restore_status
+
 try:
     import limma_paths
 except ModuleNotFoundError:
@@ -188,6 +190,8 @@ def read_index():
 
 def public_points():
     state = boot_state()
+    if state['mode'] == 'unsupported':
+        return dict(type='restorePoints', points=[], error='', restorePending=False, restoreSupported=False)
     try:
         require_normal(state)
     except Refused as error:
@@ -201,7 +205,9 @@ def run(arguments, timeout=30):
 
 
 def boot_state():
-    result = run([ROLLBACK, 'status', '--json'])
+    result = restore_status(run, ROLLBACK)
+    if result is None:
+        return {'mode': 'unsupported'}
     if result.returncode:
         raise Refused(_('The system restore status could not be read.'))
     value = json.loads(result.stdout)

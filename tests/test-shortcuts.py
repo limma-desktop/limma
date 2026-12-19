@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 import os
 import shutil
 import subprocess
@@ -159,26 +160,25 @@ class Shortcuts(unittest.TestCase):
                          'description': 'Show that the password window is real'}
                 self.assertEqual(proof in reference['rows'], expected)
 
-    def test_fork_entry_points_include_prompt_proof(self):
-        with tempfile.TemporaryDirectory() as directory:
+    def test_fork_entry_points_read_only_desktop_overrides_and_keep_prompt_proof(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, HOME=directory):
             base = Path(directory)
             shutil.copytree(ROOT / 'niri', base / 'niri')
-            personal = base / 'personal.kdl'
-            personal.write_text(f'include "{base}/niri/default.kdl"\n')
-            system = base / 'system.kdl'
-            system.write_text((base / 'niri/system.kdl').read_text().replace(
-                '@LIMMA_DATADIR@/niri/', f'{base}/niri/'))
-            for name in ('fork.kdl', 'fork-system.kdl'):
-                with self.subTest(entry=name):
-                    entry = base / 'niri' / name
-                    entry.write_text(entry.read_text().replace(
-                        '~/.config/niri/config.kdl', str(personal)).replace(
-                        '/etc/niri/config.kdl', str(system)).replace(
-                        '~/.config/limma/lili.kdl', str(base / 'optional.kdl')))
-                    rows = shortcuts.read_shortcuts(entry)
-                    self.assertIn({'keys': 'Super+D', 'description': 'Open launcher'}, rows)
-                    self.assertIn({'keys': 'Ctrl+Alt+Delete',
-                                   'description': 'Show that the password window is real'}, rows)
+            unrelated = base / '.config/niri/config.kdl'
+            unrelated.parent.mkdir(parents=True)
+            unrelated.write_text('include "missing.kdl"\n')
+            personal = base / '.config/limma/lili.kdl'
+            personal.parent.mkdir()
+            for title in ('Open launcher', 'My launcher'):
+                if title == 'My launcher':
+                    personal.write_text('binds { Mod+D hotkey-overlay-title="My launcher" { spawn "fixture"; }; }\n')
+                for name in ('fork.kdl', 'fork-system.kdl'):
+                    with self.subTest(entry=name, title=title):
+                        rows = shortcuts.read_shortcuts(base / 'niri' / name)
+                        self.assertIn({'keys': 'Super+D', 'description': title}, rows)
+                        self.assertIn({'keys': 'Ctrl+Alt+Delete',
+                                       'description': 'Show that the password window is real'}, rows)
+            self.assertEqual(unrelated.read_text(), 'include "missing.kdl"\n')
 
     def test_surface_entry_bindings(self):
         bindings = {

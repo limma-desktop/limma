@@ -59,6 +59,7 @@ loginctl() {
 systemctl() {
     case "$*" in
         'is-active --quiet display-manager.service') test -e "$root/active" ;;
+        'is-active --quiet greetd.service') test -e "$root/active-backend" ;;
         'show limma-login.service '*)
             if [[ -f $root/unit ]]; then cat "$root/unit"; else echo ActiveState=inactive; fi ;;
         'stop limma-login.service')
@@ -768,6 +769,32 @@ class DesktopInstall(unittest.TestCase):
         self.assertNotIn('limma-login', self.packages())
         self.run_command('remove', answer='yes\n')
         self.assertEqual(self.alias.readlink(), Path('replacement.service'))
+
+    def test_remove_keeps_the_backend_selected_as_a_standalone_manager(self):
+        before = self.packages()
+        self.run_command('install', self.local)
+        self.alias.unlink()
+        self.alias.symlink_to('/usr/lib/systemd/system/greetd.service')
+        self.run_command('remove', answer='yes\n')
+        self.assertEqual(self.packages(), before | {'greetd'})
+        self.assertEqual(self.alias.readlink(), Path('/usr/lib/systemd/system/greetd.service'))
+
+    def test_remove_keeps_the_backend_running_as_a_standalone_manager(self):
+        before = self.packages()
+        self.run_command('install', self.local)
+        self.alias.unlink()
+        (self.root / 'active-backend').touch()
+        self.run_command('remove', answer='yes\n')
+        self.assertEqual(self.packages(), before | {'greetd'})
+
+    def test_retry_keeps_the_backend_selected_during_interrupted_removal(self):
+        before = self.packages()
+        self.interrupt_after_login_removal('yes\n')
+        self.alias.unlink()
+        self.alias.symlink_to('../../../usr/lib/systemd/system/greetd.service')
+        self.run_command('remove')
+        self.assertEqual(self.packages(), before | {'greetd'})
+        self.assertEqual(self.alias.readlink(), Path('../../../usr/lib/systemd/system/greetd.service'))
 
     def test_remove_finishes_after_components_were_uninstalled_separately(self):
         before = self.packages()

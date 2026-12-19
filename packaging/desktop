@@ -343,6 +343,15 @@ check_sessions() {
     done <<< "$sessions"
 }
 
+standalone_greetd() {
+    local alias target
+    for alias in "$root"/{etc,run}/systemd/system/display-manager.service; do
+        target=$(readlink -- "$alias") || continue
+        if [[ ${target##*/} == greetd.service ]]; then return 0; fi
+    done
+    systemctl is-active --quiet greetd.service
+}
+
 stop_login() {
     local unit seat foreground=false current=$root/sys/class/tty/tty0/active
     [[ -d $root/run/systemd/system ]] && installed limma-login || return 0
@@ -370,7 +379,7 @@ stop_login() {
 }
 
 remove_desktop() {
-    local name answer login_session login_tty login_stopped=false partial=false status=0
+    local name index answer login_session login_tty login_stopped=false partial=false status=0
     local -a packages=() apps=() candidates=() keep=() plan=()
     for name in "${components[@]}" limma-login limma-sudo-key; do
         if installed "$name"; then
@@ -431,6 +440,14 @@ remove_desktop() {
         esac
     fi
 
+    # The login backend can become the user's own display manager without
+    # changing its package installation reason. Check again on each retry.
+    for index in "${!candidates[@]}"; do
+        if [[ ${candidates[index]} == greetd ]] && standalone_greetd; then
+            unset 'candidates[index]'
+            break
+        fi
+    done
     # Let the solver protect shared dependencies. Refuse partial desktop removal.
     if (( ${#packages[@]} + ${#candidates[@]} )); then
         printf '%s\n' "${packages[@]}" "${candidates[@]}" | sort -u > "$work/targets"

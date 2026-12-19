@@ -23,7 +23,11 @@ pacman() {
     if [[ $1 == -Qqd && -f $root/query-error ]]; then return 1; fi
     if [[ $1 == -D && -f $root/reason-error ]]; then return 1; fi
     if [[ $1 == -R && -f $root/remove-error ]]; then return 1; fi
-    if [[ $1 == -R && -f $root/partial-remove ]]; then set -- -R limma-login; fi
+    if [[ $1 == -R && -f $root/remove-subset ]]; then
+        local -a subset
+        mapfile -t subset < "$root/remove-subset"
+        set -- -R "${subset[@]}"
+    fi
     command pacman --config "$root/pacman.conf" --root "$root" --dbpath "$root/db" \
         --hookdir "$root/hooks" "${confirm[@]}" "$@" || return $?
     if [[ $1 == -Ru && -e $root/new-session ]]; then
@@ -31,7 +35,7 @@ pacman() {
     fi
     if [[ $1 == -U && -f $root/interrupted ]]; then return 130; fi
     if [[ $1 == -U && -f $root/stop-after-install ]]; then exit 130; fi
-    if [[ $1 == -R && ( -f $root/stop-after-remove || -f $root/partial-remove ) ]]; then exit 130; fi
+    if [[ $1 == -R && ( -f $root/stop-after-remove || -f $root/remove-subset ) ]]; then exit 130; fi
 }
 pactree() {
     if [[ -f $root/tree-unavailable ]]; then return 1; fi
@@ -686,8 +690,8 @@ class DesktopInstall(unittest.TestCase):
 
     def interrupt_after_login_removal(self, answer):
         self.run_command('install', self.local)
-        flag = self.root / 'partial-remove'
-        flag.touch()
+        flag = self.root / 'remove-subset'
+        flag.write_text('limma-login\n')
         result = self.run_command('remove', answer=answer, success=False)
         self.assertEqual(result.returncode, 130)
         self.assertEqual(result.stderr.count('[y/N]'), 1)
@@ -741,6 +745,54 @@ class DesktopInstall(unittest.TestCase):
         self.run_command('install', self.local)
         self.assertNotIn('limma-login', self.packages())
         self.assertFalse(self.alias.is_symlink())
+
+    def interrupt_before_dependency_cleanup(self, answer, leave=None):
+        before = self.packages()
+        self.run_command('install', self.local)
+        subset = COMPONENTS | {'limma-login'} if leave is None else self.packages() - before - leave
+        flag = self.root / 'remove-subset'
+        flag.write_text(''.join(name + '\n' for name in sorted(subset)))
+        result = self.run_command('remove', answer=answer, success=False)
+        self.assertEqual(result.returncode, 130)
+        flag.unlink()
+        self.assertFalse(self.packages() & COMPONENTS)
+        self.assertIn('library', self.packages())
+        return before
+
+    def test_resume_after_the_last_desktop_package_was_removed(self):
+        before = self.interrupt_before_dependency_cleanup('yes\n')
+        result = self.run_command('remove')
+        self.assertNotIn('[y/N]', result.stderr)
+        self.assertEqual(self.packages(), before)
+        self.assertFalse(self.alias.is_symlink())
+        self.assertFalse(self.state.exists())
+
+    def test_resume_keeps_promoted_packages_and_the_original_applications(self):
+        before = self.interrupt_before_dependency_cleanup('\n')
+        self.run_command('pacman', '-D', '--asexplicit', 'library')
+        result = self.run_command('remove', answer='yes\n')
+        self.assertNotIn('[y/N]', result.stderr)
+        retained = {'firefox', 'kitty', 'luciole', 'library'}
+        self.assertEqual(self.packages(), before | retained | {'common'})
+        self.assertTrue(retained <= self.packages('-Qqe'))
+        self.assertFalse(self.state.exists())
+
+    def test_resume_when_the_only_remaining_dependency_became_shared(self):
+        before = self.interrupt_before_dependency_cleanup('yes\n', leave={'library', 'common'})
+        self.run_command('pacman', '-S', 'other-tool')
+        self.run_command('remove')
+        self.assertEqual(self.packages(), before | {'other-tool', 'library', 'common'})
+        self.assertFalse(self.state.exists())
+
+    def test_reinstall_reuses_the_unfinished_dependency_receipt(self):
+        before = self.interrupt_before_dependency_cleanup('yes\n')
+        vendor = self.root / 'usr/lib/systemd/system'
+        (vendor / 'greetd.service').write_text('[Install]\nAlias=display-manager.service\n')
+        self.run_command('install', self.local)
+        self.assertIn('limma-login', self.packages())
+        self.run_command('remove', answer='yes\n')
+        self.assertEqual(self.packages(), before)
+        self.assertFalse(self.state.exists())
 
     def test_retry_after_marking_applications_fails_respects_replacement_manager(self):
         self.run_command('install', self.local)

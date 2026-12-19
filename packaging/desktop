@@ -163,7 +163,7 @@ install_desktop() {
     if [[ $action == install && -f $state/removing ]]; then
         # Finish a committed removal before starting a new receipt.
         printf '%s\n' "${components[@]}" limma-login limma-sudo-key > "$work/components"
-        if ! grep -Fxqf "$work/components" "$work/before"; then
+        if [[ ! -s $work/pending ]] && ! grep -Fxqf "$work/components" "$work/before"; then
             finish_removal
         fi
     fi
@@ -362,7 +362,7 @@ remove_desktop() {
             partial=true
         fi
     done
-    if (( ${#packages[@]} == 0 )); then
+    if (( ${#packages[@]} == 0 )) && [[ ! -s $work/pending ]]; then
         if [[ -f $state/removing ]]; then
             finish_removal
         else
@@ -387,22 +387,20 @@ remove_desktop() {
             : > "$work/dependencies"
         fi
         comm -12 "$state/added" "$work/dependencies" > "$work/candidates"
-        while read -r name; do
-            case "$name" in
-                firefox|kitty|luciole) continue ;;
-                *) candidates+=("$name") ;;
-            esac
-        done < "$work/candidates"
+        if "$partial"; then
+            # Limit retries to approved targets that are still dependencies.
+            comm -12 "$work/candidates" "$work/pending" > "$work/remaining"
+            mapfile -t candidates < "$work/remaining"
+        else
+            while read -r name; do
+                case "$name" in
+                    firefox|kitty|luciole) continue ;;
+                    *) candidates+=("$name") ;;
+                esac
+            done < "$work/candidates"
+        fi
     fi
-    if "$partial"; then
-        # Only resume removals that were explicitly approved. An incomplete
-        # receipt must not turn a missing answer into permission to remove.
-        for name in "${apps[@]}"; do
-            if grep -Fxq "remove $name" "$state/removing"; then
-                candidates+=("$name")
-            fi
-        done
-    elif (( ${#apps[@]} )); then
+    if ! "$partial" && (( ${#apps[@]} )); then
         printf 'Remove the applications installed with LIMMA (%s) too? [y/N] ' "${apps[*]}" >&2
         read -r answer || answer=
         case "${answer,,}" in
@@ -412,13 +410,21 @@ remove_desktop() {
     fi
 
     # Let the solver protect shared dependencies. Refuse partial desktop removal.
-    printf '%s\n' "${packages[@]}" "${candidates[@]}" | sort -u > "$work/targets"
-    mapfile -t candidates < "$work/targets"
-    pacman -Ru --print-format '%n' -- "${candidates[@]}" > "$work/plan"
-    for name in "${packages[@]}"; do
-        grep -Fxq "$name" "$work/plan" || fail "$name is required by another package."
-    done
-    mapfile -t plan < "$work/plan"
+    if (( ${#packages[@]} + ${#candidates[@]} )); then
+        printf '%s\n' "${packages[@]}" "${candidates[@]}" | sort -u > "$work/targets"
+        mapfile -t candidates < "$work/targets"
+        # An empty transaction can print a status message instead of names.
+        pacman -Ru --print-format '%n' -- "${candidates[@]}" | sort -u |
+            comm -12 "$work/targets" - > "$work/plan"
+        for name in "${packages[@]}"; do
+            grep -Fxq "$name" "$work/plan" || fail "$name is required by another package."
+        done
+        mapfile -t plan < "$work/plan"
+    fi
+    if (( ! ${#plan[@]} )); then
+        finish_removal
+        return
+    fi
     # A user may have signed in while the applications question was open.
     check_sessions
     # The transaction can finish before we promote retained applications
@@ -427,9 +433,7 @@ remove_desktop() {
         # Keep the original list until all components are gone. In particular
         # the login package may disappear before its alias can be removed.
         printf '%s\n' "${packages[@]}" "${keep[@]}" > "$state/removing.new"
-        if (( ${#apps[@]} && ! ${#keep[@]} )); then
-            printf 'remove %s\n' "${apps[@]}" >> "$state/removing.new"
-        fi
+        printf 'remove %s\n' "${plan[@]}" >> "$state/removing.new"
         mv -f "$state/removing.new" "$state/removing"
     fi
     stop_login
@@ -466,6 +470,11 @@ desktop() {
     pacman -Qq | sort -u > "$work/before"
     if [[ $1 != check && -f $state/installing ]]; then
         recover_install
+    fi
+    if [[ $1 != check && -f $state/removing ]]; then
+        # The last desktop package may disappear before its dependencies.
+        awk '$1 == "remove" && NF == 2 { print $2 }' "$state/removing" | sort -u |
+            comm -12 "$work/before" - > "$work/pending"
     fi
     case "$1" in
         check|install) install_desktop "$2" "$1" ;;

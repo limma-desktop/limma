@@ -12,6 +12,7 @@ import select
 import errno
 import stat
 import subprocess
+import sys
 import tempfile
 import time
 from types import SimpleNamespace
@@ -184,6 +185,29 @@ class CaptureTests(unittest.TestCase):
         with patch.object(C, 'command', return_value=os.fsencode(self.base)):
             self.assertEqual(C.save_directory('picture'), self.base / 'Pictures/Screenshots')
             self.assertEqual(C.save_directory('recording'), self.base / 'Videos/Screencasts')
+
+    def test_directory_command_preserves_spaces_in_folder_names(self):
+        photos = self.base / 'My photos '
+        with patch.object(C, 'command', return_value=os.fsencode(photos) + b'\n'):
+            self.assertEqual(C.save_directory('picture'), photos / 'Screenshots')
+
+    @unittest.skipUnless(importlib.util.find_spec('gi'), 'GLib bindings are unavailable')
+    def test_configured_folders_without_the_directory_command(self):
+        config = self.base / 'custom config'
+        config.mkdir()
+        (config / 'user-dirs.dirs').write_text(
+            'XDG_PICTURES_DIR="$HOME/My photos"\nXDG_VIDEOS_DIR="$HOME/Movies"\n')
+        # GLib caches the account directories in each process.
+        subprocess.run([sys.executable, '-IB', '-c', '''
+import runpy, sys
+save = runpy.run_path(sys.argv[1])['save_directory']
+save('picture')
+save('recording')
+''', str(C.__file__)], check=True, env=dict(os.environ, XDG_CONFIG_HOME=str(config), PATH=str(self.base)))
+        self.assertTrue((self.base / 'My photos/Screenshots').is_dir())
+        self.assertTrue((self.base / 'Movies/Screencasts').is_dir())
+        self.assertFalse((self.base / 'Pictures').exists())
+        self.assertFalse((self.base / 'Videos').exists())
 
     def test_truncated_picture_is_not_reported_as_saved(self):
         source = self.base / 'bad.png'

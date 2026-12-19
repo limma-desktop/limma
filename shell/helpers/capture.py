@@ -283,13 +283,20 @@ def runtime_directory():
 
 
 def save_directory(kind):
-    # xdg-user-dir resolves the existing per-user configuration without evaluating it here.
     fallback, leaf = ('Pictures', 'Screenshots') if kind == 'picture' else ('Videos', 'Screencasts')
     try:
-        resolved = command(['xdg-user-dir', fallback.upper()]).decode().strip()
-        base = Path(resolved) if resolved else Path.home() / fallback
+        resolved = os.fsdecode(command(['xdg-user-dir', fallback.upper()])).removesuffix('\n')
     except CaptureError:
-        base = Path.home() / fallback
+        # A minimal installation can have user-dirs.dirs without xdg-user-dir.
+        try:
+            from gi.repository import GLib
+        except ImportError:
+            resolved = None
+        else:
+            folders = GLib.UserDirectory
+            key = folders.DIRECTORY_PICTURES if kind == 'picture' else folders.DIRECTORY_VIDEOS
+            resolved = GLib.get_user_special_dir(key)
+    base = Path(resolved) if resolved else Path.home() / fallback
     if not base.is_absolute() or base == Path.home():
         base = Path.home() / fallback
     path = base / leaf

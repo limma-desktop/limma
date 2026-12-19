@@ -167,7 +167,7 @@ ColumnLayout {
         objectName: "whats-new"
         // The pending LIMMA release, or the one the last Update all installed.
         readonly property var release: root.finished ? root.controller.completedRelease : root.controller.data.release || null
-        readonly property bool linkSafe: /^https:\/\/github\.com\/limmash\/limma\/releases(\/tag\/v[0-9.]+)?$/.test(release?.url || "")
+        readonly property bool linkSafe: /^https:\/\/github\.com\/limma-desktop\/limma\/releases(\/tag\/v[0-9.]+)?$/.test(release?.url || "")
         visible: !!release && !!release.version && !root.running
         implicitHeight: releaseColumn.implicitHeight + 36
         ColumnLayout {

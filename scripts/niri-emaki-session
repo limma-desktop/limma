@@ -19,7 +19,7 @@ fi
 # hide-from-own-screencopy; the patches are in packaging/niri-emaki/).
 # Copy of niri-session from the niri 26.04 package (systemd branch), with these changes:
 #   - starts niri-emaki.service instead of niri.service;
-#   - selects its config (fork_config below) — the service calls this script with --compositor;
+#   - selects its config — the service calls this script with --compositor;
 #   - tells the shell that glass can use live screen capture
 #     (EMAKI_SHELL_DOCK_BACKDROP=capture): this niri excludes the shell from its own capture;
 #   - unsets this variable on exit so stock niri does not inherit it.
@@ -57,17 +57,9 @@ done
 export XDG_CONFIG_DIRS
 unset emaki_defaults_root emaki_config_dir emaki_config_dirs
 
-# Config selection. Same order as stock niri 26.04 (src/main.rs):
-# if a personal ~/.config/niri/config.kdl exists, use fork.kdl (includes it entirely); otherwise,
-# use fork-system.kdl (includes /etc/niri/config.kdl). This script never creates or
-# edits the user's file. It checks the exact path included by fork.kdl.
-fork_config() {
-    if [ -e "$HOME/.config/niri/config.kdl" ]; then
-        printf '%s\n' "$EMAKI_DATADIR/niri/fork.kdl"
-    else
-        printf '%s\n' "$EMAKI_DATADIR/niri/fork-system.kdl"
-    fi
-}
+# Config selection. Start with this desktop's defaults even if another
+# compositor session exported a config path to the user manager.
+unset NIRI_CONFIG
 
 emaki_nvidia_session_policy() {
     if [ -r "$EMAKI_DATADIR/nvidia/session.sh" ]; then
@@ -99,7 +91,7 @@ start_compositor() {
     if [ -n "$managed_config" ] && [ -f "$managed_config" ]; then
         exec niri-emaki --session -c "$managed_config"
     fi
-    exec niri-emaki --session -c "$(fork_config)"
+    exec niri-emaki --session -c "$EMAKI_DATADIR/niri/fork.kdl"
 }
 
 # How niri-emaki.service starts the compositor (ExecStart): exec preserves the PID,

@@ -1,34 +1,5 @@
-// ═══════════════════════════════════════════════════════════════════════
-//  Emaki — niri desktop defaults.
-//
-//  Zone 1, the package zone: this file belongs to the Emaki packages, and an
-//  update replaces it whole. An edit here is lost without a warning.
-//  Which file belongs to which zone: /usr/share/doc/emaki/ZONES.md
-//
-//  Your niri config is ~/.config/niri/config.kdl (zone 3, yours: the installer
-//  may create it once, Emaki never writes it again). It includes machine settings:
-//    include "/etc/emaki/niri.kdl"
-//  That installer-owned file includes these defaults; upgraded machines may also
-//  retain a global panel strut, overridable by your later layout settings.
-//  Initial non-default monitor scales live in your file. Put changes below its
-//  marked line, before those initial settings. Until your file exists,
-//  /etc/niri/config.kdl (niri/system.kdl) includes this file instead.
-//
-//  Override, not remove. Your file wins where niri lets a later setting win: a
-//  bind on the same keys, layout values such as gaps, the whole touchpad block,
-//  the whole xkb block (your session then no longer follows the system keyboard
-//  layouts). Login commands have personal off switches; see the zone map above.
-//  It cannot remove a window rule, workspace or bind; a bind can only be replaced. For a
-//  monitor, the first output block for its connector wins; Emaki ships none.
-//  Put personal output blocks in the marked slot before initial installer blocks.
-//
-//  Zone 2 overrides are loaded after this configuration through a managed
-//  session wrapper. Personal files are never rewritten by settings commands.
-//
-//  Rule: nothing here may depend on a specific machine —
-//  no scale, monitor names, keyboard layouts, or home directory paths.
-//  Those belong in the installer.
-// ═══════════════════════════════════════════════════════════════════════
+// Packaged desktop defaults. Keep personal overrides in the optional file
+// included by fork.kdl. Updates replace this file.
 
 // Appearance: colors, borders, shadows, rounded corners, blur, animations.
 // Generated from tokens.toml — do not edit by hand.

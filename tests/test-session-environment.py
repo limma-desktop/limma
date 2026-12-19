@@ -5,7 +5,9 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
+import sys
 import tempfile
 import reaper
 reaper.guard()  # nothing this test starts outlives it
@@ -45,11 +47,16 @@ with tempfile.TemporaryDirectory() as tmp:
     helper.write_text('import os\nprint(os.environ.get("FIXTURE_PNG", ""))\n')
     wrapper = base / 'session'
     wrapper.write_text(source.replace('$EMAKI_DATADIR/shell/helpers/session-start.py', str(helper)))
-    (base / 'paths').symlink_to(ROOT / 'scripts/paths')
+    (base / 'paths').write_text('EMAKI_DATADIR=/fixture/data\n')
+    unrelated = base / '.config/niri/config.kdl'
+    unrelated.parent.mkdir(parents=True)
+    unrelated.write_text('unrelated-setting\n')
     for tool in ('readlink', 'timeout', 'python3'):
         (base / tool).symlink_to('/usr/bin/' + tool)
     compositor = base / 'niri-emaki'
-    compositor.write_text('#!/usr/bin/python3\nimport json,os\nfrom pathlib import Path\n'
+    compositor.write_text('#!/usr/bin/python3\nimport json,os,sys\nfrom pathlib import Path\n'
+                          'Path(os.environ["RESULT"] + ".args").write_text(json.dumps(sys.argv[1:]))\n'
+                          'assert "NIRI_CONFIG" not in os.environ\n'
                           'Path(os.environ["RESULT"]).write_text(json.dumps({k:v for k,v in os.environ.items() if k.startswith("EMAKI_")}))\n')
     compositor.chmod(0o700)
     logger = base / 'systemd-cat'
@@ -57,12 +64,27 @@ with tempfile.TemporaryDirectory() as tmp:
     logger.chmod(0o700)
     for marker, png in (('', ''), ('stale', ''), ('fresh', '/fixture/frame.png')):
         env = dict(PATH=str(base), HOME=str(base), RESULT=str(base / 'result'),
-                   EMAKI_LOGIN_HANDOFF=marker, FIXTURE_PNG=png,
+                   NIRI_CONFIG=str(unrelated), EMAKI_LOGIN_HANDOFF=marker, FIXTURE_PNG=png,
                    EMAKI_SESSION_TAKEOVER='stale', EMAKI_STARTUP_COVER='stale')
         subprocess.run(['/bin/bash', str(wrapper), '--compositor'], env=env, check=True, timeout=3)
+        args = json.loads((base / 'result.args').read_text())
+        assert args == ['--session', '-c', '/fixture/data/niri/fork.kdl'], args
+        assert unrelated.read_text() == 'unrelated-setting\n'
         actual = json.loads((base / 'result').read_text())
         assert actual.get('EMAKI_SESSION_TAKEOVER') == ('1' if png else None), actual
         assert actual.get('EMAKI_STARTUP_COVER') == (png or None), actual
+    # Exercise both the direct fallback and the entry used by managed settings.
+    if binary := shutil.which('niri-emaki'):
+        for config in (ROOT / 'niri').glob('*.kdl'):
+            with (base / config.name).open('w') as stream:
+                subprocess.run([sys.executable, str(ROOT / 'scripts/render-paths'), '--text', str(config)],
+                               stdout=stream, check=True)
+        for entry in ('fork.kdl', 'fork-system.kdl'):
+            subprocess.run([binary, 'validate', '-c', str(base / entry)], check=True, timeout=10,
+                           env=dict(os.environ, HOME=str(base), XDG_CONFIG_HOME=str(base / '.config'),
+                                    NIRI_CONFIG=str(unrelated)))
+        assert unrelated.read_text() == 'unrelated-setting\n'
+        print('PASS existing niri settings stay separate from both session entry points')
 print('PASS TTY/invalid handoff leaves takeover unset; prepared fresh handoff enables it')
 
 # The session owns an earlier XDG layer, keeping package/user files untouched.

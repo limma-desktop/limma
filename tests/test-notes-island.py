@@ -7,6 +7,8 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import time
+from app_scope_fixture import install, launches
 from runtime_fixture import runtime_path
 import reaper
 
@@ -29,6 +31,9 @@ for theme in ('light', 'dark'):
             stub = base / 'bin' / command
             stub.write_text('#!/bin/sh\nexit 0\n')
             stub.chmod(0o755)
+        notes = base / 'bin/limma-notes'
+        notes.write_text('#!/bin/sh\nprintf "%s|%s|%s|%s\\n" "${LIMMA_TEST_SCOPE:+scope}" "$#" "$1" "$2" >> "$HOME/opened"\n')
+        notes.chmod(0o755)
         env = dict(os.environ, PATH=str(base / 'bin') + os.pathsep + os.environ['PATH'], HOME=str(base / 'home'),
                    XDG_CONFIG_HOME=str(base / 'config'), XDG_CONFIG_DIRS=str(base / 'config'),
                    XDG_DATA_HOME=str(base / 'data'), XDG_DATA_DIRS=str(base / 'data'), XDG_STATE_HOME=str(base / 'state'),
@@ -41,10 +46,19 @@ for theme in ('light', 'dark'):
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
         for name in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET'):
             env.pop(name, None)
+        install(base, env)
         result = subprocess.run(['qs', '-p', str(base / 'shell/test.qml'), '--no-color'], env=env,
                                 capture_output=True, text=True, timeout=35)
         output = result.stdout + result.stderr
         (SHOTS / ('island-' + theme + '.log')).write_text(output)
         assert result.returncode == 0 and 'NOTES_ISLAND_RESULT 2 0' in output, output
         assert not any(error in output for error in ('TypeError:', 'ReferenceError:', 'Binding loop')), output
+        opened = base / 'home/opened'
+        deadline = time.monotonic() + 4
+        while time.monotonic() < deadline and (not opened.exists() or len(opened.read_text().splitlines()) < 2):
+            time.sleep(.05)
+        calls = sorted(opened.read_text().splitlines())
+        assert calls == ['scope|2|--note|clock note', 'scope|2|--note|fixture'], calls
+        assert launches(base, ['limma-notes']) == ['limma-notes', 'limma-notes']
+print('PASS: both the clock and the pinned list open Notes in separate application scopes')
 print('PASS: pinned island presence, growth, in-place snapshots, outside dismissal, last unpin and keyboard return, restart backoff; light/dark screenshots')

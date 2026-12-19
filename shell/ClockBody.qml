@@ -459,7 +459,7 @@ Item {
         sourceComponent: NotesView {
             objectName: "clock-notes-view"
             compact: true
-            onOpenRequested: noteId => Quickshell.execDetached(["limma-notes", "--note", noteId])
+            onOpenRequested: noteId => Quickshell.execDetached(AppLaunch.command("limma-notes", ["limma-notes", "--note", noteId]))
         }
     }
 

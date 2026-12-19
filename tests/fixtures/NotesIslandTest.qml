@@ -60,6 +60,10 @@ ShellRoot {
                 scene.openDrawer();
                 wait(900);
                 verify(scene.drawerOpen);
+                scene.clockBody.showingNotes = true;
+                tryVerify(() => !!findChild(scene.clockBody, "clock-notes-view")?.visible);
+                findChild(scene.clockBody, "clock-notes-view").openRequested("clock note");
+                scene.clockBody.showingNotes = false;
                 verify(scene.pinnedNotes.x >= scene.clockPanel.x + scene.clockPanel.width + 11, "the collapsed notes glyph stays beyond the open shade");
                 const clickedX = scene.pinnedNotes.x;
                 scene.outsidePress(clickedX + 20, scene.pinnedNotes.y + 18);
@@ -102,6 +106,10 @@ ShellRoot {
                 tryCompare(scene.pinnedNotes, "width", 40, 1000);
                 verify(!scene.pinnedNotesPresent);
                 compare(findChild(scene.pinnedNotes, "pinnedNote:fixture"), null, "the collapsed glyph builds no note controls");
+                scene.togglePinnedNotes(false);
+                tryCompare(scene.pinnedNotes, "width", 360, 1000);
+                scene.pinnedNotes.openRequested("fixture");
+                tryCompare(scene.pinnedNotes, "width", 40, 1000);
                 scene.togglePinnedNotes(true);
                 compare(scene.keyboardSurface, "notes");
                 tryCompare(scene.pinnedNotes, "width", 360, 1000);

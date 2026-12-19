@@ -129,7 +129,7 @@ def graphical_users():
             info = subprocess.run(
                 [LOGINCTL, 'show-session', session, '--no-pager',
                  '-p', 'User', '-p', 'Remote', '-p', 'Type', '-p', 'Class', '-p', 'State',
-                 '-p', 'Desktop', '-p', 'Service'],
+                 '-p', 'Desktop'],
                 capture_output=True, text=True, check=True, timeout=5)
             props = dict(row.split('=', 1) for row in info.stdout.splitlines() if '=' in row)
             uid = int(props.get('User', '-1'))
@@ -137,10 +137,8 @@ def graphical_users():
                     and props.get('Type') in ('wayland', 'x11')
                     and props.get('Class') == 'user'
                     and props.get('State') in ('active', 'online')):
-                desktop = props.get('Desktop')
-                limma = (desktop in ('limma', 'lili') or
-                         (not desktop and props.get('Service') == 'limma-greetd'))
-                if props['Type'] == 'wayland' and limma:
+                # LIMMA Login can also start a remembered alternative session.
+                if props['Type'] == 'wayland' and props.get('Desktop') in ('limma', 'lili'):
                     users.add(uid)
                 else:
                     other_desktops.add(uid)

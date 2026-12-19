@@ -190,7 +190,7 @@ class SessionFiles(unittest.TestCase):
             dict(User=1001, Desktop='limma'),
             dict(User=1001, Desktop='limma', State='online'),
             dict(User=1002, Desktop='lili'),
-            dict(User=1003, Desktop='', Service='limma-greetd'),
+            dict(User=1003, Desktop='limma', Service='limma-greetd'),
             dict(User=1004, Desktop='other'),
             dict(User=1005, Desktop='', Type='x11'),
             dict(User=1006, Desktop='limma', Remote='yes'),
@@ -199,6 +199,7 @@ class SessionFiles(unittest.TestCase):
             dict(User=1009, Desktop='other'),
             dict(User=1009, Desktop='limma', State='online'),
             dict(User=1010, Desktop=''),
+            dict(User=1011, Desktop='', Service='limma-greetd'),
         ]
 
         def loginctl(command, **kwargs):

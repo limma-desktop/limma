@@ -77,10 +77,10 @@ echo 'Desktop <map>'
     (EVIDENCE / 'settings-launcher.log').write_text(output)
     cases = [line.split('SETTINGS_LAUNCHER_CASE ', 1)[1]
              for line in output.splitlines() if 'SETTINGS_LAUNCHER_CASE ' in line]
-    assert len(cases) == 16, ('Missing settings case diagnostics', cases, output)
-    assert result.returncode == 0 and 'SETTINGS_LAUNCHER_RESULT 17 0' in output, output
+    assert len(cases) == 17, ('Missing settings case diagnostics', cases, output)
+    assert result.returncode == 0 and 'SETTINGS_LAUNCHER_RESULT 18 0' in output, output
     assert all(case.endswith(' PASS') for case in cases), cases
-    for error in ('ReferenceError', 'TypeError', 'Binding loop', 'Unable to assign', 'Cannot assign'):
+    for error in ('ReferenceError', 'TypeError', 'Binding loop', 'Unable to assign', 'Cannot assign', 'Cannot anchor'):
         assert error not in output, output
     for name in ('settings-launcher.png', 'settings-search.png', 'settings-narrow.png', 'launcher-normal.png',
                  'launcher-output.png', 'settings-output.png', 'settings-grow-mid.png',

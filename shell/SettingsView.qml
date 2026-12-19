@@ -28,6 +28,9 @@ FocusScope {
     property string wallpaperTexture: ""
     property real dpr: 1
     property bool historyShown: false
+    // Keep section icons reachable alongside a full page on narrow outputs.
+    readonly property bool compactSidebar: width < 620
+    readonly property bool shortView: height < 360
     readonly property alias search: search
     readonly property alias sidebar: sidebar
     readonly property alias scroller: scroll
@@ -254,7 +257,7 @@ FocusScope {
         id: side
         x: 2
         y: 2
-        width: root.width < 980 ? 248 : 286
+        width: root.compactSidebar ? 56 : root.width < 980 ? 248 : 286
         height: parent.height - 4
         radius: 14
         topLeftRadius: root.embedded ? 0 : radius
@@ -270,10 +273,10 @@ FocusScope {
         }
         Item {
             id: account
-            x: 26
-            y: 30
-            width: parent.width - 52
-            height: Math.max(46, accountDetails.implicitHeight)
+            x: root.compactSidebar ? 7 : 26
+            y: root.compactSidebar ? 6 : 30
+            width: root.compactSidebar ? 42 : parent.width - 52
+            height: root.compactSidebar ? 42 : Math.max(46, accountDetails.implicitHeight)
             // The account row opens Users (approved settings mockup, note 10).
             MouseArea {
                 objectName: "settings-account-row"
@@ -371,8 +374,9 @@ FocusScope {
             }
             Column {
                 id: accountDetails
+                visible: !root.compactSidebar
                 x: 54
-                width: parent.width - 54
+                width: Math.max(0, parent.width - 54)
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 1
                 Text {
@@ -398,9 +402,10 @@ FocusScope {
         TextField {
             id: search
             objectName: "settings-search"
-            x: 16
-            y: 94
-            width: parent.width - 32
+            parent: root.compactSidebar ? main : side
+            x: root.compactSidebar ? 12 : 16
+            y: root.compactSidebar ? 8 : 94
+            width: parent.width - 2 * x
             height: 36
             placeholderText: qsTranslate("SettingsView", "Search settings")
             color: SettingsTheme.ink
@@ -465,10 +470,10 @@ FocusScope {
         Flickable {
             id: nav
             objectName: "settings-sidebar-scroll"
-            x: 12
-            y: 140
-            width: parent.width - 24
-            height: parent.height - y - 14
+            x: root.compactSidebar ? 6 : 12
+            y: root.compactSidebar ? 52 : 140
+            width: parent.width - 2 * x
+            height: Math.max(0, parent.height - y - (root.compactSidebar ? 6 : 14))
             contentWidth: width
             contentHeight: navColumn.implicitHeight
             onContentHeightChanged: Qt.callLater(root.revealSidebar)
@@ -493,7 +498,7 @@ FocusScope {
                         visible: !root.searching || matches > 0
                         width: navColumn.width
                         Text {
-                            visible: !root.searching && (entry.index === 0 || root.sections[entry.index - 1].group !== entry.modelData.group)
+                            visible: !root.compactSidebar && !root.searching && (entry.index === 0 || root.sections[entry.index - 1].group !== entry.modelData.group)
                             text: entry.modelData.group.toUpperCase()
                             color: SettingsTheme.faint
                             font.family: SettingsTheme.fontFamily
@@ -508,13 +513,16 @@ FocusScope {
                             id: sectionButton
                             objectName: "section-" + entry.modelData.id
                             width: parent.width
-                            height: Math.max(36, sectionLabel.implicitHeight + 12)
+                            height: root.compactSidebar ? 38 : Math.max(36, sectionLabel.implicitHeight + 12)
                             enabled: root.availablePages.includes(entry.modelData.id)
                             focusPolicy: enabled ? Qt.StrongFocus : Qt.NoFocus
                             hoverEnabled: enabled
                             padding: 0
                             opacity: enabled ? 1 : .38
                             Accessible.name: entry.modelData.title
+                            ToolTip.text: entry.modelData.title
+                            ToolTip.visible: root.compactSidebar && (hovered || activeFocus)
+                            ToolTip.delay: activeFocus ? 0 : 300
                             Keys.onReturnPressed: clicked()
                             Keys.onEnterPressed: clicked()
                             onClicked: root.navigate(entry.modelData.id)
@@ -559,8 +567,9 @@ FocusScope {
                                 }
                                 Text {
                                     id: sectionLabel
+                                    visible: !root.compactSidebar
                                     x: 43
-                                    width: parent.width - x - (root.searching ? 35 : 6)
+                                    width: Math.max(0, parent.width - x - (root.searching ? 35 : 6))
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: entry.modelData.title
                                     textFormat: Text.PlainText
@@ -574,7 +583,7 @@ FocusScope {
                                     anchors.right: parent.right
                                     anchors.rightMargin: 10
                                     anchors.verticalCenter: parent.verticalCenter
-                                    visible: root.searching
+                                    visible: !root.compactSidebar && root.searching
                                     text: entry.matches
                                     color: SettingsTheme.accentInk
                                     font.family: SettingsTheme.fontFamily
@@ -597,11 +606,13 @@ FocusScope {
         Flickable {
             id: scroll
             anchors.top: parent.top
+            anchors.topMargin: root.compactSidebar ? 52 : 0
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.bottom: pageFooter.top
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: root.shortView ? 0 : footer.height + pageFooter.height
             contentWidth: width
-            contentHeight: pageColumn.implicitHeight + 72
+            contentHeight: pageColumn.implicitHeight + (root.shortView ? 22 : 72)
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             ScrollBar.vertical: ScrollBar {
@@ -609,10 +620,10 @@ FocusScope {
             }
             Column {
                 id: pageColumn
-                x: root.width < 980 ? 24 : 40
-                y: 30
+                x: root.compactSidebar ? 12 : root.width < 980 ? 24 : 40
+                y: root.shortView ? 10 : 30
                 width: Math.min(820, scroll.width - 2 * x)
-                spacing: 26
+                spacing: root.shortView ? 14 : 26
                 Item {
                     id: pageHeading
                     readonly property bool compact: width < 300 + resetPage.implicitWidth
@@ -838,11 +849,20 @@ FocusScope {
                         }
                     }
                 }
+                // Let short pages scroll past their actions and status without losing the editor.
+                Item {
+                    id: inlineFooter
+                    visible: root.shortView
+                    width: parent.width
+                    height: footer.height + pageFooter.height
+                }
             }
         }
         Loader {
             id: pageFooter
-            anchors.bottom: footer.top
+            parent: root.shortView ? inlineFooter : main
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: footer.height
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.leftMargin: 24
@@ -852,6 +872,7 @@ FocusScope {
         }
         Rectangle {
             id: footer
+            parent: root.shortView ? inlineFooter : main
             anchors.bottom: parent.bottom
             width: parent.width
             height: Math.max(58, statusMessage.implicitHeight + 16)
@@ -864,7 +885,8 @@ FocusScope {
             }
             Text {
                 id: statusMessage
-                x: 24
+                objectName: "settings-status"
+                x: root.compactSidebar ? 12 : 24
                 width: Math.max(0, historyButton.x - x - 12)
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.catalog.writing ? qsTranslate("SettingsView", "Saving…") : root.catalog.lastStatus === "rejected" ? (root.catalog.lastAction === "undo_conflict" ? qsTranslate("SettingsView", "This setting changed again. Undo was not applied.") : qsTranslate("SettingsView", "Could not change the setting. Your previous value is kept.")) : root.catalog.lastStatus === "unconfirmed" ? qsTranslate("SettingsView", "Could not confirm the change. Reopen Settings to check.") : root.catalog.lastStatus === "committed_history_pending" ? qsTranslate("SettingsView", "Saved. History recovery is pending.") : root.catalog.lastStatus === "committed" ? (root.catalog.sessionApplied ? qsTranslate("SettingsView", "Applied · Undo in History") : qsTranslate("SettingsView", "Saved to the isolated profile")) : qsTranslate("SettingsView", "Changes apply as you make them.")
@@ -877,7 +899,7 @@ FocusScope {
                 id: historyButton
                 objectName: "settings-history"
                 anchors.right: parent.right
-                anchors.rightMargin: 24
+                anchors.rightMargin: root.compactSidebar ? 12 : 24
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.historyShown ? qsTranslate("SettingsView", "Back") : qsTranslate("SettingsView", "History")
                 onClicked: {

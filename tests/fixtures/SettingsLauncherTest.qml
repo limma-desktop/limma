@@ -583,6 +583,38 @@ SettingsIpcHarness {
             check(harness.scene.launcherOpen && body.settingsActive);
             equal(harness.controller.view.page, "windows");
         }
+        function test_compact_settings() {
+            harness.window.width = 640;
+            harness.window.height = 360;
+            const view = show("panel");
+            const area = view.scroller;
+            const nav = named("settings-sidebar-scroll");
+            check(area.width >= 280 && area.height >= 120);
+            check(nav.width >= 36 && nav.height >= 100);
+            check(view.search.mapToItem(view, 0, view.search.height).y <= area.mapToItem(view, 0, 0).y);
+            view.search.forceActiveFocus();
+            keyClick(Qt.Key_Down);
+            const first = harness.window.activeFocusItem;
+            check(first.objectName.startsWith("section-") && first.Accessible.name.length > 0);
+            keyClick(Qt.Key_Return);
+            equal(view.page, first.objectName.slice(8));
+            view.search.text = "gaps";
+            view.search.forceActiveFocus();
+            keyClick(Qt.Key_Return);
+            equal(view.page, "windows");
+            tryVerify(() => area.contentHeight > area.height);
+            const history = named("settings-history");
+            const status = named("settings-status");
+            history.forceActiveFocus();
+            tryVerify(() => history.mapToItem(area, 0, 0).y >= 0 && history.mapToItem(area, 0, history.height).y <= area.height + 1);
+            check(status.width > 80 && status.x + status.width < history.x);
+            mouseClick(history);
+            tryVerify(() => view.historyShown);
+            harness.window.width = 1280;
+            harness.window.height = 800;
+            tryVerify(() => nav.width > 200 && view.search.mapToItem(view, view.search.width, 0).x < area.mapToItem(view, 0, 0).x);
+            check(view.historyShown);
+        }
         function test_sections_keyboard_and_unavailable() {
             const view = show("panel");
             equal(view.sidebar.count, 23);

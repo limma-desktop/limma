@@ -5,7 +5,7 @@ import os
 import re
 
 ROOT = Path(__file__).resolve().parent.parent
-COMPONENTS = ('session', 'shell', 'store', 'notes', 'login')
+COMPONENTS = ('session', 'shell', 'store', 'notes', 'login', 'sudo-key')
 
 
 class Payload:
@@ -165,6 +165,19 @@ class Payload:
                   'limma-greeter-wallpaper-watch.service', self.units / 'user')
         self.add(b'[Unit]\nWants=limma-greeter-wallpaper.path limma-greeter-wallpaper-watch.service\n',
                  self.units / 'user/lili.service.d/login.conf')
+
+    def sudo_key(self):
+        self.copy(self.args.sudo_build, 'limma-sudo-broker', self.lib, 0o755)
+        self.copy(self.args.sudo_build, 'pam_limma_sudo.so', self.prefix / 'lib/security')
+        self.copy(self.args.sudo_build, 'limma-sudo.service limma-sudo-cleanup.service',
+                  self.units / 'system')
+        self.copy('sudo', 'limma-sudo-cleanup.timer', self.units / 'system')
+        self.copy('packaging/limma-sudo-key', 'sudo-key.installed', self.data)
+        self.copy('packaging/limma-sudo-key', '00-limma-sudo-remove.hook', self.hooks)
+        # The selector and both fallback service paths belong to this package.
+        self.add(self.args.sudo_build / 'limma-sudo-pam', '/usr/lib/pam.d/limma-sudo')
+        self.add(self.args.sudo_build / 'limma-sudo-pam', '/etc/pam.d/limma-sudo')
+        self.add('sudo/20-limma-pam', '/etc/sudoers.d/20-limma-pam', 0o440)
 
     def stage(self, root, substitute):
         for absolute, (source, mode) in self.files.items():

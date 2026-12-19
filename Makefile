@@ -201,3 +201,7 @@ install-session install-store install-notes install-login:
 
 install-shell: $(CORE_BIN) $(SHADERS) check-sudo-build build-capture install-i18n install-cursors
 	$(STAGE)
+
+.PHONY: install-sudo-key
+install-sudo-key: check-sudo-build
+	$(STAGE)

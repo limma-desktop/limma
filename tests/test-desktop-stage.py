@@ -11,7 +11,7 @@ import unittest
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPONENTS = ('session', 'shell', 'store', 'notes', 'login')
+COMPONENTS = ('session', 'shell', 'store', 'notes', 'login', 'sudo-key')
 
 
 class StageTests(unittest.TestCase):
@@ -113,11 +113,27 @@ class StageTests(unittest.TestCase):
         self.assertIn('system-local-login', auth)
         self.assertNotIn('expose_authtok', auth)
 
+    def test_optional_sudo_service(self):
+        self.installed('sudo-key', '/usr/libexec/limma/limma-sudo-broker')
+        self.installed('sudo-key', '/usr/lib/security/pam_limma_sudo.so')
+        self.installed('sudo-key', '/usr/lib/systemd/system/limma-sudo.service')
+        self.installed('sudo-key', '/usr/share/limma/sudo-key.installed')
+        selector = self.installed('sudo-key', '/etc/sudoers.d/20-limma-pam')
+        self.assertEqual(selector.stat().st_mode & 0o777, 0o440)
+        service = self.installed('sudo-key', '/etc/pam.d/limma-sudo')
+        self.assertEqual(service.read_bytes(),
+                         self.installed('sudo-key', '/usr/lib/pam.d/limma-sudo').read_bytes())
+        self.assertIn('auth include sudo', service.read_text())
+        hook = self.installed('sudo-key', '/usr/share/libalpm/hooks/00-limma-sudo-remove.hook')
+        self.assertIn('Target = limma-sudo-key', hook.read_text())
+
     def test_only_desktop_files(self):
         for name, owner in self.owners.items():
             path = self.installed(owner, name)
             if not name.startswith('/usr/'):
-                self.assertEqual(name, '/etc/pam.d/limma-lock')
+                self.assertEqual(owner, {'/etc/pam.d/limma-lock': 'shell',
+                                         '/etc/pam.d/limma-sudo': 'sudo-key',
+                                         '/etc/sudoers.d/20-limma-pam': 'sudo-key'}.get(name), name)
             self.assertFalse(name.startswith(('/usr/lib/initcpio/', '/usr/lib/environment.d/')), name)
             self.assertNotIn('__pycache__', name)
             self.assertNotIn('.wants/', name)

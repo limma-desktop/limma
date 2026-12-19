@@ -854,7 +854,7 @@ FocusScope {
             id: footer
             anchors.bottom: parent.bottom
             width: parent.width
-            height: 58
+            height: Math.max(58, statusMessage.implicitHeight + 16)
             bottomRightRadius: root.embedded ? Math.max(0, root.surfaceRadius - 2) : 0
             color: SettingsTheme.strip
             Rectangle {
@@ -863,16 +863,18 @@ FocusScope {
                 color: SettingsTheme.rim
             }
             Text {
+                id: statusMessage
                 x: 24
-                width: parent.width - 148
+                width: Math.max(0, historyButton.x - x - 12)
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.catalog.writing ? qsTranslate("SettingsView", "Saving…") : root.catalog.lastStatus === "rejected" ? (root.catalog.lastAction === "undo_conflict" ? qsTranslate("SettingsView", "This setting changed again. Undo was not applied.") : qsTranslate("SettingsView", "Could not change the setting. Your previous value is kept.")) : root.catalog.lastStatus === "unconfirmed" ? qsTranslate("SettingsView", "Could not confirm the change. Reopen Settings to check.") : root.catalog.lastStatus === "committed_history_pending" ? qsTranslate("SettingsView", "Saved. History recovery is pending.") : root.catalog.lastStatus === "committed" ? (root.catalog.sessionApplied ? qsTranslate("SettingsView", "Applied · Undo in History") : qsTranslate("SettingsView", "Saved to the isolated profile")) : qsTranslate("SettingsView", "Changes apply as you make them.")
                 color: root.catalog.lastStatus === "rejected" ? SettingsTheme.error : SettingsTheme.dim
                 font.family: SettingsTheme.fontFamily
                 font.pixelSize: 12
-                wrapMode: Text.WordWrap
+                wrapMode: Text.Wrap
             }
             SettingsButton {
+                id: historyButton
                 objectName: "settings-history"
                 anchors.right: parent.right
                 anchors.rightMargin: 24

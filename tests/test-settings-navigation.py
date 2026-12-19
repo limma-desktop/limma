@@ -48,6 +48,28 @@ ShellRoot {
    name: "SettingsNavigation"
    when: window.visible
    function init() { view.search.text = ""; verify(waitForPolish(window)); }
+   function test_compact_feedback() {
+    const button = findChild(view,"settings-history");
+    const bar = button.parent;
+    const message = bar.children.find(item => item instanceof Text);
+    const wide = window.width;
+    const normalHeight = bar.height;
+    try {
+     window.width = 480;
+     tryCompare(view,"width",480);
+     for (const status of ["unconfirmed","rejected","committed_history_pending"]) {
+      catalog.lastStatus = status;
+      verify(waitForPolish(window));
+      verify(message.y >= 0 && message.y + message.height <= bar.height,status);
+      verify(message.x + message.width < button.x,status);
+      verify(message.contentWidth <= message.width + 1,status);
+     }
+    } finally {
+     catalog.lastStatus = "";
+     window.width = wide;
+    }
+    tryCompare(bar,"height",normalHeight);
+   }
    function test_compact_header() {
     const reset = findChild(view,"settings-reset-page");
     const heading = reset.parent.children.find(item => item.title !== undefined);
@@ -109,5 +131,5 @@ ShellRoot {
     result = subprocess.run(['qs', '-p', str(base / 'shell/test.qml'), '--no-color'],
                             env=env, capture_output=True, text=True, timeout=30)
     output = result.stdout + result.stderr
-    assert result.returncode == 0 and 'SETTINGS_NAVIGATION_RESULT 5 0' in output, output
+    assert result.returncode == 0 and 'SETTINGS_NAVIGATION_RESULT 6 0' in output, output
     print('PASS: compact page titles and reset actions, hidden unavailable pages and search descriptions')

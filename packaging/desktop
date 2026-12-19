@@ -16,10 +16,12 @@ Build and install LIMMA from a trusted checkout on an up-to-date system.
 
     sudo pacman -S --needed base-devel git
     packaging/build.sh --syncdeps
+    packaging/desktop check
     sudo packaging/desktop install
 
-Run the build as an ordinary user. The default output is build/packages.
-For another directory run sudo packaging/desktop install PACKAGE_DIRECTORY.
+Run the build and the optional package preview as an ordinary user.
+The default output is build/packages. To use another package directory,
+pass it after check or install.
 
 Choose LIMMA in the session menu at the next login. An existing display
 manager is preserved. Otherwise LIMMA Login is enabled for graphical startup.
@@ -62,7 +64,7 @@ installed() {
 }
 
 install_desktop() {
-    local directory name file user enable_login=false
+    local directory name file user action=$2 enable_login=false
     local -a packages=("${components[@]}") files=() matches
     [[ -d $1 ]] || fail "No package directory at $1. Run packaging/build.sh --syncdeps first."
     directory=$(realpath -e -- "$1") || fail 'Cannot access the package directory.'
@@ -88,6 +90,24 @@ install_desktop() {
         files+=("$file")
     done
     shopt -u nullglob
+
+    if [[ $action == check ]]; then
+        if ! pacman -Up --noconfirm --print-format '%n' -- "${files[@]}" > "$work/selection"; then
+            cat "$work/selection" >&2
+            fail 'Could not resolve the package transaction.'
+        fi
+        sort -u "$work/selection" > "$work/plan"
+        comm -13 "$work/before" "$work/plan" > "$work/added"
+        if grep -Fxq limma-login "$work/plan"; then
+            printf 'The plan includes LIMMA Login.\n'
+        else
+            printf 'The existing display manager will be kept.\n'
+        fi
+        printf 'New packages with default provider choices (%s)\n' "$(wc -l < "$work/added")"
+        cat "$work/added"
+        printf 'Preview complete. No packages were changed.\n'
+        return
+    fi
 
     pacman -U -- "${files[@]}"
     pacman -Qq | sort -u > "$work/after"
@@ -187,22 +207,22 @@ desktop() {
         usage
         return 0
     fi
-    if (( $# == 1 )) && [[ $1 == install ]]; then
+    if (( $# == 1 )) && [[ $1 == install || $1 == check ]]; then
         local script
         script=$(realpath -e -- "${BASH_SOURCE[0]}")
-        set -- install "${script%/*/*}/build/packages"
+        set -- "$1" "${script%/*/*}/build/packages"
     fi
-    if ! [[ ( $# == 2 && $1 == install ) || ( $# == 1 && $1 == remove ) ]]; then
+    if ! [[ ( $# == 2 && ( $1 == install || $1 == check ) ) || ( $# == 1 && $1 == remove ) ]]; then
         usage >&2
         return 2
     fi
-    (( EUID == 0 )) || fail "Run sudo packaging/desktop $1 from the checkout."
+    [[ $1 == check || $EUID == 0 ]] || fail "Run sudo packaging/desktop $1 from the checkout."
     state=$root/var/lib/limma-desktop
     work=$(mktemp -d)
     trap 'rm -rf -- "$work"' EXIT
     pacman -Qq | sort -u > "$work/before"
     case "$1" in
-        install) install_desktop "$2" ;;
+        check|install) install_desktop "$2" "$1" ;;
         remove) remove_desktop ;;
     esac
 }

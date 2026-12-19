@@ -85,7 +85,8 @@ class DesktopInstall(unittest.TestCase):
         self.run_command('pacman', '-S', '--asdeps', 'old-dependency', 'untouched')
 
     def run_command(self, *args, answer='', success=True):
-        result = subprocess.run(['fakeroot', 'bash', '-c', RUNNER, '_', self.installer, self.root, *args],
+        prefix = [] if args[0] == 'check' else ['fakeroot']
+        result = subprocess.run([*prefix, 'bash', '-c', RUNNER, '_', self.installer, self.root, *args],
                                 input=answer, text=True, capture_output=True)
         self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
         return result
@@ -126,6 +127,39 @@ class DesktopInstall(unittest.TestCase):
                              COMPONENTS | {'kitty', 'luciole', 'firefox', 'library', 'common'})
             self.assertEqual(set((self.state / 'added').read_text().splitlines()), after - before)
             self.assertFalse((self.root / 'usr/bin/provisioned').exists())
+
+    def test_preview_matches_install_and_leaves_no_state(self):
+        before = self.packages()
+        result = self.run_command('check', self.local)
+        self.assertIn('includes LIMMA Login', result.stdout)
+        self.assertEqual(self.packages(), before)
+        self.assertFalse(self.state.exists())
+        self.assertFalse(self.alias.is_symlink())
+        self.assertFalse((self.root / 'usr/bin/provisioned').exists())
+        self.run_command('install', self.local)
+        self.assertEqual(set(result.stdout.splitlines()[2:-1]), self.packages() - before)
+
+    def test_preview_keeps_display_manager_and_existing_apps(self):
+        self.run_command('pacman', '-S', 'firefox')
+        self.alias.symlink_to('existing.service')
+        before = self.packages()
+        result = self.run_command('check', self.local)
+        self.assertIn('existing display manager', result.stdout)
+        self.assertNotIn('limma-login', result.stdout.splitlines())
+        self.assertNotIn('firefox', result.stdout.splitlines())
+        self.assertIn('luciole', result.stdout.splitlines())
+        self.assertEqual(self.packages(), before)
+        self.assertEqual(self.alias.readlink(), Path('existing.service'))
+        self.assertFalse(self.state.exists())
+
+    def test_preview_rejects_unresolved_dependencies(self):
+        archive(self.local, 'limma-notes', 'missing-library')
+        before = self.packages()
+        result = self.run_command('check', self.local, success=False)
+        self.assertIn('missing-library', result.stderr)
+        self.assertNotIn('Preview complete', result.stdout)
+        self.assertEqual(self.packages(), before)
+        self.assertFalse(self.state.exists())
 
     def test_disabled_manager(self):
         unit = self.root / 'usr/lib/systemd/system/other.service'

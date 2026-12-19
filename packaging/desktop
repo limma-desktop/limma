@@ -112,6 +112,8 @@ lock_state() {
 
 cleanup_state() {
     rm -rf -- "$work"
+    # Still holding the directory lock. Only completed renames are receipts.
+    rm -f -- "$state"/{added,installing,removing}.new
     if [[ ! -f $state/installing ]]; then
         rm -f -- "$state/install-base"
     fi

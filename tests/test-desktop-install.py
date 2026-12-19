@@ -767,6 +767,18 @@ class DesktopInstall(unittest.TestCase):
         self.assertFalse(self.alias.is_symlink())
         self.assertFalse(self.state.exists())
 
+    def test_remove_discards_only_abandoned_transaction_files(self):
+        before = self.packages()
+        self.run_command('install', self.local)
+        for name in ('added.new', 'installing.new', 'removing.new'):
+            (self.state / name).write_text('existing\n')
+        unrelated = self.state / 'unrelated.new'
+        unrelated.write_text('preserve\n')
+        self.run_command('remove', answer='yes\n')
+        self.assertEqual(self.packages(), before)
+        self.assertEqual(list(self.state.iterdir()), [unrelated])
+        self.assertEqual(unrelated.read_text(), 'preserve\n')
+
     def test_resume_keeps_promoted_packages_and_the_original_applications(self):
         before = self.interrupt_before_dependency_cleanup('\n')
         self.run_command('pacman', '-D', '--asexplicit', 'library')

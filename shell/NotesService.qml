@@ -38,14 +38,11 @@ QtObject {
         try {
             const value = JSON.parse(line);
             if (value.type === "snapshot") {
-                if (!ready)
-                    error = "";
+                error = (value.errors || []).join("\n");
                 notes = value.notes || [];
                 events = value.events || [];
                 ready = true;
                 retryMs = 2000;
-                if (value.errors && value.errors.length)
-                    error = value.errors.join("\n");
             } else if (value.type === "error") {
                 error = value.error || qsTranslate("NotesService", "Notes could not be loaded.");
             } else if (value.type === "result") {

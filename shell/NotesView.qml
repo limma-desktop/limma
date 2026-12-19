@@ -23,6 +23,7 @@ Item {
     property string newTitleRequest: ""
     property string submittedDraft: ""
     property string message: ""
+    readonly property string notice: message || NotesService.error
     property alias quickText: quick.text
     property string submittedQuickText: ""
     onDraftChanged: {
@@ -180,6 +181,35 @@ Item {
         enabled: root.visible && root.dirty && !root.conflict
         onActivated: root.save(false)
     }
+    // A long list of unreadable files must leave room to open the remaining notes.
+    component Notice: ScrollView {
+        id: noticeView
+        readonly property string text: root.notice
+        Layout.fillWidth: true
+        Layout.minimumWidth: 0
+        Layout.preferredHeight: Math.min(80, details.implicitHeight)
+        clip: true
+        contentWidth: availableWidth
+        contentHeight: details.implicitHeight
+        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+        onTextChanged: {
+            const flick = contentItem as Flickable;
+            if (flick)
+                flick.contentY = 0;
+        }
+        Text {
+            id: details
+            width: Math.max(0, noticeView.availableWidth - 12)
+            text: noticeView.text
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            color: LiquidPalette.danger
+            font.family: "Noto Sans"
+            font.pixelSize: 12
+            Accessible.role: Accessible.AlertMessage
+        }
+    }
+
     component ActionButton: Button {
         id: action
         property string path
@@ -308,13 +338,9 @@ Item {
                         onClicked: root.quickCreate()
                     }
                 }
-                Text {
-                    visible: !!root.message && (root.showList || !root.selectedId)
-                    Layout.fillWidth: true
-                    text: root.message
-                    wrapMode: Text.Wrap
-                    color: LiquidPalette.danger
-                    font.pixelSize: 12
+                Notice {
+                    objectName: "notesListNotice"
+                    visible: !root.split && !!root.notice
                 }
                 ListView {
                     id: list
@@ -372,7 +398,8 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         width: parent.width
-                        visible: !list.count
+                        objectName: "notesEmpty"
+                        visible: NotesService.ready && !list.count && !root.notice
                         text: search.text ? qsTranslate("NotesView", "No matching notes") : qsTranslate("NotesView", "A little space for your thoughts.\nCreate your first note.")
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.Wrap
@@ -457,7 +484,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
-                visible: root.confirmDelete || !!(root.message || NotesService.error) || root.conflict
+                visible: root.confirmDelete || !!root.notice || root.conflict
                 RowLayout {
                     visible: root.confirmDelete
                     Layout.fillWidth: true
@@ -480,17 +507,12 @@ Item {
                         })
                     }
                 }
-                Text {
-                    Layout.fillWidth: true
-                    visible: !!(root.message || NotesService.error)
-                    text: root.message || NotesService.error
-                    wrapMode: Text.Wrap
-                    color: LiquidPalette.danger
-                    font.family: "Noto Sans"
-                    font.pixelSize: 12
+                Notice {
+                    objectName: "notesEditorNotice"
+                    visible: !!root.notice
                 }
                 RowLayout {
-                    visible: root.conflict || !!root.message
+                    visible: !!root.selectedId && (root.conflict || !!root.message)
                     Layout.fillWidth: true
                     Item {
                         Layout.fillWidth: true
@@ -620,6 +642,8 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Column {
+                    objectName: "notesStart"
+                    visible: NotesService.ready && !root.notice
                     anchors.centerIn: parent
                     width: Math.max(0, parent.width - 48)
                     spacing: 14

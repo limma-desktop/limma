@@ -130,11 +130,6 @@ pub(super) fn defaults() -> Style {
 pub(super) fn personal_node(profile: Option<&storage::Profile>, node: &str) -> bool {
     let Some(profile) = profile else { return false };
     let mut paths = vec![profile.config.join("niri-emaki.kdl")];
-    if matches!(node, "cursor" | "xcursor-theme") {
-        if let Some(config) = profile.config.parent() {
-            paths.push(config.join("niri/config.kdl"));
-        }
-    }
     let home = if profile.installed {
         std::env::var_os("HOME").map(PathBuf::from)
     } else {
@@ -147,9 +142,6 @@ pub(super) fn personal_node(profile: Option<&storage::Profile>, node: &str) -> b
     if profile.installed {
         if let Some(home) = &home {
             paths.push(home.join(".config/emaki/niri-emaki.kdl"));
-            if matches!(node, "cursor" | "xcursor-theme") {
-                paths.push(home.join(".config/niri/config.kdl"));
-            }
         }
     }
     paths

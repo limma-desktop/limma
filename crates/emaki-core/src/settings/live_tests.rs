@@ -299,6 +299,14 @@ fn style_fork_nodes_live_only_in_runtime_wrapper() {
 fn personal_defaults_follow_active_includes_and_preserve_unreadable_choices() {
     let mut fixture = Fixture::new();
     fixture.profile.installed = false;
+    let other = fixture.profile.config.parent().unwrap().join("niri");
+    fs::create_dir_all(&other).unwrap();
+    fs::write(
+        other.join("config.kdl"),
+        "cursor { xcursor-theme \"Other\"; }\n",
+    )
+    .unwrap();
+    assert!(!cursor::personal(&fixture.profile, &fixture.before));
     let personal = fixture.profile.config.join("niri-emaki.kdl");
     let included = fixture.profile.config.join("personal.kdl");
     let linked = fixture.profile.config.join("linked.kdl");

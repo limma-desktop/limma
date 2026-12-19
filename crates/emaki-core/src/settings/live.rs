@@ -104,7 +104,7 @@ fn shell(profile: &Profile, doc: &Document, gaps: u16, timeout: Duration) -> Res
     }
     Ok(())
 }
-/// A wrapper always includes the personal configuration; none of its files are edited.
+/// Managed settings extend the packaged desktop and its own optional overrides.
 pub(super) fn config(profile: &Profile, doc: &Document) -> Result<PathBuf> {
     let mut effective = doc.clone();
     input::protect_personal(profile, &mut effective);
@@ -120,13 +120,7 @@ pub(super) fn config(profile: &Profile, doc: &Document) -> Result<PathBuf> {
     if let Err(error) = accent::publish_qt(profile, doc) {
         eprintln!("Qt windows keep their previous accent ({}).", error.reason);
     }
-    let home = std::env::var_os("HOME").ok_or_else(|| err("home_missing"))?;
-    let base = if Path::new(&home).join(".config/niri/config.kdl").exists() {
-        "niri/fork.kdl"
-    } else {
-        "niri/fork-system.kdl"
-    };
-    let base = data_dir().join(base);
+    let base = data_dir().join("niri/fork.kdl");
     let mut text = "// Emaki managed session configuration.\n".to_owned();
     if profile.installed {
         // Output blocks use first-match precedence, unlike layout overrides.

@@ -555,14 +555,9 @@ pub(super) fn validate(doc: &Document) -> Result<()> {
 // Personal configuration may include arbitrary files. Refuse rather than replacing
 // a device block whose complete effective contents cannot be recovered safely.
 fn personal_config(profile: &Profile) -> bool {
-    let root = profile.config.parent().expect("config parent");
-    let mut paths = vec![
-        root.join("niri/config.kdl"),
-        root.join("emaki/niri-emaki.kdl"),
-    ];
+    let mut paths = vec![profile.config.join("niri-emaki.kdl")];
     if profile.installed {
         if let Some(home) = std::env::var_os("HOME") {
-            paths.push(PathBuf::from(&home).join(".config/niri/config.kdl"));
             paths.push(PathBuf::from(home).join(".config/emaki/niri-emaki.kdl"));
         }
     }

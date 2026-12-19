@@ -2814,9 +2814,24 @@ fn mail_and_editor_defaults_generate_mime_and_reset_with_history() {
 }
 
 #[test]
+fn unrelated_niri_settings_leave_desktop_controls_available() {
+    let f = Fixture::new();
+    let other = f.root.join("config/niri/config.kdl");
+    fs::create_dir_all(other.parent().unwrap()).unwrap();
+    let text = "cursor { xcursor-theme \"other\"; }\ninput { touchpad { off; }; }\n";
+    fs::write(&other, text).unwrap();
+    f.set("touchpad.speed", "0.5");
+    f.set("shortcuts.Mod+T", "Mod+Ctrl+F10");
+    let rows = f.run(&["list"]).1;
+    assert_eq!(row(&rows, "touchpad.speed")["value"], 0.5);
+    assert_eq!(row(&rows, "shortcuts.Mod+T")["value"], "Mod+Ctrl+F10");
+    assert_eq!(fs::read_to_string(other).unwrap(), text);
+}
+
+#[test]
 fn personal_input_configuration_prevents_replacing_device_blocks() {
     let f = Fixture::new();
-    let path = f.root.join("config/niri/config.kdl");
+    let path = f.root.join("config/emaki/niri-emaki.kdl");
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     let personal = "input { touchpad { off; accel-profile \"flat\"; scroll-factor 0.5; middle-emulation; }; }\n";
     fs::write(&path, personal).unwrap();
@@ -2840,7 +2855,7 @@ fn personal_input_configuration_prevents_replacing_device_blocks() {
 #[test]
 fn personal_bindings_are_not_shadowed_or_disabled() {
     let f = Fixture::new();
-    let path = f.root.join("config/niri/config.kdl");
+    let path = f.root.join("config/emaki/niri-emaki.kdl");
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     let personal = "binds { Mod+B { spawn \"browser\"; }; Mod+T { spawn \"terminal\"; }; }\n";
     fs::write(&path, personal).unwrap();
@@ -2878,7 +2893,7 @@ fn later_personal_configuration_keeps_stored_device_and_shortcut_overrides_inert
     f.set("touchpad.speed", "0.5");
     f.set("shortcuts.Mod+T", "Mod+Ctrl+F10");
     let source = fs::read(f.source()).unwrap();
-    let personal = f.root.join(".config/niri/config.kdl");
+    let personal = f.root.join(".config/emaki/niri-emaki.kdl");
     fs::create_dir_all(personal.parent().unwrap()).unwrap();
     fs::write(&personal, "input { touchpad { off; }; }\n").unwrap();
     let result = f

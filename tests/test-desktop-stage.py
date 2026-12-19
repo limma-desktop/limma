@@ -91,7 +91,7 @@ echo "$LIMMA_PREFIX" >> "$CARGO_TARGET_DIR/builds"
                     subprocess.run(command, cwd=ROOT, env=environment, check=True, stdout=subprocess.DEVNULL)
                     interpreter = override or '/usr/bin/python3'
                     for executable, flags in (('limma-session-wallpaper', ' -IB'),
-                                              ('limma-programs', ' -IB'), ('limma-update', '')):
+                                              ('limma-programs', ' -IB'), ('limma-update', ' -IB')):
                         script = prefix / 'bin' / executable
                         self.assertEqual(script.read_text().splitlines()[0], '#!' + interpreter + flags)
                     units = prefix / 'lib/systemd/user'

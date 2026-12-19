@@ -22,7 +22,7 @@ ShellRoot {
 
     Component.onCompleted: {
         Quickshell.watchFiles = false;
-        UpdateService.enabled = valid && !headless && Quickshell.env("LIMMA_LIVE_SESSION") !== "1";
+        UpdateService.enabled = valid && !headless;
         if (!valid) {
             console.error("LIMMA test shell: choose LIMMA_SHELL_BORDER=soft|full; dimensions/zone must be nonnegative; headless requires explicit test dimensions.");
             // Quickshell connects the engine's exit only after the root's onCompleted:

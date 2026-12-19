@@ -350,7 +350,7 @@ Scope {
         n.tracked = true;
         // The transaction hook also reaches shells that predate the observer.
         // Both captured and installed-file panels have their own critical notice.
-        if ((Quickshell.env("LIMMA_SESSION_GENERATION") || (Quickshell.env("LIMMA_SESSION_SOURCE") && Quickshell.env("LIMMA_SESSION_WATCHER")) || Quickshell.env("LIMMA_LIVE_SESSION") === "1") && n.appName === "Desktop update" && n.summary === "Sign out and sign in again to finish updating the desktop.") {
+        if ((Quickshell.env("LIMMA_SESSION_GENERATION") || (Quickshell.env("LIMMA_SESSION_SOURCE") && Quickshell.env("LIMMA_SESSION_WATCHER"))) && n.appName === "Desktop update" && n.summary === "Sign out and sign in again to finish updating the desktop.") {
             n.dismiss();
             return;
         }

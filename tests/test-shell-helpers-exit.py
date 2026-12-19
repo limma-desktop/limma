@@ -89,7 +89,7 @@ def run(sig, mutant=None, race=False):
                    XDG_CACHE_HOME=str(base / 'cache'), XDG_STATE_HOME=str(base / 'state'),
                    XDG_DATA_HOME=str(base / 'data'), XDG_DATA_DIRS=str(base / 'data'),
                    LIMMA_UDEVADM=str(base / 'udevadm'), LIMMA_NMCLI=str(base / 'nmcli'),
-                   LIMMA_SESSION_GENERATION=str(base / 'generation'), LIMMA_LIVE_SESSION='0',
+                   LIMMA_SESSION_GENERATION=str(base / 'generation'),
                    LIMMA_SHELL_TRAY='0', LIMMA_SHELL_NOTIFICATIONS='0',
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'missing'),
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'missing-session'),

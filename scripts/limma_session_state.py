@@ -8,7 +8,6 @@ import subprocess
 
 PROC = Path('/proc')
 ROOT = Path('/')
-LIVE = Path('/etc/limma-live/greetd.toml')
 
 
 def root_id(path=ROOT):

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Update notices wait for startup, ignore live media and survive observer failure."""
+"""Update notices wait for startup and survive observer failure."""
 import hashlib
 import json
 import os
@@ -16,7 +16,7 @@ evidence = ROOT / '.cache/evidence/u6d'
 evidence.mkdir(parents=True, exist_ok=True)
 
 
-def run_case(name, watcher, checks, *, live=False, fallback=False, unmanaged=False, duration=800, setup=None, history=None):
+def run_case(name, watcher, checks, *, fallback=False, unmanaged=False, duration=800, setup=None, history=None):
     with tempfile.TemporaryDirectory(prefix='session-notice-', dir=evidence) as directory, \
             tempfile.TemporaryDirectory(prefix='limma-notice-', dir='/tmp') as runtime:
         base = Path(directory)
@@ -56,7 +56,6 @@ ShellRoot {
                    LIMMA_SESSION_GENERATION='' if fallback or unmanaged else str(base / 'generation'),
                    LIMMA_SESSION_SOURCE=str(base / 'qml') if fallback else '',
                    LIMMA_SESSION_WATCHER=str(base / 'generation/watch.py') if fallback else '',
-                   LIMMA_LIVE_SESSION='1' if live else '0',
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + runtime + '/missing-bus',
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + runtime + '/missing-system-bus')
         for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'QT_LOGGING_RULES'):
@@ -105,23 +104,6 @@ assert len(notes) == 1 and notes[0]['critical'] and notes[0]['sessionUpdate'], n
 assert not notes[0]['batteryWarning'] and notes[0]['deadline'] == 0, notes
 assert notes[0]['summary'] == 'Sign out and sign in again to finish updating the desktop.', notes
 
-notes, started, _ = run_case('live',
-    'from pathlib import Path\nPath(__file__).with_name("started").touch()\nprint(' + repr(notification) + ', flush=True)\n', '''
-    Timer {
-        interval: 300; running: true
-        onTriggered: {
-            notice.ready = true;
-            if (notice.pending || notice.shown || notes.count !== 0) Qt.exit(4);
-            // A marker indication must be ignored even if it arrives externally.
-            notice.pending = true;
-            let dismissed = false;
-            notes.accept({appName: "Desktop update", summary: "Sign out and sign in again to finish updating the desktop.", dismiss: function() { dismissed = true; }});
-            if (!dismissed || notice.shown || notes.count !== 0) Qt.exit(5);
-        }
-    }
-''', live=True)
-assert notes == [] and not started, (notes, started)
-
 watcher = '''from pathlib import Path
 import sys
 attempts = Path(__file__).with_name("attempts")
@@ -142,7 +124,7 @@ notes, _, attempts = run_case('retry', watcher, '''
 ''', duration=6500)
 assert len(attempts.splitlines()) == 2, attempts
 assert len(notes) == 1 and notes[0]['sessionUpdate'], notes
-print('PASS: startup gating, critical persistent notice, no duplicate, live suppression, failed observer retry')
+print('PASS: startup gating, critical persistent notice, no duplicate, failed observer retry')
 
 notes, _, _ = run_case('installed', 'import sys\nassert sys.argv[1] == "watch-installed"\nprint(' + repr(notification) + ', flush=True)\n', '''
     Timer {

@@ -235,7 +235,7 @@ def active(source):
 def settled():
     """The desktop state when nothing is being installed, else None: no answer, no notice."""
     value = answer()
-    return None if state.LIVE.exists() or value is None or value['busy'] else value
+    return None if value is None or value['busy'] else value
 
 
 def recorded(baseline, value):

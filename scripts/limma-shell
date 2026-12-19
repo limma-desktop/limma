@@ -87,7 +87,6 @@ def execute(arguments):
 
 
 def main():
-    os.environ['LIMMA_LIVE_SESSION'] = str(int(Path('/etc/limma-live/greetd.toml').is_file()))
     shell = os.environ.get('LIMMA_SHELL_DIR') or PACKAGED
     args = sys.argv[1:]
     if args[:1] == ['call']:

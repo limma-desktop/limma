@@ -238,7 +238,6 @@ class SessionFiles(unittest.TestCase):
     def test_installed_observer_records_a_missing_baseline_instead_of_a_notice(self):
         self.helper.runtime(self.source)
         with patch.object(self.update.arch, 'transaction_running', return_value=False), \
-                patch.object(self.helper.state, 'LIVE', self.base / 'absent-live'), \
                 patch('builtins.print') as output:
             with patch.object(self.helper.time, 'sleep', side_effect=StopIteration), \
                     self.assertRaises(StopIteration):
@@ -268,7 +267,6 @@ class SessionFiles(unittest.TestCase):
         if target is None:
             target = self.source if installed_source else self.prepare().parent
         with patch.object(self.helper, 'query_state', side_effect=query), \
-                patch.object(self.helper.state, 'LIVE', self.base / 'absent-live'), \
                 patch.object(self.helper, 'POLL', 0.3), \
                 patch.object(self.helper, 'print', create=True, side_effect=lambda line, **_: notices.append(line)):
             thread = threading.Thread(target=self.helper.watch, args=(target, installed_source), daemon=True)

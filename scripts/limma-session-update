@@ -139,7 +139,7 @@ def deliver(token):
         if time.monotonic() >= deadline:
             return 0
         time.sleep(1)
-    if state.foreign_root() or state.LIVE.exists() or state.marker_value(MARKER) != token:
+    if state.foreign_root() or state.marker_value(MARKER) != token:
         return 0
     try:
         users = graphical_users()
@@ -179,7 +179,7 @@ def main():
         return 0
     if os.geteuid() != 0:
         return 1
-    if state.foreign_root() or state.LIVE.exists():
+    if state.foreign_root():
         return 0
     if len(sys.argv) == 3 and sys.argv[1] == '--after-transaction':
         return deliver(sys.argv[2])

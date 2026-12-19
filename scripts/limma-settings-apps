@@ -71,7 +71,7 @@ def resolved_defaults():
         path = shutil.which(executable)
         if path:
             for app in Gio.AppInfo.get_all():
-                if ('TerminalEmulator' in (app.get_categories() or '').split(';')
+                if (app.should_show() and 'TerminalEmulator' in (app.get_categories() or '').split(';')
                         and shutil.which(app.get_executable() or '') == path):
                     result['terminal'] = {'id': app.get_id(), 'name': app.get_display_name()}
                     break

@@ -144,6 +144,13 @@ class Defaults(unittest.TestCase):
             result = read()
             self.assertEqual(result['browser']['name'], 'System Browser')
             self.assertEqual(result['terminal']['name'], 'Fixture Terminal')
+            # A hidden URL handler can use the same executable and category.
+            entry = root / 'data/applications/terminal.desktop'
+            hidden = entry.with_name('terminal-open.desktop')
+            hidden.write_text(entry.read_text().replace('Fixture Terminal', 'URL Handler') + 'NoDisplay=true\n')
+            self.assertEqual(read()['terminal']['id'], entry.name)
+            entry.unlink()
+            self.assertIsNone(read()['terminal'])
             self.assertIsNone(result['mail'])
             (root / 'config/mimeapps.list').write_text(association.format('Personal'))
             self.assertEqual(read()['browser']['name'], 'Personal Browser')

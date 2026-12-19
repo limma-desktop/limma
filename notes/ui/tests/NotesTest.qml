@@ -172,6 +172,20 @@ ShellRoot {
                 const writer = findChild(view, "notesEditScroll");
                 tryVerify(() => writer.visible && writer.contentHeight > writer.height + 100, 2000, "the editor scrolls a long note");
                 tryVerify(() => !view.dirty && !view.pendingId, 5000);
+                // Keep the position when revisiting the same note. Open a different one at its title.
+                view.create("Another note\n" + "Text\n".repeat(80));
+                tryVerify(() => !!view.selectedId && view.selectedId !== previous && !view.pendingId, 5000);
+                const body = findChild(view, "notesBody");
+                body.forceActiveFocus();
+                keyClick(Qt.Key_End, Qt.ControlModifier);
+                tryVerify(() => writer.contentItem.contentY > 200, 1500);
+                view.select(view.selectedId);
+                verify(writer.contentItem.contentY > 200);
+                view.select(previous);
+                tryCompare(title, "text", "Long note", 1500);
+                wait(80);
+                verify(title.mapToItem(writer, 0, 0).y >= 0, "switching notes must reveal the title");
+                verify(!view.dirty);
                 // Narrow columns keep a full-width list and a reachable editor/back action.
                 window.width = 390;
                 view.select("");
@@ -185,7 +199,6 @@ ShellRoot {
                 view.select(previous);
                 window.width = 320;
                 wait(50);
-                const body = findChild(view, "notesBody");
                 verify(body.width > 240 && body.width <= window.width);
                 body.forceActiveFocus();
                 body.cursorPosition = body.length;

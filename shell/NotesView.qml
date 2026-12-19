@@ -26,6 +26,16 @@ Item {
     readonly property string notice: message || NotesService.error
     property alias quickText: quick.text
     property string submittedQuickText: ""
+    onSelectedIdChanged: {
+        // A caret from the previous note can scroll the new title out of view.
+        if (titleEditor.activeFocus || editor.activeFocus)
+            root.forceActiveFocus();
+        const flick = editScroll.contentItem as Flickable;
+        if (flick) {
+            flick.cancelFlick();
+            flick.contentY = 0;
+        }
+    }
     onDraftChanged: {
         if (selectedId && draft !== savedBody && !conflict)
             autosave.restart();

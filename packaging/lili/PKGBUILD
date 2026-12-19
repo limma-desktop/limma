@@ -24,7 +24,6 @@ depends=(
   seatd
   systemd-libs
   xdg-desktop-portal-impl
-  'niri>=26.04'  # The stock package supplies niri-shutdown.target and portal configuration.
   'libdisplay-info.so=3-64'
   'libinput.so=10-64'
   'libseat.so=1-64'

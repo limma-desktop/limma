@@ -102,7 +102,9 @@ def main():
         system = base / 'usr/share'
         (system / 'applications').mkdir(parents=True)
         (system / 'applications/present.desktop').write_text(ENTRY.format('Present'))
-        (system / 'applications/elsewhere.desktop').write_text(ENTRY.format('Elsewhere') + 'OnlyShowIn=GNOME;\n')
+        (system / 'applications/inside.desktop').write_text(ENTRY.format('Inside') + 'OnlyShowIn=limma;\n')
+        (system / 'applications/elsewhere.desktop').write_text(ENTRY.format('Elsewhere') + 'OnlyShowIn=other;\n')
+        (system / 'applications/excluded.desktop').write_text(ENTRY.format('Excluded') + 'NotShowIn=limma;\n')
         for name in ('home', 'config', 'cache', 'state', 'shell'):
             (base / name).mkdir(mode=0o700)
         (base / 'shell/shell.qml').write_text(
@@ -113,7 +115,7 @@ def main():
                    XDG_CONFIG_DIRS=str(base / 'config'), XDG_DATA_HOME=str(home / '.local/share'),
                    XDG_DATA_DIRS=str(system), XDG_CACHE_HOME=str(base / 'cache'),
                    XDG_STATE_HOME=str(base / 'state'), XDG_RUNTIME_DIR=str(runtime_path(base)),
-                   XDG_CURRENT_DESKTOP='niri', WAYLAND_SOCKET='198',
+                   XDG_CURRENT_DESKTOP='limma', WAYLAND_SOCKET='198',
                    QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
@@ -153,8 +155,8 @@ def main():
                 'the probe never reported its first state\n' + ''.join(log[-40:])
             if seen['socket'] != 'unset':
                 missing.append(('0005', f'a child inherits WAYLAND_SOCKET={seen["socket"]}'))
-            if seen['ids'] != ['present']:
-                missing.append(('0006', f'an OnlyShowIn=GNOME entry is listed on niri: {seen["ids"]}'))
+            if seen['ids'] != ['inside', 'present']:
+                missing.append(('0006', f'unexpected application visibility in LIMMA: {seen["ids"]}'))
             if seen['revision'] != 'number':
                 missing.append(('0008', f'typeof Quickshell.iconThemeRevision is {seen["revision"]!r}'))
             if seen['modifiers'] != 'function 0':

@@ -229,7 +229,7 @@ class CaptureTests(unittest.TestCase):
         recorder.native = Mock()
         recorder.lock_watch = Mock()
         recorder.session = '/session'
-        recorder.subscription = 4
+        recorder.subscriptions = [4]
         recorder.connection = Mock()
         recorder.call = Mock()
         with patch.object(C, 'stop_child', side_effect=RuntimeError('failed')) as stop, self.assertRaises(RuntimeError):
@@ -248,7 +248,7 @@ class CaptureTests(unittest.TestCase):
                 recorder.native = None
                 recorder.lock_watch = Mock()
                 watch = recorder.lock_watch
-                recorder.session, recorder.subscription = '/session', 4
+                recorder.session, recorder.subscriptions = '/session', [4, 5]
                 recorder.call = Mock(side_effect=GLib.Error('session gone') if stop_fails else None)
                 recorder.connection = Mock()
                 recorder.connection.signal_unsubscribe.side_effect = GLib.Error('bus gone') if unsubscribe_fails else None
@@ -256,9 +256,10 @@ class CaptureTests(unittest.TestCase):
                 recorder.close()
                 watch.close.assert_called_once_with()
                 recorder.call.assert_called_once_with('/session', recorder.SESSION, 'Stop')
-                recorder.connection.signal_unsubscribe.assert_called_once_with(4)
+                self.assertCountEqual([item.args[0] for item in recorder.connection.signal_unsubscribe.call_args_list],
+                                      [4, 5])
                 self.assertIsNone(recorder.session)
-                self.assertIsNone(recorder.subscription)
+                self.assertEqual(recorder.subscriptions, [])
 
     def test_dbus_window_id_and_subscription_precede_start(self):
         recorder = C.Recorder.__new__(C.Recorder)
@@ -267,7 +268,8 @@ class CaptureTests(unittest.TestCase):
         recorder.Gio = SimpleNamespace(DBusSignalFlags=SimpleNamespace(NONE=0))
         recorder.connection = Mock()
         order = []
-        recorder.connection.signal_subscribe.side_effect = lambda *_: order.append('subscribe') or 42
+        recorder.subscriptions = []
+        recorder.connection.signal_subscribe.side_effect = lambda *args: order.append(args[2]) or len(order)
         def call(path, interface, method, *args):
             order.append(method)
             if method == 'CreateSession':
@@ -279,7 +281,18 @@ class CaptureTests(unittest.TestCase):
         recorder.call = call
         with patch.object(C, 'guard'):
             recorder.connect()
-        self.assertEqual(order, ['CreateSession', 'RecordWindow', 'subscribe', 'Start'])
+        self.assertEqual(order, ['CreateSession', 'Closed', 'RecordWindow', 'PipeWireStreamAdded', 'Start'])
+        closed, stream = recorder.connection.signal_subscribe.call_args_list
+        self.assertEqual(closed.args[:4], (recorder.SERVICE, recorder.SESSION, 'Closed', '/session'))
+        self.assertEqual(stream.args[:4], (recorder.SERVICE, recorder.STREAM, 'PipeWireStreamAdded', '/stream'))
+        self.assertEqual(recorder.subscriptions, [2, 4])
+        recorder.stop_requested = False
+        closed.args[-1](None, None, '/session', recorder.SESSION, 'Closed', None)
+        self.assertTrue(recorder.input_stopped())
+        recorder.lock_watch = recorder.native = None
+        recorder.close()
+        self.assertNotIn('Stop', order)
+        self.assertEqual(recorder.subscriptions, [])
 
     def test_stdin_eof_and_stop_both_stop_recorder(self):
         recorder = C.Recorder.__new__(C.Recorder)
@@ -401,7 +414,7 @@ sys.exit(1 if behavior == 'failed-saved' else 0)
                         if behavior in ('logout', 'error-logout'):
                             self.call.side_effect = GLib.Error('session gone')
                             self.connection.signal_unsubscribe.side_effect = GLib.Error('bus gone')
-                        self.session, self.subscription = '/fixture-session', 1
+                        self.session, self.subscriptions = '/fixture-session', [1]
                         self.native = self.lock_watch = None
                         self.native_buffer = b''
                         self.node = 123
@@ -549,7 +562,8 @@ class Fixture(C.Recorder):
         self.selected, self.path = selected, path
         self.native = self.lock_watch = None
         self.native_buffer = b''
-        self.session = self.subscription = None
+        self.session = None
+        self.subscriptions = []
         self.node = 123
         self.stop_requested = self.started = self.native_saved = False
     def connect(self): pass

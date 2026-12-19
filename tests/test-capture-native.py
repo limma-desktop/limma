@@ -264,7 +264,8 @@ class CompositorFixture(worker.Recorder):
     def __init__(self, selected, path):
         self.selected, self.path = selected, path
         self.connection = None
-        self.session = self.subscription = self.native = self.lock_watch = None
+        self.session = self.native = self.lock_watch = None
+        self.subscriptions = []
         self.native_buffer = b''
         self.node = None
         self.stop_requested = self.started = self.native_saved = False

@@ -556,7 +556,7 @@ class Recorder:
         self.selected, self.path = selected, path
         self.connection = Gio.bus_get_sync(Gio.BusType.SESSION, None)
         self.session = None
-        self.subscription = None
+        self.subscriptions = []
         self.native = None
         self.native_buffer = b''
         self.node = None
@@ -569,8 +569,14 @@ class Recorder:
         return self.connection.call_sync(self.SERVICE, path, interface, method,
                     self.GLib.Variant(signature, values), None, self.Gio.DBusCallFlags.NONE, 3000, None).unpack()
 
+    def subscribe(self, path, interface, signal_name, callback):
+        subscription = self.connection.signal_subscribe(self.SERVICE, interface, signal_name, path,
+                                                         None, self.Gio.DBusSignalFlags.NONE, callback)
+        self.subscriptions.append(subscription)
+
     def connect(self):
         self.session = self.call('/org/gnome/Mutter/ScreenCast', self.SERVICE, 'CreateSession', '(a{sv})', ({},))[0]
+        self.subscribe(self.session, self.SESSION, 'Closed', self.session_closed)
         properties = {'cursor-mode': self.GLib.Variant('u', 1), 'is-recording': self.GLib.Variant('b', True)}
         if self.selected['target'] == 'window':
             properties['window-id'] = self.GLib.Variant('t', self.selected['window_id'])
@@ -578,10 +584,14 @@ class Recorder:
         else:
             stream = self.call(self.session, self.SESSION, 'RecordMonitor', '(sa{sv})',
                                (self.selected['output']['name'], properties))[0]
-        self.subscription = self.connection.signal_subscribe(self.SERVICE, self.STREAM, 'PipeWireStreamAdded',
-                                  stream, None, self.Gio.DBusSignalFlags.NONE, self.stream_added)
+        self.subscribe(stream, self.STREAM, 'PipeWireStreamAdded', self.stream_added)
         guard()
         self.call(self.session, self.SESSION, 'Start')
+
+    def session_closed(self, *_args):
+        # A disconnected source may never send EOS. Drain frames already recorded.
+        self.session = None
+        self.stop_requested = True
 
     def stream_added(self, _connection, _sender, _path, _interface, _signal, parameters):
         self.node = parameters.unpack()[0]
@@ -739,8 +749,8 @@ class Recorder:
                     except self.GLib.Error:
                         pass  # The compositor may already have exited during logout.
             finally:
-                if self.subscription is not None:
-                    subscription, self.subscription = self.subscription, None
+                while self.subscriptions:
+                    subscription = self.subscriptions.pop()
                     try:
                         self.connection.signal_unsubscribe(subscription)
                     except self.GLib.Error:

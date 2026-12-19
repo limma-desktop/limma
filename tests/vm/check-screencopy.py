@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Check the private runtime on a nested lili with software rendering.
 
-This optional test needs Weston with its headless backend and kiosk shell.
+The outer compositor must support the headless backend and kiosk shell.
 Both compositors and the capture client use a private runtime directory.
 """
 import argparse
@@ -85,7 +85,7 @@ def check(args, width, height):
                    LIBGL_ALWAYS_SOFTWARE='1', LP_NUM_THREADS='1', GALLIUM_DRIVER='llvmpipe',
                    NIRI_DISABLE_SYSTEM_MANAGER_NOTIFY='1', QT_QPA_PLATFORM='wayland',
                    QT_QUICK_BACKEND='software', QS_DISABLE_CRASH_HANDLER='1')
-        with compositor(env, 'outer', 'weston', '--no-config', '--backend=headless',
+        with compositor(env, 'outer', args.outer_compositor, '--no-config', '--backend=headless',
                         '--shell=kiosk-shell.so', '--renderer=pixman', f'--width={width}',
                         f'--height={height}', '--idle-time=0', '--socket=outer') as outer:
             with compositor(outer, 'wayland-*', args.compositor, '-c', config) as inner:
@@ -104,6 +104,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--qs', type=Path, default='/usr/lib/limma/qs')
     parser.add_argument('--compositor', type=Path, default='/usr/bin/lili')
+    parser.add_argument('--outer-compositor', required=True, metavar='COMMAND',
+                        help='headless Wayland server command or absolute path')
     args = parser.parse_args()
     args.qs = args.qs.resolve()
     args.compositor = args.compositor.resolve()

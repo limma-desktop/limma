@@ -47,6 +47,29 @@ Path(os.environ['CURSOR_TEST_ROOT'], 'activation.json').write_text(json.dumps(sy
                      if line.startswith('include "')]
         return Path(fragments[-1]).read_text()
 
+    # A session may restart its compositor or the user may choose another
+    # toolkit cursor while it runs. Keep inherited values distinct from overrides.
+    helper = ROOT / 'scripts/session-cursor.py'
+    default = run('gsettings', 'get', SCHEMA, 'cursor-theme')
+    for before, later in ((None, None), ('Original Choice', None), ('Original', 'Later')):
+        run('gsettings', 'reset', SCHEMA, 'cursor-theme')
+        if before:
+            run('gsettings', 'set', SCHEMA, 'cursor-theme', before)
+        run(sys.executable, '-IB', helper, 'save')
+        assert json.loads(run(str(BINARY), 'settings', 'sync-cursor')) == {'ok': True}
+        assert run('gsettings', 'get', SCHEMA, 'cursor-theme') == "'LIMMA-White'"
+        run(sys.executable, '-IB', helper, 'save')
+        if later:
+            run('gsettings', 'set', SCHEMA, 'cursor-theme', later)
+        for _ in range(2):
+            run(sys.executable, '-IB', helper, 'restore')
+        expected = repr(later or before) if before else default
+        assert run('gsettings', 'get', SCHEMA, 'cursor-theme') == expected
+        if before is None:
+            keyfile = base / 'config/glib-2.0/settings/keyfile'
+            assert not keyfile.exists() or 'cursor-theme=' not in keyfile.read_text()
+        assert not (base / 'runtime/limma-session-cursor.json').exists()
+
     personal = base / 'home/.config/niri/config.kdl'
     personal.parent.mkdir(parents=True)
     original = b'cursor { xcursor-size 36; hide-when-typing; }\n'

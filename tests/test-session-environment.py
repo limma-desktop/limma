@@ -57,6 +57,8 @@ with tempfile.TemporaryDirectory() as tmp:
     compositor.write_text('#!/usr/bin/python3\nimport json,os,sys\nfrom pathlib import Path\n'
                           'Path(os.environ["RESULT"] + ".args").write_text(json.dumps(sys.argv[1:]))\n'
                           'assert "NIRI_CONFIG" not in os.environ\n'
+                          'assert os.environ["XDG_CURRENT_DESKTOP"] == os.environ["XDG_SESSION_DESKTOP"] == "limma"\n'
+                          'assert os.environ["XDG_SESSION_TYPE"] == "wayland"\n'
                           'Path(os.environ["RESULT"]).write_text(json.dumps({k:v for k,v in os.environ.items() if k.startswith("LIMMA_")}))\n')
     compositor.chmod(0o700)
     logger = base / 'systemd-cat'
@@ -89,7 +91,7 @@ print('PASS TTY/invalid handoff leaves takeover unset; prepared fresh handoff en
 
 # The session owns an earlier XDG layer, keeping package/user files untouched.
 xdg_start = source.index('# Packaged autostart overrides')
-xdg_end = source.index('\n# Config selection.', xdg_start)
+xdg_end = source.index('# Config selection.', xdg_start)
 for state in ('', '/fixture/state', 'relative-state'):
     for value in ('', '/etc/xdg', '/custom:/etc/xdg', '/usr/share/limma/xdg:/etc/xdg'):
         env = {'PATH': '/usr/bin', 'HOME': '/fixture/home',

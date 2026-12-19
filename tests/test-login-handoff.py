@@ -221,8 +221,10 @@ fn main() {
 
     def run_login(self, marker):
         self.compile_compositor()
-        env = dict(self.env, MANAGER=str(self.base / 'manager'))
+        env = dict(self.env, MANAGER=str(self.base / 'manager'), XDG_CURRENT_DESKTOP='other',
+                   XDG_SESSION_DESKTOP='other', XDG_SESSION_TYPE='tty')
         if marker is not None:
+            env['XDG_CONFIG_DIRS'] = '/custom/xdg:/etc/xdg'
             env['LIMMA_LOGIN_HANDOFF'] = marker
         subprocess.run(['/bin/bash', str(self.bin / 'lili-session')],
                        env=env, check=True, timeout=20)
@@ -231,10 +233,22 @@ fn main() {
                          ['--job-mode=replace-irreversibly', 'limma-shutdown.target'])
         service = json.loads((self.base / 'manager.service').read_text())
         self.assertEqual(service.get('LIMMA_LOGIN_HANDOFF'), marker)
+        self.assertEqual(service['XDG_CURRENT_DESKTOP'], 'limma')
+        self.assertEqual(service['XDG_SESSION_DESKTOP'], 'limma')
+        self.assertEqual(service['XDG_SESSION_TYPE'], 'wayland')
+        self.assertEqual(service['XDG_MENU_PREFIX'], 'limma-')
+        self.assertTrue(service['XDG_CONFIG_DIRS'].startswith(str(self.base / 'state/limma/defaults') + ':'))
         self.assertEqual((self.base / 'niri-marker').read_text(), marker or '')
-        self.assertNotIn('LIMMA_LOGIN_HANDOFF', json.loads((self.base / 'manager').read_text()))
+        manager = json.loads((self.base / 'manager').read_text())
+        self.assertNotIn('LIMMA_LOGIN_HANDOFF', manager)
+        for name in ('XDG_CURRENT_DESKTOP', 'XDG_SESSION_DESKTOP', 'XDG_MENU_PREFIX'):
+            self.assertNotIn(name, manager)
+        self.assertEqual(manager.get('XDG_CONFIG_DIRS'), env.get('XDG_CONFIG_DIRS'))
         activation = json.loads((self.base / 'manager.dbus').read_text())
         self.assertNotIn('LIMMA_LOGIN_HANDOFF', activation)
+        self.assertEqual(activation['XDG_CONFIG_DIRS'], env.get('XDG_CONFIG_DIRS', '/etc/xdg'))
+        for name in ('XDG_CURRENT_DESKTOP', 'XDG_SESSION_DESKTOP', 'XDG_MENU_PREFIX'):
+            self.assertFalse(activation.get(name))
         return [json.loads((self.base / name).read_text()) for name in ('first', 'restart', 'client')]
 
     def test_fresh_login_claims_once_and_never_reaches_later_client(self):

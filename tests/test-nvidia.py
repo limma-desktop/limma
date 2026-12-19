@@ -181,8 +181,12 @@ if name in ('systemctl', 'dbus-update-activation-environment', 'limma-session-im
         for imported in imports:
             prior = calls[calls.index(imported) - 1]
             self.assertEqual(prior[1][:2], ['--user', 'unset-environment'])
-        self.assertTrue(all(entry[1] == ['--all'] for entry in calls
-                            if entry[0] == 'dbus-update-activation-environment'))
+        updates = [args for name, args, _ in calls if name == 'dbus-update-activation-environment']
+        self.assertEqual(updates.count(['--all']), 2)
+        for args in updates:
+            if args != ['--all']:
+                # Logout may clear desktop variables, never send empty driver settings.
+                self.assertTrue(all(arg.startswith('XDG_') for arg in args), args)
 
     def test_profile_overrides_survive_compositor_and_manager_import(self):
         self.gpu(0, active=True)

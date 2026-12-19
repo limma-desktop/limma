@@ -15,51 +15,40 @@ if command -v systemd-cat >/dev/null 2>&1; then
 else
     exec >/dev/null 2>&1
 fi
-# “LIMMA”: niri with the LIMMA patch (github: niri-wm/niri v26.04 + commit
-# hide-from-own-screencopy; the patches are in packaging/lili/).
-# Copy of niri-session from the niri 26.04 package (systemd branch), with these changes:
-#   - starts lili.service instead of niri.service;
-#   - selects its config — the service calls this script with --compositor;
-#   - tells the shell that glass can use live screen capture
-#     (LIMMA_SHELL_DOCK_BACKDROP=capture): this niri excludes the shell from its own capture;
-#   - unsets this variable on exit so stock niri does not inherit it.
-# Stock Niri remains available: LIMMA Login automatically selects it after an
-# LIMMA session returns within 30 seconds, for one login only; the next returns to LIMMA.
-# ReGreet fallback also has a session picker;
-# Ctrl+Alt+F2, log in and run niri-session is the independent recovery path.
+# Apply these after the login profile and again on direct service starts.
+# Keep the activation environment shared by this user's other sessions clean.
+limma_session_environment() {
+    export XDG_CURRENT_DESKTOP=limma XDG_SESSION_DESKTOP=limma XDG_SESSION_TYPE=wayland
+    export XDG_MENU_PREFIX=limma-
+    local limma_defaults_root limma_config_dir
+    local -a limma_config_dirs
 
-# KService needs an application menu even when the session does not run Plasma.
-export XDG_MENU_PREFIX=limma-
-
-# Packaged autostart overrides precede upstream defaults, without changing user files.
-# environment.d supplies this to user generators first; keep direct session launches
-# consistent too. Imports alone cannot change the environment seen by generators.
-case "${XDG_STATE_HOME:-}" in
-    /*) limma_defaults_root="$XDG_STATE_HOME/limma/defaults" ;;
-    *) limma_defaults_root="$HOME/.local/state/limma/defaults" ;;
-esac
-IFS=: read -r -a limma_config_dirs <<< "${XDG_CONFIG_DIRS:-/etc/xdg}"
-XDG_CONFIG_DIRS="$LIMMA_DATADIR/xdg"
-# Personal config remains above this search list. Repeated wrapper entry keeps
-# each owned layer once, with managed defaults above packaged defaults.
-case "$limma_defaults_root" in
-    /*) case "$limma_defaults_root" in
-        *:*) ;;
-        *) XDG_CONFIG_DIRS="$limma_defaults_root:$XDG_CONFIG_DIRS" ;;
-    esac ;;
-esac
-for limma_config_dir in "${limma_config_dirs[@]}"; do
-    case "$limma_config_dir" in
-        ""|"$LIMMA_DATADIR/xdg"|"$limma_defaults_root") ;;
-        *) XDG_CONFIG_DIRS="$XDG_CONFIG_DIRS:$limma_config_dir" ;;
+    # Packaged autostart overrides precede system defaults.
+    case "${XDG_STATE_HOME:-}" in
+        /*) limma_defaults_root="$XDG_STATE_HOME/limma/defaults" ;;
+        *) limma_defaults_root="$HOME/.local/state/limma/defaults" ;;
     esac
-done
-export XDG_CONFIG_DIRS
-unset limma_defaults_root limma_config_dir limma_config_dirs
+    IFS=: read -r -a limma_config_dirs <<< "${XDG_CONFIG_DIRS:-/etc/xdg}"
+    XDG_CONFIG_DIRS="$LIMMA_DATADIR/xdg"
+    # Personal config remains above this search list. Repeated wrapper entry keeps
+    # each owned layer once, with managed defaults above packaged defaults.
+    case "$limma_defaults_root" in
+        /*) case "$limma_defaults_root" in
+            *:*) ;;
+            *) XDG_CONFIG_DIRS="$limma_defaults_root:$XDG_CONFIG_DIRS" ;;
+        esac ;;
+    esac
+    for limma_config_dir in "${limma_config_dirs[@]}"; do
+        case "$limma_config_dir" in
+            ""|"$LIMMA_DATADIR/xdg"|"$limma_defaults_root") ;;
+            *) XDG_CONFIG_DIRS="$XDG_CONFIG_DIRS:$limma_config_dir" ;;
+        esac
+    done
+    export XDG_CONFIG_DIRS
 
-# Config selection. Start with this desktop's defaults even if another
-# compositor session exported a config path to the user manager.
-unset NIRI_CONFIG
+    # Config selection. A previous session may have set a compositor override.
+    unset NIRI_CONFIG
+}
 
 limma_nvidia_session_policy() {
     if [ -r "$LIMMA_DATADIR/nvidia/session.sh" ]; then
@@ -69,6 +58,7 @@ limma_nvidia_session_policy() {
 }
 
 start_compositor() {
+    limma_session_environment
     limma_nvidia_session_policy
     unset LIMMA_STARTUP_COVER LIMMA_SESSION_TAKEOVER
     cover_png=
@@ -119,6 +109,11 @@ if [ -n "$SHELL" ] &&
   fi
 fi
 
+# A login shell may set its own desktop search path.
+limma_previous_dirs=${XDG_CONFIG_DIRS-}
+limma_had_dirs=${XDG_CONFIG_DIRS+x}
+limma_session_environment
+
 # Read profile exports before applying automatic graphics defaults. Otherwise a
 # profile value equal to an earlier default could be mistaken for our own value.
 limma_nvidia_session_policy
@@ -130,7 +125,7 @@ fi
 
 # Make sure there's no already running session, ours or the stock one.
 if systemctl --user -q is-active lili.service || systemctl --user -q is-active niri.service; then
-  echo 'A niri session is already running.'
+  echo 'A compositor session is already running.'
   exit 1
 fi
 
@@ -154,7 +149,18 @@ systemctl --user --wait start lili.service
 # Stop all units bound to the graphical session, including autostart applications.
 systemctl --user start --job-mode=replace-irreversibly limma-shutdown.target
 
-systemctl --user unset-environment PAM_KWALLET5_LOGIN WAYLAND_DISPLAY DISPLAY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP XDG_MENU_PREFIX XCURSOR_THEME NIRI_SOCKET LIMMA_SHELL_DOCK_BACKDROP LIMMA_LOGIN_HANDOFF
+# D-Bus cannot unset variables. Supply the normal search path when there
+# was no explicit one, then restore the distinction in the user manager.
+if hash dbus-update-activation-environment 2>/dev/null; then
+    dbus-update-activation-environment "XDG_CONFIG_DIRS=${limma_previous_dirs:-/etc/xdg}" \
+        XDG_CURRENT_DESKTOP= XDG_SESSION_DESKTOP= XDG_SESSION_TYPE= XDG_MENU_PREFIX=
+fi
+if [[ $limma_had_dirs ]]; then
+    systemctl --user set-environment "XDG_CONFIG_DIRS=$limma_previous_dirs"
+else
+    systemctl --user unset-environment XDG_CONFIG_DIRS
+fi
+systemctl --user unset-environment PAM_KWALLET5_LOGIN WAYLAND_DISPLAY DISPLAY XDG_SESSION_TYPE XDG_SESSION_DESKTOP XDG_CURRENT_DESKTOP XDG_MENU_PREFIX XCURSOR_THEME NIRI_SOCKET LIMMA_SHELL_DOCK_BACKDROP LIMMA_LOGIN_HANDOFF
 if declare -F limma_nvidia_clear_activation >/dev/null; then
     limma_nvidia_clear_activation
 fi

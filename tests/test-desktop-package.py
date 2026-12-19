@@ -9,11 +9,18 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def fields(package, key):
+def fields(package, key, *, component=None):
     result = subprocess.run(['makepkg', '--printsrcinfo'], cwd=ROOT / 'packaging' / package,
                             check=True, text=True, capture_output=True)
-    return [value for line in result.stdout.splitlines()
-            for name, sep, value in [line.strip().partition(' = ')] if sep and name == key]
+    values = []
+    selected = component is None
+    for line in result.stdout.splitlines():
+        name, sep, value = line.strip().partition(' = ')
+        if component and name == 'pkgname':
+            selected = value == component
+        if selected and sep and name == key:
+            values.append(value)
+    return values
 
 
 class DesktopPackage(unittest.TestCase):
@@ -34,6 +41,10 @@ class DesktopPackage(unittest.TestCase):
     def test_separate_login(self):
         optional = fields('limma-desktop', 'optdepends')
         self.assertIn('limma-login', [item.split(':')[0] for item in optional])
+
+    def test_store_can_decode_catalog_icons(self):
+        dependencies = fields('limma-config', 'depends', component='limma-store')
+        self.assertTrue({'kimageformats', 'libjxl'} <= set(dependencies))
 
     def test_components_do_not_force_a_particular_audio_server(self):
         for recipe in ('limma-config', 'limma-quickshell', 'lili'):

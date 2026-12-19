@@ -83,8 +83,9 @@ package_limma-shell() {
 
 package_limma-store() {
     pkgdesc='LIMMA Store'
-    depends=(limma-shell appstream archlinux-appstream-data fakeroot pacman pacman-contrib
-             polkit python python-gobject)
+    # Qt needs both the image plugin and its optional codec for JPEG XL catalog icons.
+    depends=(limma-shell appstream archlinux-appstream-data fakeroot kimageformats libjxl
+             pacman pacman-contrib polkit python python-gobject)
     _stage
 }
 

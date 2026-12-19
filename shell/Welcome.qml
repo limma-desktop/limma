@@ -729,6 +729,18 @@ FocusScope {
     Flickable {
         id: body
         objectName: "welcome-body"
+        // Native Tab traversal can move focus without sending a key to the page.
+        readonly property Item focusedAction: [shortcuts, whatsNew, action].find(button => button.activeFocus) ?? null
+        function revealAction(): void {
+            if (!focusedAction)
+                return;
+            Keyboard.reveal(focusedAction);
+            if (errorLine.visible)
+                Keyboard.reveal(errorLine);
+        }
+        onFocusedActionChanged: Qt.callLater(revealAction)
+        onHeightChanged: Qt.callLater(revealAction)
+        onContentHeightChanged: Qt.callLater(revealAction)
         anchors {
             top: band.bottom
             bottom: footer.top

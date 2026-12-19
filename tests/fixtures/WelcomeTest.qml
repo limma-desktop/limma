@@ -333,23 +333,39 @@ ShellRoot {
                     keyClick(Qt.Key_PageUp);
                 equal(body.contentY, 0);
             }
+            // Tab must reveal a button below the fold without help from the test.
+            const shortcuts = control("shortcuts");
+            const inView = () => {
+                const y = shortcuts.mapToItem(body, 0, 0).y;
+                return y >= -1 && y + shortcuts.height <= body.height + 1;
+            };
+            check(!inView(), "The last action starts below the viewport");
+            control("close").forceActiveFocus();
+            keyClick(Qt.Key_Tab);
+            equal(shortcuts.activeFocus, true);
+            tryVerify(inView, 1000, "Tab reveals All shortcuts");
+
+            // Keep the focused button visible when the window gets smaller.
             view().Window.window.width = 800;
             view().Window.window.height = 660;
+            settle();
+            equal(body.contentY, 0);
+            view().Window.window.height = 420;
+            settle();
+            check(shortcuts.activeFocus && inView(), "Resize keeps All shortcuts in view");
 
             // All shortcuts opens the same searchable list as Super + /; a failure is shown.
-            view().page = 4;
-            settle();
-            mouseClick(control("shortcuts"));
+            mouseClick(shortcuts);
             equal(test.listOpened, 1);
             equal(controller.shortcutError, "");
             test.listWorks = false;
-            mouseClick(control("shortcuts"));
+            keyClick(Qt.Key_Return);
             equal(test.listOpened, 2);
             equal(controller.shortcutError, "Could not open the shortcut list. Try Super + /.");
             settle();
-            const failure = textItems("Could not open the shortcut list. Try Super + /.")[0];
-            reveal(failure);
-            visibleBounds(failure);
+            check(inView(), "The failed action stays in view");
+            visibleBounds(textItems("Could not open the shortcut list. Try Super + /.")[0]);
+            view().Window.window.height = 660;
             test.listWorks = true;
             controller.window.present();
             keyClick(Qt.Key_Return);

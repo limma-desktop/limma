@@ -41,6 +41,12 @@ Path(os.environ['CURSOR_TEST_ROOT'], 'activation.json').write_text(json.dumps(sy
     def settings(*argv):
         return json.loads(run(str(BINARY), 'settings', *argv, '--profile-root', str(base), '--json'))
 
+    def session_fragment():
+        wrapper = Path(run(str(BINARY), 'settings', 'session-config'))
+        fragments = [line.split('"')[1] for line in wrapper.read_text().splitlines()
+                     if line.startswith('include "')]
+        return Path(fragments[-1]).read_text()
+
     personal = base / 'home/.config/niri/config.kdl'
     personal.parent.mkdir(parents=True)
     original = b'cursor { xcursor-size 36; hide-when-typing; }\n'
@@ -80,28 +86,28 @@ Path(os.environ['CURSOR_TEST_ROOT'], 'activation.json').write_text(json.dumps(sy
         assert any(f'xcursor-theme "{expected}"' in path.read_text() for path in fragments)
         assert (base / 'config/limma/settings.toml').read_bytes() == before
         assert personal.read_bytes() == original
-    # An automatic cursor leaves either personal compositor entry point in charge.
-    # Size-only declarations above still inherit the automatic theme.
-    for relative in ('niri/config.kdl', 'limma/lili.kdl'):
-        personal.write_bytes(original)
-        custom = base / 'home/.config' / relative
-        custom.parent.mkdir(parents=True, exist_ok=True)
-        custom.write_text('cursor { xcursor-theme "Personal-Cursor"; }\n')
-        run('gsettings', 'set', SCHEMA, 'cursor-theme', 'Personal-Cursor')
-        settings('reset', 'appearance.cursor')
-        wrapper = Path(run(str(BINARY), 'settings', 'session-config'))
-        fragment_path = [line.split('"')[1] for line in wrapper.read_text().splitlines()
-                         if line.startswith('include "')][-1]
-        assert 'xcursor-theme' not in Path(fragment_path).read_text()
-        run(str(BINARY), 'settings', 'sync-cursor')
-        assert run('gsettings', 'get', SCHEMA, 'cursor-theme') == "'Personal-Cursor'"
-        settings('set', 'appearance.cursor', 'dark')
-        wrapper = Path(run(str(BINARY), 'settings', 'session-config'))
-        fragment_path = [line.split('"')[1] for line in wrapper.read_text().splitlines()
-                         if line.startswith('include "')][-1]
-        assert 'xcursor-theme "LIMMA-Dark"' in Path(fragment_path).read_text()
-        run(str(BINARY), 'settings', 'sync-cursor')
-        assert run('gsettings', 'get', SCHEMA, 'cursor-theme') == "'LIMMA-Dark'"
-        assert custom.read_text() == 'cursor { xcursor-theme "Personal-Cursor"; }\n'
-        custom.unlink()
-    print('PASS: real niri validation, GTK keyfile readback, activation arguments and inherited size')
+    # Only the LIMMA configuration can override the automatic cursor.
+    settings('set', 'appearance.theme', 'light')
+    for relative, active in (('niri/config.kdl', False), ('limma/lili.kdl', True)):
+        for config in (base / 'home/.config', base / 'config'):
+            custom = config / relative
+            custom.parent.mkdir(parents=True, exist_ok=True)
+            original_cursor = 'cursor { xcursor-theme "Personal-Cursor"; }\n'
+            custom.write_text(original_cursor)
+            run('gsettings', 'set', SCHEMA, 'cursor-theme', 'Personal-Cursor')
+            settings('reset', 'appearance.cursor')
+            fragment = session_fragment()
+            if active:
+                assert 'xcursor-theme' not in fragment, custom
+            else:
+                assert 'xcursor-theme "LIMMA-White"' in fragment, custom
+            run(str(BINARY), 'settings', 'sync-cursor')
+            expected = 'Personal-Cursor' if active else 'LIMMA-White'
+            assert run('gsettings', 'get', SCHEMA, 'cursor-theme') == repr(expected), custom
+            settings('set', 'appearance.cursor', 'dark')
+            assert 'xcursor-theme "LIMMA-Dark"' in session_fragment()
+            run(str(BINARY), 'settings', 'sync-cursor')
+            assert run('gsettings', 'get', SCHEMA, 'cursor-theme') == "'LIMMA-Dark'"
+            assert custom.read_text() == original_cursor
+            custom.unlink()
+    print('PASS cursor validation, GTK readback, activation and separate compositor settings')

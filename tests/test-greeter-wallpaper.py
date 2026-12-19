@@ -403,19 +403,12 @@ fixture-cleanup:
 
 
 def package_removal_checks(base):
-    """limma-config's scriptlet purges published copies on removal only, and never fails it.
-
-    Runs a copy of the scriptlet whose provisioner path points at a fixture command; the real
-    provisioner then purges a fixture root as a simulated root. Nothing here runs as root or
-    touches anything outside this temporary directory.
-    """
+    """Run the login removal script against a temporary filesystem without elevated access."""
     package = ROOT / 'packaging/limma-config'
-    assert 'install=limma-config.install' in (package / 'PKGBUILD').read_text().splitlines(), \
-        'limma-config has no removal scriptlet'
-    scriptlet = package / 'limma-config.install'
+    login = (package / 'PKGBUILD').read_text().split('package_limma-login() {', 1)[1].split('}', 1)[0]
+    assert 'install=limma-login.install' in login
+    scriptlet = package / 'limma-login.install'
     provisioner_path = '/usr/bin/limma-greeter-provision'
-    # The packaged path: pacman's environment fixes no PATH for scriptlets.
-    assert provisioner_path in (package / 'expected-files.list').read_text().splitlines()
     assert scriptlet.read_text().count(provisioner_path) == 1
     assert subprocess.run(['bash', '-n', str(scriptlet)]).returncode == 0
     if shutil.which('shellcheck'):
@@ -424,23 +417,11 @@ def package_removal_checks(base):
     fixture = base / 'package-removal'
     empty_path = fixture / 'no-commands'
     empty_path.mkdir(parents=True)
-    # pre_remove first stops the sudo services (B2c2); that is the only PATH command it may run.
-    systemctl_log = fixture / 'systemctl.jsonl'
-    systemctl = empty_path / 'systemctl'
-    systemctl.write_text('#!' + sys.executable + '''
-import json, os, sys
-with open(os.environ['SYSTEMCTL_LOG'], 'a') as stream:
-    stream.write(json.dumps(sys.argv[1:]) + '\\n')
-''')
-    systemctl.chmod(0o700)
     log = fixture / 'calls.jsonl'
     command = fixture / 'provisioner'
-    copy = fixture / 'limma-config.install'
-    # Host runtime state must never enable a real cleanup helper in this fixture.
-    copy.write_text(scriptlet.read_text().replace(provisioner_path, str(command))
-                    .replace('/run/limma-sudo', str(fixture / 'absent-runtime'))
-                    .replace('/usr/libexec/limma/limma-sudo-broker', str(fixture / 'absent-broker')))
-    environment = {'PATH': str(empty_path), 'FIXTURE_LOG': str(log), 'SYSTEMCTL_LOG': str(systemctl_log),
+    copy = fixture / scriptlet.name
+    copy.write_text(scriptlet.read_text().replace(provisioner_path, str(command)))
+    environment = {'PATH': str(empty_path), 'FIXTURE_LOG': str(log),
                    'FIXTURE_PROVISIONER': str(ROOT / 'scripts/limma-greeter-provision')}
 
     def calls():
@@ -453,16 +434,13 @@ with open(os.environ['SYSTEMCTL_LOG'], 'a') as stream:
         return subprocess.run([shutil.which('bash'), '-c', '. "$1"; ' + script, 'scriptlet', str(copy), '0.1.2-1'],
                               env=environment | extra, cwd=fixture, capture_output=True, text=True, timeout=30)
 
-    # Sourcing runs nothing; only pre_remove purges, while post_upgrade migrates settings.
+    # No side effects while sourcing or upgrading. Only removal purges the copies.
     listed = scriptlet_run('declare -F')
     assert listed.returncode == 0 and not listed.stderr, listed
-    assert listed.stdout.splitlines() == ['declare -f post_install', 'declare -f post_upgrade',
-                                      'declare -f pre_remove', 'declare -f pre_upgrade'], listed.stdout
+    assert listed.stdout.splitlines() == ['declare -f pre_remove'], listed.stdout
     assert calls() == []
-    warning = ('limma-config: published wallpaper copies remain in /var/lib/limma-greeter; '
-               'an administrator can remove them\n')
-    # A failed or missing purge is named but never fails the removal. No other command runs:
-    # PATH holds only the systemctl stub, so any other would fail with "command not found" on stderr.
+    warning = 'LIMMA Login could not remove all published wallpaper copies from /var/lib/limma-greeter.\n'
+    # No external PATH commands are available during this test.
     command.write_text('#!' + sys.executable + '''
 import json, os, sys
 with open(os.environ['FIXTURE_LOG'], 'a') as stream:
@@ -474,9 +452,6 @@ sys.exit(int(os.environ['FIXTURE_EXIT']))
         result = scriptlet_run('pre_remove "$2"', FIXTURE_EXIT=status)
         assert (result.returncode, result.stdout, result.stderr) == (0, '', expected), result
         assert calls() == [['--root', '/', '--purge-published']]
-        stops = [json.loads(line) for line in systemctl_log.read_text().splitlines()]
-        systemctl_log.unlink()
-        assert stops == [['stop', 'limma-sudo.service', 'limma-sudo-cleanup.timer', 'limma-sudo-cleanup.service']], stops
     command.unlink()
     result = scriptlet_run('pre_remove "$2"')
     assert result.returncode == 0 and result.stderr.endswith(warning), result

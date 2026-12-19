@@ -93,6 +93,7 @@ package_limma-notes() {
 package_limma-login() {
     pkgdesc='LIMMA Login'
     depends=(limma-session greetd greetd-agreety greetd-regreet pam systemd)
+    install=limma-login.install
     _stage
 }
 

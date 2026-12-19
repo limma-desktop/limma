@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Check the package build entry point without installing build dependencies."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class PackageBuild(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.work = Path(temp.name)
+        command = self.work / 'makepkg'
+        command.write_text('''#!/bin/bash
+set -eu
+test -f PKGBUILD
+test -d "$BUILDDIR" && test -d "$PKGDEST" && test -d "$SRCDEST"
+test "$CARGO_BUILD_JOBS" = 3 && test "$CMAKE_BUILD_PARALLEL_LEVEL" = 3
+printf '%s %s\\n' "${PWD##*/}" "$*" >> "$PKGDEST/log"
+''')
+        command.chmod(0o755)
+        self.env = dict(os.environ, PATH=f'{self.work}:/usr/bin', PKGDEST='package files',
+                        BUILDDIR='build', SRCDEST='sources', LIMMA_JOBS='3')
+        self.log = self.work / 'package files/log'
+
+    def build(self, *args, success=True):
+        result = subprocess.run([ROOT / 'packaging/build.sh', *args], env=self.env, cwd=self.work,
+                                text=True, capture_output=True)
+        self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
+
+    def test_build_all(self):
+        self.build('--syncdeps')
+        calls = self.log.read_text().splitlines()
+        self.assertEqual({line.split()[0] for line in calls},
+                         {'limma-config', 'limma-portal', 'limma-themes', 'limma-font-iosevka',
+                          'limma-quickshell', 'lili', 'limma-desktop'})
+        self.assertEqual(len(calls), 7)
+        for line in calls[:-1]:
+            self.assertIn('--syncdeps --rmdeps', line)
+        self.assertEqual(calls[-1], 'limma-desktop --force --cleanbuild --nodeps')
+
+    def test_select_only_requested_recipes(self):
+        self.build('lili', 'limma-themes')
+        self.assertEqual(self.log.read_text().splitlines(),
+                         ['lili --force --cleanbuild', 'limma-themes --force --cleanbuild'])
+
+    def test_reject_misspelled_recipe_before_building(self):
+        self.build('lili', 'limma-missing', success=False)
+        self.assertFalse(self.log.exists())
+
+    def test_reject_invalid_job_count(self):
+        self.env['LIMMA_JOBS'] = '0'
+        self.build('lili', success=False)
+        self.assertFalse(self.log.exists())
+
+
+if __name__ == '__main__':
+    unittest.main()

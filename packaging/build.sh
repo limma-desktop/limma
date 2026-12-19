@@ -1,0 +1,68 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+Usage: packaging/build.sh [--syncdeps] [RECIPE ...]
+
+Run as an ordinary user with base-devel and git installed.
+With no recipe names, build the complete desktop including optional packages.
+Use --syncdeps to let makepkg install and remove missing build dependencies.
+Set PKGDEST to choose the output directory and LIMMA_JOBS to limit parallelism.
+
+Install with sudo packaging/desktop install build/packages
+Remove with sudo packaging/desktop remove
+EOF
+}
+
+recipes=(limma-portal limma-quickshell lili limma-font-iosevka limma-themes limma-config limma-desktop)
+options=()
+while (( $# )); do
+    case "$1" in
+        -h|--help) usage; exit 0 ;;
+        --syncdeps) options=(--syncdeps --rmdeps) ;;
+        -*) usage >&2; exit 2 ;;
+        *) break ;;
+    esac
+    shift
+done
+if (( EUID == 0 )); then
+    printf 'Run the build as an ordinary user.\n' >&2
+    exit 1
+fi
+if (( $# )); then
+    for name in "$@"; do
+        if [[ " ${recipes[*]} " != *" $name "* || $name == *[[:space:]]* ]]; then
+            printf 'Unknown package recipe: %s\n' "$name" >&2
+            exit 2
+        fi
+    done
+    recipes=("$@")
+fi
+
+root=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
+export LIMMA_JOBS=${LIMMA_JOBS:-2}
+if [[ ! $LIMMA_JOBS =~ ^[1-9][0-9]*$ ]]; then
+    printf 'LIMMA_JOBS must be a positive integer.\n' >&2
+    exit 2
+fi
+export CMAKE_BUILD_PARALLEL_LEVEL=$LIMMA_JOBS CARGO_BUILD_JOBS=$LIMMA_JOBS
+export RUST_TEST_THREADS=$LIMMA_JOBS RAYON_NUM_THREADS=$LIMMA_JOBS
+export MAKEFLAGS="-j$LIMMA_JOBS" PKGEXT=.pkg.tar.zst
+mkdir -p -- "${PKGDEST:-$root/build/packages}" "${SRCDEST:-$root/build/sources}" "${BUILDDIR:-$root/build/work}"
+PKGDEST=$(realpath -- "${PKGDEST:-$root/build/packages}")
+SRCDEST=$(realpath -- "${SRCDEST:-$root/build/sources}")
+BUILDDIR=$(realpath -- "${BUILDDIR:-$root/build/work}")
+export PKGDEST SRCDEST BUILDDIR
+
+for name in "${recipes[@]}"; do
+    cd "$root/packaging/$name"
+    if [[ $name == limma-desktop ]]; then
+        # The empty metapackage lists local packages that are installed together later.
+        makepkg --force --cleanbuild --nodeps
+    else
+        makepkg --force --cleanbuild "${options[@]}"
+    fi
+done
+printf 'Packages built in %s\n' "$PKGDEST"

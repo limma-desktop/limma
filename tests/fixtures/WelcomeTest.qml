@@ -203,6 +203,7 @@ ShellRoot {
             controller.window.present();
             const own = Quickshell.processId;
             const appId = controller.window.windowAppId;
+            equal(DesktopEntries.heuristicLookup(appId)?.id, entry.id);
             const windows = [
                 {
                     id: 1,

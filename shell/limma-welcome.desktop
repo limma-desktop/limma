@@ -14,6 +14,7 @@ Comment[fr]=Un aperçu de LIMMA : navigation, programmes, paramètres et raccou
 Comment[ru]=Краткое знакомство с LIMMA: навигация, программы, настройки и сочетания клавиш
 Exec=limma-shell call welcome present
 Icon=limma-welcome
+StartupWMClass=org.limma.welcome
 Terminal=false
 Categories=Utility;
 Keywords=welcome;tour;help;shortcuts;getting started;

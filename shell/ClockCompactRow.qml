@@ -40,6 +40,17 @@ Item {
     }
     // clock.js measureIsland(): 18 + time + 12 + widest date + 12 + indicator 12 + 18.
     readonly property int naturalWidth: Math.ceil(18 + timeAdvance + 12 + widestDate + 12 + 12 + 18)
+    readonly property int compactWidth: Math.ceil(timeAdvance + 44)
+    readonly property int minimumWidth: Math.ceil(timeAdvance + 26)
+    readonly property bool compact: width < naturalWidth
+    readonly property bool marked: dnd || notificationCount > 0
+    // Below the minimum readable size, put the period and indicator beneath
+    // hours and minutes. The full time remains available in the panel.
+    readonly property bool stacked: compact && width < Math.ceil(timeAdvance * 9 / 13) + 8 + (marked ? 18 : 0)
+    readonly property string shownTime: stacked ? time.split(" ")[0].split(":").slice(0, 2).join(":") : time
+    readonly property string period: stacked && time.includes(" ") ? time.slice(time.indexOf(" ") + 1) : ""
+    readonly property int indicatorX: stacked ? (period ? width - 14 : (width - 13) / 2) : width - (compact ? 18 : 30)
+    readonly property int indicatorY: stacked ? 19 : 11
     height: Metrics.islandHeight
     FontMetrics {
         id: timeMetrics
@@ -51,11 +62,16 @@ Item {
     }
     Text {
         id: timeLabel
-        x: 18
+        x: line.stacked ? 1 : line.compact ? 4 : 18
         y: .5
-        height: parent.height
+        width: line.stacked ? Math.max(0, line.width - 2) : line.compact ? Math.max(0, line.width - 8 - (line.marked ? 18 : 0)) : implicitWidth
+        height: line.stacked && (line.marked || line.period) ? 20 : parent.height
+        clip: line.stacked
+        horizontalAlignment: line.compact ? Text.AlignHCenter : Text.AlignLeft
+        fontSizeMode: Text.HorizontalFit
+        minimumPixelSize: 9
         verticalAlignment: Text.AlignVCenter
-        text: line.time
+        text: line.shownTime
         textFormat: Text.PlainText
         font.family: ShellPalette.uiFont
         font.pixelSize: 13
@@ -63,7 +79,23 @@ Item {
         color: line.ink
     }
     Text {
+        visible: line.period !== ""
+        x: 1
+        y: 18
+        width: Math.max(0, line.width - (line.marked ? 15 : 2))
+        height: 14
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+        text: line.period
+        textFormat: Text.PlainText
+        font.family: ShellPalette.uiFont
+        font.pixelSize: 9
+        elide: Text.ElideRight
+        color: line.dim
+    }
+    Text {
         id: dateLabel
+        visible: !line.compact
         x: 18 + line.timeAdvance + 12
         y: .5
         height: parent.height
@@ -77,8 +109,8 @@ Item {
     }
     SymbolIcon {
         id: moon
-        x: line.width - 30
-        y: 11
+        x: line.indicatorX
+        y: line.indicatorY
         width: 13
         height: 13
         name: "weather-clear-night-symbolic"
@@ -87,7 +119,8 @@ Item {
     }
     // Without the icon theme (tests, a bare system): the moon glyph of the old island.
     Text {
-        x: line.width - 30
+        x: line.indicatorX
+        y: line.indicatorY - 11
         width: 13
         height: parent.height
         horizontalAlignment: Text.AlignHCenter
@@ -100,8 +133,8 @@ Item {
     }
     // clock.js: a dot of radius 2.8 at (width − 24, 18); whole pixels keep it round.
     Rectangle {
-        x: line.width - 27
-        y: 15
+        x: line.indicatorX + 3
+        y: line.indicatorY + 4
         width: 6
         height: 6
         radius: 3

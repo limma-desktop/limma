@@ -502,7 +502,7 @@ ShellRoot {
         function environment(overview: bool, full: bool): void {
             root.publish(overview, full);
         }
-        function barLayout(width: int, count: int, active: int): string {
+        function barLayout(width: int, count: int, active: int): void {
             scene.testWidth = width;
             const workspaces = {};
             for (let idx = 1; idx <= count; ++idx)
@@ -515,9 +515,22 @@ ShellRoot {
             niri.model = Object.assign({}, niri.model, {
                 workspaces: workspaces
             });
+        }
+        function pinBarNote(): void {
+            NotesService.notes = [
+                {
+                    id: "pinned",
+                    body: "Test",
+                    revision: "1",
+                    pinned: true
+                }
+            ];
+        }
+        function barGeometry(): string {
             const bar = scene.bar;
             const strip = bar.workspaceStrip;
             const cells = strip.children.filter(child => child.position !== undefined);
+            const head = scene.systemPanel.head;
             return JSON.stringify({
                 count: strip.entries.length,
                 digits: cells.map(cell => cell.position),
@@ -526,7 +539,13 @@ ShellRoot {
                 workspaceRight: bar.workspaces.x + bar.workspaces.width,
                 clockLeft: bar.clock.x,
                 clockRight: bar.clock.x + bar.clock.width,
-                systemLeft: bar.systemIsland.x
+                dateVisible: bar.dateLabel.visible,
+                notes: scene.pinnedNotes.visible ? [scene.pinnedNotes.x, scene.pinnedNotes.width] : [],
+                privacy: scene.privacy.visible ? [scene.privacy.x, scene.privacy.width] : [],
+                systemLeft: bar.systemIsland.x,
+                systemPages: bar.systemGlass.row.pages,
+                panelPages: head.pages,
+                panelRight: head.x + head.width
             });
         }
         function expand(): void {

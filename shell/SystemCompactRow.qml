@@ -24,7 +24,13 @@ Item {
     signal clicked(string page)
     readonly property var backend: services.backend
     readonly property int layoutCount: niri.layouts?.names.length ?? 0
-    readonly property var pages: (UpdateService.pending > 0 ? ["updates", "tray"] : ["tray"]).concat(layoutCount > 1 ? ["kb"] : []).concat(["wifi", "bt", "sound", "light", "power"])
+    property real widthLimit: Infinity
+    readonly property var allPages: (UpdateService.pending > 0 ? ["updates", "tray"] : ["tray"]).concat(layoutCount > 1 ? ["kb"] : []).concat(["wifi", "bt", "sound", "light", "power"])
+    // Keep the 16 px icons and reduce padding first. Below the minimum hit
+    // size the chevron opens the full row in the panel.
+    readonly property real cellLimit: Math.floor((widthLimit + 2) / allPages.length) - 2
+    readonly property bool collapsed: cellLimit < 20
+    readonly property var pages: collapsed ? ["tray"] : allPages
     readonly property real cellsWidth: cellRow.implicitWidth
     readonly property alias cells: cellsObject
     function cell(page: string): Item {
@@ -123,7 +129,7 @@ Item {
                 label: row.tips[page] ?? ""
                 // system.js cells(): icon 16 + 6 + text + 14; whole pixels keep the next
                 // cell's text on the pixel grid.
-                width: Math.ceil(content.implicitWidth + 14)
+                width: Math.min(row.collapsed ? 30 : row.cellLimit, Math.ceil(content.implicitWidth + 14))
                 height: 26
                 bubblePad: 3
                 bubbleRadius: 13
@@ -166,7 +172,7 @@ Item {
                 }
                 Row {
                     id: content
-                    x: 7
+                    x: Math.round((cell.width - implicitWidth) / 2)
                     height: 26
                     spacing: 6
                     Item {
@@ -193,7 +199,10 @@ Item {
                     Text {
                         y: .5
                         height: 26
-                        visible: cell.text !== ""
+                        visible: cell.text !== "" && (cell.icon === "" || implicitWidth + 26 <= row.cellLimit)
+                        width: Math.min(implicitWidth, Math.max(0, row.cellLimit - 4))
+                        fontSizeMode: Text.HorizontalFit
+                        minimumPixelSize: 9
                         verticalAlignment: Text.AlignVCenter
                         text: cell.text
                         textFormat: Text.PlainText

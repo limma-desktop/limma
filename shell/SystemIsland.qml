@@ -37,6 +37,7 @@ Item {
     readonly property real dpr: Screen.devicePixelRatio || 1
     readonly property int radius: Metrics.islandRadius
     // system.js: cells + 8 on the left + 16 on the right.
+    property real widthLimit: width
     readonly property real islandWidth: Math.ceil(cells.cellsWidth) + 24
     // Right edge at the bar's 10 px margin, on a whole device pixel of the screen.
     readonly property real islandX: Math.round((screenOrigin.x + width - Metrics.side - islandWidth) * dpr) / dpr - screenOrigin.x
@@ -185,6 +186,7 @@ Item {
             }
             SystemCompactRow {
                 id: cells
+                widthLimit: island.widthLimit - 24
                 x: 8
                 y: 5
                 glass: island

@@ -119,15 +119,42 @@ with (root/'qs.log').open('w') as log:
         ipc('open');s=wait(lambda s:s['drawer']=='open' and s['clock_head']==1)
         ipc('close');s=wait(lambda s:s['drawer']=='closing' and 0<s['clock_head']<1)
         wait(lambda s:s['drawer']=='closed' and s['clock_head']==0)
-        for width, active in ((683, 1), (683, 7), (683, 12), (910, 10), (1536, 12)):
-            layout = json.loads(ipc('barLayout', width, 12, active))
+        def fit_bar(width, active, pinned=False):
+            ipc('barLayout', width, 12, active)
+            # The system row is laid out on the next frame and the notes button slides into place.
+            deadline = time.monotonic() + 3
+            while True:
+                layout = json.loads(ipc('barGeometry'))
+                left, right = layout['clockLeft'], layout['clockRight']
+                spans = [(0, layout['workspaceRight']), (left, right)]
+                spans.extend((rect[0], sum(rect)) for rect in (layout['notes'], layout['privacy']) if rect)
+                spans.append((layout['systemLeft'], width))
+                separated = all(a[1] + 7 <= b[0] for a, b in zip(spans, spans[1:]))
+                if right - left >= 60 and separated and (not pinned or len(spans) == 5):
+                    break
+                assert time.monotonic() < deadline, layout
+                time.sleep(.025)
             digits = layout['digits']
             assert layout['count'] == 12 and layout['selection'] == [active], layout
             assert digits == list(range(digits[0], digits[-1] + 1)), layout
             assert layout['activeCell'] == digits.index(active), layout
-            assert layout['workspaceRight'] + 7 <= layout['clockLeft'], layout
-            if width == 1536:
-                assert digits == list(range(1, 13)), layout
+            return layout
+        for width, active in ((683, 1), (683, 7), (683, 12), (910, 10), (600, 6), (512, 2), (384, 5)):
+            fit_bar(width, active)
+        wide = fit_bar(1536, 12)
+        assert wide['digits'] == list(range(1, 13)) and wide['dateVisible'], wide
+        assert abs(wide['clockLeft'] + wide['clockRight'] - 1536) <= 1, wide
+        narrow = fit_bar(320, 8)
+        assert not narrow['dateVisible'] and narrow['systemPages'] == ['tray'], narrow
+        ipc('click', narrow['systemLeft'] + 23, 25)
+        wait(lambda s: s['system_panel'] == 'open')
+        opened = json.loads(ipc('barGeometry'))
+        assert 'sound' in opened['panelPages'] and opened['panelRight'] <= 320, opened
+        ipc('close')
+        wait(lambda s: s['system_panel'] == 'closed')
+        ipc('casts', 1)
+        ipc('pinBarNote')
+        fit_bar(512, 8, pinned=True)
     finally:
         p.terminate()
         try:p.wait(timeout=3)

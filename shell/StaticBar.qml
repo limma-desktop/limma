@@ -184,10 +184,17 @@ Item {
     }
 
     // The clock island on liquid glass (liquid-glass/clock.html); ClockPanel grows out of it.
+    // Keep one workspace reachable. The notes button follows the clock, while
+    // privacy sits beside the system controls. Expanding notes is an overlay.
+    readonly property real clockStart: Metrics.workspaceX + 2 * Metrics.workspaceInset + Metrics.workspaceCell + 8
+    readonly property real notesSpace: notesItem?.visible ? notesItem.collapsedWidth + 12 : 0
+    readonly property real privacySpace: privacyItem?.visible ? privacyItem.width + 8 : 0
     ClockIsland {
         id: clockIsland
         width: bar.width
         height: bar.height
+        leftLimit: bar.clockStart
+        rightLimit: systemGlass.islandRect.x - 8 - bar.notesSpace - bar.privacySpace
         time: bar.clockTime
         date: bar.clockDate
         dnd: bar.dnd
@@ -214,6 +221,7 @@ Item {
         id: systemGlass
         width: bar.width
         height: bar.height
+        widthLimit: bar.width - Metrics.side - bar.privacySpace - bar.notesSpace - 8 - clockIsland.minimumWidth - bar.clockStart
         niri: bar.niri
         services: bar.services
         tip: bar.tip

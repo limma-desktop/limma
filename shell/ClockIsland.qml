@@ -38,9 +38,17 @@ Item {
     readonly property var bubble: Liquid.liquid()
     readonly property real dpr: Screen.devicePixelRatio || 1
     readonly property int radius: Metrics.islandRadius
-    readonly property real islandWidth: line.naturalWidth
-    // Centred, on a whole device pixel of the screen so the line is not resampled.
-    readonly property real islandX: Math.round((screenOrigin.x + (width - islandWidth) / 2) * dpr) / dpr - screenOrigin.x
+    property real leftLimit: 0
+    property real rightLimit: width
+    readonly property real minimumWidth: line.minimumWidth
+    readonly property real availableWidth: Math.max(0, rightLimit - leftLimit)
+    readonly property real islandWidth: availableWidth >= line.naturalWidth ? line.naturalWidth : Math.max(1, Math.min(availableWidth, line.compactWidth))
+    // Prefer the centre. If a neighbour needs the space, move just far enough
+    // to clear it and keep the line on a whole device pixel.
+    readonly property real islandX: {
+        const start = Math.max(leftLimit, Math.min((width - islandWidth) / 2, rightLimit - islandWidth));
+        return Math.round((screenOrigin.x + start) * dpr) / dpr - screenOrigin.x;
+    }
     readonly property rect islandRect: Qt.rect(islandX, Metrics.top - 70 * shift, islandWidth, Metrics.islandHeight)
     readonly property real shownOpacity: (1 - covered) * (1 - shift)
     function glassStatus(): var {

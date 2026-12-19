@@ -52,7 +52,8 @@ Item {
     readonly property bool glassReady: backdrop !== null && backdrop.ready && GraphicsInfo.api !== GraphicsInfo.Software
     // The list arrives on the second half of the morph, as in the other panels.
     readonly property real contentAlpha: Liquid.smooth((expansion - .55) / .45)
-    implicitWidth: 40 + 320 * expansion
+    readonly property int collapsedWidth: 40
+    implicitWidth: collapsedWidth + 320 * expansion
     implicitHeight: 36 + 364 * expansion
     visible: NotesService.pinnedNotes.length > 0
     signal openRequested(string noteId)

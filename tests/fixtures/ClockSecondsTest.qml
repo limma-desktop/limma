@@ -27,6 +27,8 @@ ShellRoot {
             id: compact
             time: scene.bar.clockTime
             date: scene.bar.clockDate
+            dnd: true
+            width: 33
             visible: false
         }
     }
@@ -75,6 +77,10 @@ ShellRoot {
             compare(scene.clockPanel.time, scene.bar.clockTime);
             compare(scene.clockBody.time, scene.bar.clockOpenTime);
             compare(compact.showSeconds, data.closed);
+            verify(compact.stacked);
+            compare(compact.shownTime, compact.time.match(/^[^:]+:[^: ]+/)[0]);
+            compare(compact.period.length !== 0, data.twelve);
+            verify(compact.indicatorY > compact.height / 2);
             const beforeWidth = compact.naturalWidth;
             const beforeDateX = findChild(scene.clockBody, "clock-open-date").x;
             const beforeMinute = scene.bar.dateTime.getTime();

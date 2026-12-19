@@ -520,7 +520,8 @@ Item {
         height: Metrics.top + panel.maxHeight + 16
         SystemCompactRow {
             id: head
-            x: panel.islandX + 8
+            widthLimit: panel.viewportWidth - 2 * Metrics.side - 24
+            x: Math.min(panel.islandX + 8, panel.viewportWidth - Metrics.side - 16 - width)
             y: Metrics.top + 5
             glass: panel
             tip: panel.tip

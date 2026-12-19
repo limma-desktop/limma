@@ -22,7 +22,7 @@ class DesktopPackage(unittest.TestCase):
         self.assertEqual(set(dependencies), {
             'limma-session', 'limma-shell', 'limma-store', 'limma-notes',
             'limma-themes', 'limma-font-iosevka', 'lili', 'limma-quickshell', 'limma-portal',
-            'noto-fonts', 'noto-fonts-emoji', 'firefox', 'kitty', 'luciole',
+            'noto-fonts', 'noto-fonts-emoji', 'pulse-native-provider', 'firefox', 'kitty', 'luciole',
         })
         self.assertEqual(len(dependencies), len(set(dependencies)))
 
@@ -34,6 +34,11 @@ class DesktopPackage(unittest.TestCase):
     def test_separate_login(self):
         optional = fields('limma-desktop', 'optdepends')
         self.assertIn('limma-login', [item.split(':')[0] for item in optional])
+
+    def test_components_do_not_force_a_particular_audio_server(self):
+        for recipe in ('limma-config', 'limma-quickshell', 'lili'):
+            with self.subTest(recipe=recipe):
+                self.assertFalse({'pipewire-pulse', 'pulseaudio'} & set(fields(recipe, 'depends')))
 
     def test_startup_theme_is_standalone(self):
         self.assertEqual(fields('limma-plymouth', 'depends'), ['plymouth'])

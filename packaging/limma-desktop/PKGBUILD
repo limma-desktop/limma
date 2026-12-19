@@ -12,6 +12,8 @@ depends=(
     limma-themes limma-font-iosevka
     lili limma-quickshell limma-portal
     noto-fonts noto-fonts-emoji
+    # Route browser playback through the mixer and accept an existing server.
+    pulse-native-provider
     firefox kitty luciole
 )
 optdepends=('limma-login: sign in on machines without a display manager')

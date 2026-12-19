@@ -1,10 +1,9 @@
 LIMMA could not start its graphical desktop.
 
-Common causes:
-  A virtual machine without 3D acceleration: turn it on in the VM settings.
-  A graphics card whose driver is not included in this release.
+Check the graphics driver and the display settings.
+In a virtual machine, try enabling 3D acceleration.
 
 Details: journalctl -b -t limma-greeter-compositor -t lili-session
 
-Ctrl+Alt+F2 opens another text console with its own login.
+Ctrl+Alt+F1 returns to the first console.
 Log in below for a text console. Type "exit" there to try graphics again.

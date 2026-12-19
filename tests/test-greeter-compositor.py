@@ -32,11 +32,10 @@ WRAPPER = ROOT / 'scripts/limma-greeter-compositor'
 TEXT_SESSION = ROOT / 'scripts/limma-text-session'
 MESSAGE = ROOT / 'greetd/graphics-failed.txt'
 CLEAR = '\x1b[H\x1b[2J'
-CAUSE = 'Cause: no hardware 3D renderer was found.'
-LIVE = 'User: live, no password.'
+CAUSE = 'The graphics driver could not start a renderer.'
 # Arch's /etc/issue is `\S{PRETTY_NAME} \r (\l)`. agreety 0.10.3 prints it on its standard output
 # expanding \S but not agetty's {VARIABLE} (VM pass 2, P2-2b); agetty --show-issue prints it as
-# the getty on tty2 does.
+# a regular console login does.
 AGREETY_ISSUE = 'LIMMA{PRETTY_NAME} 7.2.8-arch1-2 (tty1)\n\n'
 BANNER = 'LIMMA 7.2.8-arch1-2 (tty1)\n\n'
 AGETTY_STUB = '''#!/bin/bash
@@ -146,18 +145,15 @@ class Wrapper(unittest.TestCase):
         self.result = self.base / 'result'
         self.agreety_log = self.base / 'agreety'
         self.agreety_codes = self.base / 'codes'
-        self.live_marker = self.base / 'archiso'
 
     def stub(self, name, text):
         path = self.bin / name
         path.write_text(text)
         path.chmod(0o700)
 
-    def start(self, codes=(), live=False, worker=False, **env):
+    def start(self, codes=(), worker=False, **env):
         """Starts the wrapper on a new pty; with worker=True under the greetd worker stand-in."""
         self.agreety_codes.write_text(''.join(f'{code}\n' for code in codes))
-        if live:
-            self.live_marker.touch()
         master, slave = pty.openpty()
         self.slave_path = os.ttyname(slave)
         self.output = bytearray()
@@ -184,7 +180,7 @@ class Wrapper(unittest.TestCase):
             env=dict(PATH=str(self.bin), JOURNAL=str(self.journal), RESULT=str(self.result),
                      AGREETY_LOG=str(self.agreety_log), AGETTY_LOG=str(self.agetty_log),
                      AGREETY_CODES=str(self.agreety_codes),
-                     LIMMA_GREETD_DIR=str(ROOT / 'greetd'), LIMMA_LIVE_MARKER=str(self.live_marker),
+                     LIMMA_GREETD_DIR=str(ROOT / 'greetd'),
                      **env))
         os.close(slave)
         self.master = master
@@ -223,9 +219,9 @@ class Wrapper(unittest.TestCase):
             return []
         return [line.split('|') for line in self.agreety_log.read_text().splitlines() if '|' in line]
 
-    def expected_message(self, cause, live):
+    def expected_message(self, cause):
         lines = MESSAGE.read_text().splitlines()
-        body = [lines[0]] + ([CAUSE] if cause else []) + lines[1:-1] + ([LIVE] if live else []) + [lines[-1]]
+        body = [lines[0]] + ([CAUSE] if cause else []) + lines[1:]
         return CLEAR + '\n'.join(body) + '\n'
 
     def test_message_file_fits_a_console(self):
@@ -236,14 +232,13 @@ class Wrapper(unittest.TestCase):
         text = MESSAGE.read_text()
         self.assertIn('journalctl -b -t limma-greeter-compositor -t lili-session', text)
         self.assertNotIn('NVIDIA', text)
-        # The other way in (getty on tty2) is named on one line; the last line stays the
-        # instruction for the prompt right below it.
-        self.assertEqual(len([line for line in lines[1:-1] if 'Ctrl+Alt+F2' in line]), 1)
+        # Name the first console and keep the login instruction beside the prompt.
+        self.assertEqual(len([line for line in lines[1:-1] if 'Ctrl+Alt+F1' in line]), 1)
         self.assertTrue(lines[-1].startswith('Log in below'), lines[-1])
 
     def test_status_3_shows_cause_and_runs_agreety_on_the_vt(self):
         # Three failed agreety runs, then a login: four runs, wrapper exits 0.
-        process = self.start(codes=(1, 1, 1, 0), live=True, STUB_EXIT='3')
+        process = self.start(codes=(1, 1, 1, 0), STUB_EXIT='3')
         self.assertEqual(process.wait(timeout=10), 0)
         runs = self.agreety_runs()
         self.assertEqual(len(runs), 4, runs)
@@ -258,7 +253,7 @@ class Wrapper(unittest.TestCase):
         self.assertEqual(self.agetty_log.read_text().splitlines(),
                          [f'--show-issue|{self.slave_path}|{self.slave_path}'] * 4)
         # The message once: a new agreety run does not clear the screen.
-        self.assertEqual(self.screen(process), self.expected_message(cause=True, live=True) + BANNER * 4)
+        self.assertEqual(self.screen(process), self.expected_message(cause=True) + BANNER * 4)
         self.assertIn('showing graphics-failed message (status 3)\n', self.journal.read_text())
         # The compositor started as before: VT on stdin, no inherited signal ignores.
         argv, stdin, sigign = self.result.read_text().splitlines()[:3]
@@ -275,7 +270,7 @@ class Wrapper(unittest.TestCase):
         self.assertEqual(len(self.agreety_runs()), 3)
         screen = self.screen(process)
         self.assertEqual(screen.count(CLEAR), 1, screen)
-        self.assertEqual(screen, self.expected_message(cause=True, live=False) + BANNER
+        self.assertEqual(screen, self.expected_message(cause=True) + BANNER
                          + 'error: no input\n' + BANNER + 'error: login error: "x"\n' + BANNER)
         # VM pass 2 (P2-2b): agreety's own issue printed "LIMMA{PRETTY_NAME} ..." here.
         self.assertNotIn('{PRETTY_NAME}', screen)
@@ -288,18 +283,25 @@ class Wrapper(unittest.TestCase):
         self.assertFalse(self.result.exists())
         self.assertEqual(len(self.agreety_runs()), 1)
 
+    def test_issue_names_the_free_login_console(self):
+        self.stub('tty', '#!/bin/bash\necho /dev/tty7\n')
+        (self.bin / 'sed').symlink_to('/usr/bin/sed')
+        process = self.start(codes=(0,), STUB_EXIT='3')
+        self.assertEqual(process.wait(timeout=10), 0)
+        self.assertEqual(self.screen(process), self.expected_message(cause=True)
+                         + BANNER.replace('(tty1)', '(tty7)'))
+
     def test_early_other_failure_shows_message_without_cause(self):
         process = self.start(codes=(0,), STUB_EXIT='1', STUB_SLEEP='1')
         self.assertEqual(process.wait(timeout=10), 0)
         self.assertEqual(len(self.agreety_runs()), 1)
-        self.assertEqual(self.screen(process), self.expected_message(cause=False, live=False) + BANNER)
+        self.assertEqual(self.screen(process), self.expected_message(cause=False) + BANNER)
         self.assertIn('(status 1)\n', self.journal.read_text())
 
     @unittest.skipUnless(Path('/usr/bin/agetty').exists(), 'agetty (util-linux) is not installed')
     def test_agetty_expands_the_issue_like_the_getty(self):
         # The real tool the wrapper relies on: \S{PRETTY_NAME} from os-release (agreety left
-        # "{PRETTY_NAME}"), \r the kernel release; \l is always tty1 with --show-issue, the VT
-        # greetd gives the greeter (greetd/config.toml). The VT's settings stay as they were.
+        # "{PRETTY_NAME}"). The --show-issue mode reports tty1 even on another VT.
         issue = self.base / 'issue'
         issue.write_text('\\S{PRETTY_NAME} \\r (\\l)\n\n')
         release = next(path for path in (Path('/etc/os-release'), Path('/usr/lib/os-release')) if path.exists())

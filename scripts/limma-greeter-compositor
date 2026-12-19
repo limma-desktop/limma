@@ -72,17 +72,11 @@ show_message() {
     printf '\033[H\033[2J' >&3
     printf '%s\n' "${lines[0]}" >&3
     if ((status == 3)); then
-        printf '%s\n' 'Cause: no hardware 3D renderer was found.' >&3
+        printf '%s\n' 'The graphics driver could not start a renderer.' >&3
     fi
-    for ((i = 1; i < ${#lines[@]} - 1; i++)); do
+    for ((i = 1; i < ${#lines[@]}; i++)); do
         printf '%s\n' "${lines[i]}" >&3
     done
-    if [[ -e ${LIMMA_LIVE_MARKER:-/run/archiso} ]]; then
-        printf '%s\n' 'User: live, no password.' >&3
-    fi
-    if ((${#lines[@]} > 1)); then
-        printf '%s\n' "${lines[-1]}" >&3
-    fi
 }
 
 # Text login on the VT. agreety prints its prompts on stderr, which goes to fd 3, and /etc/issue
@@ -135,13 +129,16 @@ fi
 # The message once per failure: a new agreety run leaves the screen as it is, so the "error:"
 # line agreety printed when it ended stays visible above the next prompt.
 show_message
+# greetd chooses a free VT. agetty expands the system issue, including os-release
+# variables that agreety leaves visible, but --show-issue always substitutes tty1
+# for \l. Correct the standard trailing VT label when the login is on another VT.
+login_vt=$(tty)
 while :; do
-    # The issue above every prompt, as the getty on tty2 shows it. agreety 0.10.3 expands only
-    # \S, \l, \s, \r, \v, \n, \m and \\ in /etc/issue, so Arch's `\S{PRETTY_NAME} \r (\l)` came
-    # out as "LIMMA{PRETTY_NAME} ..."; its stdout carries nothing else. agetty --show-issue
-    # expands the issue as the getty does; its \l is always tty1, this greeter's VT
-    # (greetd/config.toml).
-    agetty --show-issue >&3
+    if [[ $login_vt =~ ^/dev/(tty[0-9]+)$ ]]; then
+        agetty --show-issue | sed "s/(tty1)\$/(${BASH_REMATCH[1]})/" >&3
+    else
+        agetty --show-issue >&3
+    fi
     "${launch[@]}" agreety --max-failures 1000000 --cmd limma-text-session <&0 >/dev/null 2>&3 3>&- &
     login=$!
     if wait "$login"; then

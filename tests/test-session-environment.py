@@ -76,6 +76,21 @@ with tempfile.TemporaryDirectory() as tmp:
         actual = json.loads((base / 'result').read_text())
         assert actual.get('LIMMA_SESSION_TAKEOVER') == ('1' if png else None), actual
         assert actual.get('LIMMA_STARTUP_COVER') == (png or None), actual
+
+    (base / 'paths').write_text('LIMMA_DATADIR=/fixture/data\nLIMMA_LIBEXECDIR="$HOME"\n')
+    (base / 'session-cursor.py').write_text(
+        'import os, sys\n'
+        'assert sys.argv[1:] == ["save"]\n'
+        'sys.exit(int(os.environ["SAVE_STATUS"]))\n')
+    cli = base / 'limma'
+    cli.write_text('#!/bin/bash\nif [[ $* == "settings sync-cursor" ]]; then : > "$HOME/synced"; fi\n')
+    cli.chmod(0o700)
+    for code in (1, 0):
+        env = dict(PATH=str(base), HOME=str(base), RESULT=str(base / 'result'), SAVE_STATUS=str(code))
+        subprocess.run(['/bin/bash', str(wrapper), '--compositor'], env=env, check=True, timeout=5)
+        assert (base / 'synced').exists() == (code == 0)
+    print('PASS session startup only changes the toolkit cursor after saving its previous value')
+
     # Exercise both the direct fallback and the entry used by managed settings.
     if binary := shutil.which('lili'):
         for config in (ROOT / 'niri').glob('*.kdl'):

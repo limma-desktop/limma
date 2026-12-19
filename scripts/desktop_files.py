@@ -41,7 +41,7 @@ class Payload:
         self.copy('scripts', names, self.bin, 0o755)
 
     def session(self):
-        self.add('scripts/session-apps.py', self.lib / 'session-apps.py')
+        self.copy('scripts', 'session-apps.py session-cursor.py', self.lib)
         self.scripts('lili-session limma-session-import-environment limma-session-wallpaper')
         self.add('niri/lili.desktop', self.share / 'wayland-sessions/lili.desktop')
         self.copy('systemd', 'lili.service limma-shutdown.target', self.units / 'user')

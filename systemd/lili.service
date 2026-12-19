@@ -14,3 +14,4 @@ Slice=session.slice
 Type=notify
 TimeoutStartSec=150
 ExecStart=@LIMMA_BINDIR@/lili-session --compositor
+ExecStopPost=-/usr/bin/timeout --kill-after=1s 3s @LIMMA_PYTHON@ -IB @LIMMA_LIBEXECDIR@/session-cursor.py restore

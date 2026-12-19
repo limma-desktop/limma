@@ -88,9 +88,10 @@ start_compositor() {
     fi
     # Rebuild only the managed wrapper; a damaged store does not prevent login.
     managed_config=$(limma settings session-config) || managed_config=
-    # GTK clients and activated applications follow the managed cursor too.
-    # A missing application service must not prevent login.
-    limma settings sync-cursor || :
+    # The service restores this preference even if the compositor fails.
+    if timeout --kill-after=.2s 3s python3 -IB "$LIMMA_LIBEXECDIR/session-cursor.py" save; then
+        limma settings sync-cursor || :
+    fi
     if [ -n "$managed_config" ] && [ -f "$managed_config" ]; then
         exec lili --session -c "$managed_config"
     fi

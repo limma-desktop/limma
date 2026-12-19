@@ -5,6 +5,7 @@
 import json
 import os
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -49,7 +50,13 @@ Path(os.environ['CURSOR_TEST_ROOT'], 'activation.json').write_text(json.dumps(sy
 
     # A session may restart its compositor or the user may choose another
     # toolkit cursor while it runs. Keep inherited values distinct from overrides.
-    helper = ROOT / 'scripts/session-cursor.py'
+    stage = base / 'staged'
+    run('make', '-s', '-C', ROOT, '-j1', 'install-session', 'PREFIX=/usr', f'DESTDIR={stage}')
+    helper = stage / 'usr/libexec/limma/session-cursor.py'
+    unit = (stage / 'usr/lib/systemd/user/lili.service').read_text()
+    stop = next(line for line in unit.splitlines() if line.startswith('ExecStopPost=-'))
+    restore = shlex.split(stop.removeprefix('ExecStopPost=-'))
+    restore[restore.index('/usr/libexec/limma/session-cursor.py')] = str(helper)
     default = run('gsettings', 'get', SCHEMA, 'cursor-theme')
     for before, later in ((None, None), ('Original Choice', None), ('Original', 'Later')):
         run('gsettings', 'reset', SCHEMA, 'cursor-theme')
@@ -62,7 +69,7 @@ Path(os.environ['CURSOR_TEST_ROOT'], 'activation.json').write_text(json.dumps(sy
         if later:
             run('gsettings', 'set', SCHEMA, 'cursor-theme', later)
         for _ in range(2):
-            run(sys.executable, '-IB', helper, 'restore')
+            run(*restore)
         expected = repr(later or before) if before else default
         assert run('gsettings', 'get', SCHEMA, 'cursor-theme') == expected
         if before is None:

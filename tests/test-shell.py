@@ -166,11 +166,8 @@ if '--lint-only' in sys.argv:
         print(NOT_PROVEN)
     raise SystemExit(0)
 
-# Desktop ids the launcher never lists (Arch live-ISO/dependency utilities; DECISIONS 2026-10-03).
-HIDDEN_IDS = ['avahi-discover', 'bssh', 'bvnc', 'lftp', 'lstopo', 'qv4l2', 'qvidcap',
-              'stoken-gui', 'stoken-gui-small', 'vim',
-              'qt6ct', 'org.kde.kdeconnect.nonplasma', 'mpv', 'org.kde.kwrite',
-              'blueman-manager']
+# Utility launchers supplied by desktop dependencies.
+HIDDEN_IDS = ['lstopo', 'qv4l2', 'qvidcap', 'qt6ct']
 _catalog = Path('shell/AppCatalog.qml').read_text()
 _listed = json.loads(_catalog[_catalog.index('hiddenIds: [') + len('hiddenIds: '):].split('\n', 1)[0])
 assert _listed == HIDDEN_IDS, ('AppCatalog.hiddenIds and the fixture list differ', _listed)
@@ -272,7 +269,7 @@ def smoke_with_runtime(width, height, scale, exclusive_zone, runtime):
     (profile / 'state' / 'limma').mkdir(mode=0o700)
     # A Recent log from before 0006 may name blueman-adapters: byId still resolves it, so
     # Recent must apply the same desktop decision as Apps and search.
-    recent_log = [dict(kind='app', ref='vim', t=3), dict(kind='app', ref='limma-alpha', t=2), dict(kind='app', ref='avahi-discover', t=1)]
+    recent_log = [dict(kind='app', ref='lstopo', t=3), dict(kind='app', ref='limma-alpha', t=2), dict(kind='app', ref='qvidcap', t=1)]
     if SHOW_IN:
         recent_log.append(dict(kind='app', ref='blueman-adapters', t=0))
     (profile / 'state' / 'limma' / 'recent.json').write_text(json.dumps(recent_log))

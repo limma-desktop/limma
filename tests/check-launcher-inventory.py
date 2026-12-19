@@ -162,7 +162,8 @@ def self_test():
             (apps / (name + '.desktop')).unlink()
         for path in apps.glob('*.desktop'):
             path.unlink()
-        for name in APPLICATIONS | {'existing'}:
+        existing = {'existing', 'vim', 'mpv', 'bssh'}
+        for name in APPLICATIONS | existing:
             entry(name)
         entry('fixture.luciole-chooser', 'NoDisplay=true\n')
         try:
@@ -175,7 +176,7 @@ def self_test():
             '[Desktop Entry]\nType=Application\nName=Files\nExec=/usr/bin/luciole %F\nMimeType=inode/directory;\n')
         expected = expected_applications([apps])
         assert expected == APPLICATIONS | {'fixture.luciole'}
-        check([apps], hidden_ids(ROOT / 'shell/AppCatalog.qml'), expected | {'existing'})
+        check([apps], hidden_ids(ROOT / 'shell/AppCatalog.qml'), expected | existing)
     print('PASS launcher inventory, visibility rules and existing applications')
 
 

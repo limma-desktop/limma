@@ -7,18 +7,9 @@ import Quickshell.Io
 
 Scope {
     id: catalog
-    // Utility entries that Arch's live-ISO set and its dependencies put in every menu:
-    // avahi (avahi-discover, bssh, bvnc), lftp, hwloc (lstopo), v4l-utils (qv4l2,
-    // qvidcap), stoken (stoken-gui, stoken-gui-small), vim. Only the launcher skips
-    // them: the programs stay installed, gtk-launch and MIME handling are unchanged
-    // and the dock still resolves their windows (DECISIONS 2026-10-03).
-    // Rich helpers and duplicate indicator entries, including the KDE Connect indicator
-    // that upgraded systems may retain (no current software set ships it).
-    // NoDisplay entries and those OnlyShowIn/NotShowIn keep from this desktop never reach
-    // DesktopEntries.applications (limma-quickshell 0006; blueman-adapters is XFCE/MATE only),
-    // and shown() requires that membership, so neither needs an ID here. blueman-manager is
-    // hidden because Bluetooth lives in the shell panel (DECISIONS 2026-10-09).
-    readonly property var hiddenIds: ["avahi-discover", "bssh", "bvnc", "lftp", "lstopo", "qv4l2", "qvidcap", "stoken-gui", "stoken-gui-small", "vim", "qt6ct", "org.kde.kdeconnect.nonplasma", "mpv", "org.kde.kwrite", "blueman-manager"]
+    // Hide utility launchers pulled in by the desktop dependencies.
+    // Programs installed separately stay available in Apps, search and Recent.
+    readonly property var hiddenIds: ["lstopo", "qv4l2", "qvidcap", "qt6ct"]
     // IDs in DesktopEntries.applications. byId() still resolves entries left out of it (dock,
     // window identity), so a list fed by byId (Recent) must check this set, not only NoDisplay.
     readonly property var listedIds: new Set(DesktopEntries.applications.values.map(entry => entry.id))

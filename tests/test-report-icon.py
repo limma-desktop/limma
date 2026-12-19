@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Report a problem has LIMMA's own icon, and nothing outside Welcome and the tests' placeholders
-shows the old flat orange "E" (art/logo/mark.svg, installed as the limma-welcome icon) (0.9.0)."""
+"""Check the installed Report a problem icon and its window identity."""
+from desktop_payload import files
 import configparser
 import json
 import os
@@ -80,29 +80,21 @@ assert.deepEqual(lookupWindow('limma-report', 'Translated title'), lookup('limma
         self.assertNotIn(MARK_PATH, icon)
 
     def test_icon_is_installed_under_its_name(self):
-        makefile = (ROOT / 'Makefile').read_text()
-        self.assertTrue('install -Dm644 art/icons/limma-report.svg $(ICONS)/hicolor/scalable/apps/limma-report.svg'
-                        in makefile, 'make install does not install the icon')
-        self.assertTrue(re.search(r'rm -f [^\n]*\$\(ICONS\)/hicolor/scalable/apps/limma-report\.svg', makefile),
-                        'make uninstall does not remove the icon')
-        expected = (ROOT / 'packaging/limma-config/expected-files.list').read_text().splitlines()
-        self.assertIn('/usr/share/icons/hicolor/scalable/apps/limma-report.svg', expected)
+        installed = files('shell')
+        icon = installed['/usr/share/icons/hicolor/scalable/apps/limma-report.svg']
+        self.assertEqual(icon, ROOT / 'art/icons/limma-report.svg')
+        self.assertEqual(installed['/usr/share/applications/limma-report.desktop'],
+                         ROOT / 'shell/limma-report.desktop')
 
     def test_release_card_shows_the_real_logo(self):
-        # "What's new in LIMMA" in LIMMA Store: the mark in its Hot colours, as the bar.
         updates = (ROOT / 'update-manager/ui/ManagerUpdates.qml').read_text()
         card = updates[updates.index('id: releaseIcon') - 200:updates.index('id: releaseIcon') + 400]
         self.assertIn('kind: "logo"', card)
-        # The logo draws a child pixel image; the outer Image status stays Null for it.
         self.assertIn('visible: ready', card)
         self.assertNotIn('limma-welcome', updates)
 
     def test_no_other_shipped_place_uses_the_demo_mark(self):
-        # The old orange demo mark (art/logo/mark.svg) must not ship anywhere. Since the 0.9 Welcome
-        # redo, "limma-welcome" names Welcome's own accent icon (SystemIcons.welcomeSvg,
-        # art/icons/limma-welcome.svg), so only the mark file itself is checked; tests use the flat
-        # mark only as a placeholder picture for made-up programs.
-        allowed = {'art/logo/mark.py', 'art/logo/mark.svg'}
+        # A test fixture may use a placeholder. No shipped icon may reference it.
         if (ROOT / '.git').exists():
             tracked = subprocess.run(['git', '-C', str(ROOT), 'ls-files'], capture_output=True, text=True,
                                      check=True).stdout.split()
@@ -114,7 +106,7 @@ assert.deepEqual(lookupWindow('limma-report', 'Translated title'), lookup('limma
                 tracked.extend(str((Path(directory) / name).relative_to(ROOT)) for name in names)
         found = []
         for name in tracked:
-            if name.startswith(('tests/', 'docs/', 'update-manager/ui/tests/')) or name in allowed:
+            if name.startswith(('tests/', 'docs/', 'update-manager/ui/tests/')):
                 continue
             path = ROOT / name
             if not name.endswith(('.qml', '.js', '.py', '.desktop', '.svg', '.kdl', '.sh', '.conf')) \

@@ -216,3 +216,11 @@ endif
 .PHONY: install-sudo-key
 install-sudo-key: check-sudo-build
 	$(STAGE)
+
+# This theme is installed only on request. The system selects the active theme.
+PLYMOUTH_SPINNER_DIR ?= /usr/share/plymouth/themes/spinner
+.PHONY: install-plymouth
+install-plymouth:
+	python3 scripts/install-plymouth-theme --prefix "$(PREFIX)" --destdir "$(or $(DESTDIR),/)" \
+		--spinner-dir "$(PLYMOUTH_SPINNER_DIR)"
+	install -Dm644 plymouth/NOTICE "$(DESTDIR)$(PREFIX)/share/licenses/limma-plymouth/NOTICE"

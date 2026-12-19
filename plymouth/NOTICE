@@ -1,0 +1,4 @@
+The password prompt graphics (entry, bullet, lock, capslock, keyboard and
+keymap-render) are copied unchanged from the installed Plymouth spinner theme.
+Plymouth is distributed under the GNU General Public License, version 2 or later.
+https://gitlab.freedesktop.org/plymouth/plymouth

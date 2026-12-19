@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Install only the files of the optional LIMMA startup theme."""
+import argparse
+from pathlib import Path
+import runpy
+
+from PIL import Image, ImageColor
+
+ROOT = Path(__file__).resolve().parents[1]
+PROMPT = ('entry', 'bullet', 'lock', 'capslock', 'keyboard', 'keymap-render')
+
+
+def watermark():
+    source = runpy.run_path(str(ROOT / 'scripts/build-lock-wordmark'))
+    _, width, height, pixels = source['generate_pixels']()
+    colors = [ImageColor.getcolor(color, 'RGBA') for color in source['HOT']]
+    image = Image.new('RGBA', (width, height))
+    for x, y, _, _, color in pixels:
+        image.putpixel((x, y), colors[color])
+    return image.resize((width * 3, height * 3), Image.Resampling.NEAREST)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--prefix', required=True, type=Path)
+    parser.add_argument('--destdir', required=True, type=Path)
+    parser.add_argument('--spinner-dir', required=True, type=Path)
+    args = parser.parse_args()
+    if not args.prefix.is_absolute() or '..' in args.prefix.parts:
+        parser.error('Use an absolute installation prefix without parent references.')
+
+    # Keep all prompt images together when the system copies this theme.
+    graphics = {}
+    for name in PROMPT:
+        path = args.spinner_dir / f'{name}.png'
+        if not path.is_file():
+            parser.error(f'Missing Plymouth prompt image {path}')
+        graphics[path.name] = path.read_bytes()
+    image_dir = args.prefix / 'share/plymouth/themes/limma'
+    template = (ROOT / 'plymouth/limma.plymouth.in').read_text()
+    theme = template.replace('@IMAGE_DIR@', str(image_dir))
+    mark = watermark()
+    target = args.destdir / image_dir.relative_to('/')
+    target.mkdir(parents=True, exist_ok=True)
+    for name, data in graphics.items():
+        (target / name).write_bytes(data)
+    mark.save(target / 'watermark.png')
+    (target / 'limma.plymouth').write_text(theme)
+
+
+if __name__ == '__main__':
+    main()

@@ -87,6 +87,7 @@ ShellRoot {
             // The smallest size where every page stays usable (tests/layout.py walks it), within a niri
             // column of one third on a 1280 × 720 screen at scale 2.
             minimumSize: Qt.size(204, 288)
+            Shell.WindowFit { target: window; appId: "limma-store" }
             color: "transparent"
             onClosed: { windowLoader.active = false; Qt.callLater(root.notifyIfHidden); }
             onVisibleChanged: {

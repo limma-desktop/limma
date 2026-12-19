@@ -20,6 +20,7 @@ ShellRoot {
         implicitWidth: 1040
         implicitHeight: 740
         minimumSize: Qt.size(320, 288)
+        Shell.WindowFit { target: window; appId: "limma-notes" }
         color: Shell.ShellPalette.managerBackground
         // Closing retains the window and draft until this process is opened again.
         onClosed: visible = false

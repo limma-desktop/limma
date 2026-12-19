@@ -140,7 +140,7 @@ def python_messages(domain):
 
 
 def rust_messages():
-    """The CLI uses literal tr/format_text calls and three help constants."""
+    """The CLI uses literal tr/format_text calls and help constants."""
     messages = {}
     literal = r'"(?:[^"\\]|\\[\s\S])*"'
     def decode(value):
@@ -159,7 +159,7 @@ def rust_messages():
         for match in re.finditer(r'\b(?:tr|format_text)\s*\(\s*(' + literal + ')', text):
             messages[decode(match[1])] = None
         if 'limma-cli' in path.parts:
-            for match in re.finditer(r'const (?:HELP|INTERNAL_HELP|NIRI_HELP):\s*&str\s*=\s*(' + literal + ')', text):
+            for match in re.finditer(r'const (?:[A-Z]+_)?HELP:\s*&str\s*=\s*(' + literal + ')', text):
                 messages[decode(match[1])] = None
     return messages
 

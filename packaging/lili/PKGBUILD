@@ -55,6 +55,7 @@ source=("$_pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
         0015-set-session-desktop.patch
         0016-support-virtual-gpu-software-rendering.patch
         0017-use-desktop-configuration-for-direct-startup.patch
+        0018-refresh-virtual-scanout-after-sleep.patch
         rust_notices.py
         check-assumptions.py)
 sha512sums=('ae30446fbf529155907726cf2cba7402bcfc5be2032370d66f9f980efb257f29353b47d495f1218b81ac32c643f15bbb74834dc35882849a4479021b4b9fa97f'
@@ -75,8 +76,9 @@ sha512sums=('ae30446fbf529155907726cf2cba7402bcfc5be2032370d66f9f980efb257f29353
         '030339af55b306692f99ae2d4b1af5f55f108d9abdc0e8898091f490717eec9e38bc6d4bfc4dc658d910c331de179273fa7bcb25d7964c3d3fd4b6a2ae81492c'
         'c4ad219c4aac21a477d36a03d34e13db34cbb49f9fe0cc7fce4a7be98037192c3c8942b83a30618e57df029ca2bf2f8da848009cb210d1d5293fe5f15f97ab77'
         'd12fb55bc369f01c0ef0975c56d060e17765802711164d33ba639650f556ff82ebbba3ea51b6d39b2e5db6e431a4448ac120d469a939e1a862a147fcf3f1aff6'
+        'c45e0eaff44f21b3a85c213b4d83364b217ff32cdf5416efd5e93fae5db9928b8419cdc1dcb6636ad5651bf31ec4f0198aef5a03229b1c37c647c25c0213ff0d'
         'aae0f02e02ba1ca6292574f321843796387ec3c4cd3e51d4d0f2d0c6345e2e34317af944e3cb1a5fd4d47410296e15d47a4441179b8e7ee6cd603df2158156c5'
-        '1dd05203a7438ccfa343639b4f44973b6d47cc89dae60c3f005a8aa9866856f8994a2fc3638de9c5b57e7c01f066e1662f46be936189c0a13397b3c067384d1e')
+        'f318dedc816ec29d882ac9c271fa3bd2fcd5e07e950e508da0cca161dc1d3aa8caa95e55966bba45c50fc56d6a474bf46fac877d8119cdeba10eb8b9fdba9d7d')
 b2sums=('65fc4df85ab40c1a7a82900a9812c542a8a00467a0f1742f2dede50c0e323bd8957149e91b181a6c71ad077735f6a4db53451bbad0deb768f7d4840ebe798a20'
         '5c6063fbe726f296f60685c325c420554f173d4b1baef5b93b76c29ce91c696217e7e3893a15f68e624f33bcdd4d5b6487e28dd065a01c433bdd29e6cf43209f'
         '9518cf99a59708986ed186bda5d03405be56dfa068ea014678e45c5b7e87ef1192e0314ff9175e850e39d71d013af83bab39a77c9d7ca92b74f7af781c0cf087'
@@ -95,8 +97,9 @@ b2sums=('65fc4df85ab40c1a7a82900a9812c542a8a00467a0f1742f2dede50c0e323bd8957149e
         '75a5f2c5cdc2996b21bba7c3976722abf00e6bf8d6e18ea4f023ff78f7eb74b990942f5c93106062beb1eb7c98839e34a192fca522b3fe6ae0b9a6615dea3f31'
         'd5a44046c89e47273a8b0f0466d79cb223a7719b8d373114e00bcb2d41c1d1e1b1dfbaa45cba84e33b08c1b2bfcf7a3edd582f9c0c4f4a07e02615b739e479cd'
         'a78f7cd1996001b59472839273621fee7a78adec06a480e49025c30a61e9d82e5d39d78c375484c641c07cb409f81d9c417fbdd67ea33461a89f2df71591f802'
+        '76d5b32499aaebf44e067c019f4351bd837477b783e0f493b685d12c28023ee0f1aa3f0f16183bcdca4b2be08a7fb4b10dea00af1015484bf7fffd03974e0592'
         '41bf58404f34d93113cee83acf4222c4a47183c4dbd9817a8d95a3824a7f8bc9beffa279d4f68e90e14065013025edba53f1125f5762a1c9def2e2459cf1d5f8'
-        '950070227dd144ea4332b529148d25a6be4697ea16c1d180c4ad80f23dbf43791dfb5f0986580c562e16e515117dd0ba2cc5877eb7ebfa5394ba39c42d18633e')
+        '6dac2e1cdf48550bd6c9a6d793954a375de5bd437efb5edd1606416c5c9814ec4a79fb5b71a4d850a712c881d244f9c54660f6aecbd376bbbf7e01544e7ba481')
 
 # Keep fetched sources inside the build directory for path remapping.
 _cargo_home() {
@@ -139,6 +142,7 @@ prepare() {
   patch -Np1 -i ../0015-set-session-desktop.patch
   patch -Np1 -i ../0016-support-virtual-gpu-software-rendering.patch
   patch -Np1 -i ../0017-use-desktop-configuration-for-direct-startup.patch
+  patch -Np1 -i ../0018-refresh-virtual-scanout-after-sleep.patch
   python "$srcdir/check-assumptions.py" . || return 1
   cargo fetch --locked --target "$(rustc --print host-tuple)" || return 1
   # Cargo's vendor command cannot filter by target. Read the verified fetched

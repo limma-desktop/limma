@@ -87,7 +87,7 @@ REVIEWED = {
         'e9cc29129eafa86517afe0a2d6e90038dfe7678da9d9d37d2e2f1afa0c75240f',
         'geometry, damage and opaque-region output scales (754)'),
     'src/niri.rs': (
-        '9d877fb5ddb6a2498c157d4c32927a757cd9be9eb9ea4d7b7150c57b7a86d4d1',
+        '7eaa1479a99de32af6098004658cd7a1e44461536e7cdd869efb0aede1203b5e',
         'own-layer exclusion, cursor scales, locked rendering static blur and keyboard arbitration, frozen bindings and the trusted shell PID (230, 464, 754, N6c, B2b, N81S); strip mode in wallpaper status (T11)'),
     'src/render_helpers/xray.rs': (
         'a79da416c0b2bfc37d5d8f6dbb25894a9f10de3d0b522d57339026d4a31d09ae',

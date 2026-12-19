@@ -1,0 +1,128 @@
+Subject: [PATCH] Recreate virtual scanout buffers when the system resumes
+
+Software scanout on a virtual GPU can lose its backing resources on
+sleep. Refresh the existing outputs when the system resumes, even when
+the login session itself never became inactive.
+
+diff --git a/src/backend/tty.rs b/src/backend/tty.rs
+--- a/src/backend/tty.rs
++++ b/src/backend/tty.rs
+@@ -134,6 +134,7 @@
+ >;
+
+ pub struct OutputDevice {
++    software: bool,
+     discard_previous_drm_state: bool,
+     token: RegistrationToken,
+     // Can be None for display-only devices such as DisplayLink.
+@@ -1021,6 +1022,7 @@
+         };
+
+         let device = OutputDevice {
++            software,
+             discard_previous_drm_state: self.discard_previous_drm_state,
+             token,
+             render_node,
+@@ -2349,6 +2351,19 @@
+         let device = device.or_else(|| self.devices.get(&self.primary_node));
+
+         Some(device?.gbm.clone())
++    }
++
++    #[cfg(feature = "dbus")]
++    pub fn refresh_after_sleep(&mut self, niri: &mut Niri) {
++        // A virtual GPU can forget the backing resources of every scanout
++        // buffer during sleep. Reuse the normal session activation path to
++        // allocate fresh buffers without removing any outputs or windows.
++        let primary = self.devices.get(&self.primary_node);
++        if self.session.is_active() && primary.is_some_and(|device| device.software) {
++            debug!("refreshing software scanout buffers after sleep");
++            self.device_changed(self.primary_node.dev_id(), niri, true);
++            niri.queue_redraw_all();
++        }
+     }
+
+     pub fn set_monitors_active(&mut self, active: bool) {
+diff --git a/src/dbus/freedesktop_login1.rs b/src/dbus/freedesktop_login1.rs
+--- a/src/dbus/freedesktop_login1.rs
++++ b/src/dbus/freedesktop_login1.rs
+@@ -4,12 +4,27 @@
+
+ pub enum Login1ToNiri {
+     LidClosedChanged(bool),
++    Resumed,
+ }
+
+ pub fn start(
+     to_niri: calloop::channel::Sender<Login1ToNiri>,
+ ) -> anyhow::Result<zbus::blocking::Connection> {
+     let conn = zbus::blocking::Connection::system()?;
++
++    let sleep_conn = conn.inner().clone();
++    let sleep_sender = to_niri.clone();
++    conn.inner()
++        .executor()
++        .spawn(
++            async move {
++                if let Err(err) = watch_resume(&sleep_conn, sleep_sender).await {
++                    warn!("error watching for system resume: {err:?}");
++                }
++            },
++            "monitor login1 resume signals",
++        )
++        .detach();
+
+     let async_conn = conn.inner().clone();
+     let future = async move {
+@@ -103,3 +118,26 @@
+
+     Ok(conn)
+ }
++
++// PreparingForSleep does not emit PropertiesChanged. Use the dedicated signal.
++async fn watch_resume(
++    conn: &zbus::Connection,
++    to_niri: calloop::channel::Sender<Login1ToNiri>,
++) -> zbus::Result<()> {
++    let proxy = zbus::Proxy::new(
++        conn,
++        "org.freedesktop.login1",
++        "/org/freedesktop/login1",
++        "org.freedesktop.login1.Manager",
++    )
++    .await?;
++    let mut signals = proxy.receive_signal("PrepareForSleep").await?;
++    while let Some(signal) = signals.next().await {
++        if matches!(signal.body().deserialize::<bool>(), Ok(false))
++            && to_niri.send(Login1ToNiri::Resumed).is_err()
++        {
++            break;
++        }
++    }
++    Ok(())
++}
+diff --git a/src/niri.rs b/src/niri.rs
+--- a/src/niri.rs
++++ b/src/niri.rs
+@@ -2259,10 +2259,17 @@
+
+     #[cfg(feature = "dbus")]
+     pub fn on_login1_msg(&mut self, msg: Login1ToNiri) {
+-        let Login1ToNiri::LidClosedChanged(is_closed) = msg;
+-
+-        trace!("login1 lid {}", if is_closed { "closed" } else { "opened" });
+-        self.set_lid_closed(is_closed);
++        match msg {
++            Login1ToNiri::LidClosedChanged(is_closed) => {
++                trace!("login1 lid {}", if is_closed { "closed" } else { "opened" });
++                self.set_lid_closed(is_closed);
++            }
++            Login1ToNiri::Resumed => {
++                if let Backend::Tty(tty) = &mut self.backend {
++                    tty.refresh_after_sleep(&mut self.niri);
++                }
++            }
++        }
+     }
+
+     #[cfg(feature = "dbus")]

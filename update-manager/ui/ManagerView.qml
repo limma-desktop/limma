@@ -42,7 +42,7 @@ Rectangle {
     // A narrow window (a niri column of a third or a half) keeps its margins small, moves the
     // category strip into the page and stacks rows that sit side by side when wide.
     readonly property bool narrow: width < 720
-    readonly property int gutter: narrow ? 16 : 28
+    readonly property int gutter: width < 260 ? 10 : narrow ? 16 : 28
     // A very short window (a 1280 × 800 screen at scale 2) scrolls a list page's heading, the AUR's
     // close control and the AUR warning's choice with the content.
     readonly property bool shortWindow: height < 400
@@ -482,6 +482,11 @@ Rectangle {
                     ManagerButton {
                         // In a very short window the AUR's close control scrolls with its list.
                         objectName: "close-aur-in-list"
+                        leftPadding: view.width < 260 ? 8 : 15; rightPadding: leftPadding
+                        Layout.fillWidth: true
+                        Layout.maximumWidth: implicitWidth
+                        Layout.minimumWidth: 0
+                        squeezed: width < implicitWidth
                         visible: view.shortWindow && view.aurOpen
                         text: qsTranslate("ManagerView", "Close the AUR section")
                         quiet: true
@@ -1143,14 +1148,17 @@ Rectangle {
                 readonly property bool installable: !rowItem.installedRow && !rowItem.row.installed
                 readonly property real rowWidth: {
                     const widths = [[flags, flagsLabel], [rowItem.aur, votesTag], [rowItem.partOfLIMMA, limmaTag], [installedTag, installedTagItem],
-                                    [removable, removeButton], [installable, installButton]].filter(pair => pair[0]).map(pair => pair[1].implicitWidth);
+                                    [removable, removeButton], [installable, installButton]].filter(pair => pair[0]).map(pair => Math.ceil(pair[1].implicitWidth));
                     return widths.reduce((total, width) => total + width, 0) + Math.max(0, widths.length - 1) * columnSpacing;
                 }
                 visible: flags || rowItem.aur || rowItem.partOfLIMMA || installedTag || removable || installable
-                Layout.row: rowItem.stacked ? 1 : 0; Layout.column: rowItem.stacked ? 1 : 2
+                // Use the space under the icon for long tags and actions in a narrow column.
+                readonly property bool fullRow: rowItem.stacked && rowItem.width < 260
+                Layout.row: rowItem.stacked ? 1 : 0; Layout.column: fullRow ? 0 : rowItem.stacked ? 1 : 2
+                Layout.columnSpan: fullRow ? 2 : 1
                 Layout.fillWidth: rowItem.stacked
                 // Measured from the row, not from itself: its own width follows its columns.
-                readonly property real room: rowItem.width - 8 - 40 - rowLine.columnSpacing
+                readonly property real room: rowItem.width - 8 - (fullRow ? 0 : 40 + rowLine.columnSpacing)
                 columns: !rowItem.stacked || room >= rowWidth ? 6 : 1
                 columnSpacing: 14
                 rowSpacing: 6

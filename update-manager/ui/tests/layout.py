@@ -64,6 +64,13 @@ def layout(source=UI, sizes=SIZES, shots=''):
     assert not failed, '\n'.join(failed[:80])
 
 
+def translated_lists():
+    """Long labels can widen a package row and force the tabs to wrap."""
+    for language, size in [('fr', [204, 384]), ('es', [204, 384]), ('es', [632, 342])]:
+        interactions.run(*size, entry='LayoutTest.qml', platform_theme=PLATFORM_THEME,
+                         extra={'TEST_SIZES': json.dumps([size]), 'TEST_TRANSLATED_LISTS': '1', 'LIMMA_LANGUAGE': language})
+
+
 def minimum(source=UI):
     """The window's minimum size fits the narrowest third, and every page is usable at it."""
     text = (source / 'shell.qml').read_text()
@@ -153,6 +160,7 @@ if __name__ == '__main__':
             layout(source)
         sys.exit(0)
     minimum()
+    translated_lists()
     layout()
     images()
     identical()

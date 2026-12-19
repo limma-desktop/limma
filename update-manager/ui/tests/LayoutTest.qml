@@ -171,6 +171,17 @@ ShellRoot {
     function program(key) { return programs.allRows.find(row => row.key === key); }
     function states() {
         reset();
+        // Exercise translated tabs, warnings and row actions without relying on English dialog labels.
+        if (Quickshell.env("TEST_TRANSLATED_LISTS") === "1") {
+            if (named("tab-installed").text === "Installed") fail("missing translated labels");
+            inspect("browse");
+            programs.setAur(true, false); view.aurAcknowledged = true; view.navigate("aur");
+            inspect("aur");
+            programs.aurSnapshots = false; inspect("aur-no-snapshots");
+            reset(); view.navigate("installed"); inspect("installed");
+            reset(); programs.selectScope("packages"); view.page = "browse"; inspect("packages");
+            return;
+        }
         // Exercise cached ratings on discovery cards and program rows.
         programs.allRows = programs.allRows.map((row, index) => Object.assign({}, row, {releaseDate: row.releaseDate || "2026-09-1" + index, popularity: 90 - index,
             rating: row.kind === "aur" ? undefined : {average: 3.8, count: 495 + 1000 * index}}));

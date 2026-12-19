@@ -201,9 +201,6 @@ msgstr "Exclua arquivos desnecessários ou limpe o cache de pacotes em Configura
 msgid "Empty AUR metadata archive"
 msgstr "Arquivo de metadados do AUR vazio"
 
-msgid "Exclusive snapshot usage is unavailable."
-msgstr "O espaço exclusivo ocupado pelos snapshots não está disponível."
-
 msgid "Expected a package and a preview token."
 msgstr "Era esperado um pacote e um token de prévia."
 
@@ -433,9 +430,6 @@ msgstr "Nenhum repositório remoto do Flathub ativado e verificado está configu
 msgid "No matching after-update snapshot is available."
 msgstr "Nenhum snapshot correspondente posterior à atualização está disponível."
 
-msgid "No retained snapshots were found."
-msgstr "Nenhum snapshot mantido foi encontrado."
-
 msgid "Not an AUR RPC address"
 msgstr "Não é um endereço RPC do AUR"
 
@@ -638,9 +632,6 @@ msgstr "Alguns pacotes da instalação que falhou permanecem. Restaure o snapsho
 
 msgid "Some packages need different versions of each other. Wait for matching packages, then try the full update again."
 msgstr "Alguns pacotes exigem versões incompatíveis das dependências. Aguarde versões compatíveis e tente novamente a atualização completa."
-
-msgid "Space exclusively held by retained snapshots, including their shared extents."
-msgstr "Espaço ocupado exclusivamente pelos snapshots mantidos, incluindo os trechos compartilhados entre eles."
 
 msgid "Starting repository installation."
 msgstr "Iniciando a instalação pelo repositório."
@@ -1192,11 +1183,3 @@ msgstr "{value} MB"
 #, python-brace-format
 msgid "{value} GB"
 msgstr "{value} GB"
-
-#, python-brace-format
-msgid "Individual snapshots hold at least {size} of exclusive space; space shared between snapshots is unavailable."
-msgstr "Os snapshots individuais ocupam pelo menos {size} de espaço exclusivo; não é possível determinar o espaço compartilhado entre snapshots."
-
-#, python-brace-format
-msgid "{value} B"
-msgstr "{value} B"

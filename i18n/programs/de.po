@@ -198,9 +198,6 @@ msgstr "Löschen Sie unnötige Dateien oder leeren Sie den Paketzwischenspeicher
 msgid "Empty AUR metadata archive"
 msgstr "Leeres AUR-Metadatenarchiv"
 
-msgid "Exclusive snapshot usage is unavailable."
-msgstr "Exklusiver Schnappschuss-Speicherverbrauch ist nicht verfügbar."
-
 msgid "Expected a package and a preview token."
 msgstr "Ein Paket und ein Vorschau-Token wurden erwartet."
 
@@ -430,9 +427,6 @@ msgstr "Keine aktivierte, verifizierte Flathub-Paketquelle eingerichtet."
 msgid "No matching after-update snapshot is available."
 msgstr "Kein passender Schnappschuss nach der Aktualisierung verfügbar."
 
-msgid "No retained snapshots were found."
-msgstr "Keine aufbewahrten Schnappschüsse gefunden."
-
 msgid "Not an AUR RPC address"
 msgstr "Keine AUR-RPC-Adresse"
 
@@ -635,9 +629,6 @@ msgstr "Einige Pakete der fehlgeschlagenen Installation bleiben zurück. Stellen
 
 msgid "Some packages need different versions of each other. Wait for matching packages, then try the full update again."
 msgstr "Einige Pakete benötigen unterschiedliche Versionen voneinander. Warten Sie auf passende Versionen und versuchen Sie dann erneut, alle Pakete zu aktualisieren."
-
-msgid "Space exclusively held by retained snapshots, including their shared extents."
-msgstr "Ausschließlich von aufbewahrten Schnappschüssen belegter Speicher, einschließlich ihrer gemeinsamen Extents."
 
 msgid "Starting repository installation."
 msgstr "Installation aus Paketquellen wird gestartet."
@@ -1189,11 +1180,3 @@ msgstr "{value} MB"
 #, python-brace-format
 msgid "{value} GB"
 msgstr "{value} GB"
-
-#, python-brace-format
-msgid "Individual snapshots hold at least {size} of exclusive space; space shared between snapshots is unavailable."
-msgstr "Für sich genommen belegen die Schnappschüsse mindestens {size} exklusiven Speicher; wie viel Speicher sich die Schnappschüsse teilen, ist nicht bekannt."
-
-#, python-brace-format
-msgid "{value} B"
-msgstr "{value} B"

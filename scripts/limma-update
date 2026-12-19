@@ -19,12 +19,12 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'update-manager'))
 sys.path.insert(0, '@LIMMA_LIBEXECDIR@')
+from limma_package_lock import HOLDS
 from limma_update_errors import error_lines, explain
 from limma_update_space import preflight
 from limma_update_inhibit import inhibit
 
 PACMAN = ('/usr/bin/pacman',)
-HOLDS = Path('/var/lib/limma/rollback-holds.json')
 # Signatures of everything else are checked with these, so they are never held
 # and are updated in their own transaction first, as Arch's keyring advice says.
 KEYRINGS = ('archlinux-keyring',)

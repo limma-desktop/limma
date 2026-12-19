@@ -198,9 +198,6 @@ msgstr "Удалите ненужные файлы или очистите кэ�
 msgid "Empty AUR metadata archive"
 msgstr "Пустой архив метаданных AUR"
 
-msgid "Exclusive snapshot usage is unavailable."
-msgstr "Не удалось узнать, сколько места занимают только снимки."
-
 msgid "Expected a package and a preview token."
 msgstr "Ожидались пакет и токен предпросмотра."
 
@@ -430,9 +427,6 @@ msgstr "Не настроен включённый проверенный ист
 msgid "No matching after-update snapshot is available."
 msgstr "Нет подходящего снимка после обновления."
 
-msgid "No retained snapshots were found."
-msgstr "Сохранённые снимки не найдены."
-
 msgid "Not an AUR RPC address"
 msgstr "Это не адрес RPC AUR"
 
@@ -635,9 +629,6 @@ msgstr "Некоторые пакеты неудачной установки о
 
 msgid "Some packages need different versions of each other. Wait for matching packages, then try the full update again."
 msgstr "Некоторым пакетам нужны несовместимые версии зависимостей. Дождитесь появления подходящих версий и повторите полное обновление."
-
-msgid "Space exclusively held by retained snapshots, including their shared extents."
-msgstr "Место, занятое исключительно сохранёнными снимками, включая их общие экстенты."
 
 msgid "Starting repository installation."
 msgstr "Начало установки из репозитория."
@@ -1189,11 +1180,3 @@ msgstr "{value} MB"
 #, python-brace-format
 msgid "{value} GB"
 msgstr "{value} GB"
-
-#, python-brace-format
-msgid "Individual snapshots hold at least {size} of exclusive space; space shared between snapshots is unavailable."
-msgstr "Снимки по отдельности занимают не менее {size} места, не используемого другими данными; сколько места снимки используют совместно, неизвестно."
-
-#, python-brace-format
-msgid "{value} B"
-msgstr "{value} Б"

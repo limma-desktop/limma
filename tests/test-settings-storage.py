@@ -329,10 +329,12 @@ class Storage(unittest.TestCase):
                 storage.dispatch('preview', 'cache')
 
     def test_status_partial_failures_are_unknown_not_zero(self):
-        with patch.object(storage.backend, 'snapshot_usage', side_effect=RuntimeError), patch.object(storage.backend, 'cache_roots', side_effect=RuntimeError), patch.object(storage, 'LOG_ROOTS', ()), patch.object(storage, 'filesystems', return_value=[]):
+        with (patch.object(storage.backend, 'cache_roots', side_effect=RuntimeError),
+              patch.object(storage, 'LOG_ROOTS', ()), patch.object(storage, 'filesystems', return_value=[])):
             result = storage.status()
         self.assertEqual(result['status'], 'ready')
         self.assertIsNone(result['categories']['snapshots']['bytes'])
+        self.assertIs(result['categories']['snapshots']['supported'], False)
         self.assertIsNone(result['categories']['cache']['bytes'])
         self.assertEqual(result['categories']['logs']['bytes'], 0)
 
@@ -362,7 +364,6 @@ class Storage(unittest.TestCase):
         with patch.object(storage.os, 'fstat', side_effect=fstat), \
                 patch.object(storage, 'child_info', side_effect=foreign), \
                 patch.object(storage.backend, 'cache_roots', return_value=[cache]), \
-                patch.object(storage.backend, 'snapshot_usage', return_value={}), \
                 patch.object(storage, 'LOG_ROOTS', ()), patch.object(storage, 'filesystems', return_value=[]):
             result = storage.status()
             self.assertEqual(result['categories']['cache']['bytes'],

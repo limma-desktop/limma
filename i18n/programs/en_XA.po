@@ -225,9 +225,6 @@ msgstr "[Éɱþţÿ ÀÛŔ ɱéţàðàţà àŕçĥîṽé········]"
 msgid "Enter a complete http:// or https:// website address."
 msgstr "[Éñţéŕ à çöɱþļéţé ĥţţþ:// öŕ ĥţţþš:// ŵéƀšîţé àððŕéšš.·················]"
 
-msgid "Exclusive snapshot usage is unavailable."
-msgstr "[Éẋçļûšîṽé šñàþšĥöţ ûšàĝé îš ûñàṽàîļàƀļé.············]"
-
 msgid "Expected a package and a preview token."
 msgstr "[Éẋþéçţéð à þàçķàĝé àñð à þŕéṽîéŵ ţöķéñ.············]"
 
@@ -265,10 +262,6 @@ msgstr "[Ƒļàţþàķ îñšţàļļš àŕé ûñðöñé ƀÿ ţĥéîŕ ö�
 
 msgid "Flatpak updates could not be checked. Check again before updating applications."
 msgstr "[Ƒļàţþàķ ûþðàţéš çöûļð ñöţ ƀé çĥéçķéð. Çĥéçķ àĝàîñ ƀéƒöŕé ûþðàţîñĝ àþþļîçàţîöñš.··························]"
-
-#, python-brace-format
-msgid "Individual snapshots hold at least {size} of exclusive space; space shared between snapshots is unavailable."
-msgstr "[Îñðîṽîðûàļ šñàþšĥöţš ĥöļð àţ ļéàšţ {size} öƒ éẋçļûšîṽé šþàçé; šþàçé šĥàŕéð ƀéţŵééñ šñàþšĥöţš îš ûñàṽàîļàƀļé.····································]"
 
 msgid "Install the Rust packages before finishing setup."
 msgstr "[Îñšţàļļ ţĥé Ŕûšţ þàçķàĝéš ƀéƒöŕé ƒîñîšĥîñĝ šéţûþ.················]"
@@ -478,9 +471,6 @@ msgstr "[Ñö ɱàţçĥîñĝ àƒţéŕ-ûþðàţé šñàþšĥöţ îš à�
 msgid "No removable development kit packages are installed."
 msgstr "[Ñö ŕéɱöṽàƀļé ðéṽéļöþɱéñţ ķîţ þàçķàĝéš àŕé îñšţàļļéð.·················]"
 
-msgid "No retained snapshots were found."
-msgstr "[Ñö ŕéţàîñéð šñàþšĥöţš ŵéŕé ƒöûñð.··········]"
-
 msgid "Not an AUR RPC address"
 msgstr "[Ñöţ àñ ÀÛŔ ŔÞÇ àððŕéšš······]"
 
@@ -689,9 +679,6 @@ msgstr "[Šöɱé þàçķàĝéš ƒŕöɱ ţĥé ƒàîļéð îñšţàļļ �
 
 msgid "Some packages need different versions of each other. Wait for matching packages, then try the full update again."
 msgstr "[Šöɱé þàçķàĝéš ñééð ðîƒƒéŕéñţ ṽéŕšîöñš öƒ éàçĥ öţĥéŕ. Ŵàîţ ƒöŕ ɱàţçĥîñĝ þàçķàĝéš, ţĥéñ ţŕÿ ţĥé ƒûļļ ûþðàţé àĝàîñ.······································]"
-
-msgid "Space exclusively held by retained snapshots, including their shared extents."
-msgstr "[Šþàçé éẋçļûšîṽéļÿ ĥéļð ƀÿ ŕéţàîñéð šñàþšĥöţš, îñçļûðîñĝ ţĥéîŕ šĥàŕéð éẋţéñţš.·························]"
 
 msgid "Starting repository installation."
 msgstr "[Šţàŕţîñĝ ŕéþöšîţöŕÿ îñšţàļļàţîöñ.··········]"
@@ -1184,10 +1171,6 @@ msgstr "[{error} Ţĥé ûñûšéð šñàþšĥöţ ŵîļļ ƀé ŕéɱöṽ�
 #, python-brace-format
 msgid "{package} was built but could not be installed."
 msgstr "[{package} ŵàš ƀûîļţ ƀûţ çöûļð ñöţ ƀé îñšţàļļéð.···············]"
-
-#, python-brace-format
-msgid "{value} B"
-msgstr "[{value} Ɓ··]"
 
 #, python-brace-format
 msgid "{value} GB"

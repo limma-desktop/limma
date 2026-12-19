@@ -198,9 +198,6 @@ msgstr "Elimina archivos innecesarios o limpia la caché de paquetes en Configur
 msgid "Empty AUR metadata archive"
 msgstr "Archivo de metadatos del AUR vacío"
 
-msgid "Exclusive snapshot usage is unavailable."
-msgstr "El espacio exclusivo de las instantáneas no está disponible."
-
 msgid "Expected a package and a preview token."
 msgstr "Se esperaba un paquete y un token de vista previa."
 
@@ -430,9 +427,6 @@ msgstr "No hay configurado ningún remoto de Flathub activado y verificado."
 msgid "No matching after-update snapshot is available."
 msgstr "No hay una instantánea posterior a la actualización que coincida."
 
-msgid "No retained snapshots were found."
-msgstr "No se encontraron instantáneas conservadas."
-
 msgid "Not an AUR RPC address"
 msgstr "No es una dirección RPC del AUR"
 
@@ -635,9 +629,6 @@ msgstr "Quedan algunos paquetes de la instalación fallida. Restaura la instant�
 
 msgid "Some packages need different versions of each other. Wait for matching packages, then try the full update again."
 msgstr "Algunos paquetes requieren versiones incompatibles de sus dependencias. Espera a que haya versiones compatibles y vuelve a intentar la actualización completa."
-
-msgid "Space exclusively held by retained snapshots, including their shared extents."
-msgstr "Espacio ocupado exclusivamente por las instantáneas conservadas, incluidas sus extensiones compartidas."
 
 msgid "Starting repository installation."
 msgstr "Iniciando la instalación desde los repositorios."
@@ -1189,11 +1180,3 @@ msgstr "{value} MB"
 #, python-brace-format
 msgid "{value} GB"
 msgstr "{value} GB"
-
-#, python-brace-format
-msgid "Individual snapshots hold at least {size} of exclusive space; space shared between snapshots is unavailable."
-msgstr "Las instantáneas individuales ocupan al menos {size} de espacio exclusivo; no se puede determinar el espacio compartido entre instantáneas."
-
-#, python-brace-format
-msgid "{value} B"
-msgstr "{value} B"

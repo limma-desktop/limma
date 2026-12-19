@@ -193,9 +193,6 @@ msgstr "Supprimez des fichiers inutiles ou videz le cache des paquets dans Param
 msgid "Empty AUR metadata archive"
 msgstr "Archive de métadonnées AUR vide"
 
-msgid "Exclusive snapshot usage is unavailable."
-msgstr "L’espace exclusif des instantanés est indisponible."
-
 msgid "Expected a package and a preview token."
 msgstr "Un paquet et un jeton d’aperçu étaient attendus."
 
@@ -425,9 +422,6 @@ msgstr "Aucune source distante Flathub activée et vérifiée n’est configuré
 msgid "No matching after-update snapshot is available."
 msgstr "Aucun instantané d’après mise à jour correspondant n’est disponible."
 
-msgid "No retained snapshots were found."
-msgstr "Aucun instantané conservé trouvé."
-
 msgid "Not an AUR RPC address"
 msgstr "Ce n’est pas une adresse RPC de l’AUR"
 
@@ -630,9 +624,6 @@ msgstr "Certains paquets de l’installation échouée sont encore présents. Re
 
 msgid "Some packages need different versions of each other. Wait for matching packages, then try the full update again."
 msgstr "Certains paquets nécessitent des versions incompatibles de leurs dépendances. Attendez que des versions compatibles soient disponibles, puis relancez la mise à jour complète."
-
-msgid "Space exclusively held by retained snapshots, including their shared extents."
-msgstr "Espace occupé exclusivement par les instantanés conservés, y compris leurs blocs partagés."
 
 msgid "Starting repository installation."
 msgstr "Démarrage de l’installation depuis les dépôts."
@@ -1184,11 +1175,3 @@ msgstr "{value} Mo"
 #, python-brace-format
 msgid "{value} GB"
 msgstr "{value} Go"
-
-#,  python-brace-format
-msgid "Individual snapshots hold at least {size} of exclusive space; space shared between snapshots is unavailable."
-msgstr "Pris individuellement, les instantanés occupent au moins {size} d’espace exclusif ; la taille de l’espace partagé entre instantanés est inconnue."
-
-#, python-brace-format
-msgid "{value} B"
-msgstr "{value} octets"

@@ -22,6 +22,9 @@ from pathlib import Path
 import stat
 import time
 
+# Cache cleanup and updates must protect the same held versions.
+HOLDS = Path('/var/lib/limma/rollback-holds.json')
+
 LIVE = _('Another package operation is running. Wait for it to finish, then try again.')
 UNKNOWN = (_('Another program may be installing or updating software. '
            'Do not remove the lock while software changes may be running. '

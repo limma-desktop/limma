@@ -225,9 +225,6 @@ msgstr ""
 msgid "Enter a complete http:// or https:// website address."
 msgstr ""
 
-msgid "Exclusive snapshot usage is unavailable."
-msgstr ""
-
 msgid "Expected a package and a preview token."
 msgstr ""
 
@@ -264,10 +261,6 @@ msgid "Flatpak installs are undone by their own backend"
 msgstr ""
 
 msgid "Flatpak updates could not be checked. Check again before updating applications."
-msgstr ""
-
-#, python-brace-format
-msgid "Individual snapshots hold at least {size} of exclusive space; space shared between snapshots is unavailable."
 msgstr ""
 
 msgid "Install the Rust packages before finishing setup."
@@ -478,9 +471,6 @@ msgstr ""
 msgid "No removable development kit packages are installed."
 msgstr ""
 
-msgid "No retained snapshots were found."
-msgstr ""
-
 msgid "Not an AUR RPC address"
 msgstr ""
 
@@ -688,9 +678,6 @@ msgid "Some packages from the failed install remain. Restore the pre-install sna
 msgstr ""
 
 msgid "Some packages need different versions of each other. Wait for matching packages, then try the full update again."
-msgstr ""
-
-msgid "Space exclusively held by retained snapshots, including their shared extents."
 msgstr ""
 
 msgid "Starting repository installation."
@@ -1183,10 +1170,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "{package} was built but could not be installed."
-msgstr ""
-
-#, python-brace-format
-msgid "{value} B"
 msgstr ""
 
 #, python-brace-format

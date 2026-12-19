@@ -317,15 +317,9 @@ def allocated_tree(root, owner, privileged):
 
 
 def status():
-    categories = {}
+    categories = {'snapshots': dict(bytes=None, reason='', supported=False)}
     if backend is None:
-        for kind in ('snapshots', 'cache'):
-            categories[kind] = dict(bytes=None, reason='', supported=False)
-    else:
-        try:
-            categories['snapshots'] = backend.snapshot_usage()
-        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
-            categories['snapshots'] = dict(bytes=None, reason=UNAVAILABLE)
+        categories['cache'] = dict(bytes=None, reason='', supported=False)
     for kind in ('cache', 'logs', 'trash'):
         if kind in categories:
             continue

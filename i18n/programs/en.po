@@ -225,9 +225,6 @@ msgstr "Empty AUR metadata archive"
 msgid "Enter a complete http:// or https:// website address."
 msgstr "Enter a complete http:// or https:// website address."
 
-msgid "Exclusive snapshot usage is unavailable."
-msgstr "Exclusive snapshot usage is unavailable."
-
 msgid "Expected a package and a preview token."
 msgstr "Expected a package and a preview token."
 
@@ -265,10 +262,6 @@ msgstr "Flatpak installs are undone by their own backend"
 
 msgid "Flatpak updates could not be checked. Check again before updating applications."
 msgstr "Flatpak updates could not be checked. Check again before updating applications."
-
-#, python-brace-format
-msgid "Individual snapshots hold at least {size} of exclusive space; space shared between snapshots is unavailable."
-msgstr "Individual snapshots hold at least {size} of exclusive space; space shared between snapshots is unavailable."
 
 msgid "Install the Rust packages before finishing setup."
 msgstr "Install the Rust packages before finishing setup."
@@ -478,9 +471,6 @@ msgstr "No matching after-update snapshot is available."
 msgid "No removable development kit packages are installed."
 msgstr "No removable development kit packages are installed."
 
-msgid "No retained snapshots were found."
-msgstr "No retained snapshots were found."
-
 msgid "Not an AUR RPC address"
 msgstr "Not an AUR RPC address"
 
@@ -689,9 +679,6 @@ msgstr "Some packages from the failed install remain. Restore the pre-install sn
 
 msgid "Some packages need different versions of each other. Wait for matching packages, then try the full update again."
 msgstr "Some packages need different versions of each other. Wait for matching packages, then try the full update again."
-
-msgid "Space exclusively held by retained snapshots, including their shared extents."
-msgstr "Space exclusively held by retained snapshots, including their shared extents."
 
 msgid "Starting repository installation."
 msgstr "Starting repository installation."
@@ -1184,10 +1171,6 @@ msgstr "{error} The unused snapshot will be removed by scheduled cleanup."
 #, python-brace-format
 msgid "{package} was built but could not be installed."
 msgstr "{package} was built but could not be installed."
-
-#, python-brace-format
-msgid "{value} B"
-msgstr "{value} B"
 
 #, python-brace-format
 msgid "{value} GB"

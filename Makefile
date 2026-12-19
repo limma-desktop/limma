@@ -201,6 +201,9 @@ install-session install-store install-notes install-login:
 
 install-shell: $(CORE_BIN) $(SHADERS) check-sudo-build build-capture install-i18n install-cursors
 	$(STAGE)
+ifeq ($(DESTDIR),)
+	"$(LIMMA_PYTHON)" -IB "$(BIN)/limma-shell-generations" install
+endif
 
 .PHONY: install-sudo-key
 install-sudo-key: check-sudo-build

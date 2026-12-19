@@ -59,6 +59,19 @@ class StageTests(unittest.TestCase):
         self.installed('session', '/usr/share/limma/xdg/mimeapps.list')
         self.installed('session', '/usr/share/limma/niri/sudo-key.kdl')
 
+    def test_only_direct_installs_publish_the_shell(self):
+        manager = self.installed('shell', '/usr/bin/limma-shell-generations')
+        self.assertTrue(os.access(manager, os.X_OK))
+        for destination in ('', str(self.work / 'staging')):
+            commands = subprocess.check_output(
+                ['make', '--no-print-directory', '-n', '-j1', 'install-shell',
+                 'PREFIX=/opt/limma', 'LIMMA_PYTHON=/usr/bin/python3', f'DESTDIR={destination}'],
+                cwd=ROOT, text=True)
+            self.assertEqual(commands.count('limma-shell-generations'), 0 if destination else 1)
+            if not destination:
+                self.assertIn('"/usr/bin/python3" -IB "/opt/limma/bin/limma-shell-generations" install',
+                              commands.splitlines()[-1])
+
     def test_runtime(self):
         autostart = self.installed('shell', '/usr/bin/limma-autostart')
         self.assertTrue(os.access(autostart, os.X_OK))

@@ -32,17 +32,23 @@ CASES = {
             const row = findChild(page, name);
             verify(row.options.some(option => option.value === 150 && option.label === "150 seconds"));
         }'''),
-    'secure-auto': ('SecureBootSettings { id: page; width: 700 }', '''
-        tryCompare(page, "status", {schema_version: 1, secure_boot: false, key: null, enrollment: null, signed: {}});
-        tryVerify(() => page.status.key === true, 7000);
-        verify(page.visible);'''),
-    'secure-refresh': ('SettingsPrivacyPage { id: page; width: 700; sudoSupport: null }', '''
-        const card = findChild(page, "settings-privacy-secure-boot");
-        tryVerify(() => card.status.key === true && !card.busy && !page.pending);
-        compare(card.status.secure_boot, false);
-        compare(findChild(page, "privacy-refresh").text, "Refresh");
-        findChild(page, "privacy-refresh").clicked();
-        tryCompare(card, "status", {schema_version: 1, secure_boot: true, key: true, enrollment: "enrolled", signed: {}});'''),
+    'privacy-retry': ('SettingsPrivacyPage { id: page; width: 700; sudoSupport: null }', '''
+        tryVerify(() => !page.pending && !page.available && page.message !== "");
+        const retry = findChild(page, "privacy-refresh");
+        verify(retry !== null && retry.visible && retry.enabled);
+        compare(retry.text, "Retry");
+        retry.clicked();
+        tryVerify(() => page.available && !page.pending);
+        compare(page.message, "");
+        compare(retry.text, "Refresh");'''),
+    'privacy-refresh': ('SettingsPrivacyPage { id: page; width: 700; sudoSupport: null }', '''
+        tryVerify(() => page.available && !page.pending);
+        compare(page.snapshot.lock.delay, 0);
+        const refresh = findChild(page, "privacy-refresh");
+        verify(refresh !== null && refresh.visible && refresh.enabled);
+        compare(refresh.text, "Refresh");
+        refresh.clicked();
+        tryVerify(() => page.available && !page.pending && page.snapshot.lock.delay === 150);'''),
     'apps-auto': ('SettingsAppsPage { id: page; width: 700; catalog: catalog }', '''
         tryVerify(() => page.programs.length === 1);
         compare(page.programs[0].package, "old");
@@ -81,8 +87,6 @@ if name == 'limma-settings-power':
     if mode != 'delays' and count == 1:
         sys.exit(1)
     answer = dict(schema_version=1, state='ready', idle_available=True, values=dict(blank_battery=150, blank_ac=150, lock_delay=150), defaults={}, batteries=[])
-elif name == 'limma-secureboot':
-    answer = dict(schema_version=1, secure_boot=count > 1, key=None if mode == 'secure-auto' and count == 1 else True, enrollment=None if mode == 'secure-auto' and count == 1 else 'enrolled', signed={})
 elif name == 'limma-programs':
     if mode == 'apps-retry' and count == 1:
         sys.exit(1)
@@ -92,7 +96,11 @@ elif name == 'limma-settings-apps':
         sys.exit(1)
     answer = dict(ok=True, applications=[dict(id='editor.desktop', name='Editor', roles=[])], startup=[], defaults={})
 elif name == 'limma-settings-privacy':
-    answer = dict(schema_version=1, status='ready', recovery=dict(snapshot=dict(state='none'), rollback=dict(mode='normal'), menu=dict(state='missing')), encryption=dict(state='unencrypted', mounts=[]), portals=dict(state='ready', rows=[], unavailable=[]), lock=dict(state='ready', delay=0), reports=dict(saved='None'))
+    if mode == 'privacy-retry' and count == 1:
+        sys.exit(1)
+    answer = dict(schema_version=1, status='ready', encryption=dict(state='unencrypted', mounts=[]),
+                  portals=dict(state='ready', rows=[], unavailable=[]),
+                  lock=dict(state='ready', delay=0 if count == 1 else 150), reports=dict(saved='None'))
 else:
     sys.exit(1)
 print(json.dumps(answer))
@@ -103,7 +111,7 @@ with tempfile.TemporaryDirectory(prefix='settings-read-recovery-') as temporary:
     shutil.copytree(ROOT / 'shell', base / 'shell')
     for name in ('home', 'config', 'data', 'cache', 'state', 'bin'):
         (base / name).mkdir(mode=0o700)
-    for name in ('limma-settings-power', 'limma-secureboot', 'limma-programs', 'limma-settings-apps', 'limma-settings-privacy'):
+    for name in ('limma-settings-power', 'limma-programs', 'limma-settings-apps', 'limma-settings-privacy'):
         helper = base / 'bin' / name
         helper.write_text(HELPER)
         helper.chmod(0o700)

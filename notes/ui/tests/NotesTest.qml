@@ -192,6 +192,26 @@ ShellRoot {
                 keyClick(Qt.Key_End, Qt.ControlModifier);
                 keyClick("!");
                 tryVerify(() => NotesService.find(previous).body.endsWith("!"), 5000);
+                // The title can wrap beyond a whole page. Moving between fields can
+                // change the focused caret without changing its rectangle.
+                function caretInView(field) {
+                    const rect = field.cursorRectangle;
+                    const y = field.mapToItem(writer, rect.x, rect.y).y;
+                    return field.activeFocus && y >= -1 && y + rect.height <= writer.height + 1;
+                }
+                window.height = 400;
+                view.draft = "Long title ".repeat(48) + "\nBody";
+                title.forceActiveFocus();
+                keyClick(Qt.Key_End, Qt.ControlModifier);
+                tryVerify(() => title.height > writer.height && caretInView(title), 1500);
+                keyClick(Qt.Key_Home, Qt.ControlModifier);
+                tryVerify(() => caretInView(title), 1500);
+                keyClick(Qt.Key_Return);
+                tryVerify(() => caretInView(body), 1500);
+                window.width = 800;
+                tryVerify(() => view.split && caretInView(body), 1500);
+                window.width = 320;
+                tryVerify(() => !view.split && caretInView(body), 1500);
                 // Task actions keep their source-line identity after the title/body split.
                 view.draft = "Tasks\nA short introduction\n- [ ] One task";
                 tryVerify(() => !view.dirty && !view.pendingId, 5000);

@@ -533,6 +533,23 @@ Item {
             ScrollView {
                 id: editScroll
                 objectName: "notesEditScroll"
+                // Both fields share one scroll surface. Wait for the column to lay
+                // out the wrapped title before locating the active caret.
+                function revealCaret(): void {
+                    const field = titleEditor.activeFocus ? titleEditor : editor.activeFocus ? editor : null;
+                    const flick = contentItem as Flickable;
+                    if (!field || !flick || !visible)
+                        return;
+                    const rect = field.cursorRectangle;
+                    const y = field.mapToItem(flick.contentItem, rect.x, rect.y).y;
+                    const top = y - 12;
+                    const bottom = y + rect.height + 12;
+                    if (top < flick.contentY)
+                        flick.contentY = Math.max(0, top);
+                    else if (bottom > flick.contentY + flick.height)
+                        flick.contentY = bottom - flick.height;
+                }
+                onAvailableHeightChanged: Qt.callLater(revealCaret)
                 visible: !!root.selectedId
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -568,6 +585,10 @@ Item {
                             editor.cursorPosition = Math.max(0, caret);
                         }
                         Keys.onReturnPressed: editor.forceActiveFocus()
+                        onActiveFocusChanged: if (activeFocus)
+                            Qt.callLater(editScroll.revealCaret)
+                        onCursorRectangleChanged: if (activeFocus)
+                            Qt.callLater(editScroll.revealCaret)
                         wrapMode: TextEdit.Wrap
                         selectByMouse: true
                         padding: 0
@@ -586,22 +607,18 @@ Item {
                     }
                     TextArea {
                         id: editor
+                        onYChanged: if (activeFocus)
+                            Qt.callLater(editScroll.revealCaret)
                         objectName: "notesBody"
                         width: parent.writingWidth
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: root.draft.split("\n").slice(1).join("\n")
                         onTextChanged: if (activeFocus)
                             root.draft = root.draft.split("\n")[0] + "\n" + text
-                        // Inside the Column the area is no longer the ScrollView's flickable: follow the caret by hand.
-                        onCursorRectangleChanged: if (activeFocus) {
-                            const flick = editScroll.contentItem as Flickable;
-                            const top = y + cursorRectangle.y - 12;
-                            const bottom = y + cursorRectangle.y + cursorRectangle.height + 12;
-                            if (top < flick.contentY)
-                                flick.contentY = Math.max(0, top);
-                            else if (bottom > flick.contentY + flick.height)
-                                flick.contentY = bottom - flick.height;
-                        }
+                        onActiveFocusChanged: if (activeFocus)
+                            Qt.callLater(editScroll.revealCaret)
+                        onCursorRectangleChanged: if (activeFocus)
+                            Qt.callLater(editScroll.revealCaret)
                         wrapMode: TextEdit.Wrap
                         selectByMouse: true
                         readOnly: !!root.pendingId && root.pendingAction !== "notes.save"

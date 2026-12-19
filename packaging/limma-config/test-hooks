@@ -19,3 +19,30 @@ test "$(find "$root/limma-shell" -name '*.hook' | wc -l)" -eq 3
 test "$(find "$root" -type f | wc -l)" -eq 8
 if grep -r '@LIMMA_' "$root"; then exit 1; fi
 echo 'PASS: five hooks and three helpers in their owning packages'
+
+# Run the actual package callbacks with an isolated publisher.
+(
+    cd "$here"
+    # shellcheck source=PKGBUILD
+    source ./PKGBUILD
+    srcdir=$root
+    pkgdir=$root/limma-shell
+    pkgname=(limma-shell)
+    _stage() { :; }
+    printf '%s\n' "$_qtver" > "$srcdir/qt-version"
+    touch "$srcdir/THIRD-PARTY-NOTICES"
+    package_limma-shell
+    test "$install" = limma-shell.install
+    cat > "$root/publisher" <<'PY'
+import sys
+assert sys.flags.isolated and sys.dont_write_bytecode
+assert len(sys.argv) == 2
+print(sys.argv[1])
+PY
+    sed "s|/usr/bin/limma-shell-generations|\"$root/publisher\"|g" "$install" > "$root/callbacks"
+    # shellcheck source=/dev/null
+    source "$root/callbacks"
+    test "$(post_install 1)" = install
+    test "$(post_upgrade 2 1)" = install
+)
+echo 'PASS: install and upgrade publish a trusted shell'

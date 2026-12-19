@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# shellcheck shell=bash
+
+post_install() {
+    /usr/bin/python3 -IB /usr/bin/limma-shell-generations install
+}
+
+post_upgrade() {
+    post_install
+}

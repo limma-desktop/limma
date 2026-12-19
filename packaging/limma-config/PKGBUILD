@@ -73,6 +73,7 @@ package_limma-shell() {
              wl-clipboard wlsunset zbar)
     optdepends=('limma-sudo-key: optional authorization service')
     backup=('etc/pam.d/limma-lock')
+    install=limma-shell.install
     provides=("limma-i18n-qt-build=${_qtver:-local}")
     _stage
     [[ $_qtver == "$(<"$srcdir/qt-version")" ]] || return 1

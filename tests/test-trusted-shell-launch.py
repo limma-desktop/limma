@@ -195,7 +195,9 @@ sys.exit({restart_status})
             'GTK_PATH', 'GTK_MODULES', 'LOCPATH', 'QS_CONFIG_PATH', 'QML_DISK_CACHE_PATH',
             'QV4_FORCE_INTERPRETER', 'WAYLAND_DEBUG', 'WAYLAND_SOCKET')}
         env = module.environment(generation, dict(hostile, PATH='/hostile',
+                                 LIMMA_FILE_MANAGER_ID='fixture.luciole',
                                  LIMMA_SHELL_BORDER='soft', MALLOC_CONF='custom'))
+        self.assertEqual(env['LIMMA_FILE_MANAGER_ID'], 'fixture.luciole')
         self.assertFalse(any(value == '/hostile' for value in env.values()), env)
         self.assertEqual(env['PATH'], namespace['FIXED_PATH'])
         self.assertEqual(env['LIMMA_BIN'], str(generation / 'limma'))

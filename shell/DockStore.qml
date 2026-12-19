@@ -17,7 +17,11 @@ Scope {
     id: store
     property bool on: true
     property bool autoHide: true
-    readonly property var defaultPins: ["firefox", "kitty", "org.kde.dolphin", "limma-store"]
+    readonly property string fileManagerId: {
+        const id = Quickshell.env("LIMMA_FILE_MANAGER_ID");
+        return validId(id) && /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(id) ? id : "luciole";
+    }
+    readonly property var defaultPins: ["firefox", "kitty", fileManagerId, "limma-store"]
     property var pinned: defaultPins
     property bool pinsChosen: false
     readonly property string statePath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/limma/dock.json"

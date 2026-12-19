@@ -33,8 +33,8 @@ apps.mkdir()
 for name in ('Browser', 'Editor', 'Files'):
     (apps / f'fixture-{name.lower()}.desktop').write_text(
         f'[Desktop Entry]\nType=Application\nName={name}\nExec=/usr/bin/true\nTerminal=false\n')
-# The default pins' desktop IDs, as Firefox, kitty, Dolphin and LIMMA install them.
-for desktop_id, name in (('firefox', 'Firefox'), ('kitty', 'kitty'), ('org.kde.dolphin', 'Dolphin'), ('limma-store', 'LIMMA Store')):
+# Desktop IDs of the default pinned applications.
+for desktop_id, name in (('firefox', 'Firefox'), ('kitty', 'kitty'), ('fixture.luciole', 'Luciole'), ('limma-store', 'LIMMA Store')):
     (apps / f'{desktop_id}.desktop').write_text(
         f'[Desktop Entry]\nType=Application\nName={name}\nExec=/usr/bin/true\nTerminal=false\n')
 (apps / 'limma-report.desktop').write_text(
@@ -60,6 +60,7 @@ for name in ('slow', 'fail'):
         f'[Desktop Entry]\nType=Application\nName={name.title()}\nExec=/usr/bin/true\nTerminal=false\n')
 launcher.chmod(0o700)
 env = dict(os.environ, LIMMA_BIN=str(BINARY), NIRI_SOCKET=str(runtime_path(profile) / 'n.sock'),
+           LIMMA_FILE_MANAGER_ID='fixture.luciole',
            LIMMA_GTK_LAUNCH=str(launcher), LIMMA_SHELL_FIXTURE=str(profile),
            LIMMA_SHELL_DIR=str(profile / "qml"), PATH=str(ROOT / "scripts") + os.pathsep + os.environ["PATH"],
            QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QT_SCALE_FACTOR='1',
@@ -468,7 +469,7 @@ def newer(call, state, wait, center):
     assert (profile / 'state/limma/apps.json').read_text() == NEWER_APPS
 
 
-DEFAULT_PINS = ['firefox', 'kitty', 'org.kde.dolphin', 'limma-store']
+DEFAULT_PINS = ['firefox', 'kitty', 'fixture.luciole', 'limma-store']
 DOCK_FILE = profile / 'state/limma/dock.json'
 
 
@@ -481,9 +482,7 @@ def ready(wait):
 
 
 def default_pins(call, state, wait, center):
-    # Nothing chosen (2026-10-14, kitty since 2026-10-15): Firefox, kitty, Dolphin, Programs &
-    # Updates, in this order, resolved by their desktop entries, before the running apps; nothing
-    # is written until a change.
+    # Resolve the default applications before the running ones. Save only explicit changes.
     s = ready(wait)
     assert s['dock']['pinned'] == DEFAULT_PINS, s['dock']
     assert s['dock_keys'][:5] == DEFAULT_PINS + ['sep'], s['dock_keys']
@@ -495,25 +494,24 @@ def default_pins(call, state, wait, center):
     wait(lambda s: DOCK_FILE.exists() and saved() == dict(version=1, on=True, auto_hide=False), 3)
 
 
-DOLPHIN = apps / 'org.kde.dolphin.desktop'
+LUCIOLE = apps / 'fixture.luciole.desktop'
 
 
 def missing_pin(call, state, wait, center):
-    # Dolphin is pinned but not installed: no tile (no raw ID, no empty icon, no dead click), yet the
-    # stored pin stays; a reorder keeps its place; installing it brings the tile back.
+    # A missing application keeps its position while hidden. Its tile returns on installation.
     s = ready(wait)
     assert s['dock']['pinned'] == DEFAULT_PINS, s['dock']
     assert s['dock_keys'][:4] == ['firefox', 'kitty', 'limma-store', 'sep'], s['dock_keys']
-    assert 'org.kde.dolphin' not in [e['id'] for e in s['dock']['entries']], s['dock']['entries']
+    assert 'fixture.luciole' not in [e['id'] for e in s['dock']['entries']], s['dock']['entries']
     call('dock', 'autoHide', 'false')
     s = wait(lambda s: s['dock']['visible'] and s['dock']['rect']['y'] == PLATE_Y)
     call('test', 'drag', *center(s, 'firefox'), center(s, 'limma-store')[0] + 20, center(s, 'firefox')[1])
-    s = wait(lambda s: s['dock']['pinned'] == ['kitty', 'limma-store', 'org.kde.dolphin', 'firefox'] and not s['dock']['dragging'])
+    s = wait(lambda s: s['dock']['pinned'] == ['kitty', 'limma-store', 'fixture.luciole', 'firefox'] and not s['dock']['dragging'])
     assert s['dock_keys'][:4] == ['kitty', 'limma-store', 'firefox', 'sep'], s['dock_keys']
     wait(lambda s: DOCK_FILE.exists() and saved() == dict(version=1, on=True, auto_hide=False, pins_chosen=True,
-                                   pinned=['kitty', 'limma-store', 'org.kde.dolphin', 'firefox']), 3)
-    DOLPHIN.write_text('[Desktop Entry]\nType=Application\nName=Dolphin\nExec=/usr/bin/true\nTerminal=false\n')
-    wait(lambda s: s['dock_keys'][:5] == ['kitty', 'limma-store', 'org.kde.dolphin', 'firefox', 'sep'], 10)
+                                   pinned=['kitty', 'limma-store', 'fixture.luciole', 'firefox']), 3)
+    LUCIOLE.write_text('[Desktop Entry]\nType=Application\nName=Luciole\nExec=/usr/bin/true\nTerminal=false\n')
+    wait(lambda s: s['dock_keys'][:5] == ['kitty', 'limma-store', 'fixture.luciole', 'firefox', 'sep'], 10)
     call('dock', 'autoHide', 'true')  # the runs below start from the default auto-hide
     wait(lambda s: saved()['auto_hide'], 3)
 
@@ -522,7 +520,7 @@ def default_pins_kept(call, state, wait, center):
     s = ready(wait)
     assert s['dock']['pinned'] == DEFAULT_PINS and not s['dock']['auto_hide'], s['dock']
     # The first change of the pins makes the whole list the person's own.
-    assert call('dock', 'unpin', 'org.kde.dolphin') == 'true'
+    assert call('dock', 'unpin', 'fixture.luciole') == 'true'
     wait(lambda s: DOCK_FILE.exists() and saved() == dict(version=1, on=True, auto_hide=False, pins_chosen=True,
                                    pinned=['firefox', 'kitty', 'limma-store']), 3)
 
@@ -545,7 +543,7 @@ def empty_dock_kept(call, state, wait, center):
 
 try:
     # A default pin whose app is missing is hidden, kept and shown again once installed.
-    DOLPHIN.unlink()
+    LUCIOLE.unlink()
     run(missing_pin)
     DOCK_FILE.unlink()
     # A fresh profile shows the default pins, never overwriting a person's own.

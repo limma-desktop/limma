@@ -51,7 +51,7 @@ def environment(generation, inherited):
     # Drop common loader overrides. This is hygiene within the captured login
     # environment, not a boundary against a compromised login chain.
     prefixes = ('QT_', 'QML_', 'QML2_', 'QV4_', 'QSG_', 'QS_', 'LD_', 'PYTHON')
-    data_settings = {'LIMMA_SHELL_DOCK_BACKDROP', 'LIMMA_SHELL_BORDER',
+    data_settings = {'LIMMA_FILE_MANAGER_ID', 'LIMMA_SHELL_DOCK_BACKDROP', 'LIMMA_SHELL_BORDER',
                      'LIMMA_SHELL_NOTIFICATIONS', 'LIMMA_SHELL_TRAY',
                      'LIMMA_REDUCED_MOTION', 'LIMMA_LOCK_REDUCED_MOTION'}
     result = {key: value for key, value in inherited.items()

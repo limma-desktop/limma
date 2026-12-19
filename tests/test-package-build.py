@@ -32,6 +32,7 @@ printf '%s %s\\n' "${PWD##*/}" "$*" >> "$PKGDEST/log"
         result = subprocess.run([ROOT / 'packaging/build.sh', *args], env=self.env, cwd=self.work,
                                 text=True, capture_output=True)
         self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
+        return result
 
     def test_build_all(self):
         self.build('--syncdeps')
@@ -56,6 +57,24 @@ printf '%s %s\\n' "${PWD##*/}" "$*" >> "$PKGDEST/log"
     def test_reject_invalid_job_count(self):
         self.env['LIMMA_JOBS'] = '0'
         self.build('lili', success=False)
+        self.assertFalse(self.log.exists())
+
+    def test_missing_build_tools(self):
+        (self.work / 'dirname').symlink_to('/usr/bin/dirname')
+        self.env['PATH'] = str(self.work)
+        result = self.build('limma-desktop', success=False)
+        self.assertIn('sudo pacman -S --needed base-devel git', result.stderr)
+        self.assertFalse(self.log.exists())
+
+    def test_missing_checkout_before_first_recipe(self):
+        script = self.work / 'packaging/build.sh'
+        script.parent.mkdir()
+        script.write_bytes((ROOT / 'packaging/build.sh').read_bytes())
+        script.chmod(0o755)
+        result = subprocess.run([script, '--syncdeps'], cwd=self.work, env=self.env,
+                                capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('git clone', result.stderr)
         self.assertFalse(self.log.exists())
 
 

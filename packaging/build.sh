@@ -43,6 +43,16 @@ if (( $# )); then
 fi
 
 root=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
+if ! command -v makepkg >/dev/null || ! command -v fakeroot >/dev/null; then
+    printf 'Install the build tools with sudo pacman -S --needed base-devel git\n' >&2
+    exit 1
+fi
+if [[ " ${recipes[*]} " == *" limma-config "* ]] &&
+   ! git -C "$root" cat-file -e HEAD:packaging/limma-config/PKGBUILD 2>/dev/null; then
+    printf '%s\n' 'The desktop components are built from a Git checkout.' \
+        'Install git, then run git clone https://github.com/limma-desktop/limma and build from that directory.' >&2
+    exit 1
+fi
 export LIMMA_JOBS=${LIMMA_JOBS:-2}
 if [[ ! $LIMMA_JOBS =~ ^[1-9][0-9]*$ ]]; then
     printf 'LIMMA_JOBS must be a positive integer.\n' >&2

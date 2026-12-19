@@ -67,7 +67,7 @@ package_limma-shell() {
              icu imagemagick libgcc libglvnd libnotify libpng libstdc++ libpipewire
              networkmanager noto-fonts noto-fonts-emoji pam pipewire playerctl polkit procps-ng python
              python-gobject python-pillow qt6-base qt6-declarative qt6-multimedia qt6-svg
-             qt6ct swayidle systemd tesseract tesseract-data-eng upower util-linux wireplumber
+             qt6ct swayidle systemd tesseract-data-eng tesseract upower util-linux wireplumber
              wl-clipboard wlsunset zbar)
     optdepends=('limma-sudo-key: optional authorization service')
     backup=('etc/pam.d/limma-lock')

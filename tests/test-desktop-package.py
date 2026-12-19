@@ -25,6 +25,11 @@ class DesktopPackage(unittest.TestCase):
         })
         self.assertEqual(len(dependencies), len(set(dependencies)))
 
+    def test_language_data_is_selected_before_ocr(self):
+        # The engine asks for a provider if the language data is not selected yet.
+        dependencies = fields('limma-config', 'depends')
+        self.assertLess(dependencies.index('tesseract-data-eng'), dependencies.index('tesseract'))
+
     def test_separate_login(self):
         optional = fields('limma-desktop', 'optdepends')
         self.assertIn('limma-login', [item.split(':')[0] for item in optional])

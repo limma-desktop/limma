@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# shellcheck shell=bash disable=SC2034,SC2154
+pkgbase=limma-config
+pkgname=(limma-session limma-shell limma-store limma-notes limma-login limma-sudo-key)
+pkgver=local
+pkgrel=1
+pkgdesc='LIMMA desktop components'
+url='https://github.com/limma-desktop/limma'
+arch=(x86_64)
+license=(GPL-3.0-or-later)
+makedepends=(cmake gcc gettext git icu make pam pkgconf python qt6-base qt6-declarative
+             qt6-shadertools qt6-tools rust systemd-libs wayland)
+options=(!debug !lto)
+source=()
+_qtver=$(pkg-config --modversion Qt6Core 2>/dev/null || :)
+
+_enter_source() {
+    cd "$srcdir/limma" || return 1
+    export CARGO_HOME="$srcdir/cargo-home"
+    export CARGO_TARGET_DIR="$PWD/.cache/target"
+    export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
+    export CMAKE_BUILD_PARALLEL_LEVEL="${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
+}
+
+prepare() {
+    local repo=$startdir/../..
+    mkdir -p "$srcdir/limma"
+    git -C "$repo" archive --format=tar HEAD -o "$srcdir/source.tar"
+    bsdtar -xf "$srcdir/source.tar" -C "$srcdir/limma"
+    _enter_source
+    make prepare-core PREFIX=/usr
+    cargo metadata --locked --offline --filter-platform "$(rustc --print host-tuple)" \
+        --format-version 1 > "$srcdir/rust-metadata.json"
+    python packaging/rust_notices.py --lock Cargo.lock --metadata "$srcdir/rust-metadata.json" \
+        --project "$PWD" --output "$srcdir/THIRD-PARTY-NOTICES"
+}
+
+build() {
+    _enter_source
+    make build PREFIX=/usr
+    pkg-config --modversion Qt6Core > "$srcdir/qt-version"
+}
+
+check() {
+    _enter_source
+    python tests/test-desktop-stage.py
+    python scripts/core-package.py verify-build-paths --binary "$CARGO_TARGET_DIR/release/limma"
+}
+
+_stage() {
+    _enter_source
+    make "install-${pkgname#limma-}" PREFIX=/usr DESTDIR="$pkgdir"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/${pkgname[0]}/LICENSE"
+}
+
+package_limma-session() {
+    pkgdesc='LIMMA Wayland session'
+    depends=(limma-shell lili limma-portal bash dbus python systemd udiskie wpaperd xdg-utils)
+    _stage
+}
+
+package_limma-shell() {
+    pkgdesc='LIMMA Shell, Settings, lock screen and command line tools'
+    depends=(limma-quickshell limma-themes limma-font-iosevka accountsservice bash
+             brightnessctl cliphist coreutils dbus ffmpeg file fontconfig fuzzel glibc grim
+             gst-plugin-pipewire gst-plugins-base gst-plugins-good gstreamer gtk3 hyprlock
+             icu imagemagick libgcc libglvnd libnotify libpng libstdc++ libpipewire
+             networkmanager noto-fonts noto-fonts-emoji pam pipewire playerctl polkit procps-ng python
+             python-gobject python-pillow qt6-base qt6-declarative qt6-multimedia qt6-svg
+             qt6ct swayidle systemd tesseract tesseract-data-eng upower util-linux wireplumber
+             wl-clipboard wlsunset zbar)
+    optdepends=('limma-sudo-key: optional authorization service')
+    backup=('etc/pam.d/limma-lock')
+    provides=("limma-i18n-qt-build=${_qtver:-local}")
+    _stage
+    [[ $_qtver == "$(<"$srcdir/qt-version")" ]] || return 1
+    install -Dm644 "$srcdir/THIRD-PARTY-NOTICES" "$pkgdir/usr/share/licenses/${pkgname[0]}/THIRD-PARTY-NOTICES"
+}
+
+package_limma-store() {
+    pkgdesc='LIMMA Store'
+    depends=(limma-shell appstream archlinux-appstream-data fakeroot pacman pacman-contrib
+             polkit python python-gobject)
+    _stage
+}
+
+package_limma-notes() {
+    pkgdesc='LIMMA Notes'
+    depends=(limma-shell python)
+    _stage
+}
+
+package_limma-login() {
+    pkgdesc='LIMMA Login'
+    depends=(limma-session greetd greetd-agreety greetd-regreet pam systemd)
+    _stage
+}
+
+package_limma-sudo-key() {
+    pkgdesc='Optional authorization service for LIMMA'
+    depends=(limma-shell pam python sudo systemd)
+    backup=('etc/pam.d/limma-sudo' 'etc/sudoers.d/20-limma-pam')
+    install=limma-sudo-key.install
+    _stage
+}

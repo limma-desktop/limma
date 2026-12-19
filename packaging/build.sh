@@ -7,7 +7,9 @@ usage() {
 Usage: packaging/build.sh [--syncdeps] [RECIPE ...]
 
 Run as an ordinary user with base-devel and git installed.
-With no recipe names, build the complete desktop including optional packages.
+With no recipe names, build the desktop, login and authorization packages.
+Request limma-plymouth by name to build the optional startup theme separately.
+The desktop installer leaves the theme and boot settings alone.
 Use --syncdeps to let makepkg install and remove missing build dependencies.
 Set PKGDEST to choose the output directory and LIMMA_JOBS to limit parallelism.
 
@@ -34,8 +36,9 @@ if (( EUID == 0 )); then
     exit 1
 fi
 if (( $# )); then
+    available=("${recipes[@]}" limma-plymouth)
     for name in "$@"; do
-        if [[ " ${recipes[*]} " != *" $name "* || $name == *[[:space:]]* ]]; then
+        if [[ " ${available[*]} " != *" $name "* || $name == *[[:space:]]* ]]; then
             printf 'Unknown package recipe: %s\n' "$name" >&2
             exit 2
         fi

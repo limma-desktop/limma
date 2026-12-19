@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# shellcheck shell=bash disable=SC2034,SC2154
+pkgname=limma-plymouth
+pkgver=local
+pkgrel=1
+pkgdesc='Optional LIMMA startup theme for Plymouth'
+url='https://github.com/limma-desktop/limma'
+arch=(any)
+license=(GPL-3.0-or-later GPL-2.0-or-later)
+depends=(plymouth)
+makedepends=(make python-pillow)
+source=()
+
+check() {
+    python3 -B "$startdir/../../tests/test-plymouth-theme.py"
+}
+
+package() {
+    make -C "$startdir/../.." install-plymouth PREFIX=/usr DESTDIR="$pkgdir"
+    install -Dm644 "$startdir/../../LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

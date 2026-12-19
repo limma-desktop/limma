@@ -34,6 +34,12 @@ class DesktopPackage(unittest.TestCase):
         optional = fields('limma-desktop', 'optdepends')
         self.assertIn('limma-login', [item.split(':')[0] for item in optional])
 
+    def test_startup_theme_is_standalone(self):
+        self.assertEqual(fields('limma-plymouth', 'depends'), ['plymouth'])
+        self.assertEqual(fields('limma-plymouth', 'install'), [])
+        for package in ('limma-desktop', 'limma-config', 'limma-themes'):
+            self.assertFalse({'plymouth', 'limma-plymouth'} & set(fields(package, 'depends')))
+
     def test_portal_satisfies_compositor(self):
         self.assertIn('xdg-desktop-portal-impl', fields('lili', 'depends'))
         self.assertIn('xdg-desktop-portal-impl', fields('limma-portal', 'provides'))

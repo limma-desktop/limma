@@ -135,8 +135,10 @@ class DesktopInstall(unittest.TestCase):
 
     def test_preview_matches_install_and_leaves_no_state(self):
         before = self.packages()
+        archive(self.local, 'limma-plymouth', 'plymouth')
         result = self.run_command('check', self.local)
         self.assertIn('includes LIMMA Login', result.stdout)
+        self.assertNotIn('plymouth', result.stdout)
         self.assertEqual(self.packages(), before)
         self.assertFalse(self.state.exists())
         self.assertFalse(self.alias.is_symlink())

@@ -52,6 +52,10 @@ if [[ ${FAIL_RECIPE:-} == "${PWD##*/}" ]]; then exit 9; fi
         self.assertEqual(self.log.read_text().splitlines(),
                          ['lili --force --cleanbuild', 'limma-themes --force --cleanbuild'])
 
+    def test_build_optional_startup_theme_by_name(self):
+        self.build('limma-plymouth')
+        self.assertEqual(self.log.read_text().splitlines(), ['limma-plymouth --force --cleanbuild'])
+
     def test_retry_after_interruption_preserves_options_and_order(self):
         self.env['FAIL_RECIPE'] = 'limma-themes'
         result = self.build('--syncdeps', 'lili', 'limma-themes', 'limma-desktop', success=False)

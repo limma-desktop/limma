@@ -251,6 +251,16 @@ esac
                          (ROOT / 'packaging/limma-desktop/limma-lock.pam').read_bytes())
         self.assertEqual(service.stat().st_mode & 0o777, 0o644)
 
+    def test_sudo_build_tracks_the_private_shell_executable(self):
+        # Observe recursive builds without replacing the binaries staged above.
+        def requested_builds(executable):
+            return subprocess.check_output(
+                ['make', '-j1', '--no-print-directory', 'check-sudo-build', 'MAKE=echo',
+                 'PREFIX=/usr', f'LIMMA_QS={executable}'], cwd=ROOT, text=True).splitlines()
+
+        self.assertEqual(requested_builds('/usr/lib/limma/qs'), [])
+        self.assertEqual(requested_builds('/opt/tools/limma/qs'), ['build-sudo'])
+
     def test_optional_sudo_service(self):
         self.installed('sudo-key', '/usr/libexec/limma/limma-sudo-broker')
         self.installed('sudo-key', '/usr/lib/security/pam_limma_sudo.so')

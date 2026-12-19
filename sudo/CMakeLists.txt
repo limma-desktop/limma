@@ -46,7 +46,7 @@ configure_file(pam-service.in limma-sudo-pam @ONLY)
 configure_file(limma-sudo.service.in limma-sudo.service @ONLY)
 configure_file(limma-sudo-cleanup.service.in limma-sudo-cleanup.service @ONLY)
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/install-paths"
-    CONTENT "${CMAKE_INSTALL_PREFIX}|${LIMMA_DATADIR}|${LIMMA_LIBEXECDIR}\n")
+    CONTENT "${CMAKE_INSTALL_PREFIX}|${LIMMA_DATADIR}|${LIMMA_LIBEXECDIR}|${QUICKSHELL_EXECUTABLE}\n")
 if(TARGET limma-sudo-cli)
     set_target_properties(limma-sudo-cli PROPERTIES OUTPUT_NAME limma-sudo)
 endif()

@@ -199,7 +199,7 @@ $(SUDO_ARTIFACTS) &: $(SUDO_SRC)
 	$(MAKE) build-sudo
 
 check-sudo-build: $(SUDO_ARTIFACTS)
-	@if [ "$$(cat "$(SUDO_BUILD)/install-paths" 2>/dev/null)" != '$(PREFIX)|$(DATADIR)|$(LIBEXECDIR)' ]; then \
+	@if [ "$$(cat "$(SUDO_BUILD)/install-paths" 2>/dev/null)" != '$(PREFIX)|$(DATADIR)|$(LIBEXECDIR)|$(LIMMA_QS)' ]; then \
 		$(NOT_ROOT); $(MAKE) build-sudo; fi
 
 

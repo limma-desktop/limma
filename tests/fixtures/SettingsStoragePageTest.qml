@@ -25,9 +25,7 @@ ShellRoot {
             compare(findChild(page, "settings-storage-snapshots").controlItem, null);
             compare(findChild(page, "settings-storage-snapshots").explanation, "Unavailable");
             const inspection = findChild(page, "settings-storage-inspection");
-            compare(inspection.explanation, mode === "generic"
-                ? "Authenticate to inspect system logs."
-                : "Authenticate to inspect the package cache and system logs.");
+            compare(inspection.explanation, mode === "generic" ? "Authenticate to inspect system logs." : "Authenticate to inspect the package cache and system logs.");
             compare(page.inventory.filesystems[1].shared_with, "/");
             const logs = findChild(page, "settings-storage-logs");
             compare(logs.explanation, Qt.locale().formattedDataSize(3 * 1024 ** 3, 1));

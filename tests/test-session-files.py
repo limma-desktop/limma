@@ -22,8 +22,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def load(name):
-    loader = importlib.machinery.SourceFileLoader(name.replace('-', '_'), str(ROOT / 'scripts' / name))
+def load(name, directory=ROOT / 'scripts'):
+    loader = importlib.machinery.SourceFileLoader(name.replace('-', '_'), str(directory / name))
     spec = importlib.util.spec_from_loader(loader.name, loader)
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
@@ -47,6 +47,7 @@ class SessionFiles(unittest.TestCase):
         self.helper = load('limma-session-files')
         # The session reads only the state command; answer it with the real backend over fixtures.
         self.update = load('limma-session-update')
+        self.update.backend = load('limma_session_backend.py', ROOT / 'packaging/limma-config')
         # Synthetic process inventory: unrelated host transactions cannot affect capture.
         self.proc = proc = self.base / 'owned-proc'
         (proc / 'sys/kernel/random').mkdir(parents=True)
@@ -56,18 +57,18 @@ class SessionFiles(unittest.TestCase):
         (self.holder / 'stat').write_text('123 (fixture) S ' + '0 ' * 18 + '1')
         (self.holder / 'comm').write_text('fixture-locker')
         (self.holder / 'cmdline').write_bytes(b'fixture-locker\0')
-        transaction_running = self.update.arch.transaction_running
+        transaction_running = self.update.backend.transaction_running
         def fixture_transaction(*args, **kwargs):
-            with patch.object(self.update.arch.session, 'PROC', self.proc):
+            with patch.object(self.update.backend.session, 'PROC', self.proc):
                 return transaction_running(*args, **kwargs)
-        transactions = patch.object(self.update.arch, 'transaction_running', side_effect=fixture_transaction)
+        transactions = patch.object(self.update.backend, 'transaction_running', side_effect=fixture_transaction)
         transactions.start()
         self.addCleanup(transactions.stop)
         self.packages = self.base / 'packages'
         self.lock = self.base / 'db.lck'
         self.marker = self.base / 'update-marker'
         for name, value in (('PACKAGES', self.packages), ('LOCK', self.lock)):
-            fixture = patch.object(self.update.arch, name, value)
+            fixture = patch.object(self.update.backend, name, value)
             fixture.start()
             self.addCleanup(fixture.stop)
         backend = patch.object(self.helper, 'query_state',
@@ -117,6 +118,22 @@ class SessionFiles(unittest.TestCase):
         self.assertTrue(self.helper.changed(self.prepare().parent))
         with patch.dict(os.environ, NIRI_SOCKET='session-two'):
             self.assertFalse(self.helper.changed(self.prepare().parent))
+
+    def test_desktop_state_without_a_package_manager(self):
+        programs = [self.base / name for name in ('lili', 'limma', 'qs')]
+        files = self.update.InstalledFiles
+        with patch.object(self.update, 'backend', files), patch.object(files, 'state_sources', return_value=programs):
+            before = self.update.desktop_state(self.marker)
+            self.assertFalse(before['busy'])
+            self.assertEqual(self.update.state_sources(self.marker)['paths'], list(map(str, [self.marker, *programs])))
+            for program in programs:
+                replacement = self.base / 'replacement'
+                replacement.write_bytes(b'updated')
+                replacement.replace(program)
+                after = self.update.desktop_state(self.marker)
+                self.assertNotEqual(before['desktop'], after['desktop'])
+                self.assertEqual(after, self.update.desktop_state(self.marker))
+                before = after
 
     def test_package_versions_detect_update_without_hook(self):
         package = self.packages / 'qt6-base-6.10-1/desc'
@@ -182,7 +199,7 @@ class SessionFiles(unittest.TestCase):
                 captured = self.helper.prepare(self.source, self.binary, wait=True)
                 self.assertNotEqual(captured, self.source)
                 sleep.assert_not_called()
-                package = self.packages / 'niri-99-1/desc'
+                package = self.packages / 'lili-99-1/desc'
                 package.parent.mkdir(parents=True)
                 package.touch()
                 self.assertTrue(self.helper.changed(captured.parent))
@@ -237,7 +254,7 @@ class SessionFiles(unittest.TestCase):
 
     def test_installed_observer_records_a_missing_baseline_instead_of_a_notice(self):
         self.helper.runtime(self.source)
-        with patch.object(self.update.arch, 'transaction_running', return_value=False), \
+        with patch.object(self.update.backend, 'transaction_running', return_value=False), \
                 patch('builtins.print') as output:
             with patch.object(self.helper.time, 'sleep', side_effect=StopIteration), \
                     self.assertRaises(StopIteration):

@@ -67,7 +67,7 @@ class Payload:
         self.scripts('limma-settings-about limma-settings-apps limma-settings-network '
                      'limma-settings-power limma-settings-privacy limma-settings-storage '
                      'limma-settings-users limma-settings-wallpaper')
-        self.copy('scripts', 'limma_session_state.py limma_session_arch.py limma_shell_tree.py '
+        self.copy('scripts', 'limma_session_state.py limma_shell_tree.py '
                   'limma_lock_fallback.py limma_storage.py limma_report_redact.py '
                   'limma_privacy_portals.py users_home.py', self.lib)
         self.copy('scripts', 'limma-charge-limit limma-settings-users-root limma-wifi-password',

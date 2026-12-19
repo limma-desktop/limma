@@ -5,32 +5,16 @@
 Only `limma-session-update` reads this module; the session asks that command for its JSON state.
 """
 import hashlib
-import importlib.util
+from fnmatch import fnmatchcase
 import json
 import os
 from pathlib import Path
 import re
-import sys
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
 import limma_session_state as session
 
 
-def load_catalog():
-    # The one list of session packages is the update backend's. Installed, the catalog is
-    # this module's neighbour; in the source tree it is the update manager's file.
-    path = HERE / 'update_catalog.py'
-    if not path.exists():
-        path = HERE.parent / 'update-manager/catalog.py'
-    spec = importlib.util.spec_from_file_location('limma_update_catalog', path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-catalog = load_catalog()
-
+SESSION_TARGETS = ('limma-session', 'limma-shell', 'lili', 'limma-quickshell', 'qt6-*')
 LOCK = Path('/var/lib/pacman/db.lck')
 PACKAGES = Path('/var/lib/pacman/local')
 
@@ -145,6 +129,10 @@ def state_sources():
     return [LOCK, PACKAGES]
 
 
+def session_component(name):
+    return any(fnmatchcase(name, pattern) for pattern in SESSION_TARGETS)
+
+
 def desktop_packages(packages=None):
     """Installed name-version-release entries of the packages a session runs from."""
     packages = PACKAGES if packages is None else packages
@@ -153,7 +141,7 @@ def desktop_packages(packages=None):
     # replacing files, so only the entry name identifies a payload.
     names = (desc.parent.name for desc in packages.glob('*/desc'))
     return sorted(name for name in names
-                  if name.count('-') >= 2 and catalog.session_changes([name.rsplit('-', 2)[0]]))
+                  if name.count('-') >= 2 and session_component(name.rsplit('-', 2)[0]))
 
 
 def desktop_id(packages=None):
@@ -163,4 +151,4 @@ def desktop_id(packages=None):
 
 def session_components(names):
     """The transaction's packages that a running session has loaded."""
-    return sorted({name for name in names if catalog.session_changes([name])})
+    return sorted({name for name in names if session_component(name)})

@@ -3,8 +3,8 @@
 [Trigger]
 Operation = Upgrade
 Type = Package
-Target = limma-config
-Target = niri
+Target = limma-session
+Target = limma-shell
 Target = lili
 Target = limma-quickshell
 Target = qt6-*

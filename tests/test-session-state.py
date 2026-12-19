@@ -6,7 +6,9 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import runpy
 import selectors
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -15,7 +17,9 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
-spec = importlib.util.spec_from_file_location('session_arch', ROOT / 'scripts/limma_session_arch.py')
+sys.path.insert(0, str(ROOT / 'scripts'))
+PACKAGE = ROOT / 'packaging/limma-config'
+spec = importlib.util.spec_from_file_location('session_arch', PACKAGE / 'limma_session_backend.py')
 arch = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(arch)
 # The Arch transaction reader and the session-neutral identity module it builds on.
@@ -70,6 +74,38 @@ class SessionState(unittest.TestCase):
         self.assertEqual(child.stdout.readline().strip(), 'ready')
         (self.proc / str(child.pid)).symlink_to(Path('/proc') / str(child.pid), target_is_directory=True)
         return child
+
+    def test_installed_command_accepts_an_optional_package_backend(self):
+        render = runpy.run_path(str(ROOT / 'scripts/render-paths'))
+        values = render['paths'](prefix=str(self.base))
+        lib = Path(values['LIBEXECDIR'])
+        lib.mkdir(parents=True)
+        (lib / 'limma_paths.py').write_text(render['modules'](values)[0])
+        shutil.copy2(ROOT / 'scripts/limma_session_state.py', lib)
+        script = Path(values['BINDIR']) / 'limma-session-update'
+        script.parent.mkdir()
+        script.write_text(render['substitute']((ROOT / 'scripts/limma-session-update').read_text(), values))
+
+        def read(command):
+            return json.loads(subprocess.check_output([sys.executable, '-IB', str(script), command], timeout=5))
+
+        programs = read('sources')['paths']
+        self.assertIn(str(script.parent / 'lili'), programs)
+        self.assertIn(values['QS'], programs)
+        self.assertNotIn(str(arch.PACKAGES), programs)
+        self.assertFalse(read('state')['busy'])
+        shutil.copy2(PACKAGE / 'limma_session_backend.py', lib)
+        sources = read('sources')['paths']
+        self.assertIn('/var/lib/pacman/local', sources)
+        self.assertIn('/var/lib/pacman/db.lck', sources)
+
+    def test_hook_and_database_follow_the_same_session_packages(self):
+        hook = (PACKAGE / 'zzz-limma-session-update.hook').read_text().splitlines()
+        self.assertEqual([line.split(' = ')[1] for line in hook if line.startswith('Target = ')],
+                         list(arch.SESSION_TARGETS))
+        packages = ['limma-session', 'limma-shell', 'lili', 'limma-quickshell', 'qt6-base']
+        self.assertEqual(arch.session_components(packages + ['niri', 'quickshell', 'limma-notes']),
+                         sorted(packages))
 
     def test_stale_database_lock_has_no_holder(self):
         self.lock.write_text('')

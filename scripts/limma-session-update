@@ -4,11 +4,11 @@
 """The desktop state: record desktop upgrades, answer `state` in JSON, notify sessions.
 
 `limma-session-update state` is the one interface the session reads to learn that the desktop
-changed under it; it prints {"schema": 1, "busy", "desktop", "update"} (see docs/system-map.md,
-component desktop-update-signal). Running sessions are never restarted.
+changed under it. The reply contains schema, busy, desktop and update fields. Running sessions are never restarted.
 """
 
 from datetime import datetime, timezone
+import hashlib
 import os
 import json
 from pathlib import Path
@@ -22,7 +22,43 @@ sys.path.insert(0, '@LIMMA_LIBEXECDIR@')
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import limma_paths
 import limma_session_state as state
-import limma_session_arch as arch
+
+
+class InstalledFiles:
+    """Track replacement of the programs loaded at sign-in without a package database."""
+
+    @staticmethod
+    def state_sources():
+        return [Path(limma_paths.BINDIR) / name for name in ('lili', 'limma')] + [Path(limma_paths.QS)]
+
+    @classmethod
+    def desktop_id(cls):
+        identity = []
+        for path in cls.state_sources():
+            try:
+                info = path.stat()
+            except FileNotFoundError:
+                identity.append(None)
+            else:
+                identity.append((info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns))
+        return hashlib.sha256(json.dumps(identity).encode()).hexdigest()[:24]
+
+    @staticmethod
+    def transaction_running():
+        return False
+
+    @staticmethod
+    def session_components(names):
+        return []
+
+
+try:
+    import limma_session_backend as backend
+except ModuleNotFoundError as error:
+    if error.name != 'limma_session_backend':
+        raise
+    backend = InstalledFiles
+
 
 SCHEMA = 1
 MARKER = Path('/run/limma-session-update')
@@ -58,19 +94,19 @@ def desktop_state(marker=None):
         update = dict(id=record['transaction'], at=record.get('at'),
                       components=components if isinstance(components, list) else [],
                       action=record.get('action', SIGN_OUT))
-    return dict(schema=SCHEMA, busy=arch.transaction_running(), desktop=arch.desktop_id(), update=update)
+    return dict(schema=SCHEMA, busy=backend.transaction_running(), desktop=backend.desktop_id(), update=update)
 
 
 def state_sources(marker=None):
     """The answer of `sources`: the files whose change can change the answer of `state`."""
     return dict(schema=SCHEMA, paths=[str(path) for path in [MARKER if marker is None else marker,
-                                                             *arch.state_sources()]])
+                                                             *backend.state_sources()]])
 
 
 def targets():
     # The hook passes the matched package names on standard input, one per line.
     try:
-        return arch.session_components(sys.stdin.read().split()) if sys.stdin and not sys.stdin.isatty() else []
+        return backend.session_components(sys.stdin.read().split()) if sys.stdin and not sys.stdin.isatty() else []
     except (OSError, ValueError):
         return []
 
@@ -132,10 +168,10 @@ def notify_user(uid):
 
 
 def deliver(token):
-    # The last hook still runs inside pacman. Wait in a detached process so it
+    # The update hook runs before the transaction ends. Wait in a detached process so it
     # can return, complete later admin hooks and release the package database.
     deadline = time.monotonic() + 86400
-    while arch.transaction_running():
+    while backend.transaction_running():
         if time.monotonic() >= deadline:
             return 0
         time.sleep(1)
@@ -147,7 +183,7 @@ def deliver(token):
         return 0
     for uid in users:
         # A subsequent transaction may have started during recipient discovery.
-        if arch.transaction_running() or state.marker_value(MARKER) != token:
+        if backend.transaction_running() or state.marker_value(MARKER) != token:
             return 0
         try:
             notify_user(uid)

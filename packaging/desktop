@@ -171,9 +171,10 @@ recover_install() {
 check_session_files() {
     # Package file checks honour NoExtract, even for the session entry itself.
     local path hint='Check NoExtract in pacman.conf and run the install command again.'
-    local -a commands=(/usr/bin/{lili,lili-session,limma,limma-autostart,limma-shell,limma-shell-trusted}
+    local -a commands=(/usr/bin/{lili,lili-session,limma,limma-autostart,limma-shell,limma-shell-trusted,limma-lock}
                        /usr/lib/limma/qs)
     local -a files=(/usr/share/wayland-sessions/lili.desktop /usr/lib/systemd/user/lili.service
+                    /usr/share/limma/shell/{lock.qml,LockPam.qml} /etc/pam.d/limma-lock
                     /usr/share/limma/niri/{fork,fork-rules,default,shell,theme}.kdl /usr/libexec/limma/paths)
     if [[ $1 == true ]] || selects_login "$root/etc/systemd/system/display-manager.service"; then
         commands+=(/usr/bin/{limma-greeter-run,limma-greeter-compositor,limma-text-session}
@@ -183,6 +184,8 @@ check_session_files() {
     fi
     for path in "${files[@]}" "${commands[@]}"; do
         [[ -f $root$path && -s $root$path ]] || fail "Missing or empty session file $path. $hint"
+        # The lock policy is a backup file. Local policy can differ from an update.
+        [[ $path == /etc/pam.d/limma-lock ]] && continue
         # NoUpgrade may leave a previous launcher in use. Keep both copies
         # for review, but allow a retry once their contents match.
         if [[ -f $root$path.pacnew ]] && ! cmp -s -- "$root$path" "$root$path.pacnew"; then

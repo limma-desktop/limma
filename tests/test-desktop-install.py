@@ -12,6 +12,8 @@ INSTALLER = Path(__file__).resolve().parents[1] / 'packaging/desktop'
 LOGIN_UNIT = Path('/usr/lib/systemd/system/limma-login.service')
 COMPONENTS = {'limma-desktop', 'limma-session', 'limma-shell', 'limma-store', 'limma-notes',
               'limma-themes', 'limma-font-iosevka', 'lili', 'limma-quickshell', 'limma-portal'}
+LOCK_FILES = ('usr/bin/limma-lock', 'usr/share/limma/shell/lock.qml',
+              'usr/share/limma/shell/LockPam.qml', 'etc/pam.d/limma-lock')
 SESSION_FILES = {
     'lili': ('usr/bin/lili',),
     'limma-quickshell': ('usr/lib/limma/qs',),
@@ -21,7 +23,7 @@ SESSION_FILES = {
                       'usr/share/limma/niri/shell.kdl', 'usr/share/limma/niri/theme.kdl'),
     'limma-shell': ('usr/bin/limma', 'usr/bin/limma-autostart', 'usr/bin/limma-shell',
                     'usr/bin/limma-shell-trusted', 'usr/libexec/limma/paths',
-                    'usr/share/limma/shell/greeter.qml'),
+                    'usr/share/limma/shell/greeter.qml', *LOCK_FILES),
     'limma-login': ('usr/bin/limma-greeter-run', 'usr/bin/limma-greeter-compositor',
                     'usr/bin/limma-text-session', 'usr/libexec/limma/limma-login-wait',
                     'usr/lib/systemd/system/limma-login.service', 'usr/lib/pam.d/limma-greetd',
@@ -436,6 +438,32 @@ class DesktopInstall(unittest.TestCase):
         self.assertFalse((self.root / greeter).exists())
         self.assertNotIn('limma-login', self.packages())
         self.assertEqual(self.alias.readlink(), Path('existing.service'))
+
+    def test_lock_files_are_needed_even_with_an_existing_display_manager(self):
+        self.alias.symlink_to('existing.service')
+        config = self.root / 'pacman.conf'
+        original = config.read_text()
+        for filename in LOCK_FILES:
+            with self.subTest(filename=filename):
+                config.write_text(original.replace('[options]', f'[options]\nNoExtract = {filename}'))
+                result = self.run_command('install', self.local, success=False)
+                self.assertIn('/' + filename, result.stderr)
+                self.assertNotIn('Choose LIMMA', result.stdout)
+                self.assertEqual(self.alias.readlink(), Path('existing.service'))
+                self.run_command('remove', answer='yes\n')
+
+    def test_site_lock_policy_can_differ_from_the_packaged_update(self):
+        self.run_command('install', self.local)
+        config = self.root / 'pacman.conf'
+        entry = 'etc/pam.d/limma-lock'
+        active = self.root / entry
+        packaged = active.read_bytes()
+        local = b'# Site policy\n' + packaged
+        active.write_bytes(local)
+        config.write_text(config.read_text().replace('[options]', f'[options]\nNoUpgrade = {entry}'))
+        self.run_command('install', self.local)
+        self.assertEqual(active.read_bytes(), local)
+        self.assertEqual((self.root / (entry + '.pacnew')).read_bytes(), packaged)
 
     def test_retry_when_enabling_login_fails(self):
         before = self.packages()

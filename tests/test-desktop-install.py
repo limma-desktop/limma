@@ -15,6 +15,8 @@ COMPONENTS = {'limma-desktop', 'limma-session', 'limma-shell', 'limma-store', 'l
               'limma-themes', 'limma-font-iosevka', 'lili', 'limma-quickshell', 'limma-portal'}
 LOCK_FILES = ('usr/bin/limma-lock', 'usr/share/limma/shell/lock.qml',
               'usr/share/limma/shell/LockPam.qml', 'usr/share/limma/shell/LockAuth.qml',
+              'usr/libexec/limma/limma_lock_fallback.py', 'usr/libexec/limma/limma_i18n.py',
+              'usr/libexec/limma/limma_paths.py',
               'usr/share/limma/shell/GreeterUsers.qml', 'etc/pam.d/limma-lock')
 GREETER_FILES = ('usr/share/limma/shell/greeter.qml', 'usr/share/limma/shell/GreeterAuth.qml')
 SHELL_MODULES = ('usr/share/limma/shell/NiriService.qml', 'usr/share/limma/shell/AppearanceLogic.js',

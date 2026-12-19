@@ -175,6 +175,7 @@ check_session_files() {
                        /usr/lib/limma/qs)
     local -a files=(/usr/share/wayland-sessions/lili.desktop /usr/lib/systemd/user/lili.service
                     /usr/share/limma/shell/{lock.qml,LockPam.qml} /etc/pam.d/limma-lock
+                    /usr/libexec/limma/{limma_lock_fallback,limma_i18n,limma_paths}.py
                     /usr/share/limma/niri/{fork,fork-defaults,fork-rules,default,shell,theme}.kdl /usr/libexec/limma/paths)
     if [[ $1 == true ]] || selects_login "$root/etc/systemd/system/display-manager.service"; then
         login=true

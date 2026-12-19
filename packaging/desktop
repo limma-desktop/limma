@@ -81,11 +81,15 @@ installed() {
     grep -Fxq -- "$1" "$work/before"
 }
 
-forget_install_plan() {
-    rm -f -- "$state/installing"
-    if [[ ! -f $state/added && ! -f $state/removing ]]; then
-        rmdir --ignore-fail-on-non-empty "$state"
+lock_state() {
+    # The package database lock covers only the inner transaction. Keep the
+    # receipt locked from the initial inventory through the last cleanup step.
+    install -d -m700 "$state"
+    exec {state_fd}< "$state"
+    if ! flock -n "$state_fd" || [[ ! $state -ef /proc/self/fd/$state_fd ]]; then
+        fail 'Another LIMMA installation or removal is already running. Try again when it finishes.'
     fi
+    trap 'rm -rf -- "$work"; rmdir --ignore-fail-on-non-empty -- "$state"' EXIT
 }
 
 record_additions() {
@@ -98,7 +102,7 @@ record_additions() {
     if [[ $1 == true ]]; then
         : > "$state/login-pending"
     fi
-    forget_install_plan
+    rm -f -- "$state/installing"
 }
 
 recover_install() {
@@ -111,7 +115,7 @@ recover_install() {
         if grep -Fxq limma-login "$work/added"; then login=true; fi
         record_additions "$login"
     else
-        forget_install_plan
+        rm -f -- "$state/installing"
     fi
 }
 
@@ -187,7 +191,6 @@ install_desktop() {
 
     # The plan is only a fallback. The receipt uses the actual transaction
     # so an interactive choice of another provider is recorded correctly.
-    install -d -m700 "$state"
     cp "$work/added" "$state/installing.new"
     mv -f "$state/installing.new" "$state/installing"
     pacman -U -- "${files[@]}" || status=$?
@@ -198,7 +201,7 @@ install_desktop() {
     if (( status )); then
         printf '%s\n' "${packages[@]}" > "$work/components"
         if ! grep -Fxqf "$work/components" "$work/added"; then
-            forget_install_plan
+            rm -f -- "$state/installing"
             return "$status"
         fi
     fi
@@ -243,7 +246,6 @@ finish_removal() {
         systemctl daemon-reload
     fi
     rm -f -- "$state/added" "$state/login-pending" "$state/removing"
-    rmdir "$state"
     printf 'LIMMA has been removed.\n'
 }
 
@@ -305,7 +307,6 @@ remove_desktop() {
     mapfile -t plan < "$work/plan"
     # The transaction can finish before we promote retained applications
     # or remove the login alias. Keep the original answer for a retry.
-    install -d -m700 "$state"
     printf '%s\n' "${packages[@]}" "${keep[@]}" > "$state/removing.new"
     mv -f "$state/removing.new" "$state/removing"
     pacman -R --noconfirm -- "${plan[@]}"
@@ -330,6 +331,7 @@ desktop() {
     state=$root/var/lib/limma-desktop
     work=$(mktemp -d)
     trap 'rm -rf -- "$work"' EXIT
+    if [[ $1 != check ]]; then lock_state; fi
     pacman -Qq | sort -u > "$work/before"
     if [[ $1 != check && -f $state/installing ]]; then
         recover_install

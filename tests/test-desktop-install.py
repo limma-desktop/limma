@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Run the installer against isolated package databases and a local file repository."""
+import fcntl
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -300,6 +302,21 @@ class DesktopInstall(unittest.TestCase):
         self.assertNotIn('firefox', result.stderr)
         self.assertEqual(self.packages(), before)
         self.assertFalse(self.state.exists())
+
+    def test_overlapping_operations_cannot_claim_an_active_plan(self):
+        before = self.packages()
+        self.state.mkdir(parents=True)
+        pending = self.state / 'installing'
+        pending.write_text('limma-desktop\n')
+        descriptor = os.open(self.state, os.O_RDONLY | os.O_DIRECTORY)
+        self.addCleanup(os.close, descriptor)
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        for args in (('remove',), ('install', self.local)):
+            result = self.run_command(*args, success=False)
+            self.assertIn('already running', result.stderr)
+        self.run_command('check', self.local)
+        self.assertEqual(pending.read_text(), 'limma-desktop\n')
+        self.assertEqual(self.packages(), before)
 
     def test_install_login_once(self):
         for _ in range(2):

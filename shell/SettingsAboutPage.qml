@@ -88,6 +88,7 @@ Column {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Wordmark.W
                 height: Wordmark.H
+                scale: Math.min(1, parent.width / width)
                 Accessible.role: Accessible.Graphic
                 Accessible.name: "LIMMA"
                 antialiasing: false
@@ -116,6 +117,7 @@ Column {
             SettingsButton {
                 anchors.horizontalCenter: parent.horizontalCenter
                 objectName: "settings-about-updates"
+                width: Math.min(implicitWidth, parent.width)
                 text: qsTranslate("Commands", "Check for updates")
                 onClicked: UpdateService.open()
             }

@@ -124,9 +124,15 @@ Scope {
           "redistribution, warranty, third-party terms and installed full texts");
     const language = find(region, "settings-language");
     check(language && language.managed && !language.editable, "declared setting read only");
-    about.width = 312;
+    about.width = 184;
     region.apply("time.zone", "Europe/Berlin");
    } else if (step === 1) {
+    for (const name of ["settings-about-wordmark", "settings-about-updates"]) {
+     const item = find(about, name);
+     check(item.mapToItem(item.parent, 0, 0).x >= -1 &&
+           item.mapToItem(item.parent, item.width, 0).x <= item.parent.width + 1,
+           name + " stays inside the narrow card");
+    }
     for (const value of [about.details.firmware, about.details.kernel]) {
      const field = find(about, value, "text");
      check(field && field.lineCount > 1 && field.contentWidth <= field.width + 1,

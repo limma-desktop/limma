@@ -396,7 +396,7 @@ def checks(call, wait):
     call('test', 'key', 'escape')
     wait(closed)
 
-    # The real query of quickshell-emaki 0009, fed by Qt key events.
+    # The real query of limma-quickshell 0009, fed by Qt key events.
     call('test', 'realProbe', 'true')
     call('test', 'press', 'alt')
     step()

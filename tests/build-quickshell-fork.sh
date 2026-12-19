@@ -1,7 +1,7 @@
 #!/bin/bash
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Build Quickshell with the patches of packaging/quickshell-emaki on this host's Qt, for the
+# Build Quickshell with the patches of packaging/limma-quickshell on this host's Qt, for the
 # shell tests only (never install it). Use it when the host's qs is older than the packaged
 # fork or the host has another Qt minor than the package's build:
 #   tests/build-quickshell-fork.sh <directory> [<quickshell-<pkgver>.tar.gz>]
@@ -10,7 +10,7 @@
 # must exist. Either way it must match the PKGBUILD's sha256. tests/test-quickshell-fork.py checks the result.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-RECIPE=$ROOT/packaging/quickshell-emaki
+RECIPE=$ROOT/packaging/limma-quickshell
 [ $# -ge 1 ] || { echo "usage: $0 <directory> [<tarball>]" >&2; exit 2; }
 mkdir -p "$1"
 OUT=$(cd "$1" && pwd)
@@ -36,7 +36,7 @@ cd "$OUT/src/quickshell-$pkgver"
 for patch in "${patches[@]}"; do patch -Np1 -i "$RECIPE/$patch"; done
 # The PKGBUILD's options, installed into the directory instead of the system prefix.
 cmake -G Ninja -B "$OUT/build" -W no-dev -D CMAKE_BUILD_TYPE=RelWithDebInfo \
-	-D DISTRIBUTOR="Emaki test build (packaging/quickshell-emaki patches, host Qt)" \
+	-D DISTRIBUTOR="LIMMA test build (packaging/limma-quickshell patches, host Qt)" \
 	-D DISTRIBUTOR_DEBUGINFO_AVAILABLE=Yes -D CRASH_HANDLER=OFF \
 	-D CMAKE_INSTALL_PREFIX="$OUT" -D INSTALL_QML_PREFIX=lib/qt6/qml
 nice -n 15 cmake --build "$OUT/build" -j "$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"

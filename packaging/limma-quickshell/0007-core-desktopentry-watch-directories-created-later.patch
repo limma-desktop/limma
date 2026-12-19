@@ -1,5 +1,4 @@
 From 07d4e030a761615825d7b7833f880c14dc193626 Mon Sep 17 00:00:00 2001
-From: Emaki contributors <emaki@localhost>
 Date: Wed, 14 Oct 2026 05:00:00 +0000
 Subject: [PATCH] core/desktopentry: watch application directories created
  later

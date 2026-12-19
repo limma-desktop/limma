@@ -19,7 +19,7 @@ reaper.guard()  # nothing this test starts outlives it
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'tests/test-quickshell-fork.py'
 HELPER = ROOT / 'tests/build-quickshell-fork.sh'
-RECIPE = (ROOT / 'packaging/quickshell-emaki/PKGBUILD').read_text()
+RECIPE = (ROOT / 'packaging/limma-quickshell/PKGBUILD').read_text()
 failures = []
 
 # The advice names the helper's install directory: it installs qs into <directory>/bin.

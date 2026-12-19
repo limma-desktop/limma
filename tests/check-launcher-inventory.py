@@ -32,7 +32,7 @@ RICH = MINIMAL | {
 }
 
 
-# XDG_CURRENT_DESKTOP of an Emaki session; quickshell-emaki's 0006 applies OnlyShowIn and
+# XDG_CURRENT_DESKTOP of an Emaki session; limma-quickshell's 0006 applies OnlyShowIn and
 # NotShowIn against it as GLib does (the first named desktop decides).
 DESKTOPS = ('niri',)
 

@@ -82,9 +82,9 @@ with tempfile.TemporaryDirectory(prefix='emaki-launcher-icon-', dir=QUIET) as te
             raise AssertionError('the fixture never reported its Quickshell\n' + ''.join(log[-40:])) from None
         if probe != 'number':
             version = subprocess.run(['qs', '--version'], capture_output=True, text=True).stdout.strip()
-            print('SKIP: needs quickshell-emaki 0.3.1-12 or later (Quickshell.iconThemeRevision, patch '
+            print('SKIP: needs limma-quickshell 0.3.1-12 or later (Quickshell.iconThemeRevision, patch '
                   f'0008); the qs in PATH is {version!r} and has none (typeof is {probe!r}). Install '
-                  'the packaged fork (packaging/quickshell-emaki, Qt 6.12) or put its qs first in PATH.')
+                  'the packaged fork (packaging/limma-quickshell, Qt 6.12) or put its qs first in PATH.')
             raise SystemExit(0)
         assert shown == '- -', f'both icons are missing at start, the tiles show {shown!r}\n' + ''.join(log[-40:])
         started = time.monotonic()

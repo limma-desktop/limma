@@ -67,7 +67,7 @@ Item {
     // A failure is kept on its attempt and read only by that attempt's own check: it arrives
     // asynchronously, possibly after that check gave up and while another action is pending.
     // A join retried on the same network supersedes the activation it found there
-    // (quickshell-emaki's Network.activation): that activation's failure is not the retry's.
+    // (limma-quickshell's Network.activation): that activation's failure is not the retry's.
     property var wifiAttempts: ({})
     property var wifiCleanup: ({})
     property var wifiPasswordKeys: []

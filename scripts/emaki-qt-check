@@ -9,7 +9,7 @@ import re
 import subprocess
 import sys
 
-BUILD_VERSION = Path('/usr/share/quickshell-emaki/qt-build-version')
+BUILD_VERSION = Path('/usr/share/limma-quickshell/qt-build-version')
 COMPONENTS = ('qt6-base', 'qt6-declarative')
 
 
@@ -19,9 +19,9 @@ def build_version(build_file):
     except FileNotFoundError:
         # Some packages record the validated build only in their Provides field.
         # Query only the installed package, never a newer build in a sync database.
-        built = package_build_version('quickshell-emaki', 'emaki-quickshell-qt-build')
+        built = package_build_version('limma-quickshell', 'emaki-quickshell-qt-build')
     if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', built):
-        raise ValueError('quickshell-emaki has invalid Qt build metadata')
+        raise ValueError('limma-quickshell has invalid Qt build metadata')
     return built
 
 
@@ -59,7 +59,7 @@ def check(build_file=BUILD_VERSION):
         raise ValueError('both qt6-base and qt6-declarative must be installed')
     if any(upstream != built for upstream, _ in installed.values()):
         versions = ', '.join(f'{name} {installed[name][1]}' for name in COMPONENTS)
-        raise ValueError(f'quickshell-emaki was built with Qt {built}; installed: {versions}')
+        raise ValueError(f'limma-quickshell was built with Qt {built}; installed: {versions}')
     plugin_built = package_build_version('emaki-config', 'emaki-i18n-qt-build')
     if installed['qt6-base'][0] != plugin_built:
         raise ValueError(f'emaki-config translation plugin was built with Qt {plugin_built}; '
@@ -72,7 +72,7 @@ def main(build_file=BUILD_VERSION, *, hook=False):
     except (OSError, UnicodeError, ValueError, subprocess.SubprocessError) as error:
         print(f'WARNING: Emaki panel Qt compatibility could not be confirmed: {error}.', file=sys.stderr)
         print('The panel can still start; this warning does not prove it will crash. '
-              'Run sudo pacman -Syu to install the matching quickshell-emaki and emaki-config rebuilds. '
+              'Run sudo pacman -Syu to install the matching limma-quickshell and emaki-config rebuilds. '
               'If they are not available, wait for the rebuilt Emaki update. '
               'Do not downgrade Qt packages individually. '
               'If the panel is already unavailable, use this terminal or Ctrl+Alt+F3 '

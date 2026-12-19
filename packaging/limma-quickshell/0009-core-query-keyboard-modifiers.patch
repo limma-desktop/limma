@@ -1,5 +1,4 @@
 From dfcd738437de5c57208030b4fbb1d984a5b950e0 Mon Sep 17 00:00:00 2001
-From: Emaki contributors <emaki@localhost>
 Date: Thu, 15 Oct 2026 16:00:00 +0000
 Subject: [PATCH] core: query the keyboard modifiers held now
 

@@ -203,7 +203,7 @@ def backend_case(name, baseline, answer, *, history=None):
     return notes
 
 
-update = dict(id='update-two', at='2026-10-09T12:00:00+00:00', components=['quickshell-emaki'], action='sign-out')
+update = dict(id='update-two', at='2026-10-09T12:00:00+00:00', components=['limma-quickshell'], action='sign-out')
 notes = backend_case('new-update', dict(desktop='desk-one'),
                      dict(schema=1, busy=False, desktop='desk-one', update=update))
 assert len(notes) == 1 and notes[0]['sessionUpdate'] and notes[0]['critical'], notes

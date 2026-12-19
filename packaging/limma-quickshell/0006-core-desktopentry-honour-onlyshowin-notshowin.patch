@@ -1,5 +1,4 @@
 From ef3da9f4054dc0357bd56065075b2fc1af64562f Mon Sep 17 00:00:00 2001
-From: Emaki contributors <emaki@localhost>
 Date: Sat, 10 Oct 2026 23:30:00 +0000
 Subject: [PATCH] core/desktopentry: honour OnlyShowIn and NotShowIn in
  applications

@@ -26,7 +26,7 @@ NAME = re.compile(r'[a-zA-Z0-9@_+][a-zA-Z0-9@_.+:-]*\Z')
 VERSION = re.compile(r'[^\s|\x00-\x1f]{1,256}\Z')
 AUR_SOURCE = _('AUR — update with your AUR tool')
 # Keep this list identical to zzz-emaki-session-update.hook.
-SESSION_TARGETS = ('emaki-config', 'niri', 'niri-emaki', 'quickshell-emaki', 'qt6-*')
+SESSION_TARGETS = ('emaki-config', 'niri', 'niri-emaki', 'limma-quickshell', 'qt6-*')
 
 
 def session_changes(names):

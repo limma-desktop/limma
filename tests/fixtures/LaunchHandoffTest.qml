@@ -243,7 +243,7 @@ ShellRoot {
                 // directory), like a copy in ~/.local/share/applications over a system entry.
                 // Each rescan then replaces its DesktopEntry and deletes the old object, so a
                 // pinned icon must never act on an object from before the last scan. The packaged
-                // watcher (quickshell-emaki 0007) rescans on a change inside an applications
+                // watcher (limma-quickshell 0007) rescans on a change inside an applications
                 // directory, not on one in its parents: write the mimeinfo.cache that
                 // update-desktop-database writes after each package transaction.
                 const held = DesktopEntries.byId(fixtureCatalog.entries[0].id);

@@ -11,7 +11,7 @@ import "Switcher.js" as Switcher
 // selection; releasing Alt focuses the chosen window, on whatever workspace it is; Esc closes
 // without switching; a click picks a window. The binding reaches the shell through IPC
 // (step()), the panel takes the keyboard, and when the keyboard arrives it asks which
-// modifiers are still held (Quickshell.queryKeyboardModifiers, quickshell-emaki 0009): a quick
+// modifiers are still held (Quickshell.queryKeyboardModifiers, limma-quickshell 0009): a quick
 // tap released before that switches to the previous window at once, with no panel at all.
 // Pictures: a live cut-out of this output's capture for windows on its screen, the last cut-out
 // for the others (kept while the shell runs), the application's icon when there is none.
@@ -30,7 +30,7 @@ FocusScope {
     // tests); null or not ready: recent pictures and icons only.
     property Item pictureSource: null
     property bool pictureSourceReady: false
-    // Quickshell.queryKeyboardModifiers() of quickshell-emaki 0009; -1 where it is missing, and
+    // Quickshell.queryKeyboardModifiers() of limma-quickshell 0009; -1 where it is missing, and
     // the switcher then switches at once, as Alt+Tab did before it existed.
     property var modifierProbe: () => typeof Quickshell.queryKeyboardModifiers === "function" ? Quickshell.queryKeyboardModifiers() : -1
     // A quick tap shows nothing; a held chord shows the panel this long after the keyboard

@@ -6,7 +6,7 @@ Type = Package
 Target = emaki-config
 Target = niri
 Target = niri-emaki
-Target = quickshell-emaki
+Target = limma-quickshell
 Target = qt6-*
 
 [Action]

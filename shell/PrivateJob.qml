@@ -15,7 +15,7 @@ Scope {
     readonly property bool busy: process.running
     signal completed(var response)
     // A list inside the response reaches `completed` handlers as a QVariantList sequence with
-    // quickshell-emaki 0.3.1-12 on Qt 6.12, and Array.isArray is false for it (GOTCHAS
+    // limma-quickshell 0.3.1-12 on Qt 6.12, and Array.isArray is false for it (GOTCHAS
     // 2026-10-15). A handler that checks a list takes it through list(): a plain Array, or null
     // when the value is not a list.
     function list(value: var): var {

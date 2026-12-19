@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Reports what the qs in PATH does where the packaged quickshell-emaki patches change it
+// Reports what the qs in PATH does where the packaged limma-quickshell patches change it
 // (tests/test-quickshell-fork.py).
 ShellRoot {
     id: root

@@ -136,7 +136,7 @@ SystemBackend {
             required property var modelData
             target: modelData.ref
             // ConnectionFailReason (QS 0.3.1 enums.hpp): NoSecrets is the rejected-PSK case;
-            // quickshell-emaki reports a failure without a reason of its own as Unknown. While
+            // limma-quickshell reports a failure without a reason of its own as Unknown. While
             // the signal is emitted, its Network.activation names the activation that failed
             // (undefined on a stock Quickshell).
             function onConnectionFailed(reason): void {

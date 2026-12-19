@@ -43,24 +43,24 @@ for script in sorted([*Path('shell').rglob('*.qml'), *Path('shell').rglob('*.js'
     assert 'Object.hasOwn(' not in script.read_text(), f'{script}: use Object.prototype.hasOwnProperty.call'
 
 # qmllint searches its default import directory before any -I, so --bare makes QML_IMPORT_DIR
-# (directories separated by ':', the first wins) the whole search path: a quickshell-emaki build
+# (directories separated by ':', the first wins) the whole search path: a limma-quickshell build
 # can be checked before it is installed, e.g. QML_IMPORT_DIR=<pkg>/usr/lib/qt6/qml:/usr/lib/qt6/qml.
 IMPORTS = os.environ.get('QML_IMPORT_DIR', '/usr/lib/qt6/qml').split(os.pathsep)
 QUICKSHELL_TYPES = next((Path(directory) / 'Quickshell/quickshell-core.qmltypes' for directory in IMPORTS
                          if (Path(directory) / 'Quickshell/quickshell-core.qmltypes').is_file()), None)
 assert QUICKSHELL_TYPES, f'No Quickshell QML metadata in QML_IMPORT_DIR {IMPORTS}'
-# LauncherItem.qml reads Quickshell.iconThemeRevision, which quickshell-emaki 0008 (0.3.1-12) adds.
+# LauncherItem.qml reads Quickshell.iconThemeRevision, which limma-quickshell 0008 (0.3.1-12) adds.
 OLD_QUICKSHELL = 'iconThemeRevision' not in QUICKSHELL_TYPES.read_text()
 ICON_REVISION_GAP = ('LauncherItem.qml', 'missing-property', 'Member "iconThemeRevision" not found on type "QuickshellGlobal"')
-NOT_PROVEN = (f'SKIP, NOT PROVEN HERE: the qmllint check of shell/LauncherItem.qml needs Quickshell metadata from quickshell-emaki 0.3.1-12 or newer; '
+NOT_PROVEN = (f'SKIP, NOT PROVEN HERE: the qmllint check of shell/LauncherItem.qml needs Quickshell metadata from limma-quickshell 0.3.1-12 or newer; '
               f'{QUICKSHELL_TYPES} lacks Quickshell.iconThemeRevision (patch 0008). Install the package built from '
-              'packaging/quickshell-emaki, or put its qml directory first with a qmllint of the Qt it was built '
+              'packaging/limma-quickshell, or put its qml directory first with a qmllint of the Qt it was built '
               'for: QML_TOOLS_DIR=<qt>/lib/qt6/bin QML_IMPORT_DIR=<pkg>/usr/lib/qt6/qml:<qt>/lib/qt6/qml')
-# WindowSwitcher.qml asks Quickshell.queryKeyboardModifiers(), which quickshell-emaki 0009 (0.3.1-13) adds.
+# WindowSwitcher.qml asks Quickshell.queryKeyboardModifiers(), which limma-quickshell 0009 (0.3.1-13) adds.
 OLD_MODIFIERS = 'queryKeyboardModifiers' not in QUICKSHELL_TYPES.read_text()
 MODIFIERS_GAP = ('WindowSwitcher.qml', 'missing-property', 'Member "queryKeyboardModifiers" not found on type "QuickshellGlobal"')
 MODIFIERS_NOT_PROVEN = (f'SKIP, NOT PROVEN HERE: the qmllint check of shell/WindowSwitcher.qml needs Quickshell metadata from '
-                        f'quickshell-emaki 0.3.1-13 or newer; {QUICKSHELL_TYPES} lacks Quickshell.queryKeyboardModifiers '
+                        f'limma-quickshell 0.3.1-13 or newer; {QUICKSHELL_TYPES} lacks Quickshell.queryKeyboardModifiers '
                         '(patch 0009). Build it with tests/build-quickshell-fork.sh and put its qml directory first: '
                         'QML_IMPORT_DIR=<dir>/lib/qt6/qml:/usr/lib/qt6/qml')
 lint = subprocess.run([str(TOOLS / 'qmllint'), '--ignore-settings', '-W', '0', '--json', '-', '--bare',
@@ -206,7 +206,7 @@ SHOW_IN_FIXTURES = {
 
 def honours_show_in():
     """Whether this qs leaves OnlyShowIn entries of other desktops out of applications
-    (quickshell-emaki 0006); blueman-adapters relies on it instead of the hidden list.
+    (limma-quickshell 0006); blueman-adapters relies on it instead of the hidden list.
     A qs that has 0006 must also get the empty-key and escape cases right."""
     with tempfile.TemporaryDirectory(prefix='showin-', dir=CACHE) as temporary:
         base = Path(temporary)
@@ -256,7 +256,7 @@ ShellRoot {
 
 SHOW_IN = honours_show_in()
 if not SHOW_IN:
-    print('BLOCKED: this qs predates quickshell-emaki 0006 (OnlyShowIn/NotShowIn); '
+    print('BLOCKED: this qs predates limma-quickshell 0006 (OnlyShowIn/NotShowIn); '
           'the launcher show-in fixture is not checked')
 
 def smoke(width, height, scale, exclusive_zone=None):

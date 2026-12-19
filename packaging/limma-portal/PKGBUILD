@@ -2,7 +2,7 @@
 # Based on Arch Linux xdg-desktop-portal-gnome 50.0-1, without Nautilus.
 # https://gitlab.archlinux.org/archlinux/packaging/packages/xdg-desktop-portal-gnome/-/tree/50.0-1
 # shellcheck disable=SC2034,SC2154
-pkgname=xdg-desktop-portal-gnome-emaki
+pkgname=limma-portal
 _upstream=xdg-desktop-portal-gnome
 pkgver=50.0
 pkgrel=3
@@ -33,9 +33,9 @@ makedepends=(
   meson
 )
 optdepends=('evince: Print previews')
-# replaces= acts only where pacman.conf lists [emaki] before [extra]: libalpm takes a
-# replacement from the first repository that carries the old name. Installed Emaki lists
-# [emaki] last, so the Emaki packages depend on the provided upstream name, never on this one.
+# replaces= acts only where pacman.conf lists [limma] before [extra]: libalpm takes a
+# replacement from the first repository that carries the old name. Installed LIMMA lists
+# [limma] last, so the LIMMA packages depend on the provided upstream name, never on this one.
 provides=(xdg-desktop-portal-gnome xdg-desktop-portal-impl)
 conflicts=(xdg-desktop-portal-gnome 'xdg-desktop-portal-gtk<1.10.0-2')
 replaces=(xdg-desktop-portal-gnome 'xdg-desktop-portal-gtk<1.10.0-2')

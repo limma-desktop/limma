@@ -1,4 +1,3 @@
-From: Emaki contributors <emaki@localhost>
 Subject: [PATCH] screencopy: expose completed-frame damage to cropped consumers
 
 Copyright (C) 2026 Artur Yakymenko

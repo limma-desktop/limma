@@ -1,5 +1,4 @@
 From d40d401233bcda07f470818614c93ce541f79c75 Mon Sep 17 00:00:00 2001
-From: Emaki contributors <emaki@localhost>
 Date: Sat, 10 Oct 2026 21:00:48 +0000
 Subject: [PATCH] services/polkit: run one request at a time and harden the
  flow
@@ -1283,7 +1282,7 @@ index 0000000..9455260
 +	) {
 +		auto uid = static_cast<gint>(getuid());
 +		PolkitIdentity* identity = kind == IdentityKind::Netgroup
-+		                             ? polkit_unix_netgroup_new("emaki-test")
++		                             ? polkit_unix_netgroup_new("limma-test")
 +		                             : polkit_unix_user_new(uid);
 +		GList* identities = g_list_append(nullptr, identity);
 +		if (kind == IdentityKind::TwoUsers) {
@@ -1356,13 +1355,13 @@ index 0000000..9455260
 +	}
 +
 +	void secondRequestWaits() {
-+		auto& first = this->request("org.emaki.test.first");
-+		auto& second = this->request("org.emaki.test.second");
++		auto& first = this->request("org.limma.test.first");
++		auto& second = this->request("org.limma.test.second");
 +
 +		this->submit(first);
 +		auto* flowA = this->active();
 +		QVERIFY(flowA);
-+		QCOMPARE(flowA->actionId(), QStringLiteral("org.emaki.test.first"));
++		QCOMPARE(flowA->actionId(), QStringLiteral("org.limma.test.first"));
 +
 +		this->submit(second);
 +		spin();
@@ -1380,7 +1379,7 @@ index 0000000..9455260
 +
 +		auto* flowB = this->active();
 +		QVERIFY(flowB);
-+		QCOMPARE(flowB->actionId(), QStringLiteral("org.emaki.test.second"));
++		QCOMPARE(flowB->actionId(), QStringLiteral("org.limma.test.second"));
 +		QCOMPARE(this->activeHistory.size(), 3);
 +		QCOMPARE(this->activeHistory.at(1), nullptr);
 +
@@ -1393,8 +1392,8 @@ index 0000000..9455260
 +	}
 +
 +	void requestDuringCompletionWaits() {
-+		auto& first = this->request("org.emaki.test.first");
-+		auto& second = this->request("org.emaki.test.second");
++		auto& first = this->request("org.limma.test.first");
++		auto& second = this->request("org.limma.test.second");
 +
 +		this->submit(first);
 +		auto* flowA = this->active();
@@ -1404,14 +1403,14 @@ index 0000000..9455260
 +		QCOMPARE(this->active(), flowA);
 +		spin();
 +		QVERIFY(this->active() != nullptr);
-+		QCOMPARE(this->active()->actionId(), QStringLiteral("org.emaki.test.second"));
++		QCOMPARE(this->active()->actionId(), QStringLiteral("org.limma.test.second"));
 +		QCOMPARE(this->activeHistory.at(1), nullptr);
 +	}
 +
 +	void unsupportedIdentityAdvancesQueue() {
-+		auto& first = this->request("org.emaki.test.first");
-+		auto& netgroup = this->request("org.emaki.test.netgroup");
-+		auto& third = this->request("org.emaki.test.third");
++		auto& first = this->request("org.limma.test.first");
++		auto& netgroup = this->request("org.limma.test.netgroup");
++		auto& third = this->request("org.limma.test.third");
 +
 +		this->submit(first);
 +		this->submit(netgroup, IdentityKind::Netgroup);
@@ -1423,12 +1422,12 @@ index 0000000..9455260
 +		QVERIFY(netgroup.result.cancelled);
 +		QVERIFY(!netgroup.result.authorized);
 +		QVERIFY(this->active());
-+		QCOMPARE(this->active()->actionId(), QStringLiteral("org.emaki.test.third"));
++		QCOMPARE(this->active()->actionId(), QStringLiteral("org.limma.test.third"));
 +
 +		// An unsupported request arriving while idle is refused at once.
 +		fake::complete(liveSession(), true);
 +		spin();
-+		auto& alone = this->request("org.emaki.test.alone");
++		auto& alone = this->request("org.limma.test.alone");
 +		this->submit(alone, IdentityKind::Netgroup);
 +		spin();
 +		QVERIFY(alone.result.cancelled);
@@ -1438,8 +1437,8 @@ index 0000000..9455260
 +	void cancelActiveRequestAdvancesQueue() {
 +		QVERIFY(!this->frontend->cancelActiveRequest());
 +
-+		auto& first = this->request("org.emaki.test.first");
-+		auto& second = this->request("org.emaki.test.second");
++		auto& first = this->request("org.limma.test.first");
++		auto& second = this->request("org.limma.test.second");
 +		this->submit(first);
 +		this->submit(second);
 +		auto* flowA = this->active();
@@ -1460,15 +1459,15 @@ index 0000000..9455260
 +		QVERIFY(!first.result.authorized);
 +		QVERIFY(!guardA);
 +		QVERIFY(this->active());
-+		QCOMPARE(this->active()->actionId(), QStringLiteral("org.emaki.test.second"));
++		QCOMPARE(this->active()->actionId(), QStringLiteral("org.limma.test.second"));
 +		QCOMPARE(this->activeHistory.at(1), nullptr);
 +		QCOMPARE(first.result.calls, 1);
 +	}
 +
 +	void daemonCancelQueuedAndActive() {
-+		auto& first = this->request("org.emaki.test.first");
-+		auto& second = this->request("org.emaki.test.second");
-+		auto& third = this->request("org.emaki.test.third");
++		auto& first = this->request("org.limma.test.first");
++		auto& second = this->request("org.limma.test.second");
++		auto& third = this->request("org.limma.test.third");
 +		this->submit(first);
 +		this->submit(second);
 +		this->submit(third);
@@ -1488,11 +1487,11 @@ index 0000000..9455260
 +		spin();
 +		QVERIFY(first.result.cancelled);
 +		QVERIFY(this->active());
-+		QCOMPARE(this->active()->actionId(), QStringLiteral("org.emaki.test.third"));
++		QCOMPARE(this->active()->actionId(), QStringLiteral("org.limma.test.third"));
 +	}
 +
 +	void alreadyCancelledRequestIsRefused() {
-+		auto& request = this->request("org.emaki.test.cancelled");
++		auto& request = this->request("org.limma.test.cancelled");
 +		g_cancellable_cancel(request.cancellable);
 +		this->submit(request);
 +		spin();
@@ -1502,8 +1501,8 @@ index 0000000..9455260
 +
 +	void sessionThatCannotStartCancels() {
 +		fake::failInitiate() = true;
-+		auto& first = this->request("org.emaki.test.first");
-+		auto& second = this->request("org.emaki.test.second");
++		auto& first = this->request("org.limma.test.first");
++		auto& second = this->request("org.limma.test.second");
 +		this->submit(first);
 +		this->submit(second);
 +		spin();
@@ -1514,7 +1513,7 @@ index 0000000..9455260
 +		QCOMPARE(this->active(), nullptr);
 +
 +		fake::failInitiate() = false;
-+		auto& third = this->request("org.emaki.test.third");
++		auto& third = this->request("org.limma.test.third");
 +		this->submit(third);
 +		QVERIFY(this->active());
 +		fake::complete(liveSession(), true);
@@ -1523,7 +1522,7 @@ index 0000000..9455260
 +	}
 +
 +	void failedAttemptRetries() {
-+		auto& request = this->request("org.emaki.test.retry");
++		auto& request = this->request("org.limma.test.retry");
 +		this->submit(request);
 +		auto* flow = this->active();
 +		auto failures = 0;
@@ -1544,7 +1543,7 @@ index 0000000..9455260
 +	}
 +
 +	void switchingIdentityIsNoFailure() {
-+		auto& request = this->request("org.emaki.test.identity");
++		auto& request = this->request("org.limma.test.identity");
 +		this->submit(request);
 +		auto* flow = this->active();
 +		auto* other = new Identity(1, "other", "other", false, GObjectRef<PolkitIdentity>());
@@ -1557,7 +1556,7 @@ index 0000000..9455260
 +	}
 +
 +	void switchingBetweenOfferedIdentities() {
-+		auto& request = this->request("org.emaki.test.switch");
++		auto& request = this->request("org.limma.test.switch");
 +		this->submit(request, IdentityKind::TwoUsers);
 +		auto* flow = this->active();
 +		QCOMPARE(flow->identities().size(), 2);
@@ -1601,7 +1600,7 @@ index 0000000..9455260
 +	}
 +
 +	void oneResultPerRequest() {
-+		auto& request = this->request("org.emaki.test.once");
++		auto& request = this->request("org.limma.test.once");
 +		this->submit(request);
 +		auto* flow = this->active();
 +		fake::complete(liveSession(), true);
@@ -1616,8 +1615,8 @@ index 0000000..9455260
 +	}
 +
 +	void destroyingAgentCancelsEverything() {
-+		auto& first = this->request("org.emaki.test.first");
-+		auto& second = this->request("org.emaki.test.second");
++		auto& first = this->request("org.limma.test.first");
++		auto& second = this->request("org.limma.test.second");
 +		this->submit(first);
 +		this->submit(second);
 +		delete this->frontend;
@@ -1631,7 +1630,7 @@ index 0000000..9455260
 +		auto* details = polkit_details_new();
 +		polkit_details_insert(details, "polkit.subject-pid", "4242");
 +		polkit_details_insert(details, "polkit.caller-pid", "17");
-+		auto& request = this->request("org.emaki.test.details");
++		auto& request = this->request("org.limma.test.details");
 +		this->submit(request, IdentityKind::User, details);
 +		g_object_unref(details);
 +
@@ -1643,14 +1642,14 @@ index 0000000..9455260
 +		QCOMPARE(map.value("polkit.subject-pid").toString(), QStringLiteral("4242"));
 +		QCOMPARE(flow->property("message").toString(), QStringLiteral("Test message"));
 +		QCOMPARE(flow->property("iconName").toString(), QStringLiteral("test-icon"));
-+		QCOMPARE(flow->property("actionId").toString(), QStringLiteral("org.emaki.test.details"));
++		QCOMPARE(flow->property("actionId").toString(), QStringLiteral("org.limma.test.details"));
 +		fake::complete(liveSession(), true);
 +		spin();
 +
 +		auto* bad = polkit_details_new();
 +		polkit_details_insert(bad, "polkit.subject-pid", "12x");
 +		polkit_details_insert(bad, "polkit.caller-pid", "-5");
-+		auto& malformed = this->request("org.emaki.test.malformed");
++		auto& malformed = this->request("org.limma.test.malformed");
 +		this->submit(malformed, IdentityKind::User, bad);
 +		g_object_unref(bad);
 +		QCOMPARE(this->active()->subjectPid(), -1);
@@ -1658,7 +1657,7 @@ index 0000000..9455260
 +		fake::complete(liveSession(), true);
 +		spin();
 +
-+		auto& none = this->request("org.emaki.test.none");
++		auto& none = this->request("org.limma.test.none");
 +		this->submit(none);
 +		QVERIFY(this->active()->details().isEmpty());
 +		QCOMPARE(this->active()->subjectPid(), -1);
@@ -1672,7 +1671,7 @@ index 0000000..9455260
 +		messages().clear();
 +		auto* previous = qInstallMessageHandler(&captureMessage);
 +
-+		auto& request = this->request("org.emaki.test.logs");
++		auto& request = this->request("org.limma.test.logs");
 +		this->submit(request, IdentityKind::User, nullptr, cookie);
 +		auto* flow = this->active();
 +		flow->submit(password);

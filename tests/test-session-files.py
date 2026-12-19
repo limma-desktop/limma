@@ -304,9 +304,9 @@ class SessionFiles(unittest.TestCase):
                 elif change == 'core':
                     self.binary.write_text('#!/bin/sh\necho new-core\n')
                 else:
-                    package = self.packages / 'quickshell-emaki-0.3.1-15/desc'
+                    package = self.packages / 'limma-quickshell-0.3.1-15/desc'
                     package.parent.mkdir(parents=True, exist_ok=True)
-                    package.write_text('%NAME%\nquickshell-emaki\n')
+                    package.write_text('%NAME%\nlimma-quickshell\n')
                 self.assert_notice(thread, notices, within=3)
             self.marker.unlink(missing_ok=True)
             (self.source / 'helper.py').write_text('print("old helper")')

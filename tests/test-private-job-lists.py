@@ -4,7 +4,7 @@
 """Lists in helper replies reach the shell on the shipped Qt.
 
 A PrivateJob hands its reply to the handlers through `signal completed(var)`. With
-quickshell-emaki 0.3.1-12 on Qt 6.12 every list inside that argument arrives as a QVariantList
+limma-quickshell 0.3.1-12 on Qt 6.12 every list inside that argument arrives as a QVariantList
 sequence, for which Array.isArray is false (Qt 6.11 gives a plain Array). Handlers that checked
 Array.isArray dropped the list: the launcher's Recent stayed empty and a failed lock before
 sleep was never told. Runs the production RecentLog and SystemService with their real helpers

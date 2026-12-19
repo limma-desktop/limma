@@ -10,7 +10,7 @@ ShellRoot {
     readonly property string icons: (first.icon || "-") + " " + (second.icon || "-")
     onIconsChanged: console.info("TILES " + icons)
     Component.onCompleted: {
-        // Quickshell.iconThemeRevision is quickshell-emaki's 0008 (since 0.3.1-12): without it
+        // Quickshell.iconThemeRevision is limma-quickshell's 0008 (since 0.3.1-12): without it
         // nothing can tell a tile that its icon arrived, and the test says so instead of failing.
         console.info("ICON_REVISION " + typeof Quickshell.iconThemeRevision);
         console.info("TILES " + icons);

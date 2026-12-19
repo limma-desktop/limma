@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The qs in PATH carries the packaged quickshell-emaki patches the shell tests can observe.
+"""The qs in PATH carries the packaged limma-quickshell patches the shell tests can observe.
 
 The shell tests run whatever qs comes first in PATH. A development host can have an older
-quickshell-emaki than the one the packages pin (0.3.1-1 against 0.3.1-12 on 2026-10-15), and
+limma-quickshell than the one the packages pin (0.3.1-1 against 0.3.1-12 on 2026-10-15), and
 then a test passes or fails for a watcher or an API the shipped system does not have
 (test-launch-handoff waited for a rescan that the packaged watcher never performs). This
 check fails first, names each missing patch and says how to get the right qs.
@@ -33,27 +33,27 @@ PROBED = {'0005', '0006', '0007', '0008', '0009', '0010'}
 # updates PROBED, the docstring and this list.
 REVIEWED = (
     ('0001-wlr-screencopy-raw-wl_output-for-transform.patch',
-     'b32f0be7920e0dd10cf89bb0fecdd0a7c0ac73f0f113fc93e3b235ad36e894c7'),
+     '2e96b5360c0dffad47a0e95e0069bc183c05f15abc9217db2cc8a52f607cb581'),
     ('0002-network-nm-name-the-activation-a-connection-failure.patch',
-     'a01afe049a5eec79752ecbb57b705fb672a34bb7b5eff20c43e68c544f70ea65'),
+     'e7ceaa1905b5b608e1bf9e5add4f859bfba81bcb00d41b7a928b97bbb8d28b63'),
     ('0003-qt-6.12-moc-includes.patch',
-     '4cb3b5acc94e0c9546568a782540ab01c1ad06946c8c7b7e290e2b9ffc21b7a2'),
+     '3dd3d605e66d7ff29a665b17ac58d77a9697d0acc8c354c366f6801b040ece44'),
     ('0004-services-polkit-one-request-at-a-time.patch',
-     '7115569ed25736ba4f5ae1cc3da37f4dfbcfc046f813dc0ffb89268232827b4b'),
+     'd376af9744c4687d35d2ca63372603fdbd07380cffb5b9fb48aa5a4ef81e9bf5'),
     ('0005-launch-drop-private-wayland-socket.patch',
      '3fa5679080c8c18fb8a131f6a3634a1cc4b36c805cae9d55eb93eae8a5d95753'),
     ('0006-core-desktopentry-honour-onlyshowin-notshowin.patch',
-     '7b54d7516aede6d4eb17138ae27259d0eaf4ff106df2db9eab3564cc526482a6'),
+     'c8b60f9a3831b28c570ab42c70439591c528329c60d1a8d8f9ebabfecc2260ea'),
     ('0007-core-desktopentry-watch-directories-created-later.patch',
-     '5786bb33ebd625d181b6f51f85c8fab828a3da0305f065b070d2cc782416b599'),
+     'dd329cf29c2afd2de9fdf22f159a2a44f362533316b89219fee5a3a70ac5326d'),
     ('0008-core-find-theme-icons-installed-after-startup.patch',
-     '979342b98e21c517843e8b6e957cf9cf6f8d6a0c46bc347f0ed0d7d55462fcf1'),
+     '7a2da68e7d47acfca4e0c272f7c0c0568bbec73d0ff40557e2fcd4c98235bbd3'),
     ('0009-core-query-keyboard-modifiers.patch',
-     'd7227add293f3e69752d7c8a8f903b1f2caf14f110473695bdaa5446e8464e5e'),
+     'fe5d8ac271ed0622ee00feebfab59a4b6353414ea66ffe2aefdd077e8fccf58b'),
     ('0010-screencopy-completed-frame-damage.patch',
-     '70b21d7553f7347de7d92be03c60261c234aad7f488e3d08cb7d6403285b1355'),
+     'e7d43c87482431b904b46598b50ccb1b85a31d5b7424e9cfd3063d4680d1cef5'),
     ('0011-core-clock-preserve-dst-occurrence.patch',
-     '504d088df5eb982ee722fcb34159c97c2333f4b584b6454370fb55e229cdabf9'),
+     'a81230b4dff0726feb98c1df0b6f0e6ce09120598cd9ee69a8632986855a98df'),
 )
 # tests/build-quickshell-fork.sh installs qs into <directory>/bin.
 REMEDY = 'tests/build-quickshell-fork.sh <directory>, then PATH=<directory>/bin:$PATH'
@@ -86,7 +86,7 @@ def main():
     from runtime_fixture import runtime_path
     import reaper
     reaper.guard()  # nothing this test starts outlives it
-    recipe = (ROOT / 'packaging/quickshell-emaki/PKGBUILD').read_text()
+    recipe = (ROOT / 'packaging/limma-quickshell/PKGBUILD').read_text()
     pinned = '{}-{}'.format(*(re.search(rf'^{key}=(\S+)$', recipe, re.M)[1] for key in ('pkgver', 'pkgrel')))
     recipe_patches(recipe)
     # A tree of its own: a busy ancestor would hide or fake the watcher's answers.
@@ -175,7 +175,7 @@ def main():
             (system / 'applications/mimeinfo.cache').write_text('[MIME Cache]\n')
             drain(5, lambda: seen['scans'] > before)
             assert seen['scans'] > before, ('a change inside an applications directory did not rescan; '
-                                            'every quickshell-emaki does\n' + ''.join(log[-40:]))
+                                            'every limma-quickshell does\n' + ''.join(log[-40:]))
             # The first entry of a new account: ~/.local/share/applications did not exist at startup.
             (home / '.local/share/applications').mkdir(parents=True)
             (home / '.local/share/applications/local.desktop').write_text(ENTRY.format('Local'))
@@ -188,13 +188,13 @@ def main():
 
     if missing:
         raise SystemExit(
-            f'FAIL: the qs in PATH ({qs}, {version!r}) is not the packaged quickshell-emaki {pinned}:\n'
+            f'FAIL: the qs in PATH ({qs}, {version!r}) is not the packaged limma-quickshell {pinned}:\n'
             + ''.join(f'  missing {patch}: {why}\n' for patch, why in missing)
             + 'The shell tests would check behaviour the shipped system does not have. Put the packaged '
-              'quickshell-emaki first in PATH, or build its patches on this host: '
+              'limma-quickshell first in PATH, or build its patches on this host: '
               f'{REMEDY} (GOTCHAS 2026-10-15 "The shell tests\' qs").')
     print(f'PASS: {qs} ({version}) carries the observable packaged patches '
-          f'{", ".join(sorted(PROBED))} of quickshell-emaki {pinned}')
+          f'{", ".join(sorted(PROBED))} of limma-quickshell {pinned}')
 
 
 if __name__ == '__main__':

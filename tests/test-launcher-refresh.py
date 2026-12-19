@@ -94,10 +94,10 @@ with tempfile.TemporaryDirectory(prefix='emaki-launcher-refresh-', dir=QUIET) as
             raise AssertionError('the fixture never reported its Quickshell\n' + ''.join(log[-40:])) from None
         if probe != 'number':
             version = subprocess.run(['qs', '--version'], capture_output=True, text=True).stdout.strip()
-            print('SKIP: needs quickshell-emaki 0.3.1-12 or later (patch 0007 watches application '
+            print('SKIP: needs limma-quickshell 0.3.1-12 or later (patch 0007 watches application '
                   f'directories created later); the qs in PATH is {version!r} without it (typeof '
                   f'Quickshell.iconThemeRevision is {probe!r}). Install the packaged fork '
-                  '(packaging/quickshell-emaki, Qt 6.12) or put its qs first in PATH.')
+                  '(packaging/limma-quickshell, Qt 6.12) or put its qs first in PATH.')
             raise SystemExit(0)
         apps = ['org.example.Present']
         expect(apps, 'startup')

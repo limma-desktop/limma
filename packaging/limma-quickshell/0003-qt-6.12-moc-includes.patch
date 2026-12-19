@@ -10,7 +10,7 @@ Replace opaque QObject pointer declarations with MOC includes and move
 bindable accessors to translation units where their types are complete.
 Upstream identifies this as a linking and Qt 6.12 compatibility fix.
 The upstream changelog entry is omitted. Hunk positions are refreshed
-against v0.3.1 with the two Emaki patches applied.
+against v0.3.1 with the two LIMMA patches applied.
 
 diff --git a/src/services/pipewire/peak.hpp b/src/services/pipewire/peak.hpp
 index c4af3c2..3465852 100644

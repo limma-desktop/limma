@@ -15,7 +15,7 @@ Scope {
     // Rich helpers and duplicate indicator entries, including the KDE Connect indicator
     // that upgraded systems may retain (no current software set ships it).
     // NoDisplay entries and those OnlyShowIn/NotShowIn keep from this desktop never reach
-    // DesktopEntries.applications (quickshell-emaki 0006; blueman-adapters is XFCE/MATE only),
+    // DesktopEntries.applications (limma-quickshell 0006; blueman-adapters is XFCE/MATE only),
     // and shown() requires that membership, so neither needs an ID here. blueman-manager is
     // hidden because Bluetooth lives in the shell panel (DECISIONS 2026-10-09).
     readonly property var hiddenIds: ["avahi-discover", "bssh", "bvnc", "lftp", "lstopo", "qv4l2", "qvidcap", "stoken-gui", "stoken-gui-small", "vim", "qt6ct", "org.kde.kdeconnect.nonplasma", "mpv", "org.kde.kwrite", "blueman-manager"]
@@ -25,7 +25,7 @@ Scope {
     readonly property var entries: DesktopEntries.applications.values.filter(entry => catalog.shown(entry)).sort((a, b) => a.name.localeCompare(b.name))
     // Counts finished desktop-entry scans. A scan that finds an ID twice (a copy in
     // ~/.local/share/applications over the system one) gives it a new DesktopEntry and deletes
-    // the old object. The packaged watcher (quickshell-emaki 0007) rescans when an applications
+    // the old object. The packaged watcher (limma-quickshell 0007) rescans when an applications
     // directory changes: a program installed or removed, update-desktop-database's mimeinfo.cache.
     // Holders of byId() results (the dock) read this to rebuild with live ones.
     property int scans: 0

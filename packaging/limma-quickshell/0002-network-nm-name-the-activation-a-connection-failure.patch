@@ -1,5 +1,4 @@
 From 2ad0d43db60d84108a6d3abe5ef13fb058f21aff Mon Sep 17 00:00:00 2001
-From: Emaki contributors <emaki@localhost>
 Date: Mon, 5 Oct 2026 13:39:51 +0000
 Subject: [PATCH] network/nm: name the activation a connection failure belongs
  to

@@ -33,7 +33,7 @@ SystemBackend {
     // open network of its own can be plugged in.
     property bool secondAdapter: false
     property real farSignal: .3
-    // NM activations as quickshell-emaki's Network.activation names them: every join starts a
+    // NM activations as limma-quickshell's Network.activation names them: every join starts a
     // new one, and a failure names the activation it belongs to (SystemNative passes it on).
     property int activations: 0
     function activate(network: var): void {

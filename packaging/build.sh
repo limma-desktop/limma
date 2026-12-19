@@ -67,13 +67,26 @@ SRCDEST=$(realpath -- "${SRCDEST:-$root/build/sources}")
 BUILDDIR=$(realpath -- "${BUILDDIR:-$root/build/work}")
 export PKGDEST SRCDEST BUILDDIR
 
-for name in "${recipes[@]}"; do
+for index in "${!recipes[@]}"; do
+    name=${recipes[index]}
     cd "$root/packaging/$name"
+    flags=("${options[@]}")
     if [[ $name == limma-desktop ]]; then
         # The empty metapackage lists local packages that are installed together later.
-        makepkg --force --cleanbuild --nodeps
+        flags=(--nodeps)
+    fi
+    if makepkg --force --cleanbuild "${flags[@]}"; then
+        continue
     else
-        makepkg --force --cleanbuild "${options[@]}"
+        status=$?
+        {
+            printf '\nBuild stopped at %s. After fixing the error, continue from the checkout with\n' "$name"
+            printf '    packaging/build.sh'
+            if (( ${#options[@]} )); then printf ' --syncdeps'; fi
+            printf ' %s' "${recipes[@]:index}"
+            printf '\n'
+        } >&2
+        exit "$status"
     fi
 done
 printf 'Packages built in %s\n' "$PKGDEST"

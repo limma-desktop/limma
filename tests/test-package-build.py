@@ -22,6 +22,7 @@ test -f PKGBUILD
 test -d "$BUILDDIR" && test -d "$PKGDEST" && test -d "$SRCDEST"
 test "$CARGO_BUILD_JOBS" = 3 && test "$CMAKE_BUILD_PARALLEL_LEVEL" = 3
 printf '%s %s\\n' "${PWD##*/}" "$*" >> "$PKGDEST/log"
+if [[ ${FAIL_RECIPE:-} == "${PWD##*/}" ]]; then exit 9; fi
 ''')
         command.chmod(0o755)
         self.env = dict(os.environ, PATH=f'{self.work}:/usr/bin', PKGDEST='package files',
@@ -49,6 +50,23 @@ printf '%s %s\\n' "${PWD##*/}" "$*" >> "$PKGDEST/log"
         self.build('lili', 'limma-themes')
         self.assertEqual(self.log.read_text().splitlines(),
                          ['lili --force --cleanbuild', 'limma-themes --force --cleanbuild'])
+
+    def test_retry_after_interruption_preserves_options_and_order(self):
+        self.env['FAIL_RECIPE'] = 'limma-themes'
+        result = self.build('--syncdeps', 'lili', 'limma-themes', 'limma-desktop', success=False)
+        self.assertEqual(result.returncode, 9)
+        self.assertIn('Build stopped at limma-themes', result.stderr)
+        retry = result.stderr.splitlines()[-1].split()
+        self.assertEqual(retry, ['packaging/build.sh', '--syncdeps', 'limma-themes', 'limma-desktop'])
+        del self.env['FAIL_RECIPE']
+        self.build(*retry[1:])
+        self.assertEqual([line.split()[0] for line in self.log.read_text().splitlines()],
+                         ['lili', 'limma-themes', 'limma-themes', 'limma-desktop'])
+
+    def test_retry_does_not_enable_dependency_changes(self):
+        self.env['FAIL_RECIPE'] = 'lili'
+        result = self.build('lili', success=False)
+        self.assertEqual(result.stderr.splitlines()[-1].strip(), 'packaging/build.sh lili')
 
     def test_reject_misspelled_recipe_before_building(self):
         self.build('lili', 'limma-missing', success=False)

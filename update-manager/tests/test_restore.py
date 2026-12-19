@@ -363,7 +363,7 @@ assert restore.list_points(root) == []
 class RestoreIndexTimer(unittest.TestCase):
     def test_transaction_refresh_is_queued_after_post_snapshot(self):
         root = Path(__file__).resolve().parents[2]
-        hook = root / 'upkeep/zzz-emaki-restore-index.hook'
+        hook = root / 'packaging/emaki-config/zzz-emaki-restore-index.hook'
         self.assertTrue(hook.is_file(), 'snapshot transactions must queue an index refresh')
         text = hook.read_text()
         self.assertGreater(hook.name, 'zz-snap-pac-post.hook')

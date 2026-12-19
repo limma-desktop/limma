@@ -211,6 +211,22 @@ sys.exit({restart_status})
         self.assertEqual(env['QT_LOGGING_RULES'], '*.debug=false')
         self.assertEqual(env['LIMMA_SHELL_ORIGINAL_MALLOC_CONF'], '1custom')
 
+    def test_software_scene_only_for_the_shell_on_a_software_renderer(self):
+        module, _ = self.launch_module(self.private_socket())
+        for renderer in (None, '0', '1', 'unknown'):
+            for backend in (None, 'personal'):
+                with self.subTest(renderer=renderer, backend=backend):
+                    inherited = {}
+                    if renderer is not None:
+                        inherited['LIMMA_SOFTWARE_RENDERING'] = renderer
+                    if backend is not None:
+                        inherited['QT_QUICK_BACKEND'] = backend
+                    env = module.environment(self.base / 'generation', inherited)
+                    expected = 'software' if renderer == '1' else None
+                    self.assertEqual(env.get('QT_QUICK_BACKEND'), expected)
+                    restored = json.loads(env['LIMMA_SHELL_SESSION_ENV'])
+                    self.assertEqual(restored.get('QT_QUICK_BACKEND'), backend)
+
     def test_session_snapshot_removes_handoff_from_raw_and_serialized_input(self):
         module, _ = self.launch_module(self.private_socket())
         markers = {key: 'private-login-value' for key in module.HANDOFF_MARKERS}

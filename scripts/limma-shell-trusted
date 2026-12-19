@@ -69,6 +69,10 @@ def environment(generation, inherited):
                   QT_DISABLE_SHADER_DISK_CACHE='1', QSG_RHI_DISABLE_SHADER_DISK_CACHE='1',
                   MESA_SHADER_CACHE_DISABLE='true',
                   QT_LOGGING_RULES='*.debug=false', QS_DISABLE_CRASH_HANDLER='1')
+    # Compiling glass shaders on the CPU can exhaust the login transition
+    # before the first frame. Keep the software scene local to the shell.
+    if inherited.get('LIMMA_SOFTWARE_RENDERING') == '1':
+        result['QT_QUICK_BACKEND'] = 'software'
     # This is inert data in qs and its protocol helpers. Only app_scope restores
     # it when handing a launch to an ordinary application. Autostart captures it
     # before fixing PATH; direct compositor launches capture their environment here.

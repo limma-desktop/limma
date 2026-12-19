@@ -32,6 +32,7 @@ class ApplicationEnvironmentTests(unittest.TestCase):
                               'os.execv(args[0], args)\n')
             runner.chmod(0o755)
             session = dict(os.environ, PATH=str(base) + os.pathsep + os.defpath,
+                           LIMMA_SOFTWARE_RENDERING='1', QT_QUICK_BACKEND='personal',
                            QT_QPA_PLATFORMTHEME='personal-theme',
                            QT_PLUGIN_PATH=str(base / 'personal-plugins'),
                            QML_IMPORT_PATH=str(base / 'personal-qml'),
@@ -54,6 +55,7 @@ class ApplicationEnvironmentTests(unittest.TestCase):
                     restricted['WAYLAND_SOCKET'] = '91'
                     restricted['SHELL_ONLY'] = 'must not escape'
                     self.assertNotEqual(restricted['PATH'], session['PATH'])
+                    self.assertEqual(restricted['QT_QUICK_BACKEND'], 'software')
                     self.assertNotIn('QT_QPA_PLATFORMTHEME', restricted)
                     self.assertNotIn('PYTHONPATH', restricted)
                     self.assertNotIn('LD_PRELOAD', restricted)

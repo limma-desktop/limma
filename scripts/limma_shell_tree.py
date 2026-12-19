@@ -152,10 +152,16 @@ def write_pointer(store, name, value):
         Path(temporary).unlink(missing_ok=True)
 
 
+def check_shell_files(directory):
+    for required in ('shell.qml', 'LIMMA/Sudo/liblimmasudoplugin.so'):
+        if not (directory / required).is_file():
+            raise ValueError(f'missing shell file: {directory / required}')
+
+
 def valid_generation(generation):
     trusted_tree(generation, links=False)
-    for required in ('shell/shell.qml', 'shell/LIMMA/Sudo/liblimmasudoplugin.so',
-                     'limma', 'watch.py', 'limma_session_state.py', 'generation.json'):
+    check_shell_files(generation / 'shell')
+    for required in ('limma', 'watch.py', 'limma_session_state.py', 'limma_paths.py', 'generation.json'):
         if not (generation / required).is_file():
             raise ValueError(f'incomplete shell generation: {generation / required}')
     return generation
@@ -331,6 +337,7 @@ def publish(source, binary, watcher, modules, store=None):
     store = STORE if store is None else store
     for path in (source, binary, watcher, *modules):
         trusted_tree(path, links=False)
+    check_shell_files(source)
     store.mkdir(parents=True, exist_ok=True, mode=0o755)
     with locked(store):
         files, core = tree(source), digest(binary)
@@ -338,7 +345,9 @@ def publish(source, binary, watcher, modules, store=None):
         version = hashlib.sha256(json.dumps([files, core, digest(watcher), helpers],
                                            sort_keys=True).encode()).hexdigest()
         target = store / version
-        if not target.exists():
+        if target.exists():
+            valid_generation(target)
+        else:
             stage = Path(tempfile.mkdtemp(prefix='.preparing-', dir=store))
             try:
                 shutil.copytree(source, stage / 'shell',
@@ -356,13 +365,14 @@ def publish(source, binary, watcher, modules, store=None):
                 for item in stage.rglob('*'):
                     item.chmod(0o555 if item.is_dir() or item.stat().st_mode & 0o111 else 0o444)
                 stage.chmod(0o555)
+                # A successful rename makes the directory visible to new sessions.
+                valid_generation(stage)
                 stage.rename(target)
             finally:
                 if stage.exists():
                     for directory, _, _ in os.walk(stage):
                         Path(directory).chmod(0o755)
                     shutil.rmtree(stage)
-        trusted_tree(target, links=False)
         # Directory metadata records publication order, including a deliberate
         # downgrade to an existing digest; the generation's contents stay fixed.
         os.utime(target, None)

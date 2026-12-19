@@ -174,6 +174,25 @@ class Generations(unittest.TestCase):
         self.assertTrue((generation / 'limma').stat().st_mode & stat.S_IXUSR)
         self.assertTrue(json.loads((generation / 'generation.json').read_text())['trusted'])
 
+    def test_missing_shell_entry_point_leaves_the_previous_publication_intact(self):
+        original = self.publish()
+        (self.source / 'shell.qml').unlink()
+        with self.assertRaisesRegex(ValueError, 'installed-shell/shell.qml'):
+            self.publish()
+        self.assertEqual(TREE.pointer(self.store, 'current'), original.name)
+        self.assertEqual([path for path in self.store.iterdir() if path.is_dir()], [original])
+
+    def test_reinstall_cannot_select_an_incomplete_existing_generation(self):
+        original = self.publish()
+        latest = self.publish('latest')
+        original.chmod(0o755)
+        (original / 'limma_paths.py').unlink()
+        original.chmod(0o555)
+        with self.assertRaisesRegex(ValueError, 'limma_paths.py'):
+            self.publish('version one')
+        self.assertEqual(TREE.pointer(self.store, 'current'), latest.name)
+        self.assertEqual(TREE.select(self.controller, self.store), latest)
+
     def test_republishing_older_digest_is_the_newest_publication(self):
         original = self.publish('original')
         before = {str(path.relative_to(original)): (path.stat().st_ino, path.stat().st_mtime_ns)

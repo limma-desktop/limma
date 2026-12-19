@@ -30,14 +30,38 @@ msgstr "De 1 a 4 distribuciones XKB distintas, separadas por comas (us,ru); dist
 msgid "<!-- Nothing else was collected from your computer. Logs help, but add them only if you choose to: Settings > About can save a diagnostics file for you to review first. -->"
 msgstr "<!-- No se recopiló nada más de tu computadora. Los registros ayudan, pero agrégalos solo si tú lo decides: Configuración > Acerca de puede guardar un archivo de diagnóstico para que lo revises primero. -->"
 
+msgid "A journal directory is not safe to clean."
+msgstr "No es seguro limpiar una carpeta de registros."
+
+msgid "A nested mount cannot be included in cleanup."
+msgstr "La limpieza no puede incluir un punto de montaje anidado."
+
+msgid "A package archive is not safe to clean."
+msgstr "No es seguro eliminar un archivo de paquete."
+
 msgid "A previous display change needs recovery. Reopen Displays and try again."
 msgstr "Un cambio de pantalla anterior necesita recuperarse. Vuelve a abrir Pantallas e inténtalo de nuevo."
 
 msgid "A startup entry could not be read. Check its contents and try again."
 msgstr "No se pudo leer una entrada de inicio. Comprueba su contenido e inténtalo de nuevo."
 
+msgid "A storage directory is not safe to clean."
+msgstr "No es seguro limpiar una carpeta de almacenamiento."
+
+msgid "A storage entry is not a regular file, folder or trash link."
+msgstr "Hay un elemento que no es un archivo normal, una carpeta ni un enlace de la papelera."
+
+msgid "A storage file has unexpected ownership."
+msgstr "Un archivo de almacenamiento pertenece a una cuenta inesperada."
+
+msgid "A trash folder is too deep for one safe cleanup preview."
+msgstr "Una carpeta de la papelera tiene demasiados niveles para una sola vista previa segura."
+
 msgid "Alarm was not found"
 msgstr "No se encontró la alarma"
+
+msgid "An archived journal is not safe to clean."
+msgstr "No es seguro eliminar un registro archivado."
 
 msgid "An interrupted display change from an earlier session was discarded."
 msgstr "Se descartó un cambio de pantalla interrumpido de una sesión anterior."
@@ -48,11 +72,17 @@ msgstr "Se revirtió un cambio de pantalla interrumpido."
 msgid "An interrupted display reset was reverted."
 msgstr "Se revirtió un restablecimiento de pantalla interrumpido."
 
+msgid "Another account can change a parent directory of the trash."
+msgstr "Otra cuenta puede modificar una carpeta que contiene la papelera."
+
 msgid "Another display change is waiting for confirmation."
 msgstr "Otro cambio de pantalla está pendiente de confirmación."
 
 msgid "Apps could not be read or changed. Refresh the page and try again."
 msgstr "No se pudieron leer ni cambiar las aplicaciones. Actualiza la página e inténtalo de nuevo."
+
+msgid "Authentication is required to preview or clean system storage."
+msgstr "Se requiere autenticación para revisar o limpiar el almacenamiento del sistema."
 
 msgid "Automatic locking and blanking are unavailable because required session components are missing."
 msgstr "El bloqueo y el apagado de pantalla automáticos no están disponibles porque faltan componentes necesarios de la sesión."
@@ -108,6 +138,16 @@ msgstr "Elige si la aplicación se inicia automáticamente."
 msgid "Choose your picture"
 msgstr "Elegir tu imagen"
 
+msgid "Cleanup finished. The measured free-space change may also include other disk activity."
+msgstr "Limpieza completada. Otras operaciones de disco también pueden haber influido en el cambio de espacio libre."
+
+msgid "Cleanup keeps installed and held versions plus the three newest cached versions of each package."
+msgstr "La limpieza conserva las versiones instaladas y retenidas, además de las tres versiones más recientes de cada paquete en caché."
+
+#, python-brace-format
+msgid "Cleanup stopped with {count} removed. Remaining files were kept. Preview again before retrying."
+msgstr "La limpieza se detuvo tras eliminar {count} en total. Los demás archivos se conservaron. Revisa la lista antes de volver a intentarlo."
+
 msgid "Clipboard history"
 msgstr "Historial del portapapeles"
 
@@ -158,6 +198,12 @@ msgstr "La configuración de pantallas cambió en otro lugar. Vuelve a abrir Pan
 
 msgid "Display settings could not be saved. Check the available space and try again."
 msgstr "No se pudo guardar la configuración de pantallas. Comprueba el espacio disponible e inténtalo de nuevo."
+
+msgid "Home trash only. Other drives are not included."
+msgstr "Solo se incluye la papelera de tu carpeta personal. Se excluyen las demás unidades."
+
+msgid "Invalid storage command."
+msgstr "Comando de almacenamiento no válido."
 
 msgid "LIMMA landscape"
 msgstr "Paisaje de LIMMA"
@@ -432,11 +478,20 @@ msgstr "Mostrar resumen de atajos"
 msgid "Show that the password window is real"
 msgstr "Mostrar que la ventana de contraseña es auténtica"
 
+msgid "Sizes show allocated space. Shared data may be counted more than once."
+msgstr "Los tamaños indican el espacio asignado. Los datos compartidos pueden contarse más de una vez."
+
 msgid "Sound and app volume"
 msgstr "Sonido y volumen de aplicaciones"
 
 msgid "Stop media"
 msgstr "Detener contenido multimedia"
+
+msgid "Storage changed after the preview. Preview again before cleaning."
+msgstr "El contenido ha cambiado desde la vista previa. Revisa la lista de nuevo antes de limpiar."
+
+msgid "Storage details are unavailable. Try again."
+msgstr "Los detalles de almacenamiento no están disponibles. Inténtalo de nuevo."
 
 msgid "Switch keyboard layout"
 msgstr "Cambiar distribución de teclado"
@@ -455,6 +510,9 @@ msgstr "Cambiar entre ventanas de la misma aplicación en orden inverso"
 
 msgid "System details"
 msgstr "Detalles del sistema"
+
+msgid "System journals. Cleanup includes only archives older than seven days."
+msgstr "Registros del sistema. Solo se eliminan archivos de registro archivados hace más de siete días."
 
 msgid "Take an interactive screenshot"
 msgstr "Tomar una captura de pantalla interactiva"
@@ -515,6 +573,9 @@ msgstr "El servicio de pantallas devolvió una respuesta no válida."
 
 msgid "The display settings lock is not safe to use."
 msgstr "El bloqueo de la configuración de pantallas no es seguro."
+
+msgid "The estimate excludes metadata and shared data. Compressed or unsupported data is unknown. Open files may delay the release of space. Free space is measured again after cleanup."
+msgstr "La estimación excluye los metadatos y los datos compartidos. Se desconoce el tamaño de los datos comprimidos o no admitidos. Los archivos abiertos pueden retrasar la liberación de espacio. El espacio libre se vuelve a medir tras la limpieza."
 
 msgid "The idle policy stopped unexpectedly."
 msgstr "La política de inactividad se detuvo inesperadamente."
@@ -585,11 +646,20 @@ msgstr "El cronómetro tiene 100 vueltas; restablécelo para registrar más"
 msgid "The system could not apply the power setting."
 msgstr "El sistema no pudo aplicar el ajuste de energía."
 
+msgid "The trash layout is incomplete. Open the trash in your file manager first."
+msgstr "La estructura de la papelera está incompleta. Ábrela primero en el gestor de archivos."
+
+msgid "The trash location is unavailable."
+msgstr "La ubicación de la papelera no está disponible."
+
 msgid "The world clock limit is 24"
 msgstr "El límite es de 24 relojes mundiales"
 
 msgid "Their login wallet may still use the previous password."
 msgstr "Su cartera de inicio de sesión podría seguir usando la contraseña anterior."
+
+msgid "There are too many files for one safe cleanup preview."
+msgstr "Hay demasiados archivos para mostrarlos de forma segura en una sola vista previa."
 
 msgid "There is no display change to keep."
 msgstr "No hay ningún cambio de pantalla para conservar."
@@ -620,6 +690,12 @@ msgstr "Alternar vista general"
 
 msgid "Too many clock entries"
 msgstr "Demasiadas entradas de reloj"
+
+msgid "Trash cleanup must run as your own account, without authentication."
+msgstr "Vacía la papelera con tu propia cuenta sin elevar los permisos."
+
+msgid "Trash metadata is not a regular file."
+msgstr "Los metadatos de la papelera no se encuentran en un archivo normal."
 
 msgid "Tray applications"
 msgstr "Aplicaciones de la bandeja"

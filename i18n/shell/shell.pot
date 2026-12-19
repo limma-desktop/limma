@@ -30,13 +30,37 @@ msgstr ""
 msgid "<!-- Nothing else was collected from your computer. Logs help, but add them only if you choose to: Settings > About can save a diagnostics file for you to review first. -->"
 msgstr ""
 
+msgid "A journal directory is not safe to clean."
+msgstr ""
+
+msgid "A nested mount cannot be included in cleanup."
+msgstr ""
+
+msgid "A package archive is not safe to clean."
+msgstr ""
+
 msgid "A previous display change needs recovery. Reopen Displays and try again."
 msgstr ""
 
 msgid "A startup entry could not be read. Check its contents and try again."
 msgstr ""
 
+msgid "A storage directory is not safe to clean."
+msgstr ""
+
+msgid "A storage entry is not a regular file, folder or trash link."
+msgstr ""
+
+msgid "A storage file has unexpected ownership."
+msgstr ""
+
+msgid "A trash folder is too deep for one safe cleanup preview."
+msgstr ""
+
 msgid "Alarm was not found"
+msgstr ""
+
+msgid "An archived journal is not safe to clean."
 msgstr ""
 
 msgid "An interrupted display change from an earlier session was discarded."
@@ -48,10 +72,16 @@ msgstr ""
 msgid "An interrupted display reset was reverted."
 msgstr ""
 
+msgid "Another account can change a parent directory of the trash."
+msgstr ""
+
 msgid "Another display change is waiting for confirmation."
 msgstr ""
 
 msgid "Apps could not be read or changed. Refresh the page and try again."
+msgstr ""
+
+msgid "Authentication is required to preview or clean system storage."
 msgstr ""
 
 msgid "Automatic locking and blanking are unavailable because required session components are missing."
@@ -109,6 +139,16 @@ msgid "Choose whether the app starts automatically."
 msgstr ""
 
 msgid "Choose your picture"
+msgstr ""
+
+msgid "Cleanup finished. The measured free-space change may also include other disk activity."
+msgstr ""
+
+msgid "Cleanup keeps installed and held versions plus the three newest cached versions of each package."
+msgstr ""
+
+#, python-brace-format
+msgid "Cleanup stopped with {count} removed. Remaining files were kept. Preview again before retrying."
 msgstr ""
 
 msgid "Clipboard history"
@@ -232,6 +272,9 @@ msgstr ""
 msgid "Go to workspace {number}"
 msgstr ""
 
+msgid "Home trash only. Other drives are not included."
+msgstr ""
+
 msgid "Image viewer"
 msgstr ""
 
@@ -257,6 +300,9 @@ msgid "Invalid notice"
 msgstr ""
 
 msgid "Invalid repeat days"
+msgstr ""
+
+msgid "Invalid storage command."
 msgstr ""
 
 msgid "Invalid time zone search"
@@ -447,10 +493,19 @@ msgstr ""
 msgid "Show that the password window is real"
 msgstr ""
 
+msgid "Sizes show allocated space. Shared data may be counted more than once."
+msgstr ""
+
 msgid "Sound and app volume"
 msgstr ""
 
 msgid "Stop media"
+msgstr ""
+
+msgid "Storage changed after the preview. Preview again before cleaning."
+msgstr ""
+
+msgid "Storage details are unavailable. Try again."
 msgstr ""
 
 msgid "Switch keyboard layout"
@@ -469,6 +524,9 @@ msgid "Switch windows of the same app backwards"
 msgstr ""
 
 msgid "System details"
+msgstr ""
+
+msgid "System journals. Cleanup includes only archives older than seven days."
 msgstr ""
 
 msgid "Take an interactive screenshot"
@@ -529,6 +587,9 @@ msgid "The display service returned an invalid response."
 msgstr ""
 
 msgid "The display settings lock is not safe to use."
+msgstr ""
+
+msgid "The estimate excludes metadata and shared data. Compressed or unsupported data is unknown. Open files may delay the release of space. Free space is measured again after cleanup."
 msgstr ""
 
 msgid "The idle policy stopped unexpectedly."
@@ -600,10 +661,19 @@ msgstr ""
 msgid "The system could not apply the power setting."
 msgstr ""
 
+msgid "The trash layout is incomplete. Open the trash in your file manager first."
+msgstr ""
+
+msgid "The trash location is unavailable."
+msgstr ""
+
 msgid "The world clock limit is 24"
 msgstr ""
 
 msgid "Their login wallet may still use the previous password."
+msgstr ""
+
+msgid "There are too many files for one safe cleanup preview."
 msgstr ""
 
 msgid "There is no display change to keep."
@@ -634,6 +704,12 @@ msgid "Toggle overview"
 msgstr ""
 
 msgid "Too many clock entries"
+msgstr ""
+
+msgid "Trash cleanup must run as your own account, without authentication."
+msgstr ""
+
+msgid "Trash metadata is not a regular file."
 msgstr ""
 
 msgid "Tray applications"

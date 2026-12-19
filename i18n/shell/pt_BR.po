@@ -30,14 +30,38 @@ msgstr "De 1 a 4 layouts XKB distintos, separados por vírgulas (us,ru); layout(
 msgid "<!-- Nothing else was collected from your computer. Logs help, but add them only if you choose to: Settings > About can save a diagnostics file for you to review first. -->"
 msgstr "<!-- Nada mais foi coletado do seu computador. Os registros ajudam, mas adicione-os apenas se quiser: Configurações > Sobre pode salvar um arquivo de diagnóstico para você conferir primeiro. -->"
 
+msgid "A journal directory is not safe to clean."
+msgstr "Não é seguro limpar uma pasta de registros."
+
+msgid "A nested mount cannot be included in cleanup."
+msgstr "A limpeza não pode incluir um ponto de montagem aninhado."
+
+msgid "A package archive is not safe to clean."
+msgstr "Não é seguro remover um arquivo de pacote."
+
 msgid "A previous display change needs recovery. Reopen Displays and try again."
 msgstr "Uma alteração anterior de tela precisa ser recuperada. Reabra Telas e tente novamente."
 
 msgid "A startup entry could not be read. Check its contents and try again."
 msgstr "Não foi possível ler uma entrada de inicialização. Confira seu conteúdo e tente novamente."
 
+msgid "A storage directory is not safe to clean."
+msgstr "Não é seguro limpar uma pasta de armazenamento."
+
+msgid "A storage entry is not a regular file, folder or trash link."
+msgstr "Um item não é um arquivo comum, uma pasta ou um link da lixeira."
+
+msgid "A storage file has unexpected ownership."
+msgstr "Um arquivo de armazenamento pertence a uma conta inesperada."
+
+msgid "A trash folder is too deep for one safe cleanup preview."
+msgstr "Uma pasta na lixeira tem níveis demais para uma única prévia segura."
+
 msgid "Alarm was not found"
 msgstr "Alarme não encontrado"
+
+msgid "An archived journal is not safe to clean."
+msgstr "Não é seguro remover um registro arquivado."
 
 msgid "An interrupted display change from an earlier session was discarded."
 msgstr "Uma alteração de tela interrompida em uma sessão anterior foi descartada."
@@ -48,11 +72,17 @@ msgstr "Uma alteração de tela interrompida foi revertida."
 msgid "An interrupted display reset was reverted."
 msgstr "Uma redefinição de tela interrompida foi revertida."
 
+msgid "Another account can change a parent directory of the trash."
+msgstr "Outra conta pode modificar uma pasta que contém a lixeira."
+
 msgid "Another display change is waiting for confirmation."
 msgstr "Outra alteração de tela aguarda confirmação."
 
 msgid "Apps could not be read or changed. Refresh the page and try again."
 msgstr "Não foi possível ler ou alterar os aplicativos. Recarregue a página e tente novamente."
+
+msgid "Authentication is required to preview or clean system storage."
+msgstr "É preciso se autenticar para inspecionar ou limpar o armazenamento do sistema."
 
 msgid "Automatic locking and blanking are unavailable because required session components are missing."
 msgstr "O bloqueio e o desligamento automáticos da tela estão indisponíveis porque faltam componentes necessários da sessão."
@@ -108,6 +138,16 @@ msgstr "Escolha se o aplicativo inicia automaticamente."
 msgid "Choose your picture"
 msgstr "Escolha sua foto"
 
+msgid "Cleanup finished. The measured free-space change may also include other disk activity."
+msgstr "Limpeza concluída. Outras operações no disco também podem ter afetado a mudança no espaço livre."
+
+msgid "Cleanup keeps installed and held versions plus the three newest cached versions of each package."
+msgstr "A limpeza preserva as versões instaladas e retidas, além das três versões mais recentes de cada pacote no cache."
+
+#, python-brace-format
+msgid "Cleanup stopped with {count} removed. Remaining files were kept. Preview again before retrying."
+msgstr "A limpeza foi interrompida após um total de {count} remoções. Os demais arquivos foram mantidos. Confira a prévia antes de tentar novamente."
+
 msgid "Clipboard history"
 msgstr "Histórico da área de transferência"
 
@@ -158,6 +198,12 @@ msgstr "As configurações de tela foram alteradas em outro lugar. Reabra Telas 
 
 msgid "Display settings could not be saved. Check the available space and try again."
 msgstr "Não foi possível salvar as configurações de tela. Verifique o espaço disponível e tente novamente."
+
+msgid "Home trash only. Other drives are not included."
+msgstr "Apenas a lixeira da pasta pessoal está incluída. Outras unidades ficam de fora."
+
+msgid "Invalid storage command."
+msgstr "Comando de armazenamento inválido."
 
 msgid "LIMMA landscape"
 msgstr "Paisagem LIMMA"
@@ -432,11 +478,20 @@ msgstr "Mostrar visão geral dos atalhos"
 msgid "Show that the password window is real"
 msgstr "Mostrar que a janela de senha é autêntica"
 
+msgid "Sizes show allocated space. Shared data may be counted more than once."
+msgstr "Os tamanhos indicam o espaço alocado. Os dados compartilhados podem ser contados mais de uma vez."
+
 msgid "Sound and app volume"
 msgstr "Som e volume dos aplicativos"
 
 msgid "Stop media"
 msgstr "Parar mídia"
+
+msgid "Storage changed after the preview. Preview again before cleaning."
+msgstr "O conteúdo mudou desde a prévia. Confira a lista novamente antes da limpeza."
+
+msgid "Storage details are unavailable. Try again."
+msgstr "Os detalhes do armazenamento não estão disponíveis. Tente novamente."
 
 msgid "Switch keyboard layout"
 msgstr "Alternar layout do teclado"
@@ -455,6 +510,9 @@ msgstr "Alternar janelas do mesmo aplicativo na ordem inversa"
 
 msgid "System details"
 msgstr "Detalhes do sistema"
+
+msgid "System journals. Cleanup includes only archives older than seven days."
+msgstr "Registros do sistema. A limpeza inclui apenas registros arquivados há mais de sete dias."
 
 msgid "Take an interactive screenshot"
 msgstr "Fazer uma captura de tela interativa"
@@ -515,6 +573,9 @@ msgstr "O serviço de telas retornou uma resposta inválida."
 
 msgid "The display settings lock is not safe to use."
 msgstr "Não é seguro usar o bloqueio das configurações de tela."
+
+msgid "The estimate excludes metadata and shared data. Compressed or unsupported data is unknown. Open files may delay the release of space. Free space is measured again after cleanup."
+msgstr "A estimativa exclui metadados e dados compartilhados. O tamanho dos dados compactados ou incompatíveis é desconhecido. Arquivos abertos podem atrasar a liberação de espaço. O espaço livre é medido novamente após a limpeza."
 
 msgid "The idle policy stopped unexpectedly."
 msgstr "A política de inatividade parou inesperadamente."
@@ -585,11 +646,20 @@ msgstr "O cronômetro tem 100 voltas; zere-o para registrar mais"
 msgid "The system could not apply the power setting."
 msgstr "O sistema não conseguiu aplicar a configuração de energia."
 
+msgid "The trash layout is incomplete. Open the trash in your file manager first."
+msgstr "A estrutura da lixeira está incompleta. Abra a lixeira primeiro no gerenciador de arquivos."
+
+msgid "The trash location is unavailable."
+msgstr "O local da lixeira não está disponível."
+
 msgid "The world clock limit is 24"
 msgstr "O limite de relógios mundiais é 24"
 
 msgid "Their login wallet may still use the previous password."
 msgstr "A carteira de login dessa pessoa ainda pode usar a senha anterior."
+
+msgid "There are too many files for one safe cleanup preview."
+msgstr "Há arquivos demais para exibi-los com segurança em uma única prévia."
 
 msgid "There is no display change to keep."
 msgstr "Não há alteração de tela para manter."
@@ -620,6 +690,12 @@ msgstr "Alternar visão geral"
 
 msgid "Too many clock entries"
 msgstr "Entradas de relógio demais"
+
+msgid "Trash cleanup must run as your own account, without authentication."
+msgstr "Esvazie a lixeira com sua própria conta sem elevar os privilégios."
+
+msgid "Trash metadata is not a regular file."
+msgstr "Os metadados da lixeira não estão em um arquivo comum."
 
 msgid "Tray applications"
 msgstr "Aplicativos da bandeja"

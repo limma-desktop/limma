@@ -30,14 +30,38 @@ msgstr "1..4 distinct XKB layouts, comma-separated (us,ru); layout(variant) as t
 msgid "<!-- Nothing else was collected from your computer. Logs help, but add them only if you choose to: Settings > About can save a diagnostics file for you to review first. -->"
 msgstr "<!-- Nothing else was collected from your computer. Logs help, but add them only if you choose to: Settings > About can save a diagnostics file for you to review first. -->"
 
+msgid "A journal directory is not safe to clean."
+msgstr "A journal directory is not safe to clean."
+
+msgid "A nested mount cannot be included in cleanup."
+msgstr "A nested mount cannot be included in cleanup."
+
+msgid "A package archive is not safe to clean."
+msgstr "A package archive is not safe to clean."
+
 msgid "A previous display change needs recovery. Reopen Displays and try again."
 msgstr "A previous display change needs recovery. Reopen Displays and try again."
 
 msgid "A startup entry could not be read. Check its contents and try again."
 msgstr "A startup entry could not be read. Check its contents and try again."
 
+msgid "A storage directory is not safe to clean."
+msgstr "A storage directory is not safe to clean."
+
+msgid "A storage entry is not a regular file, folder or trash link."
+msgstr "A storage entry is not a regular file, folder or trash link."
+
+msgid "A storage file has unexpected ownership."
+msgstr "A storage file has unexpected ownership."
+
+msgid "A trash folder is too deep for one safe cleanup preview."
+msgstr "A trash folder is too deep for one safe cleanup preview."
+
 msgid "Alarm was not found"
 msgstr "Alarm was not found"
+
+msgid "An archived journal is not safe to clean."
+msgstr "An archived journal is not safe to clean."
 
 msgid "An interrupted display change from an earlier session was discarded."
 msgstr "An interrupted display change from an earlier session was discarded."
@@ -48,11 +72,17 @@ msgstr "An interrupted display change was reverted."
 msgid "An interrupted display reset was reverted."
 msgstr "An interrupted display reset was reverted."
 
+msgid "Another account can change a parent directory of the trash."
+msgstr "Another account can change a parent directory of the trash."
+
 msgid "Another display change is waiting for confirmation."
 msgstr "Another display change is waiting for confirmation."
 
 msgid "Apps could not be read or changed. Refresh the page and try again."
 msgstr "Apps could not be read or changed. Refresh the page and try again."
+
+msgid "Authentication is required to preview or clean system storage."
+msgstr "Authentication is required to preview or clean system storage."
 
 msgid "Automatic locking and blanking are unavailable because required session components are missing."
 msgstr "Automatic locking and blanking are unavailable because required session components are missing."
@@ -110,6 +140,16 @@ msgstr "Choose whether the app starts automatically."
 
 msgid "Choose your picture"
 msgstr "Choose your picture"
+
+msgid "Cleanup finished. The measured free-space change may also include other disk activity."
+msgstr "Cleanup finished. The measured free-space change may also include other disk activity."
+
+msgid "Cleanup keeps installed and held versions plus the three newest cached versions of each package."
+msgstr "Cleanup keeps installed and held versions plus the three newest cached versions of each package."
+
+#, python-brace-format
+msgid "Cleanup stopped with {count} removed. Remaining files were kept. Preview again before retrying."
+msgstr "Cleanup stopped with {count} removed. Remaining files were kept. Preview again before retrying."
 
 msgid "Clipboard history"
 msgstr "Clipboard history"
@@ -232,6 +272,9 @@ msgstr "Focus window or workspace below"
 msgid "Go to workspace {number}"
 msgstr "Go to workspace {number}"
 
+msgid "Home trash only. Other drives are not included."
+msgstr "Home trash only. Other drives are not included."
+
 msgid "Image viewer"
 msgstr "Image viewer"
 
@@ -258,6 +301,9 @@ msgstr "Invalid notice"
 
 msgid "Invalid repeat days"
 msgstr "Invalid repeat days"
+
+msgid "Invalid storage command."
+msgstr "Invalid storage command."
 
 msgid "Invalid time zone search"
 msgstr "Invalid time zone search"
@@ -447,11 +493,20 @@ msgstr "Show shortcut overview"
 msgid "Show that the password window is real"
 msgstr "Show that the password window is real"
 
+msgid "Sizes show allocated space. Shared data may be counted more than once."
+msgstr "Sizes show allocated space. Shared data may be counted more than once."
+
 msgid "Sound and app volume"
 msgstr "Sound and app volume"
 
 msgid "Stop media"
 msgstr "Stop media"
+
+msgid "Storage changed after the preview. Preview again before cleaning."
+msgstr "Storage changed after the preview. Preview again before cleaning."
+
+msgid "Storage details are unavailable. Try again."
+msgstr "Storage details are unavailable. Try again."
 
 msgid "Switch keyboard layout"
 msgstr "Switch keyboard layout"
@@ -470,6 +525,9 @@ msgstr "Switch windows of the same app backwards"
 
 msgid "System details"
 msgstr "System details"
+
+msgid "System journals. Cleanup includes only archives older than seven days."
+msgstr "System journals. Cleanup includes only archives older than seven days."
 
 msgid "Take an interactive screenshot"
 msgstr "Take an interactive screenshot"
@@ -530,6 +588,9 @@ msgstr "The display service returned an invalid response."
 
 msgid "The display settings lock is not safe to use."
 msgstr "The display settings lock is not safe to use."
+
+msgid "The estimate excludes metadata and shared data. Compressed or unsupported data is unknown. Open files may delay the release of space. Free space is measured again after cleanup."
+msgstr "The estimate excludes metadata and shared data. Compressed or unsupported data is unknown. Open files may delay the release of space. Free space is measured again after cleanup."
 
 msgid "The idle policy stopped unexpectedly."
 msgstr "The idle policy stopped unexpectedly."
@@ -600,11 +661,20 @@ msgstr "The stopwatch has 100 laps; reset to record more"
 msgid "The system could not apply the power setting."
 msgstr "The system could not apply the power setting."
 
+msgid "The trash layout is incomplete. Open the trash in your file manager first."
+msgstr "The trash layout is incomplete. Open the trash in your file manager first."
+
+msgid "The trash location is unavailable."
+msgstr "The trash location is unavailable."
+
 msgid "The world clock limit is 24"
 msgstr "The world clock limit is 24"
 
 msgid "Their login wallet may still use the previous password."
 msgstr "Their login wallet may still use the previous password."
+
+msgid "There are too many files for one safe cleanup preview."
+msgstr "There are too many files for one safe cleanup preview."
 
 msgid "There is no display change to keep."
 msgstr "There is no display change to keep."
@@ -635,6 +705,12 @@ msgstr "Toggle overview"
 
 msgid "Too many clock entries"
 msgstr "Too many clock entries"
+
+msgid "Trash cleanup must run as your own account, without authentication."
+msgstr "Trash cleanup must run as your own account, without authentication."
+
+msgid "Trash metadata is not a regular file."
+msgstr "Trash metadata is not a regular file."
 
 msgid "Tray applications"
 msgstr "Tray applications"

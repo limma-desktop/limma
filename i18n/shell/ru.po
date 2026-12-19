@@ -30,14 +30,38 @@ msgstr "от 1 до 4 разных раскладок XKB через запят�
 msgid "<!-- Nothing else was collected from your computer. Logs help, but add them only if you choose to: Settings > About can save a diagnostics file for you to review first. -->"
 msgstr "<!-- Больше никаких данных с компьютера не собрано. Журналы помогают, но добавляйте их, только если сами захотите: в разделе «Настройки > О системе» можно сохранить файл диагностики и сначала просмотреть его. -->"
 
+msgid "A journal directory is not safe to clean."
+msgstr "Нельзя безопасно очистить папку журналов."
+
+msgid "A nested mount cannot be included in cleanup."
+msgstr "Нельзя включить в очистку вложенную точку монтирования."
+
+msgid "A package archive is not safe to clean."
+msgstr "Нельзя безопасно удалить архив пакета."
+
 msgid "A previous display change needs recovery. Reopen Displays and try again."
 msgstr "Предыдущее изменение экранов требует восстановления. Откройте страницу «Экраны» заново и повторите попытку."
 
 msgid "A startup entry could not be read. Check its contents and try again."
 msgstr "Не удалось прочитать запись автозапуска. Проверьте её содержимое и повторите попытку."
 
+msgid "A storage directory is not safe to clean."
+msgstr "Эту папку нельзя безопасно очистить."
+
+msgid "A storage entry is not a regular file, folder or trash link."
+msgstr "В хранилище найден объект, который не является обычным файлом, папкой или ссылкой в корзине."
+
+msgid "A storage file has unexpected ownership."
+msgstr "У файла в хранилище другой владелец."
+
+msgid "A trash folder is too deep for one safe cleanup preview."
+msgstr "Уровень вложенности папок в корзине слишком велик для безопасного просмотра за один раз."
+
 msgid "Alarm was not found"
 msgstr "Будильник не найден"
+
+msgid "An archived journal is not safe to clean."
+msgstr "Нельзя безопасно удалить архив журнала."
 
 msgid "An interrupted display change from an earlier session was discarded."
 msgstr "Прерванное изменение экранов из прежнего сеанса отброшено."
@@ -48,11 +72,17 @@ msgstr "Прерванное изменение экранов отменено.
 msgid "An interrupted display reset was reverted."
 msgstr "Прерванный сброс экранов отменён."
 
+msgid "Another account can change a parent directory of the trash."
+msgstr "Другой пользователь может изменить родительскую папку корзины."
+
 msgid "Another display change is waiting for confirmation."
 msgstr "Другое изменение экранов ожидает подтверждения."
 
 msgid "Apps could not be read or changed. Refresh the page and try again."
 msgstr "Не удалось прочитать или изменить приложения. Обновите страницу и повторите попытку."
+
+msgid "Authentication is required to preview or clean system storage."
+msgstr "Для просмотра списка или очистки системного хранилища подтвердите свою личность."
 
 msgid "Automatic locking and blanking are unavailable because required session components are missing."
 msgstr "Автоматическая блокировка и гашение экрана недоступны: отсутствуют необходимые компоненты сеанса."
@@ -108,6 +138,16 @@ msgstr "Выберите, запускать ли приложение авто�
 msgid "Choose your picture"
 msgstr "Выберите изображение"
 
+msgid "Cleanup finished. The measured free-space change may also include other disk activity."
+msgstr "Очистка завершена. На изменение объёма свободного места могли повлиять и другие операции с диском."
+
+msgid "Cleanup keeps installed and held versions plus the three newest cached versions of each package."
+msgstr "При очистке сохраняются установленные и закреплённые версии, а также три новейшие версии каждого пакета в кэше."
+
+#, python-brace-format
+msgid "Cleanup stopped with {count} removed. Remaining files were kept. Preview again before retrying."
+msgstr "Очистка остановлена. Число удалённых объектов — {count}. Остальные файлы сохранены. Перед повторной попыткой проверьте список ещё раз."
+
 msgid "Clipboard history"
 msgstr "История буфера обмена"
 
@@ -158,6 +198,12 @@ msgstr "Настройки экранов изменены извне. Откр�
 
 msgid "Display settings could not be saved. Check the available space and try again."
 msgstr "Не удалось сохранить настройки экранов. Проверьте свободное место и повторите попытку."
+
+msgid "Home trash only. Other drives are not included."
+msgstr "Учитывается только корзина в домашней папке. Другие диски не включены."
+
+msgid "Invalid storage command."
+msgstr "Неверная команда управления хранилищем."
 
 msgid "LIMMA landscape"
 msgstr "Пейзаж LIMMA"
@@ -432,11 +478,20 @@ msgstr "Показать обзор сочетаний"
 msgid "Show that the password window is real"
 msgstr "Показать, что окно пароля настоящее"
 
+msgid "Sizes show allocated space. Shared data may be counted more than once."
+msgstr "Показано занятое место. Общие данные могут учитываться несколько раз."
+
 msgid "Sound and app volume"
 msgstr "Звук и громкость приложений"
 
 msgid "Stop media"
 msgstr "Остановить воспроизведение"
+
+msgid "Storage changed after the preview. Preview again before cleaning."
+msgstr "После просмотра содержимое хранилища изменилось. Перед очисткой проверьте список ещё раз."
+
+msgid "Storage details are unavailable. Try again."
+msgstr "Не удалось получить сведения о хранилище. Попробуйте ещё раз."
 
 msgid "Switch keyboard layout"
 msgstr "Переключить раскладку клавиатуры"
@@ -455,6 +510,9 @@ msgstr "Переключить окна одного приложения в о�
 
 msgid "System details"
 msgstr "Сведения о системе"
+
+msgid "System journals. Cleanup includes only archives older than seven days."
+msgstr "Системные журналы. При очистке удаляются только архивы старше семи дней."
 
 msgid "Take an interactive screenshot"
 msgstr "Сделать интерактивный снимок экрана"
@@ -515,6 +573,9 @@ msgstr "Служба экранов вернула недопустимый от
 
 msgid "The display settings lock is not safe to use."
 msgstr "Файл блокировки настроек экранов небезопасен для использования."
+
+msgid "The estimate excludes metadata and shared data. Compressed or unsupported data is unknown. Open files may delay the release of space. Free space is measured again after cleanup."
+msgstr "Оценка не включает метаданные и общие данные. Объём сжатых и неподдерживаемых данных неизвестен. Пока файлы открыты, место может не освобождаться. После очистки свободное место измеряется повторно."
 
 msgid "The idle policy stopped unexpectedly."
 msgstr "Таймеры экрана неожиданно остановились."
@@ -585,11 +646,20 @@ msgstr "В секундомере уже 100 кругов; сбросьте ег
 msgid "The system could not apply the power setting."
 msgstr "Система не смогла применить настройку питания."
 
+msgid "The trash layout is incomplete. Open the trash in your file manager first."
+msgstr "Структура корзины неполная. Сначала откройте корзину в файловом менеджере."
+
+msgid "The trash location is unavailable."
+msgstr "Папка корзины недоступна."
+
 msgid "The world clock limit is 24"
 msgstr "Допускается не более 24 мировых часов"
 
 msgid "Their login wallet may still use the previous password."
 msgstr "Хранилище паролей входа этого пользователя может всё ещё использовать прежний пароль."
+
+msgid "There are too many files for one safe cleanup preview."
+msgstr "Файлов слишком много для безопасного просмотра за один раз."
 
 msgid "There is no display change to keep."
 msgstr "Нет изменения экранов для сохранения."
@@ -620,6 +690,12 @@ msgstr "Открыть или закрыть обзор"
 
 msgid "Too many clock entries"
 msgstr "Слишком много записей часов"
+
+msgid "Trash cleanup must run as your own account, without authentication."
+msgstr "Очищайте корзину от имени своей учётной записи без повышения прав."
+
+msgid "Trash metadata is not a regular file."
+msgstr "Метаданные корзины хранятся не в обычном файле."
 
 msgid "Tray applications"
 msgstr "Приложения системного лотка"

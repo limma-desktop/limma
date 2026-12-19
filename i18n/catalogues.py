@@ -19,7 +19,7 @@ BASE = ROOT / 'i18n'
 DOMAINS = ('shell', 'programs', 'notes', 'cli')
 SHELL_SCRIPTS = ('limma-machine-settings', 'limma-settings-about', 'limma-settings-apps',
                  'limma-settings-network', 'limma-settings-power', 'limma-settings-privacy',
-                 'limma-settings-users', 'limma-settings-wallpaper')
+                 'limma-settings-users', 'limma-settings-wallpaper', 'limma_storage.py')
 WRAPPERS = {'notes': 'notes/limma-notes', 'programs': 'update-manager/limma-store'}
 HEADER = 'Copyright (C) 2026 Artur Yakymenko\nSPDX-License-Identifier: GPL-3.0-or-later'
 ENGLISH_NUMERUS = {

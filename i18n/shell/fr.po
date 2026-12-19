@@ -25,14 +25,38 @@ msgstr "1 à 4 dispositions XKB distinctes, séparées par des virgules (us,ru)�
 msgid "<!-- Nothing else was collected from your computer. Logs help, but add them only if you choose to: Settings > About can save a diagnostics file for you to review first. -->"
 msgstr "<!-- Aucune autre donnée n’a été collectée sur votre ordinateur. Les journaux sont utiles, mais ne les ajoutez que si vous le souhaitez : Paramètres > À propos peut enregistrer un fichier de diagnostic à examiner d’abord. -->"
 
+msgid "A journal directory is not safe to clean."
+msgstr "Impossible de nettoyer un dossier de journaux en toute sécurité."
+
+msgid "A nested mount cannot be included in cleanup."
+msgstr "Un point de montage imbriqué ne peut pas être inclus dans le nettoyage."
+
+msgid "A package archive is not safe to clean."
+msgstr "Impossible de supprimer une archive de paquet en toute sécurité."
+
 msgid "A previous display change needs recovery. Reopen Displays and try again."
 msgstr "Une modification d’affichage précédente nécessite une récupération. Rouvrez Écrans et réessayez."
 
 msgid "A startup entry could not be read. Check its contents and try again."
 msgstr "Une entrée de démarrage n’a pas pu être lue. Vérifiez son contenu et réessayez."
 
+msgid "A storage directory is not safe to clean."
+msgstr "Impossible de nettoyer un dossier de stockage en toute sécurité."
+
+msgid "A storage entry is not a regular file, folder or trash link."
+msgstr "Un élément n’est ni un fichier ordinaire, ni un dossier, ni un lien de la corbeille."
+
+msgid "A storage file has unexpected ownership."
+msgstr "Un fichier de stockage appartient à un compte inattendu."
+
+msgid "A trash folder is too deep for one safe cleanup preview."
+msgstr "Un dossier de la corbeille comporte trop de niveaux pour un seul aperçu sécurisé."
+
 msgid "Alarm was not found"
 msgstr "Alarme introuvable"
+
+msgid "An archived journal is not safe to clean."
+msgstr "Impossible de supprimer un journal archivé en toute sécurité."
 
 msgid "An interrupted display change from an earlier session was discarded."
 msgstr "Une modification d’affichage interrompue lors d’une session précédente a été abandonnée."
@@ -43,11 +67,17 @@ msgstr "Une modification d’affichage interrompue a été annulée."
 msgid "An interrupted display reset was reverted."
 msgstr "Une réinitialisation d’affichage interrompue a été annulée."
 
+msgid "Another account can change a parent directory of the trash."
+msgstr "Un autre compte peut modifier un dossier parent de la corbeille."
+
 msgid "Another display change is waiting for confirmation."
 msgstr "Une autre modification d’affichage attend une confirmation."
 
 msgid "Apps could not be read or changed. Refresh the page and try again."
 msgstr "Les applications n’ont pas pu être lues ou modifiées. Actualisez la page et réessayez."
+
+msgid "Authentication is required to preview or clean system storage."
+msgstr "Une authentification est nécessaire pour consulter ou nettoyer le stockage système."
 
 msgid "Automatic locking and blanking are unavailable because required session components are missing."
 msgstr "Le verrouillage et l’extinction automatiques de l’écran sont indisponibles car des composants de session requis sont absents."
@@ -103,6 +133,16 @@ msgstr "Choisissez si l’application démarre automatiquement."
 msgid "Choose your picture"
 msgstr "Choisir votre photo"
 
+msgid "Cleanup finished. The measured free-space change may also include other disk activity."
+msgstr "Nettoyage terminé. D’autres opérations sur le disque peuvent aussi avoir modifié l’espace libre."
+
+msgid "Cleanup keeps installed and held versions plus the three newest cached versions of each package."
+msgstr "Le nettoyage conserve les versions installées et retenues ainsi que les trois versions les plus récentes de chaque paquet en cache."
+
+#, python-brace-format
+msgid "Cleanup stopped with {count} removed. Remaining files were kept. Preview again before retrying."
+msgstr "Nettoyage interrompu. Le nombre de suppressions est de {count}. Les autres fichiers ont été conservés. Vérifiez l’aperçu avant de réessayer."
+
 msgid "Clipboard history"
 msgstr "Historique du presse-papiers"
 
@@ -153,6 +193,12 @@ msgstr "Les paramètres d’affichage ont changé ailleurs. Rouvrez Écrans et r
 
 msgid "Display settings could not be saved. Check the available space and try again."
 msgstr "Les paramètres d’affichage n’ont pas pu être enregistrés. Vérifiez l’espace disponible et réessayez."
+
+msgid "Home trash only. Other drives are not included."
+msgstr "Seule la corbeille de votre dossier personnel est incluse. Les autres disques sont exclus."
+
+msgid "Invalid storage command."
+msgstr "Commande de stockage non valide."
 
 msgid "LIMMA landscape"
 msgstr "Paysage LIMMA"
@@ -427,11 +473,20 @@ msgstr "Afficher l’aperçu des raccourcis"
 msgid "Show that the password window is real"
 msgstr "Montrer que la fenêtre du mot de passe est authentique"
 
+msgid "Sizes show allocated space. Shared data may be counted more than once."
+msgstr "Les tailles indiquent l’espace alloué. Les données partagées peuvent être comptées plusieurs fois."
+
 msgid "Sound and app volume"
 msgstr "Son et volume des applications"
 
 msgid "Stop media"
 msgstr "Arrêter le média"
+
+msgid "Storage changed after the preview. Preview again before cleaning."
+msgstr "Le contenu a changé depuis l’aperçu. Vérifiez de nouveau la liste avant le nettoyage."
+
+msgid "Storage details are unavailable. Try again."
+msgstr "Les détails du stockage sont indisponibles. Réessayez."
 
 msgid "Switch keyboard layout"
 msgstr "Changer de disposition du clavier"
@@ -450,6 +505,9 @@ msgstr "Changer de fenêtre de la même application en sens inverse"
 
 msgid "System details"
 msgstr "Détails du système"
+
+msgid "System journals. Cleanup includes only archives older than seven days."
+msgstr "Journaux système. Seules les archives de plus de sept jours sont supprimées."
 
 msgid "Take an interactive screenshot"
 msgstr "Prendre une capture d’écran interactive"
@@ -510,6 +568,9 @@ msgstr "Le service d’affichage a renvoyé une réponse invalide."
 
 msgid "The display settings lock is not safe to use."
 msgstr "Le verrou des paramètres d’affichage ne peut pas être utilisé en toute sécurité."
+
+msgid "The estimate excludes metadata and shared data. Compressed or unsupported data is unknown. Open files may delay the release of space. Free space is measured again after cleanup."
+msgstr "L’estimation exclut les métadonnées et les données partagées. La taille des données compressées ou non prises en charge est inconnue. Les fichiers ouverts peuvent retarder la libération d’espace. L’espace libre est mesuré de nouveau après le nettoyage."
 
 msgid "The idle policy stopped unexpectedly."
 msgstr "La gestion de l’inactivité s’est arrêtée de manière inattendue."
@@ -580,11 +641,20 @@ msgstr "Le chronomètre compte 100 tours ; réinitialisez-le pour en enregistr
 msgid "The system could not apply the power setting."
 msgstr "Le système n’a pas pu appliquer le paramètre d’alimentation."
 
+msgid "The trash layout is incomplete. Open the trash in your file manager first."
+msgstr "La structure de la corbeille est incomplète. Ouvrez-la d’abord dans le gestionnaire de fichiers."
+
+msgid "The trash location is unavailable."
+msgstr "L’emplacement de la corbeille est indisponible."
+
 msgid "The world clock limit is 24"
 msgstr "La limite est de 24 horloges mondiales"
 
 msgid "Their login wallet may still use the previous password."
 msgstr "Son portefeuille de connexion peut encore utiliser l’ancien mot de passe."
+
+msgid "There are too many files for one safe cleanup preview."
+msgstr "Il y a trop de fichiers pour les afficher en toute sécurité dans un seul aperçu."
 
 msgid "There is no display change to keep."
 msgstr "Aucune modification d’affichage à conserver."
@@ -615,6 +685,12 @@ msgstr "Afficher ou masquer la vue d’ensemble"
 
 msgid "Too many clock entries"
 msgstr "Trop d’entrées d’horloge"
+
+msgid "Trash cleanup must run as your own account, without authentication."
+msgstr "Videz la corbeille avec votre propre compte sans élever vos privilèges."
+
+msgid "Trash metadata is not a regular file."
+msgstr "Les métadonnées de la corbeille ne se trouvent pas dans un fichier ordinaire."
 
 msgid "Tray applications"
 msgstr "Applications de la zone de notification"

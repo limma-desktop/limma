@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Exercise real isolated cleanup paths, preview binding and filesystem accounting."""
 import contextlib
+import gettext
 import io
 import json
 import os
@@ -23,7 +24,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'update-manager'))
 sys.path.insert(0, str(ROOT / 'packaging/limma-config'))
 sys.path.insert(0, str(ROOT / 'scripts'))
-import limma_storage as storage
+with patch.dict(os.environ, LIMMA_LANGUAGE='en', LIMMA_LOCALE_DIR=str(ROOT / 'i18n/locale')):
+    import limma_storage as storage
 
 
 class Storage(unittest.TestCase):
@@ -255,6 +257,28 @@ class Storage(unittest.TestCase):
                 dispatch.assert_not_called()
             self.assertEqual(json.loads(output.getvalue())['status'], 'error')
 
+    def test_helper_localizes_the_preview_and_errors_without_changing_the_protocol(self):
+        for language in ('de', 'es', 'fr', 'pt_BR', 'ru'):
+            with self.subTest(language=language):
+                mo = self.base / language / 'LC_MESSAGES/shell.mo'
+                mo.parent.mkdir(parents=True)
+                subprocess.run(['msgfmt', '--check-format', ROOT / 'i18n/shell' / (language + '.po'),
+                                '-o', mo], check=True)
+                with mo.open('rb') as stream:
+                    translate = gettext.GNUTranslations(stream).gettext
+                env = dict(os.environ, LIMMA_LANGUAGE=language, LIMMA_LOCALE_DIR=str(self.base))
+                helper = [sys.executable, '-I', ROOT / 'scripts/limma-settings-storage']
+                preview = json.loads(subprocess.check_output([*helper, 'preview', 'trash', '--json'], env=env))
+                self.assertEqual((preview['status'], preview['kind']), ('preview', 'trash'))
+                self.assertNotEqual(preview['reason'], storage.RECLAIM)
+                self.assertEqual(preview['reason'], translate(storage.RECLAIM))
+                error = subprocess.run([*helper, 'invalid'], env=env, capture_output=True)
+                self.assertEqual(error.returncode, 2)
+                reply = json.loads(error.stdout)
+                self.assertEqual(reply['status'], 'error')
+                self.assertNotEqual(reply['message'], 'Invalid storage command.')
+                self.assertEqual(reply['message'], translate('Invalid storage command.'))
+
     def test_installed_import_does_not_add_source_backend_path(self):
         installed = self.base / 'libexec' / 'limma'
         installed.mkdir(parents=True)
@@ -262,11 +286,13 @@ class Storage(unittest.TestCase):
         for name in ('limma_storage.py', 'limma_mounts.py'):
             source = shell_files['/usr/libexec/limma/' + name]
             (installed / name).write_bytes(source.read_bytes())
+        (installed / 'limma_i18n.py').write_bytes((ROOT / 'scripts/limma_i18n.py').read_bytes())
         self.assertNotIn('/usr/libexec/limma/limma_storage_backend.py', shell_files)
         code = ('import sys; sys.path.insert(0, ' + repr(str(installed)) + '); '
                 'import limma_storage; assert callable(limma_storage.mount_details); assert ' + repr(str(installed.parent / 'update-manager'))
                 + ' not in sys.path')
-        subprocess.run([sys.executable, '-I', '-c', code], check=True, capture_output=True, text=True)
+        subprocess.run([sys.executable, '-I', '-c', code], check=True, capture_output=True, text=True,
+                       env=dict(os.environ, LIMMA_LOCALE_DIR=str(self.base / 'locale')))
 
     def test_btrfs_pool_uses_ioctl_uuid_not_subvolume_fsid(self):
         def ioctl(fd, number, data):

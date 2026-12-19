@@ -30,14 +30,38 @@ msgstr "[1..4 ðîšţîñçţ ẊĶƁ ļàÿöûţš, çöɱɱà-šéþàŕàţ
 msgid "<!-- Nothing else was collected from your computer. Logs help, but add them only if you choose to: Settings > About can save a diagnostics file for you to review first. -->"
 msgstr "[<!-- Nothing else was collected from your computer. Logs help, but add them only if you choose to: Settings > Àƀöûţ çàñ šàṽé à ðîàĝñöšţîçš ƒîļé ƒöŕ ÿöû ţö ŕéṽîéŵ ƒîŕšţ. -->···························································]"
 
+msgid "A journal directory is not safe to clean."
+msgstr "[À ĵöûŕñàļ ðîŕéçţöŕÿ îš ñöţ šàƒé ţö çļéàñ.·············]"
+
+msgid "A nested mount cannot be included in cleanup."
+msgstr "[À ñéšţéð ɱöûñţ çàññöţ ƀé îñçļûðéð îñ çļéàñûþ.··············]"
+
+msgid "A package archive is not safe to clean."
+msgstr "[À þàçķàĝé àŕçĥîṽé îš ñöţ šàƒé ţö çļéàñ.············]"
+
 msgid "A previous display change needs recovery. Reopen Displays and try again."
 msgstr "[À þŕéṽîöûš ðîšþļàÿ çĥàñĝé ñééðš ŕéçöṽéŕÿ. Ŕéöþéñ Ðîšþļàÿš àñð ţŕÿ àĝàîñ.························]"
 
 msgid "A startup entry could not be read. Check its contents and try again."
 msgstr "[À šţàŕţûþ éñţŕÿ çöûļð ñöţ ƀé ŕéàð. Çĥéçķ îţš çöñţéñţš àñð ţŕÿ àĝàîñ.······················]"
 
+msgid "A storage directory is not safe to clean."
+msgstr "[À šţöŕàĝé ðîŕéçţöŕÿ îš ñöţ šàƒé ţö çļéàñ.·············]"
+
+msgid "A storage entry is not a regular file, folder or trash link."
+msgstr "[À šţöŕàĝé éñţŕÿ îš ñöţ à ŕéĝûļàŕ ƒîļé, ƒöļðéŕ öŕ ţŕàšĥ ļîñķ.···················]"
+
+msgid "A storage file has unexpected ownership."
+msgstr "[À šţöŕàĝé ƒîļé ĥàš ûñéẋþéçţéð öŵñéŕšĥîþ.············]"
+
+msgid "A trash folder is too deep for one safe cleanup preview."
+msgstr "[À ţŕàšĥ ƒöļðéŕ îš ţöö ðééþ ƒöŕ öñé šàƒé çļéàñûþ þŕéṽîéŵ.··················]"
+
 msgid "Alarm was not found"
 msgstr "[Àļàŕɱ ŵàš ñöţ ƒöûñð·····]"
+
+msgid "An archived journal is not safe to clean."
+msgstr "[Àñ àŕçĥîṽéð ĵöûŕñàļ îš ñöţ šàƒé ţö çļéàñ.·············]"
 
 msgid "An interrupted display change from an earlier session was discarded."
 msgstr "[Àñ îñţéŕŕûþţéð ðîšþļàÿ çĥàñĝé ƒŕöɱ àñ éàŕļîéŕ šéššîöñ ŵàš ðîšçàŕðéð.······················]"
@@ -48,11 +72,17 @@ msgstr "[Àñ îñţéŕŕûþţéð ðîšþļàÿ çĥàñĝé ŵàš ŕéṽ�
 msgid "An interrupted display reset was reverted."
 msgstr "[Àñ îñţéŕŕûþţéð ðîšþļàÿ ŕéšéţ ŵàš ŕéṽéŕţéð.·············]"
 
+msgid "Another account can change a parent directory of the trash."
+msgstr "[Àñöţĥéŕ àççöûñţ çàñ çĥàñĝé à þàŕéñţ ðîŕéçţöŕÿ öƒ ţĥé ţŕàšĥ.···················]"
+
 msgid "Another display change is waiting for confirmation."
 msgstr "[Àñöţĥéŕ ðîšþļàÿ çĥàñĝé îš ŵàîţîñĝ ƒöŕ çöñƒîŕɱàţîöñ.················]"
 
 msgid "Apps could not be read or changed. Refresh the page and try again."
 msgstr "[Àþþš çöûļð ñöţ ƀé ŕéàð öŕ çĥàñĝéð. Ŕéƒŕéšĥ ţĥé þàĝé àñð ţŕÿ àĝàîñ.······················]"
+
+msgid "Authentication is required to preview or clean system storage."
+msgstr "[Àûţĥéñţîçàţîöñ îš ŕéǫûîŕéð ţö þŕéṽîéŵ öŕ çļéàñ šÿšţéɱ šţöŕàĝé.····················]"
 
 msgid "Automatic locking and blanking are unavailable because required session components are missing."
 msgstr "[Àûţöɱàţîç ļöçķîñĝ àñð ƀļàñķîñĝ àŕé ûñàṽàîļàƀļé ƀéçàûšé ŕéǫûîŕéð šéššîöñ çöɱþöñéñţš àŕé ɱîššîñĝ.································]"
@@ -110,6 +140,16 @@ msgstr "[Çĥööšé ŵĥéţĥéŕ ţĥé àþþ šţàŕţš àûţöɱàţî
 
 msgid "Choose your picture"
 msgstr "[Çĥööšé ÿöûŕ þîçţûŕé·····]"
+
+msgid "Cleanup finished. The measured free-space change may also include other disk activity."
+msgstr "[Çļéàñûþ ƒîñîšĥéð. Ţĥé ɱéàšûŕéð ƒŕéé-šþàçé çĥàñĝé ɱàÿ àļšö îñçļûðé öţĥéŕ ðîšķ àçţîṽîţÿ.·····························]"
+
+msgid "Cleanup keeps installed and held versions plus the three newest cached versions of each package."
+msgstr "[Çļéàñûþ ķééþš îñšţàļļéð àñð ĥéļð ṽéŕšîöñš þļûš ţĥé ţĥŕéé ñéŵéšţ çàçĥéð ṽéŕšîöñš öƒ éàçĥ þàçķàĝé.································]"
+
+#, python-brace-format
+msgid "Cleanup stopped with {count} removed. Remaining files were kept. Preview again before retrying."
+msgstr "[Çļéàñûþ šţöþþéð ŵîţĥ {count} ŕéɱöṽéð. Ŕéɱàîñîñĝ ƒîļéš ŵéŕé ķéþţ. Þŕéṽîéŵ àĝàîñ ƀéƒöŕé ŕéţŕÿîñĝ.································]"
 
 msgid "Clipboard history"
 msgstr "[Çļîþƀöàŕð ĥîšţöŕÿ····]"
@@ -232,6 +272,9 @@ msgstr "[Ƒöçûš ŵîñðöŵ öŕ ŵöŕķšþàçé ƀéļöŵ······�
 msgid "Go to workspace {number}"
 msgstr "[Ĝö ţö ŵöŕķšþàçé {number}·······]"
 
+msgid "Home trash only. Other drives are not included."
+msgstr "[Ĥöɱé ţŕàšĥ öñļÿ. Öţĥéŕ ðŕîṽéš àŕé ñöţ îñçļûðéð.···············]"
+
 msgid "Image viewer"
 msgstr "[Îɱàĝé ṽîéŵéŕ···]"
 
@@ -258,6 +301,9 @@ msgstr "[Îñṽàļîð ñöţîçé···]"
 
 msgid "Invalid repeat days"
 msgstr "[Îñṽàļîð ŕéþéàţ ðàÿš·····]"
+
+msgid "Invalid storage command."
+msgstr "[Îñṽàļîð šţöŕàĝé çöɱɱàñð.·······]"
 
 msgid "Invalid time zone search"
 msgstr "[Îñṽàļîð ţîɱé žöñé šéàŕçĥ·······]"
@@ -447,11 +493,20 @@ msgstr "[Šĥöŵ šĥöŕţçûţ öṽéŕṽîéŵ······]"
 msgid "Show that the password window is real"
 msgstr "[Šĥöŵ ţĥàţ ţĥé þàššŵöŕð ŵîñðöŵ îš ŕéàļ···········]"
 
+msgid "Sizes show allocated space. Shared data may be counted more than once."
+msgstr "[Šîžéš šĥöŵ àļļöçàţéð šþàçé. Šĥàŕéð ðàţà ɱàÿ ƀé çöûñţéð ɱöŕé ţĥàñ öñçé.·······················]"
+
 msgid "Sound and app volume"
 msgstr "[Šöûñð àñð àþþ ṽöļûɱé·····]"
 
 msgid "Stop media"
 msgstr "[Šţöþ ɱéðîà··]"
+
+msgid "Storage changed after the preview. Preview again before cleaning."
+msgstr "[Šţöŕàĝé çĥàñĝéð àƒţéŕ ţĥé þŕéṽîéŵ. Þŕéṽîéŵ àĝàîñ ƀéƒöŕé çļéàñîñĝ.·····················]"
+
+msgid "Storage details are unavailable. Try again."
+msgstr "[Šţöŕàĝé ðéţàîļš àŕé ûñàṽàîļàƀļé. Ţŕÿ àĝàîñ.··············]"
 
 msgid "Switch keyboard layout"
 msgstr "[Šŵîţçĥ ķéÿƀöàŕð ļàÿöûţ······]"
@@ -470,6 +525,9 @@ msgstr "[Šŵîţçĥ ŵîñðöŵš öƒ ţĥé šàɱé àþþ ƀàçķŵàŕ�
 
 msgid "System details"
 msgstr "[Šÿšţéɱ ðéţàîļš···]"
+
+msgid "System journals. Cleanup includes only archives older than seven days."
+msgstr "[Šÿšţéɱ ĵöûŕñàļš. Çļéàñûþ îñçļûðéš öñļÿ àŕçĥîṽéš öļðéŕ ţĥàñ šéṽéñ ðàÿš.·······················]"
 
 msgid "Take an interactive screenshot"
 msgstr "[Ţàķé àñ îñţéŕàçţîṽé šçŕééñšĥöţ·········]"
@@ -530,6 +588,9 @@ msgstr "[Ţĥé ðîšþļàÿ šéŕṽîçé ŕéţûŕñéð àñ îñṽàļ
 
 msgid "The display settings lock is not safe to use."
 msgstr "[Ţĥé ðîšþļàÿ šéţţîñĝš ļöçķ îš ñöţ šàƒé ţö ûšé.··············]"
+
+msgid "The estimate excludes metadata and shared data. Compressed or unsupported data is unknown. Open files may delay the release of space. Free space is measured again after cleanup."
+msgstr "[Ţĥé éšţîɱàţé éẋçļûðéš ɱéţàðàţà àñð šĥàŕéð ðàţà. Çöɱþŕéššéð öŕ ûñšûþþöŕţéð ðàţà îš ûñķñöŵñ. Öþéñ ƒîļéš ɱàÿ ðéļàÿ ţĥé ŕéļéàšé öƒ šþàçé. Ƒŕéé šþàçé îš ɱéàšûŕéð àĝàîñ àƒţéŕ çļéàñûþ.····························································]"
 
 msgid "The idle policy stopped unexpectedly."
 msgstr "[Ţĥé îðļé þöļîçÿ šţöþþéð ûñéẋþéçţéðļÿ.···········]"
@@ -600,11 +661,20 @@ msgstr "[Ţĥé šţöþŵàţçĥ ĥàš 100 ļàþš; ŕéšéţ ţö ŕéçö
 msgid "The system could not apply the power setting."
 msgstr "[Ţĥé šÿšţéɱ çöûļð ñöţ àþþļÿ ţĥé þöŵéŕ šéţţîñĝ.··············]"
 
+msgid "The trash layout is incomplete. Open the trash in your file manager first."
+msgstr "[Ţĥé ţŕàšĥ ļàÿöûţ îš îñçöɱþļéţé. Öþéñ ţĥé ţŕàšĥ îñ ÿöûŕ ƒîļé ɱàñàĝéŕ ƒîŕšţ.························]"
+
+msgid "The trash location is unavailable."
+msgstr "[Ţĥé ţŕàšĥ ļöçàţîöñ îš ûñàṽàîļàƀļé.··········]"
+
 msgid "The world clock limit is 24"
 msgstr "[Ţĥé ŵöŕļð çļöçķ ļîɱîţ îš 24········]"
 
 msgid "Their login wallet may still use the previous password."
 msgstr "[Ţĥéîŕ ļöĝîñ ŵàļļéţ ɱàÿ šţîļļ ûšé ţĥé þŕéṽîöûš þàššŵöŕð.··················]"
+
+msgid "There are too many files for one safe cleanup preview."
+msgstr "[Ţĥéŕé àŕé ţöö ɱàñÿ ƒîļéš ƒöŕ öñé šàƒé çļéàñûþ þŕéṽîéŵ.·················]"
 
 msgid "There is no display change to keep."
 msgstr "[Ţĥéŕé îš ñö ðîšþļàÿ çĥàñĝé ţö ķééþ.···········]"
@@ -635,6 +705,12 @@ msgstr "[Ţöĝĝļé öṽéŕṽîéŵ····]"
 
 msgid "Too many clock entries"
 msgstr "[Ţöö ɱàñÿ çļöçķ éñţŕîéš······]"
+
+msgid "Trash cleanup must run as your own account, without authentication."
+msgstr "[Ţŕàšĥ çļéàñûþ ɱûšţ ŕûñ àš ÿöûŕ öŵñ àççöûñţ, ŵîţĥöûţ àûţĥéñţîçàţîöñ.······················]"
+
+msgid "Trash metadata is not a regular file."
+msgstr "[Ţŕàšĥ ɱéţàðàţà îš ñöţ à ŕéĝûļàŕ ƒîļé.···········]"
 
 msgid "Tray applications"
 msgstr "[Ţŕàÿ àþþļîçàţîöñš····]"

@@ -46,6 +46,6 @@ PY
     source "$root/callbacks"
     test "$(post_install 1)" = install
     test "$(post_upgrade 2 1)" = install
-    test "$(pre_remove 2)" = $'--clear-marker\nremove'
+    test "$(pre_remove 2)" = $'--cleanup-runtime\nremove'
 )
 echo 'PASS: trusted shell publication, upgrade and removal'

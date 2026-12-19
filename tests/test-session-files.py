@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Replace installed files while a shell generation keeps its original helpers."""
 from contextlib import contextmanager
+import fcntl
 import importlib.machinery
 import importlib.util
 import json
@@ -123,7 +124,7 @@ class SessionFiles(unittest.TestCase):
         with (patch.object(self.update, 'MARKER', self.marker),
               patch.object(self.update.state, 'foreign_root', return_value=foreign),
               patch.object(os, 'geteuid', return_value=uid),
-              patch.object(sys, 'argv', ['limma-session-update', '--clear-marker'])):
+              patch.object(sys, 'argv', ['limma-session-update', '--cleanup-runtime'])):
             return self.update.main()
 
     def test_removal_clears_only_the_local_update_marker(self):
@@ -144,6 +145,45 @@ class SessionFiles(unittest.TestCase):
         self.assertEqual(self.clear_marker(), 0)
         self.assertTrue(self.marker.is_symlink())
         self.assertTrue(destination.is_file())
+
+    def test_removal_releases_only_idle_private_locks(self):
+        path = self.base / 'idle.lock'
+        path.touch(mode=0o600)
+        with path.open('rb') as held:
+            fcntl.flock(held, fcntl.LOCK_EX)
+            self.update.clear_idle_lock(path)
+            self.assertTrue(path.exists())
+        with patch.object(os, 'geteuid', return_value=os.geteuid() + 1):
+            self.update.clear_idle_lock(path)
+            self.assertTrue(path.exists())
+        path.chmod(0o644)
+        self.update.clear_idle_lock(path)
+        self.assertTrue(path.exists())
+        path.chmod(0o600)
+        other = self.base / 'other'
+        other.hardlink_to(path)
+        self.update.clear_idle_lock(path)
+        self.assertTrue(path.exists())
+        other.unlink()
+        other.symlink_to(path)
+        self.update.clear_idle_lock(other)
+        self.assertTrue(other.is_symlink())
+        path.write_text('data')
+        self.update.clear_idle_lock(path)
+        self.assertEqual(path.read_text(), 'data')
+        path.write_bytes(b'')
+        self.update.clear_idle_lock(path)
+        self.assertFalse(path.exists())
+        self.update.clear_idle_lock(path)
+
+    def test_lock_cleanup_is_limited_to_the_installed_system(self):
+        with patch.object(self.update, 'clear_idle_lock') as clear:
+            self.clear_marker(foreign=True)
+            self.clear_marker(uid=1000)
+            clear.assert_not_called()
+            self.assertEqual(self.clear_marker(), 0)
+            self.assertEqual([args[0] for args, _ in clear.call_args_list],
+                             [self.base / 'limma-store.lock', self.base / 'limma-settings-users.lock'])
 
     def test_update_notification_reaches_only_accounts_running_limma(self):
         sessions = [

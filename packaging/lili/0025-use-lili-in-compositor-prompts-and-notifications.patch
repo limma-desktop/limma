@@ -1,0 +1,123 @@
+Subject: [PATCH] Use lili in compositor prompts and notifications
+
+Use the installed command in the configuration hint, including the
+option to select the file. Keep the exit dialog and its accessible
+label consistent with the hotkey overlay and the nested window.
+
+diff --git a/src/a11y.rs b/src/a11y.rs
+--- a/src/a11y.rs
++++ b/src/a11y.rs
+@@ -320,7 +320,7 @@
+
+         let tree = Tree {
+             root: ID_ROOT,
+-            toolkit_name: Some(String::from("niri")),
++            toolkit_name: Some(String::from("lili")),
+             toolkit_version: None,
+         };
+
+diff --git a/src/backend/tty.rs b/src/backend/tty.rs
+--- a/src/backend/tty.rs
++++ b/src/backend/tty.rs
+@@ -435,7 +435,7 @@
+         std::env::remove_var("LIMMA_LOGIN_HANDOFF");
+
+         let (session, notifier) = LibSeatSession::new().context(
+-            "Error creating a session. This might mean that you're trying to run niri on a TTY \
++            "Error creating a session. This might mean that you're trying to run lili on a TTY \
+              that is already busy, for example if you're running this inside tmux that had been \
+              originally started on a different TTY",
+         )?;
+diff --git a/src/backend/winit.rs b/src/backend/winit.rs
+--- a/src/backend/winit.rs
++++ b/src/backend/winit.rs
+@@ -46,8 +46,8 @@
+         let builder = Window::default_attributes()
+             .with_inner_size(LogicalSize::new(1280.0, 800.0))
+             // .with_resizable(false)
+-            .with_title("niri")
+-            .with_name("niri", "");
++            .with_title("lili")
++            .with_name("lili", "");
+         let (backend, winit) = winit::init_from_attributes(builder)?;
+
+         let output = Output::new(
+diff --git a/src/ui/config_error_notification.rs b/src/ui/config_error_notification.rs
+--- a/src/ui/config_error_notification.rs
++++ b/src/ui/config_error_notification.rs
+@@ -249,10 +249,18 @@
+
+ pub fn error_text(markup: bool) -> String {
+     let command = if markup {
+-        "<span face='monospace' bgcolor='#000000'>niri validate</span>"
++        "<span face='monospace' bgcolor='#000000'>lili validate -c PATH</span>"
+     } else {
+-        "niri validate"
++        "lili validate -c PATH"
+     };
+
+-    format!("Failed to parse the config file. Please run {command} to see the errors.")
+-}
++    format!("Failed to parse the config file. Run {command} with the path to that file.")
++}
++
++#[test]
++fn limma_config_hint_uses_the_installed_command() {
++    for markup in [false, true] {
++        let message = error_text(markup).replace('\u{a0}', " ");
++        assert!(message.contains("lili validate -c PATH"));
++    }
++}
+diff --git a/src/ui/exit_confirm_dialog.rs b/src/ui/exit_confirm_dialog.rs
+--- a/src/ui/exit_confirm_dialog.rs
++++ b/src/ui/exit_confirm_dialog.rs
+@@ -290,7 +290,7 @@
+     };
+
+     format!(
+-        "Are you sure you want to exit niri?\n\n\
++        "Are you sure you want to exit lili?\n\n\
+          Press {key} to confirm."
+     )
+ }
+@@ -298,8 +298,15 @@
+ #[cfg(feature = "dbus")]
+ pub fn a11y_node() -> accesskit::Node {
+     let mut node = accesskit::Node::new(accesskit::Role::AlertDialog);
+-    node.set_label("Exit niri");
++    node.set_label("Exit lili");
+     node.set_description(text(false));
+     node.set_modal();
+     node
+ }
++
++#[test]
++fn limma_exit_prompt_names_the_compositor() {
++    for markup in [false, true] {
++        assert!(text(markup).contains("exit lili"));
++    }
++}
+diff --git a/src/ui/hotkey_overlay.rs b/src/ui/hotkey_overlay.rs
+--- a/src/ui/hotkey_overlay.rs
++++ b/src/ui/hotkey_overlay.rs
+@@ -457,7 +457,7 @@
+
+ fn action_name(action: &Action) -> String {
+     match action {
+-        Action::Quit(_) => String::from("Exit niri"),
++        Action::Quit(_) => String::from("Exit lili"),
+         Action::ShowHotkeyOverlay => String::from("Show Important Hotkeys"),
+         Action::CloseWindow => String::from("Close Focused Window"),
+         Action::FocusColumnLeft => String::from("Focus Column to the Left"),
+diff --git a/src/utils/mod.rs b/src/utils/mod.rs
+--- a/src/utils/mod.rs
++++ b/src/utils/mod.rs
+@@ -592,7 +592,7 @@
+         Some("org.freedesktop.Notifications"),
+         "Notify",
+         &(
+-            "niri",
++            "lili",
+             0u32,
+             image_url.as_ref().map(|url| url.as_str()).unwrap_or(""),
+             "Screenshot captured",

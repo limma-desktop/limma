@@ -63,6 +63,7 @@ source=("$_pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
         0022-use-lili-in-command-help-and-diagnostics.patch
         0023-handle-completion-output-errors.patch
         0024-stop-graphical-services-before-the-compositor.patch
+        0025-use-lili-in-compositor-prompts-and-notifications.patch
         check-commands.py
         check-logging.py
         rust_notices.py
@@ -92,6 +93,7 @@ sha512sums=('ae30446fbf529155907726cf2cba7402bcfc5be2032370d66f9f980efb257f29353
         '1b5d5a46627362db39d02cf925be40865c02c8643f4e826aed8fcf10d418ca2dbfb183d0ea2079b5d966f5dea681b10c53c3dad1b75f6323d6fb706246bb1cea'
         'c6b4e1012732387761b47a5dc685a0278a165cbe1ada99b404eb3b834f80570205b8aa364b6cf6933542ef5444c769eaa1b1feb462153673046b1879a6ad4440'
         'd7f5030614d40b27af6d053be70a0937bca50ef546b5b5892d7e0fa79d35c1857339c7416ff14a418e6764fa4347df4a3f493cb57ceb5cab251d0751c948cd22'
+        '422eca2fa4df8312383ad35809acf4cf1c2f1d1e97d3849ce302714f518a2f906d2b0217b4fb3c83e5c05f346977f9f8ba5844d3be1dec7087f8fb8c9bd1ea98'
         'aec0f0e598b60622aad7fcfeeb29e66f193e06da7e84d84fd0c3bfbe4363a53eb6bd94a677862528fb9a133a71c674e2a066d148fc4110cd1ff823031bc893ae'
         'fae4d51ef1e159c50c26050142a136033959ae1931b4232ff3d0d84f5e76e567f4d3474db735eef2c7b5b32257974b04763cc345c5ae01aa5c77ce84f5239c12'
         'aae0f02e02ba1ca6292574f321843796387ec3c4cd3e51d4d0f2d0c6345e2e34317af944e3cb1a5fd4d47410296e15d47a4441179b8e7ee6cd603df2158156c5'
@@ -121,6 +123,7 @@ b2sums=('65fc4df85ab40c1a7a82900a9812c542a8a00467a0f1742f2dede50c0e323bd8957149e
         'a88751ed5d0eb3c2d1208993328edb0042305d34611d6e057daf9b141e10976e261e900f151c2660b71aec8ee922330985bf65e249f161ef43241c5d8975e67b'
         '05c1627adad383c202ea0349ed132ae7f26e8b66bf440decf5240bc15cef806c86c24f9c23e9025a9174977df735e0c36777d53881892f61b992a14185d81be7'
         'c6281b95f789245b2b2a6f5547294d7719689e35b627bda7d957ead75f38f6973f88a0928e43938b56b3cc8c418d26eae52ff945ee3da25f3b67d284472700ed'
+        '01c94bace082c073f761e6a58aae22cbf333e881b947d10e497fa762f6b2c8e64b3df96690eea4278bec75ea542e9f00ae58cb68ce085842e6be66c297d257ee'
         '82fe98cd7401ed6f07547079d197f609a1a29c1643c417a60da4368d826faa1cd78961be09f0170bd020d2f78cc54ffcb1964a273cd00f84d5f56557363878ba'
         'c9935b56aa652aa6fb9de4edbaabebcbf37f41de19f1c44dc067af5ca17aa2bb6862d1b4909649386407b4d7c4dc54902be888cab986a4cba4a556609a6e4bc3'
         '41bf58404f34d93113cee83acf4222c4a47183c4dbd9817a8d95a3824a7f8bc9beffa279d4f68e90e14065013025edba53f1125f5762a1c9def2e2459cf1d5f8'
@@ -181,6 +184,7 @@ prepare() {
   patch -Np1 -i ../0022-use-lili-in-command-help-and-diagnostics.patch
   patch -Np1 -i ../0023-handle-completion-output-errors.patch
   patch -Np1 -i ../0024-stop-graphical-services-before-the-compositor.patch
+  patch -Np1 -i ../0025-use-lili-in-compositor-prompts-and-notifications.patch
   python "$srcdir/check-assumptions.py" . || return 1
   cargo fetch --locked --target "$(rustc --print host-tuple)" || return 1
   # Cargo's vendor command cannot filter by target. Read the verified fetched

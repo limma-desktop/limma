@@ -29,6 +29,11 @@ class DesktopPackage(unittest.TestCase):
         optional = fields('limma-desktop', 'optdepends')
         self.assertIn('limma-login', [item.split(':')[0] for item in optional])
 
+    def test_portal_satisfies_compositor(self):
+        self.assertIn('xdg-desktop-portal-impl', fields('lili', 'depends'))
+        self.assertIn('xdg-desktop-portal-impl', fields('limma-portal', 'provides'))
+        self.assertIn('xdg-desktop-portal-gtk', fields('limma-portal', 'depends'))
+
 
 if __name__ == '__main__':
     unittest.main()

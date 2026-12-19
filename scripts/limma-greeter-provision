@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Provision fixed greeter directories; never inspect a user's home or wallpaper.
 
-Invoked by explicit make enable-greeter or make uninstall steps. --root supports an
-offline installation; account IDs then come from that root's passwd/group files.
+LIMMA Login provisions accounts at sign-in and removes published copies on uninstall.
+For an offline installation, --root selects the account databases in that root.
 """
 import argparse
 import grp
@@ -243,7 +243,7 @@ def main():
     print('LIMMA greeter directories provisioned; no user files were read.')
     if not publishing_user:
         print('Wallpaper publishing skipped: no ordinary account selected. The greeter can use its flat background.')
-        print('To provision an account later: sudo make enable-greeter GREETER_USER=YOUR_ACCOUNT')
+        print('LIMMA Login will prepare wallpaper publishing when each user signs in.')
     else:
         publication_hint(publishing_user)
     return 0

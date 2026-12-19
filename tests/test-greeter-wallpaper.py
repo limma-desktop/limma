@@ -219,187 +219,37 @@ def purge_checks(base):
     provisioner.purge_published(base / 'old-install')
 
 
-def uninstall_recipe_checks(base):
-    """Exercise an inert target copied from the recipe, with bounded command stubs.
+def stage_login(base):
+    """Verify the split installation without exposing a system directory to the test."""
+    stage = base / 'staged'
+    existing = ('etc/niri/config.kdl', 'etc/greetd/config.toml', 'etc/pam.d/greetd',
+                'etc/os-release', 'etc/xdg/limma/settings.toml')
+    for filename in existing:
+        target = stage / filename
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text('local settings')
 
-    This never calls the real uninstall target, provisioner, rm or rmdir. Stubs
-    reject any operation outside this temporary stage before changing fixtures.
-    """
-    fixture = base / 'uninstall-harness'
-    stage = fixture / 'stage'
-    stubs = fixture / 'stubs'
-    stubs.mkdir(parents=True)
-    installed = (
-        'usr/bin/limma', 'usr/bin/limma-greeter-provision',
-        'usr/share/limma/shell/greeter.qml',
-        'usr/lib/systemd/system/greetd.service.d/limma.conf',
-        'usr/lib/systemd/user/limma-shell.service',
-        'usr/lib/systemd/user/limma-greeter-wallpaper.path',
-        'usr/lib/systemd/user/limma-greeter-wallpaper.service',
-        'usr/lib/systemd/user/limma-greeter-wallpaper-watch.service',
-        'usr/lib/tmpfiles.d/limma-greeter.conf', 'usr/lib/pam.d/limma-greetd',
-        'usr/lib/pam.d/limma-greetd-auth',
-        'etc/xdg/hypr/hyprlock.conf', 'etc/niri/config.kdl', 'etc/skel/.config/kitty/kitty.conf',
-        # The fork session (install-lili): its wrapper reads the fork configs under share.
-        'usr/bin/lili-session', 'usr/share/limma/niri/fork.kdl',
-        'usr/lib/systemd/user/lili.service', 'usr/share/wayland-sessions/lili.desktop',
-    )
-    for name in installed:
-        path = stage / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text('staged installation fixture')
-    # The recipe removes an /etc default only when cmp says it equals the shipped source, read
-    # relative to the working directory: give the fixture shipped copies equal to the staged ones.
-    for source in ('hypr/hyprlock.conf', 'niri/system.kdl', 'etc-skel/.config/kitty/kitty.conf',
-                   'packaging/limma-config/kdeglobals'):
-        (fixture / source).parent.mkdir(parents=True, exist_ok=True)
-        (fixture / source).write_text('staged installation fixture')
-    # Like the real file, the niri entry carries the marker the recipe recognises it by.
-    marker = next(line for line in (ROOT / 'Makefile').read_text().splitlines()
-                  if line.startswith('NIRI_ETC_MARK = ')).split(' = ', 1)[1]
-    for path in (stage / 'etc/niri/config.kdl', fixture / 'niri/system.kdl'):
-        path.write_text('// ' + marker + '\nstaged installation fixture\n')
-    # An administrator's edit differs from the shipped copy: it is kept and named.
-    edited = stage / 'etc/xdg/kdeglobals'
-    edited.write_text('staged installation fixture\nedited by the administrator\n')
-    wants = stage / 'usr/lib/systemd/user/graphical-session.target.wants'
-    wants.mkdir()
+    def install(component):
+        subprocess.run(['make', '-s', 'install-' + component, 'PREFIX=/usr', f'DESTDIR={stage}'],
+                       cwd=ROOT, check=True)
+        assert {path.relative_to(stage).as_posix() for path in (stage / 'etc').rglob('*')
+                if not path.is_dir()} == set(existing)
+        assert all((stage / name).read_text() == 'local settings' for name in existing)
+
+    units = stage / 'usr/lib/systemd'
+    provision = stage / 'usr/bin/limma-greeter-provision'
+    wants = units / 'user/lili.service.d/login.conf'
+    install('session')
+    assert not provision.exists() and not wants.exists()
+    install('login')
+    assert os.access(provision, os.X_OK)
+    assert (stage / 'usr/lib/pam.d/limma-greetd').is_file()
+    assert 'limma-greeter-provision --pam-session' in (stage / 'usr/lib/pam.d/limma-greetd').read_text()
+    assert 'Alias=display-manager.service' in (units / 'system/limma-login.service').read_text()
     for name in ('limma-greeter-wallpaper.path', 'limma-greeter-wallpaper-watch.service'):
-        (wants / name).symlink_to('../' + name)
-    greeter_root = stage / 'var/lib/limma-greeter'
-    published = greeter_root / 'users/fixture/photo'
-    published.parent.mkdir(parents=True)
-    published.write_bytes(b'retained after simulated bounded purge failure')
-    state = greeter_root / 'state/state.json'
-    state.parent.mkdir()
-    state.write_text('retained selection state')
-    log = fixture / 'commands.jsonl'
-    stub = '#!' + sys.executable + '\n' + '''import errno
-import json
-import os
-from pathlib import Path
-import shutil
-import sys
-
-stage = Path(os.environ['FIXTURE_STAGE']).resolve()
-name = Path(sys.argv[0]).name
-arguments = sys.argv[1:]
-def bounded(value):
-    path = Path(value)
-    assert path.is_absolute() and '..' not in path.parts
-    assert path != stage and path.is_relative_to(stage)
-    assert path.parent.resolve().is_relative_to(stage)
-    return path
-with open(os.environ['FIXTURE_LOG'], 'a') as stream:
-    stream.write(json.dumps([name, arguments]) + '\\n')
-if name == 'python3':
-    if arguments == ['scripts/render-paths', '--text', 'niri/system.kdl']:
-        print(Path('niri/system.kdl').read_text(), end='')
-        sys.exit(0)
-    assert arguments == ['-I', 'scripts/limma-greeter-provision', '--root', str(stage), '--purge-published']
-    base = bounded(stage / 'var/lib/limma-greeter')
-    quarantine = base / ('.purge-published-' + 'a' * 32)
-    quarantine.mkdir(mode=0o700)
-    (base / 'users').rename(quarantine / 'users')
-    print('fixture: simulated bounded purge failure', file=sys.stderr)
-    sys.exit(1)
-elif name == 'bash':
-    # make uninstall points the staged /etc/os-release back at Arch's file first.
-    assert arguments == ['os-release/limma-os-release', '--restore', str(stage)], arguments
-elif name == 'rm':
-    for value in arguments:
-        if value.startswith('-'):
-            continue
-        path = bounded(value)
-        if path.is_dir() and not path.is_symlink():
-            assert '-rf' in arguments
-            shutil.rmtree(path)
-        else:
-            path.unlink(missing_ok=True)
-elif name == 'rmdir':
-    for value in arguments:
-        if value.startswith('-'):
-            continue
-        path = bounded(value)
-        try:
-            path.rmdir()
-        except OSError as error:
-            assert '--ignore-fail-on-non-empty' in arguments and error.errno == errno.ENOTEMPTY
-elif name == 'cmp':
-    # Read-only, with cmp's exit codes: 0 equal, 1 different, 2 a file is missing.
-    assert len(arguments) == 3 and arguments[0] == '-s', arguments
-    if arguments[1] == '-':
-        installed = bounded(arguments[2])
-        sys.exit(0 if installed.is_file() and sys.stdin.buffer.read() == installed.read_bytes() else 1)
-    shipped = Path(arguments[1])
-    assert not shipped.is_absolute() and '..' not in shipped.parts, arguments
-    assert (Path.cwd() / shipped).resolve().is_relative_to(Path.cwd().resolve()), arguments
-    files = (Path.cwd() / shipped, bounded(arguments[2]))
-    if not all(path.is_file() for path in files):
-        sys.exit(2)
-    sys.exit(0 if files[0].read_bytes() == files[1].read_bytes() else 1)
-elif name == 'grep':
-    assert len(arguments) == 3 and arguments[0] == '-qF', arguments
-    path = bounded(arguments[2])
-    if not path.is_file():
-        sys.exit(2)
-    sys.exit(0 if arguments[1] in path.read_text() else 1)
-else:
-    raise AssertionError('unexpected fixture command: ' + name)
-'''
-    for name in ('python3', 'bash', 'rm', 'rmdir', 'cmp', 'grep'):
-        command = stubs / name
-        command.write_text(stub)
-        command.chmod(0o700)
-    makefile = (ROOT / 'Makefile').read_text()
-    recipe = makefile.split('\nuninstall:\n', 1)[1].split('\n# The limma CLI binary', 1)[0]
-    harness = fixture / 'fixture.mk'
-    # Every variable the recipe uses must be defined here: an undefined one expands to ''
-    # and turns a staged path into a root path, which the stubs reject.
-    mark = next(line for line in makefile.splitlines() if line.startswith('NIRI_ETC_MARK = '))
-    harness.write_text('''PREFIX = /usr
-LIBEXECDIR = $(PREFIX)/libexec/limma
-BIN = $(DESTDIR)$(PREFIX)/bin
-SHARE = $(DESTDIR)$(PREFIX)/share/limma
-ICONS = $(DESTDIR)$(PREFIX)/share/icons
-XDG = $(DESTDIR)/etc/xdg
-SYSTEMD = $(DESTDIR)$(PREFIX)/lib/systemd
-PAMDIR = $(DESTDIR)/usr/lib/pam.d
-NIRI_ETC = $(DESTDIR)/etc/niri/config.kdl
-BOOTLIB = $(DESTDIR)$(PREFIX)/lib/limma/boot/limma_boot
-BOOT_SHARED = boot errors grub_screen
-BOOT_ARTWORK =
-''' + mark + '''
-.PHONY: fixture-cleanup
-fixture-cleanup:
-''' + recipe)
-    environment = dict(os.environ, PATH=str(stubs), FIXTURE_STAGE=str(stage), FIXTURE_LOG=str(log))
-    for key in ('MAKEFLAGS', 'MFLAGS', 'MAKELEVEL', 'PYTHONPATH', 'PYTHONHOME'):
-        environment.pop(key, None)
-    command = [shutil.which('make'), '-rR', '--no-print-directory', '-f', str(harness), 'fixture-cleanup']
-    for invalid in ('stage', str(fixture / 'ignored/../stage')):
-        result = subprocess.run(command + ['DESTDIR=' + invalid], cwd=fixture, env=environment,
-                                capture_output=True, text=True, timeout=10)
-        assert result.returncode != 0 and 'nothing changed' in result.stderr, result
-        assert not log.exists(), 'invalid DESTDIR reached a side-effect command'
-        assert published.exists() and all((stage / name).exists() for name in installed)
-    result = subprocess.run(command + ['DESTDIR=' + str(stage)], cwd=fixture, env=environment,
-                            capture_output=True, text=True, timeout=10)
-    assert result.returncode == 0, result
-    assert 'WARNING' in result.stderr and str(greeter_root) in result.stderr, result.stderr
-    assert 'Continuing removal' in result.stderr
-    remaining = [name for name in installed if (stage / name).exists()]
-    assert not remaining, (remaining, result)
-    assert edited.read_text() == 'staged installation fixture\nedited by the administrator\n'
-    # The command echo shows `$dst`; only the executed line carries the expanded path.
-    assert f'uninstall: kept {edited} (it differs from the shipped file)\n' in result.stdout, result
-    assert not wants.exists()
-    remainder = greeter_root / ('.purge-published-' + 'a' * 32) / 'users/fixture/photo'
-    assert remainder.read_bytes() == b'retained after simulated bounded purge failure'
-    assert state.read_text() == 'retained selection state'
-    names = [json.loads(line)[0] for line in log.read_text().splitlines()]
-    # The purge runs (removing the GRUB title hook may come first), and removal continues after it fails.
-    assert 'python3' in names and 'rm' in names[names.index('python3') + 1:], names
+        assert name in wants.read_text() and (units / 'user' / name).is_file()
+    assert not (stage / 'var/lib/limma-greeter').exists()
+    return stage
 
 
 def package_removal_checks(base):
@@ -548,11 +398,9 @@ with patch.object(provisioner.os, 'getuid', return_value=0), patch.object(provis
         assert calls() == [['--root', '/', '--purge-published']]
 
 
-def default_config_checks(base):
-    """The installer's publication before the first login (worker.settings): the new account
-    runs this publisher with the default wpaperd config. Its picture passes both sides."""
-    assert 'install -Dm644 -t $(SHARE)/wallpaper art/wallpaper/ring.png' in (ROOT / 'Makefile').read_text()
-    skel = (ROOT / 'etc-skel/.config/wpaperd/config.toml').read_text()
+def default_config_checks(base, stage):
+    """The session ships a fallback without creating a personal configuration."""
+    skel = (stage / 'usr/share/limma/wpaperd/config.toml').read_text()
     installed = '"/usr/share/limma/wallpaper/'
     assert installed in skel
     config_home = base / 'default-config'
@@ -656,36 +504,6 @@ def look_publication_checks(base):
     unit = (ROOT / 'systemd/limma-greeter-wallpaper.path').read_text()
     assert 'PathChanged=%h/.config/limma/settings.toml' in unit
 
-
-def legacy_toggle_migration_checks():
-    root = ROOT
-    path = root / 'scripts/limma-migrate-installer-config'
-    spec = importlib.util.spec_from_loader('legacy_migration', SourceFileLoader('legacy_migration', str(path)))
-    tool = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(tool)
-    original = b'include "/usr/share/limma/niri/default.kdl"\n\ninput {\n    keyboard {\n        xkb {\n            layout "us,ru"\n            options "grp:win_space_toggle"\n        }\n    }\n}\n\noutput "eDP-1" {\n    scale 1.25\n}\n'
-    with tempfile.TemporaryDirectory() as temp:
-        config = Path(temp) / '.config/niri/config.kdl'
-        config.parent.mkdir(parents=True)
-        for contents in (original, original + b'// My settings\n', original.replace(b'grp:win_space_toggle', b'grp:alt_shift_toggle'), original.replace(b'            options', b'        options')):
-            config.write_bytes(contents)
-            config.chmod(0o640)
-            tool.migrate(temp)
-            expected = contents.replace(tool.LINE, b'', 1) if contents == original else contents
-            assert config.read_bytes() == expected
-            assert config.stat().st_mode & 0o777 == 0o640
-            tool.migrate(temp)
-            assert config.read_bytes() == expected
-        config.unlink()
-        outside = Path(temp) / 'outside'
-        outside.write_bytes(original)
-        config.symlink_to(outside)
-        tool.migrate(temp)
-        assert outside.read_bytes() == original
-        config.unlink()
-        os.link(outside, config)
-        tool.migrate(temp)
-        assert outside.read_bytes() == original
 
 def pam_account_provision_checks():
     root = ROOT
@@ -848,7 +666,6 @@ def current_selection_checks(base):
 def main():
     # Inside a live session the real compositor would answer the fixtures' wallpaper queries.
     os.environ.pop('NIRI_SOCKET', None)
-    legacy_toggle_migration_checks()
     pam_account_provision_checks()
     assert os.getuid() != 0, 'run publishing tests as an ordinary user'
     (ROOT / '.cache').mkdir(exist_ok=True)
@@ -1269,7 +1086,7 @@ Scope {
             account_reads.assert_not_called()
         offline = base / 'offline'
         (offline / 'etc').mkdir(parents=True)
-        (offline / 'etc/passwd').write_text('fixture:x:1001:1001::/home/NEVER_READ:/bin/sh\ngreeter:x:947:947::/:/bin/sh\n')
+        (offline / 'etc/passwd').write_text('fixture:x:1001:1001::/unread:/bin/sh\ngreeter:x:947:947::/:/bin/sh\n')
         (offline / 'etc/group').write_text('greeter:x:947:\n')
         assert provisioner.account_ids(offline, 'fixture') == (1001, 947, 947)
         assert provisioner.account_ids(offline, None) == (None, 947, 947)
@@ -1292,22 +1109,17 @@ Scope {
             raise AssertionError('offline account symlink accepted')
         except OSError:
             pass
-        makefile = (ROOT / 'Makefile').read_text()
-        assert "echo '  systemctl --user daemon-reload'" not in makefile
-        assert 'rmdir --ignore-fail-on-non-empty $(SYSTEMD)/user/graphical-session.target.wants' in makefile
-        uninstall = makefile.split('uninstall:\n', 1)[1]
-        assert uninstall.index('--purge-published') < uninstall.index('rm -f $(BIN)')
-        assert 'python3 -I scripts/limma-greeter-provision' in uninstall
         for user, expects_hint in ((None, False), ('fixture', True)):
             hint = io.StringIO()
             with patch.object(provisioner, 'provision', return_value=user), \
                     patch.object(sys, 'argv', ['provision', '--user', user or '']), redirect_stdout(hint):
                 assert provisioner.main() == 0
             assert ('systemctl --user daemon-reload' in hint.getvalue()) is expects_hint
+            assert ('when each user signs in' in hint.getvalue()) is not expects_hint
         purge_checks(base)
-        uninstall_recipe_checks(base)
+        stage = stage_login(base)
         package_removal_checks(base)
-        default_config_checks(base)
+        default_config_checks(base, stage)
         current_selection_checks(base)
         look_publication_checks(base)
         watcher_unit =(ROOT / 'systemd/limma-greeter-wallpaper-watch.service').read_text()

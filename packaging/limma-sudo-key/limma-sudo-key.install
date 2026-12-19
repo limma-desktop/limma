@@ -62,14 +62,20 @@ pre_upgrade() {
     _warning_generation keep
 }
 
-post_remove() {
-    _warning_generation remove
-    # The marker is now absent. Restart only an already-running broker to end
-    # every key and drain cleanup before reopening ordinary prompt service.
-    systemctl try-restart limma-sudo.service ||
-        echo 'limma-sudo-key: broker restart or sudo timestamp cleanup failed' >&2
-    if [[ -d /run/limma-sudo ]] && ! systemctl is-active --quiet limma-sudo.service; then
+pre_remove() {
+    # Both ExecStopPost and the final cleanup need the installed broker.
+    if [[ -d /run/systemd/system ]]; then
+        systemctl stop limma-sudo-cleanup.timer limma-sudo-cleanup.service limma-sudo.service ||
+            echo 'limma-sudo-key: could not stop authorization services' >&2
+    fi
+    systemctl --no-reload disable limma-sudo-cleanup.timer limma-sudo.service ||
+        echo 'limma-sudo-key: could not disable authorization services' >&2
+    if [[ -d /run/limma-sudo ]]; then
         /usr/libexec/limma/limma-sudo-broker --cleanup ||
             echo 'limma-sudo-key: sudo timestamp cleanup failed; retained journals need administrator attention' >&2
     fi
+}
+
+post_remove() {
+    _warning_generation remove
 }

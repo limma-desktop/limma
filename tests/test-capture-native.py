@@ -173,11 +173,11 @@ class BoundaryTests(unittest.TestCase):
     def test_source_count_mismatch_and_empty_prefix_are_never_saved(self):
         boundary = RECORDER.FrameBoundary()
         boundary.append(100)
-        with patch.object(RECORDER, 'media_frames', return_value=2):
+        with patch.object(RECORDER, 'media_info', return_value=(2, 1.0)):
             with self.assertRaisesRegex(RECORDER.CaptureError, 'finalization_failed'):
                 RECORDER.finalize(-1, boundary, '.')
         boundary.stop(100)
-        with patch.object(RECORDER, 'media_frames', return_value=1):
+        with patch.object(RECORDER, 'media_info', return_value=(1, 1.0)):
             with self.assertRaisesRegex(RECORDER.CaptureError, 'no_frames'):
                 RECORDER.finalize(-1, boundary, '.')
 
@@ -218,6 +218,15 @@ class PipelineTests(unittest.TestCase):
 
     def test_delayed_lock_cuts_every_forbidden_frame_including_exact_boundary(self):
         self.check_cutoff()
+
+    def test_static_desktop_keeps_showing_the_last_frame_until_stop(self):
+        self.check_cutoff(stop_after_ns=4_207_000_000, late_frames=0)
+
+    def test_static_desktop_stops_at_a_delayed_lock_without_showing_the_next_frame(self):
+        self.check_cutoff(stop_after_ns=6_343_000_000)
+
+    def test_single_frame_without_a_source_duration_is_playable_until_stop(self):
+        self.check_cutoff(stop_after_ns=4_207_000_000, kept=1, late_frames=0)
 
     def test_signal_stop_waits_for_workers_earlier_lock_boundary(self):
         self.check_cutoff(handshake=True)
@@ -357,7 +366,7 @@ worker.emit('saved', **result)
                 if process.poll() is None:
                     process.communicate(timeout=3)
 
-    def check_cutoff(self, handshake=False, resize=False):
+    def check_cutoff(self, handshake=False, resize=False, stop_after_ns=400_000_000, kept=4, late_frames=4):
         # appsrc uses the production crop/convert/encode/mux/finalize path. Frames
         # delivered after the lock are intentionally already encoded before stop.
         Gst = self.Gst
@@ -371,8 +380,10 @@ worker.emit('saved', **result)
             source.set_property('caps', Gst.Caps.from_string('video/x-raw,format=RGB,width=64,height=48,framerate=0/1'))
             source.set_property('format', Gst.Format.TIME)
             source.set_property('is-live', True)
-            stamps = iter(1_000_000_000 + index * 100_000_000 for index in range(8))
-            recorder = RECORDER.Recorder(options, fd, source=source, clock=lambda: next(stamps, 1_900_000_000))
+            stop = 1_000_000_000 + stop_after_ns
+            stamps = iter([1_000_000_000 + index * 100_000_000 for index in range(kept)] +
+                          [stop + index * 100_000_000 for index in range(late_frames)])
+            recorder = RECORDER.Recorder(options, fd, source=source, clock=lambda: next(stamps, stop + 500_000_000))
             events, failures = [], []
             read_fd, write_fd = os.pipe() if handshake else (None, None)
             if read_fd is not None:
@@ -392,31 +403,38 @@ worker.emit('saved', **result)
 
             thread = threading.Thread(target=run, daemon=True)
             thread.start()
-            for index in range(8):
+            count = kept + late_frames
+            for index in range(count):
                 width, height = (80, 64) if resize and index >= 2 else (64, 48)
                 source.set_property('caps', Gst.Caps.from_string(
                     f'video/x-raw,format=RGB,width={width},height={height},framerate=0/1'))
-                color = bytes((255, 0, 0) if index >= 4 else (0, 255, 0))
+                color = bytes((255, 0, 0) if index >= kept else (0, 255, 0))
                 buffer = Gst.Buffer.new_allocate(None, width * height * 3, None)
                 buffer.fill(0, color * (width * height))
-                buffer.duration = 100_000_000
+                if count > 1:
+                    buffer.duration = 100_000_000
                 self.assertEqual(source.emit('push-buffer', buffer), Gst.FlowReturn.OK)
             deadline = time.monotonic() + 4
-            while len(recorder.boundary.arrivals) < 8 and not failures and time.monotonic() < deadline:
+            while len(recorder.boundary.arrivals) < count and not failures and time.monotonic() < deadline:
                 time.sleep(.01)
-            self.assertEqual(len(recorder.boundary.arrivals), 8, failures)
-            recorder.request_stop(1_800_000_000 if handshake else 1_400_000_000)
+            self.assertEqual(len(recorder.boundary.arrivals), count, failures)
+            recorder.request_stop(1_800_000_000 if handshake else stop)
             thread.join(8)
             self.assertFalse(thread.is_alive(), 'Recorder did not honor the bounded stop')
             self.assertEqual(failures, [])
             self.assertEqual(events[-1]['event'], 'saved')
-            self.assertEqual(events[-1]['frames'], 4)
+            self.assertEqual(events[-1]['frames'], kept)
+            timing = json.loads(subprocess.check_output([
+                'ffprobe', '-v', 'error', '-show_entries', 'stream=duration:packet=pts_time',
+                '-of', 'json', str(path)], timeout=5))
+            self.assertAlmostEqual(float(timing['streams'][0]['duration']), stop_after_ns / 1e9, delta=.002)
+            self.assertEqual([float(p['pts_time']) for p in timing['packets']], [i / 10 for i in range(kept)])
             decoded = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(path), '-f', 'rawvideo',
                                       '-pix_fmt', 'rgb24', '-fps_mode', 'passthrough', '-'], capture_output=True,
                                      timeout=5, check=True).stdout
             frame_size = 64 * 48 * 3
-            self.assertEqual(len(decoded), frame_size * 4)
-            for index in range(4):
+            self.assertEqual(len(decoded), frame_size * kept)
+            for index in range(kept):
                 frame = decoded[index * frame_size:(index + 1) * frame_size]
                 # Every pixel in every retained frame must be the pre-lock green.
                 self.assertLess(max(frame[0::3]), 20, index)

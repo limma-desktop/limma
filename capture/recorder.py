@@ -144,19 +144,20 @@ class ClockGuard:
         os.close(self.fd)
 
 
-def media_frames(fd):
+def media_info(fd):
     result = subprocess.run(
         ['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-count_packets',
-         '-show_entries', 'stream=nb_read_packets,has_b_frames', '-of', 'json',
+         '-show_entries', 'stream=nb_read_packets,has_b_frames,duration', '-of', 'json',
          f'/proc/self/fd/{fd}'],
         pass_fds=(fd,), capture_output=True, text=True, timeout=30, check=True,
         start_new_session=True)
     try:
         stream, = json.loads(result.stdout)['streams']
         frames = int(stream['nb_read_packets'])
-        if frames <= 0 or stream['has_b_frames'] != 0:
+        duration = float(stream.get('duration', 0))
+        if frames <= 0 or stream['has_b_frames'] != 0 or not math.isfinite(duration):
             raise ValueError()
-        return frames
+        return frames, duration
     except (ValueError, KeyError, TypeError) as error:
         raise CaptureError('finalization_failed') from error
 
@@ -168,21 +169,30 @@ def finalize(fd, boundary, directory):
     trimming, so any broken correspondence fails closed. Stream-copying exactly
     N I/P frames retains dependencies only on earlier, permitted frames.
     """
-    total = media_frames(fd)
+    total, duration = media_info(fd)
     if total != len(boundary.arrivals):
         raise CaptureError('finalization_failed')
     kept = boundary.kept()
     if not kept:
         raise CaptureError('no_frames')
-    if kept != total:
+    # A static desktop sends no new frames. The muxer cannot infer how long
+    # the last image was visible. Avoid rewriting a complete file for small
+    # differences in the final frame's nominal duration.
+    tolerance = .05
+    end_ns = boundary.cutoff - boundary.arrivals[0] if boundary.cutoff is not None else None
+    if end_ns is not None and (kept != total or abs(duration - end_ns / 1e9) > tolerance):
+        # Only change the duration of the last permitted packet. Use its
+        # actual PTS to account for the muxer's timestamp rounding.
+        timing = f"setts=duration='if(eq(N,{kept - 1}),max(1,round({end_ns}/1000000000/TB)-PTS),DURATION)'"
         with tempfile.TemporaryFile(dir=directory, prefix='.capture-trim-') as trimmed:
             subprocess.run(
                 ['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', f'/proc/self/fd/{fd}',
-                 '-map', '0:v:0', '-c:v', 'copy', '-frames:v', str(kept), '-f', 'mp4',
+                 '-map', '0:v:0', '-c:v', 'copy', '-frames:v', str(kept), '-bsf:v', timing, '-f', 'mp4',
                  f'/proc/self/fd/{trimmed.fileno()}'],
                 pass_fds=(fd, trimmed.fileno()), capture_output=True, timeout=30, check=True,
                 start_new_session=True)
-            if media_frames(trimmed.fileno()) != kept:
+            frames, saved_duration = media_info(trimmed.fileno())
+            if frames != kept or abs(saved_duration - end_ns / 1e9) > tolerance:
                 raise CaptureError('finalization_failed')
             # Keep the original validated inode, including during finalization.
             os.lseek(fd, 0, os.SEEK_SET)
@@ -361,6 +371,10 @@ class Recorder:
                 writable = getattr(info, 'writable_object', None)
                 with (writable() if writable else nullcontext(info.get_buffer())) as buffer:
                     buffer.pts = buffer.dts = stamp
+                    # With no duration, the MP4 edit list can end at the last
+                    # packet's start and hide it from the frame count.
+                    if buffer.duration in (0, Gst.CLOCK_TIME_NONE):
+                        buffer.duration = Gst.MSECOND
             return Gst.PadProbeReturn.OK
         except (CaptureError, TypeError, ValueError) as error:
             self.failure = str(error) if isinstance(error, CaptureError) else 'invalid_geometry'

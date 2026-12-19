@@ -1,0 +1,134 @@
+Subject: [PATCH] Use the LIMMA configuration and command name for standalone starts
+
+diff --git a/src/main.rs b/src/main.rs
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -16,5 +16,4 @@
+ use clap_complete::Shell;
+ use clap_complete_nushell::Nushell;
+-use directories::ProjectDirs;
+ use niri::backend::NoPrimaryRenderer;
+ use niri::cli::{Cli, CompletionShell, Sub};
+@@ -126,5 +125,5 @@
+                             Nushell,
+                             &mut Cli::command(),
+-                            "niri",
++                            "lili",
+                             &mut io::stdout(),
+                         );
+@@ -135,5 +134,5 @@
+                             generator,
+                             &mut Cli::command(),
+-                            "niri",
++                            "lili",
+                             &mut io::stdout(),
+                         );
+@@ -159,5 +158,5 @@
+     // Load the config.
+     let config_path = config_path(cli.config);
+-    env::remove_var("NIRI_CONFIG");
++    env::remove_var("LILI_CONFIG");
+     let (config_created_at, config_load_result) = config_path.load_or_create();
+     let config_errored = config_load_result.config.is_err();
+@@ -367,41 +366,12 @@
+ }
+
+-fn env_config_path() -> Option<PathBuf> {
+-    env::var_os("NIRI_CONFIG")
+-        .filter(|x| !x.is_empty())
+-        .map(PathBuf::from)
+-}
+-
+-fn default_config_path() -> Option<PathBuf> {
+-    let Some(dirs) = ProjectDirs::from("", "", "niri") else {
+-        warn!("error retrieving home directory");
+-        return None;
++fn config_path(cli_path: Option<PathBuf>) -> ConfigPath {
++    let from_env = || {
++        env::var_os("LILI_CONFIG")
++            .filter(|value| !value.is_empty())
++            .map(PathBuf::from)
+     };
+-
+-    let mut path = dirs.config_dir().to_owned();
+-    path.push("config.kdl");
+-    Some(path)
+-}
+-
+-fn system_config_path() -> PathBuf {
+-    PathBuf::from("/etc/niri/config.kdl")
+-}
+-
+-fn config_path(cli_path: Option<PathBuf>) -> ConfigPath {
+-    if let Some(explicit) = cli_path.or_else(env_config_path) {
+-        return ConfigPath::Explicit(explicit);
+-    }
+-
+-    let system_path = system_config_path();
+-
+-    if let Some(user_path) = default_config_path() {
+-        ConfigPath::Regular {
+-            user_path,
+-            system_path,
+-        }
+-    } else {
+-        // Couldn't find the home directory, or whatever.
+-        ConfigPath::Explicit(system_path)
+-    }
++    let desktop = || PathBuf::from(env!("NIRI_LIMMA_SAFETY_CONFIG")).with_file_name("fork.kdl");
++    ConfigPath::Explicit(cli_path.or_else(from_env).unwrap_or_else(desktop))
+ }
+
+diff --git a/src/cli.rs b/src/cli.rs
+--- a/src/cli.rs
++++ b/src/cli.rs
+@@ -9,12 +9,12 @@
+
+ #[derive(Parser)]
+-#[command(author, version = version(), about, long_about = None)]
++#[command(name = "lili", version = version(), about = "Wayland compositor for LIMMA")]
+ #[command(args_conflicts_with_subcommands = true)]
+ #[command(subcommand_value_name = "SUBCOMMAND")]
+ #[command(subcommand_help_heading = "Subcommands")]
+ pub struct Cli {
+-    /// Path to config file (default: `$XDG_CONFIG_HOME/niri/config.kdl`).
++    /// Path to a configuration file. Defaults to the LIMMA desktop configuration.
+     ///
+-    /// This can also be set with the `NIRI_CONFIG` environment variable. If both are set, the
++    /// This can also be set with the `LILI_CONFIG` environment variable. If both are set, the
+     /// command line argument takes precedence.
+     #[arg(short, long)]
+@@ -37,5 +37,5 @@
+ #[derive(Subcommand)]
+ pub enum Sub {
+-    /// Communicate with the running niri instance.
++    /// Communicate with the running lili instance.
+     Msg {
+         #[command(subcommand)]
+@@ -47,7 +47,7 @@
+     /// Validate the config file.
+     Validate {
+-        /// Path to config file (default: `$XDG_CONFIG_HOME/niri/config.kdl`).
++        /// Path to a configuration file. Defaults to the LIMMA desktop configuration.
+         ///
+-        /// This can also be set with the `NIRI_CONFIG` environment variable. If both are set, the
++        /// This can also be set with the `LILI_CONFIG` environment variable. If both are set, the
+         /// command line argument takes precedence.
+         #[arg(short, long)]
+@@ -105,5 +105,5 @@
+         /// Output name.
+         ///
+-        /// Run `niri msg outputs` to see the output names.
++        /// Run `lili msg outputs` to see the output names.
+         #[arg()]
+         output: String,
+@@ -114,7 +114,7 @@
+     /// Start continuously receiving events from the compositor.
+     EventStream,
+-    /// Print the version of the running niri instance.
++    /// Print the version of the running lili instance.
+     Version,
+-    /// Request an error from the running niri instance.
++    /// Request an error from the running lili instance.
+     RequestError,
+     /// Print the overview state.

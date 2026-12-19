@@ -82,10 +82,20 @@ with tempfile.TemporaryDirectory() as tmp:
             with (base / config.name).open('w') as stream:
                 subprocess.run([sys.executable, str(ROOT / 'scripts/render-paths'), '--text', str(config)],
                                stdout=stream, check=True)
+        direct = dict(os.environ, HOME=str(base), XDG_CONFIG_HOME=str(base / '.config'),
+                      NIRI_CONFIG=str(unrelated))
+        direct.pop('LILI_CONFIG', None)
+        version = subprocess.check_output([binary, '--version'], env=direct, text=True, timeout=5)
+        assert version.startswith('lili '), version
+        # The standalone binary may be tested before the packaged desktop is installed.
+        result = subprocess.run([binary, 'validate'], env=direct, text=True, capture_output=True, timeout=10)
+        assert result.returncode == 0 or 'fork.kdl' in result.stderr, result.stderr
+        assert 'unrelated-setting' not in result.stderr, result.stderr
         for entry in ('fork.kdl', 'fork-system.kdl'):
+            subprocess.run([binary, 'validate'], check=True, timeout=10,
+                           env=dict(direct, LILI_CONFIG=str(base / entry)))
             subprocess.run([binary, 'validate', '-c', str(base / entry)], check=True, timeout=10,
-                           env=dict(os.environ, HOME=str(base), XDG_CONFIG_HOME=str(base / '.config'),
-                                    NIRI_CONFIG=str(unrelated)))
+                           env=dict(direct, LILI_CONFIG=str(unrelated)))
         assert unrelated.read_text() == 'unrelated-setting\n'
         print('PASS existing niri settings stay separate from both session entry points')
 print('PASS TTY/invalid handoff leaves takeover unset; prepared fresh handoff enables it')

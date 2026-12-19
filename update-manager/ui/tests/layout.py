@@ -28,10 +28,10 @@ ROOT = interactions.ROOT
 # scale 2, 633x1022 on 1920x1080 at scale 1, 846x1542 on 2560x1600 at scale 1; widths between, and
 # 632x342, the whole 1280x800 output at scale 2; 206x399 and 206x400, both sides of the height where
 # a list page's heading starts scrolling with its rows.
-SIZES = [[206, 342], [206, 399], [206, 400], [240, 420], [313, 482], [400, 600], [419, 560], [419, 742], [480, 700],
-         [560, 700], [632, 342], [633, 1022], [720, 700], [846, 1542], [960, 600], [1000, 700], [1180, 780], [1200, 800]]
-# The narrowest and the shortest third above: the window's minimum must stay within it.
-THIRD = (206, 342)
+SIZES = [[206, 300], [206, 342], [206, 399], [206, 400], [240, 420], [313, 482], [400, 600], [419, 560], [419, 742], [480, 700],
+         [560, 700], [632, 300], [632, 342], [633, 1022], [720, 700], [846, 1542], [960, 600], [1000, 700], [1180, 780], [1200, 800]]
+# A third of a 1280 × 720 output at scale 2, below the panel.
+THIRD = (206, 300)
 # The reference includes the desktop release link and the browse-only AUR warning.
 # Advance it only after reviewing intentional visual changes.
 BASE = 'f59316d8df91c1fdeeff0a205faa398238364c10'
@@ -66,7 +66,8 @@ def layout(source=UI, sizes=SIZES, shots=''):
 
 def translated_lists():
     """Long labels can widen a package row and force the tabs to wrap."""
-    for language, size in [('fr', [204, 384]), ('es', [204, 384]), ('es', [632, 342])]:
+    cases = [(language, [204, 288]) for language in ('de', 'es', 'fr', 'pt_BR', 'ru')]
+    for language, size in cases + [('es', [632, 342])]:
         interactions.run(*size, entry='LayoutTest.qml', platform_theme=PLATFORM_THEME,
                          extra={'TEST_SIZES': json.dumps([size]), 'TEST_TRANSLATED_LISTS': '1', 'LIMMA_LANGUAGE': language})
 

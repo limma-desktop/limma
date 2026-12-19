@@ -85,8 +85,8 @@ ShellRoot {
             implicitWidth: 1180
             implicitHeight: 780
             // The smallest size where every page stays usable (tests/layout.py walks it), within a niri
-            // column of one third on a 1280 px screen at scale 2 (206 × 342).
-            minimumSize: Qt.size(204, 324)
+            // column of one third on a 1280 × 720 screen at scale 2.
+            minimumSize: Qt.size(204, 288)
             color: "transparent"
             onClosed: { windowLoader.active = false; Qt.callLater(root.notifyIfHidden); }
             onVisibleChanged: {

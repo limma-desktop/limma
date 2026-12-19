@@ -258,14 +258,14 @@ Rectangle {
         Rectangle {
             objectName: "tab-bar"
             Layout.fillWidth: true
-            implicitHeight: Math.max(62, tabRow.height + 24)
+            implicitHeight: view.shortWindow ? tabRow.height + 8 : Math.max(62, tabRow.height + 24)
             color: Qt.alpha(Shell.ShellPalette.managerHeader, .22)
             // The tabs wrap to a second row when the window is narrower than all four.
             Flow {
                 id: tabRow
                 // Under 300 px the tabs sit closer, so the four fit in two rows.
                 anchors { left: parent.left; leftMargin: view.width < 300 ? 6 : view.gutter - 6; right: parent.right; rightMargin: view.width < 300 ? 6 : view.gutter - 6; verticalCenter: parent.verticalCenter }
-                spacing: 4
+                spacing: view.shortWindow ? 2 : 4
                 Repeater {
                     model: [{id: "browse", name: qsTranslate("ManagerView", "Browse")}, {id: "aur", name: "AUR"}, {id: "installed", name: qsTranslate("ManagerView", "Installed", "list of installed programs")}, {id: "updates", name: qsTranslate("ManagerView", "Updates")}]
                     TabButton {
@@ -286,7 +286,7 @@ Rectangle {
             Layout.fillHeight: false
             visible: view.page === "browse" || view.page === "search"
             Layout.fillWidth: true
-            Layout.leftMargin: view.gutter; Layout.rightMargin: view.gutter; Layout.topMargin: 20
+            Layout.leftMargin: view.gutter; Layout.rightMargin: view.gutter; Layout.topMargin: view.shortWindow ? 6 : 20
             spacing: 14
             GridLayout {
                 // All packages goes under the search when both do not fit side by side.
@@ -337,7 +337,7 @@ Rectangle {
             Layout.fillHeight: false
             visible: view.page === "aur" && view.aurOpen
             Layout.fillWidth: true
-            Layout.leftMargin: view.gutter; Layout.rightMargin: view.gutter; Layout.topMargin: 20
+            Layout.leftMargin: view.gutter; Layout.rightMargin: view.gutter; Layout.topMargin: view.shortWindow ? 6 : 20
             columns: width >= 420 ? 2 : 1
             columnSpacing: 10
             rowSpacing: 10
@@ -364,7 +364,7 @@ Rectangle {
         AurStripe {
             objectName: "aur-stripe"
             visible: view.aurOpen && view.page === "aur"
-            Layout.leftMargin: view.gutter; Layout.rightMargin: view.gutter; Layout.topMargin: 12
+            Layout.leftMargin: view.gutter; Layout.rightMargin: view.gutter; Layout.topMargin: view.shortWindow ? 6 : 12
         }
         SearchField {
             // Installed's own top.
@@ -372,7 +372,7 @@ Rectangle {
             objectName: "installed-search"
             visible: view.page === "installed"
             Layout.fillWidth: true
-            Layout.leftMargin: view.gutter; Layout.rightMargin: view.gutter; Layout.topMargin: 20
+            Layout.leftMargin: view.gutter; Layout.rightMargin: view.gutter; Layout.topMargin: view.shortWindow ? 6 : 20
             placeholderText: qsTranslate("ManagerView", "Search installed")
             onTextEdited: { view.installedQuery = text; view.resetScroll(); }
             onCleared: view.installedQuery = ""
@@ -843,7 +843,8 @@ Rectangle {
         id: tabButton
         property bool selected: false
         property int badge: 0
-        implicitHeight: 38
+        // Translated tabs can span three rows above a small list.
+        implicitHeight: view.shortWindow && view.width < 400 ? 28 : 38
         leftPadding: view.width < 300 ? 10 : 16; rightPadding: view.width < 300 ? 10 : 16
         focusPolicy: Qt.StrongFocus
         Accessible.role: Accessible.PageTab
@@ -1054,13 +1055,13 @@ Rectangle {
     }
     component AurStripe: Rectangle {
         Layout.fillWidth: true
-        implicitHeight: stripeText.implicitHeight + 18
+        implicitHeight: stripeText.implicitHeight + (view.shortWindow ? 10 : 18)
         radius: 10
         color: Qt.alpha(Shell.ShellPalette.accent, .13)
         border.color: Qt.alpha(Shell.ShellPalette.accent, .42)
         ManagerLabel {
             id: stripeText
-            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 14; rightMargin: 14 }
+            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: view.width < 260 ? 8 : 14 }
             text: qsTranslate("ManagerView", "AUR — nobody checked these programs.")
             font.pixelSize: 13; font.weight: Font.DemiBold; color: Shell.ShellPalette.accentDeepForeground
         }

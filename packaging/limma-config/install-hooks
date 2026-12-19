@@ -16,12 +16,9 @@ case $1 in
         install -Dm644 -t "$2/usr/libexec/limma" \
             "$here/limma_qt_backend.py" "$here/limma_session_backend.py"
         ;;
-    limma-store)
-        install -Dm644 -t "$hooks" "$here/zzz-limma-restore-index.hook"
-        ;;
     limma-sudo-key)
         install -Dm644 -t "$hooks" "$here/../limma-sudo-key/00-limma-sudo-remove.hook"
         ;;
-    limma-session|limma-login|limma-notes) ;;
+    limma-session|limma-login|limma-notes|limma-store) ;;
     *) printf 'Unknown component: %s\n' "$1" >&2; exit 2 ;;
 esac

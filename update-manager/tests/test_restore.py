@@ -395,27 +395,17 @@ assert restore.list_points(root) == []
 
 
 class RestoreIndexTimer(unittest.TestCase):
-    def test_transaction_refresh_is_queued_after_post_snapshot(self):
+    def test_store_does_not_schedule_restore_work_for_package_transactions(self):
         root = Path(__file__).resolve().parents[2]
-        hook = root / 'packaging/limma-config/zzz-limma-restore-index.hook'
-        self.assertTrue(hook.is_file(), 'snapshot transactions must queue an index refresh')
-        text = hook.read_text()
-        self.assertGreater(hook.name, 'zz-snap-pac-post.hook')
-        for operation in ('Install', 'Upgrade', 'Remove'):
-            self.assertIn(f'Operation = {operation}\n', text)
-        for line in ('Type = Package', 'Target = *', 'When = PostTransaction',
-                     'Exec = /usr/bin/systemctl --no-block start limma-restore-index.service'):
-            self.assertIn(line + '\n', text)
-        # ext4 installs and the live system have no snap-pac: a Depends line would make pacman print
-        # "error: unable to run hook … could not satisfy dependencies" after every transaction (RV10).
-        self.assertNotIn('Depends', text)
-        service = (root / 'update-manager/limma-restore-index.service').read_text()
-        self.assertIn('ConditionPathIsDirectory=/.snapshots\n', service.split('[Service]')[0])
         with tempfile.TemporaryDirectory() as directory:
-            subprocess.run([str(hook.parent / 'install-hooks'), 'limma-store', directory],
+            subprocess.run([str(root / 'packaging/limma-config/install-hooks'), 'limma-store', directory],
                            check=True, timeout=5)
-            installed = Path(directory) / 'usr/share/libalpm/hooks' / hook.name
-            self.assertEqual(installed.read_bytes(), hook.read_bytes())
+            for hook in Path(directory).rglob('*.hook'):
+                self.assertNotIn('limma-restore-index', hook.read_text())
+
+    def test_service_requires_a_snapshot_directory(self):
+        service = (Path(__file__).resolve().parents[1] / 'limma-restore-index.service').read_text()
+        self.assertIn('ConditionPathIsDirectory=/.snapshots\n', service.split('[Service]')[0])
 
     def test_timer_runs_only_where_restore_points_can_exist(self):
         # Without /.snapshots (ext4 installs, the live stick) refresh-index exits 1; a timer that still

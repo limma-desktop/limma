@@ -63,9 +63,10 @@ package_limma-session() {
 
 package_limma-shell() {
     pkgdesc='LIMMA Shell, Settings, lock screen and command line tools'
+    # The screen recorder uses the openh264enc element from gst-plugins-bad.
     depends=(limma-quickshell limma-themes limma-font-iosevka accountsservice bash
              brightnessctl cliphist coreutils dbus ffmpeg file fontconfig fuzzel glibc grim
-             gst-plugin-pipewire gst-plugins-base gst-plugins-good gstreamer gtk3 hyprlock
+             gst-plugin-pipewire gst-plugins-bad gst-plugins-base gst-plugins-good gstreamer gtk3 hyprlock
              icu imagemagick libgcc libglvnd libnotify libpng libstdc++ libpipewire
              networkmanager noto-fonts noto-fonts-emoji pam pipewire playerctl polkit procps-ng python
              python-gobject python-pillow qt6-base qt6-declarative qt6-multimedia qt6-svg

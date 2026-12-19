@@ -19,9 +19,16 @@ import Quickshell.Widgets
 ShellRoot {
     property Item icon: IconImage { source: "" }
     property FileView probe: FileView {}
-    Component.onCompleted: {
-        console.log("LIMMA runtime imports ready")
-        Qt.callLater(Qt.quit)
+    Timer {
+        interval: 100
+        running: true
+        repeat: true
+        onTriggered: {
+            if (DesktopEntries.applications.values.some(entry => entry.id === "runtime-fixture")) {
+                console.log("LIMMA runtime imports ready")
+                Qt.quit()
+            }
+        }
     }
 }
 '''
@@ -43,6 +50,11 @@ def check(system):
                    DBUS_SESSION_BUS_ADDRESS=f'unix:path={root}/bus')
         for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'WAYLAND_SOCKET', 'NIRI_SOCKET'):
             env.pop(key, None)
+        apps = root / 'data/applications'
+        apps.mkdir(parents=True)
+        (apps / 'runtime-fixture.desktop').write_text(
+            '[Desktop Entry]\nType=Application\nName=Runtime fixture\nExec=true\n')
+        env['XDG_DATA_DIRS'] = str(root / 'system')
 
         def run(*args):
             result = subprocess.run(args, env=env, cwd=work, text=True, timeout=15,
@@ -58,9 +70,11 @@ def check(system):
             versions['system'] = run(system, '--version')
         config = root / 'shell.qml'
         config.write_text(PROBE)
-        output = run(private, '-p', config, '--no-color')
-        if 'LIMMA runtime imports ready' not in output:
-            raise ValueError(f'Runtime imports did not complete. {output[-1200:]}')
+        for executable in (private, system):
+            if executable:
+                output = run(executable, '-p', config, '--no-color')
+                if 'LIMMA runtime imports ready' not in output:
+                    raise ValueError(f'{executable} imports did not complete. {output[-1200:]}')
         return versions
 
 

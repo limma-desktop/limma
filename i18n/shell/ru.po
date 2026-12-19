@@ -229,17 +229,6 @@ msgstr "Перейти на рабочий стол {number}"
 msgid "Image viewer"
 msgstr "Просмотр изображений"
 
-msgid "Installation"
-msgstr "Установка"
-
-#, python-brace-format
-msgid "Installed with LIMMA {value1}; current release matches"
-msgstr "Установлен выпуск LIMMA {value1}; он же текущий"
-
-#, python-brace-format
-msgid "Installed with LIMMA {value1}; now on {value2}"
-msgstr "Установлен выпуск LIMMA {value1}; сейчас {value2}"
-
 msgid "Invalid alarm identifier"
 msgstr "Недопустимый идентификатор будильника"
 
@@ -373,9 +362,6 @@ msgstr "Новый пароль для {value1}: "
 
 msgid "Next track"
 msgstr "Следующая композиция"
-
-msgid "Not recorded (please say whether this is a fresh installation or an updated one)"
-msgstr "Не записано (укажите, установлена ли система заново или обновлена с прежнего выпуска)"
 
 msgid "Notifications, calendar and music"
 msgstr "Уведомления, календарь и музыка"
@@ -670,9 +656,6 @@ msgstr "Небезопасный файл блокировки состояни�
 
 msgid "Unsupported clock state version"
 msgstr "Неподдерживаемая версия состояния часов"
-
-msgid "Update channel"
-msgstr "Канал обновлений"
 
 msgid "Use only letters, digits and symbols of the English (US) keyboard."
 msgstr "Используйте только буквы, цифры и символы английской раскладки (США)."

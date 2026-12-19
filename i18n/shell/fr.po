@@ -224,17 +224,6 @@ msgstr "Aller à l’espace de travail {number}"
 msgid "Image viewer"
 msgstr "Visionneuse d’images"
 
-msgid "Installation"
-msgstr "Installation"
-
-#,  python-brace-format
-msgid "Installed with LIMMA {value1}; current release matches"
-msgstr "Installé avec LIMMA {value1} ; la version actuelle est identique"
-
-#,  python-brace-format
-msgid "Installed with LIMMA {value1}; now on {value2}"
-msgstr "Installé avec LIMMA {value1} ; utilise maintenant {value2}"
-
 msgid "Invalid alarm identifier"
 msgstr "Identifiant d’alarme invalide"
 
@@ -368,9 +357,6 @@ msgstr "Nouveau mot de passe pour {value1} : "
 
 msgid "Next track"
 msgstr "Piste suivante"
-
-msgid "Not recorded (please say whether this is a fresh installation or an updated one)"
-msgstr "Non enregistré (précisez s’il s’agit d’une nouvelle installation ou d’une mise à jour)"
 
 msgid "Notifications, calendar and music"
 msgstr "Notifications, calendrier et musique"
@@ -665,9 +651,6 @@ msgstr "Verrou d’état de l’horloge non sûr"
 
 msgid "Unsupported clock state version"
 msgstr "Version d’état de l’horloge non prise en charge"
-
-msgid "Update channel"
-msgstr "Canal de mise à jour"
 
 msgid "Use only letters, digits and symbols of the English (US) keyboard."
 msgstr "Utilisez uniquement les lettres, chiffres et symboles du clavier anglais (États-Unis)."

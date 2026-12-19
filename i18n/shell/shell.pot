@@ -168,12 +168,6 @@ msgstr ""
 msgid "Display settings could not be saved. Check the available space and try again."
 msgstr ""
 
-msgid "LIMMA landscape"
-msgstr ""
-
-msgid "LIMMA problem report"
-msgstr ""
-
 msgid "Emoji"
 msgstr ""
 
@@ -241,17 +235,6 @@ msgstr ""
 msgid "Image viewer"
 msgstr ""
 
-msgid "Installation"
-msgstr ""
-
-#, python-brace-format
-msgid "Installed with LIMMA {value1}; current release matches"
-msgstr ""
-
-#, python-brace-format
-msgid "Installed with LIMMA {value1}; now on {value2}"
-msgstr ""
-
 msgid "Invalid alarm identifier"
 msgstr ""
 
@@ -289,6 +272,12 @@ msgid "Keep or revert the current display change first."
 msgstr ""
 
 msgid "Keyboard layouts"
+msgstr ""
+
+msgid "LIMMA landscape"
+msgstr ""
+
+msgid "LIMMA problem report"
 msgstr ""
 
 msgid "Lid behavior is managed by the system."
@@ -384,9 +373,6 @@ msgid "New password for {value1}: "
 msgstr ""
 
 msgid "Next track"
-msgstr ""
-
-msgid "Not recorded (please say whether this is a fresh installation or an updated one)"
 msgstr ""
 
 msgid "Notifications, calendar and music"
@@ -686,9 +672,6 @@ msgstr ""
 msgid "Unsupported clock state version"
 msgstr ""
 
-msgid "Update channel"
-msgstr ""
-
 msgid "Use only letters, digits and symbols of the English (US) keyboard."
 msgstr ""
 
@@ -722,10 +705,10 @@ msgstr ""
 msgid "an installed UTF-8 locale for numbers, dates, money, units and paper; empty follows the language"
 msgstr ""
 
-msgid "limma-settings-wallpaper: wallpaper apply or verification failed"
+msgid "invalid block tree"
 msgstr ""
 
-msgid "invalid block tree"
+msgid "limma-settings-wallpaper: wallpaper apply or verification failed"
 msgstr ""
 
 msgid "missing or unsafe runtime directory"

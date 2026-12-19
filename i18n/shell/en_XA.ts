@@ -684,11 +684,11 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Open LIMMA Store to check for updates.</source>
-            <translation>[Öþéñ Þŕöĝŕàɱš &amp; Ûþðàţéš ţö çĥéçķ ƒöŕ ûþðàţéš.··············]</translation>
+            <translation>[Öþéñ ĻÎṀṀÀ Šţöŕé ţö çĥéçķ ƒöŕ ûþðàţéš.············]</translation>
         </message>
         <message>
             <source>Browse programs in LIMMA Store.</source>
-            <translation>[Ɓŕöŵšé þŕöĝŕàɱš îñ Þŕöĝŕàɱš &amp; Ûþðàţéš.············]</translation>
+            <translation>[Ɓŕöŵšé þŕöĝŕàɱš îñ ĻÎṀṀÀ Šţöŕé.·········]</translation>
         </message>
         <message>
             <source>Choose an area of the screen to capture.</source>
@@ -708,11 +708,11 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Find development tools in LIMMA Store.</source>
-            <translation>[Ƒîñð ðéṽéļöþɱéñţ ţööļš îñ Þŕöĝŕàɱš &amp; Ûþðàţéš.··············]</translation>
+            <translation>[Ƒîñð ðéṽéļöþɱéñţ ţööļš îñ ĻÎṀṀÀ Šţöŕé.············]</translation>
         </message>
         <message>
             <source>Manage website apps in LIMMA Store.</source>
-            <translation>[Ṁàñàĝé ŵéƀšîţé àþþš îñ Þŕöĝŕàɱš &amp; Ûþðàţéš.·············]</translation>
+            <translation>[Ṁàñàĝé ŵéƀšîţé àþþš îñ ĻÎṀṀÀ Šţöŕé.···········]</translation>
         </message>
         <message>
             <source>Find and copy something from your clipboard history.</source>
@@ -888,7 +888,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Reset LIMMA settings</source>
-            <translation>[Ŕéšéţ Éɱàķî šéţţîñĝš·····]</translation>
+            <translation>[Ŕéšéţ ĻÎṀṀÀ šéţţîñĝš·····]</translation>
         </message>
         <message>
             <source>reset defaults restore settings</source>
@@ -2050,7 +2050,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>LIMMA Calendar</source>
-            <translation>[Éɱàķî Çàļéñðàŕ···]</translation>
+            <translation>[ĻÎṀṀÀ Çàļéñðàŕ···]</translation>
         </message>
         <message>
             <source>Settings</source>
@@ -2082,7 +2082,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>LIMMA Store</source>
-            <translation>[Þŕöĝŕàɱš &amp; Ûþðàţéš·····]</translation>
+            <translation>[ĻÎṀṀÀ Šţöŕé··]</translation>
         </message>
         <message>
             <source>Launcher</source>
@@ -2114,23 +2114,23 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>LIMMA could not lock the screen before sleep, so it ended the session.</source>
-            <translation>[Éɱàķî çöûļð ñöţ ļöçķ ţĥé šçŕééñ ƀéƒöŕé šļééþ, šö îţ éñðéð ţĥé šéššîöñ.·······················]</translation>
+            <translation>[ĻÎṀṀÀ çöûļð ñöţ ļöçķ ţĥé šçŕééñ ƀéƒöŕé šļééþ, šö îţ éñðéð ţĥé šéššîöñ.·······················]</translation>
         </message>
         <message>
             <source>LIMMA could not lock the screen before sleep and could not end the session.</source>
-            <translation>[Éɱàķî çöûļð ñöţ ļöçķ ţĥé šçŕééñ ƀéƒöŕé šļééþ àñð çöûļð ñöţ éñð ţĥé šéššîöñ.·························]</translation>
+            <translation>[ĻÎṀṀÀ çöûļð ñöţ ļöçķ ţĥé šçŕééñ ƀéƒöŕé šļééþ àñð çöûļð ñöţ éñð ţĥé šéššîöñ.·························]</translation>
         </message>
         <message>
             <source>LIMMA could not lock the screen before sleep. It tried again after waking.</source>
-            <translation>[Éɱàķî çöûļð ñöţ ļöçķ ţĥé šçŕééñ ƀéƒöŕé šļééþ. Îţ ţŕîéð àĝàîñ àƒţéŕ ŵàķîñĝ.························]</translation>
+            <translation>[ĻÎṀṀÀ çöûļð ñöţ ļöçķ ţĥé šçŕééñ ƀéƒöŕé šļééþ. Îţ ţŕîéð àĝàîñ àƒţéŕ ŵàķîñĝ.························]</translation>
         </message>
         <message>
             <source>LIMMA could not lock the screen when sleep was requested.</source>
-            <translation>[Éɱàķî çöûļð ñöţ ļöçķ ţĥé šçŕééñ ŵĥéñ šļééþ ŵàš ŕéǫûéšţéð.··················]</translation>
+            <translation>[ĻÎṀṀÀ çöûļð ñöţ ļöçķ ţĥé šçŕééñ ŵĥéñ šļééþ ŵàš ŕéǫûéšţéð.··················]</translation>
         </message>
         <message>
             <source>LIMMA could not lock the screen before sleep.</source>
-            <translation>[Éɱàķî çöûļð ñöţ ļöçķ ţĥé šçŕééñ ƀéƒöŕé šļééþ.··············]</translation>
+            <translation>[ĻÎṀṀÀ çöûļð ñöţ ļöçķ ţĥé šçŕééñ ƀéƒöŕé šļééþ.··············]</translation>
         </message>
     </context>
     <context>
@@ -2639,7 +2639,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>You may redistribute and modify LIMMA's own code under GPL-3.0-or-later. It comes with no warranty. Third-party software, fonts, images and map data keep their own licenses. Full license texts are in %1.</source>
-            <translation>[Ÿöû ɱàÿ ŕéðîšţŕîƀûţé àñð ɱöðîƒÿ Éɱàķî'š öŵñ çöðé ûñðéŕ ĜÞĻ-3.0-öŕ-ļàţéŕ. Îţ çöɱéš ŵîţĥ ñö ŵàŕŕàñţÿ. Ţĥîŕð-þàŕţÿ šöƒţŵàŕé, ƒöñţš, îɱàĝéš àñð ɱàþ ðàţà ķééþ ţĥéîŕ öŵñ ļîçéñšéš. Ƒûļļ ļîçéñšé ţéẋţš àŕé îñ %1.······································································]</translation>
+            <translation>[Ÿöû ɱàÿ ŕéðîšţŕîƀûţé àñð ɱöðîƒÿ ĻÎṀṀÀ'š öŵñ çöðé ûñðéŕ ĜÞĻ-3.0-öŕ-ļàţéŕ. Îţ çöɱéš ŵîţĥ ñö ŵàŕŕàñţÿ. Ţĥîŕð-þàŕţÿ šöƒţŵàŕé, ƒöñţš, îɱàĝéš àñð ɱàþ ðàţà ķééþ ţĥéîŕ öŵñ ļîçéñšéš. Ƒûļļ ļîçéñšé ţéẋţš àŕé îñ %1.······································································]</translation>
         </message>
         <message>
             <source>Help</source>
@@ -3231,28 +3231,16 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ţĥé þàššŵöŕð çĥàñĝé çöûļð ñöţ ƀé çöñƒîŕɱéð. Çĥéçķ ţĥé þàššŵöŕð ŵîñðöŵ.·······················]</translation>
         </message>
         <message>
-            <source>Recovery snapshot</source>
-            <translation>[Ŕéçöṽéŕÿ šñàþšĥöţ····]</translation>
-        </message>
-        <message>
-            <source>Review snapshot</source>
-            <translation>[Ŕéṽîéŵ šñàþšĥöţ····]</translation>
-        </message>
-        <message>
-            <source>Return to the recovery prompt to keep this state.</source>
-            <translation>[Ŕéţûŕñ ţö ţĥé ŕéçöṽéŕÿ þŕöɱþţ ţö ķééþ ţĥîš šţàţé.················]</translation>
-        </message>
-        <message>
             <source>Reset</source>
             <translation>[Ŕéšéţ]</translation>
         </message>
         <message>
             <source>Reset LIMMA settings</source>
-            <translation>[Ŕéšéţ Éɱàķî šéţţîñĝš·····]</translation>
+            <translation>[Ŕéšéţ ĻÎṀṀÀ šéţţîñĝš·····]</translation>
         </message>
         <message>
             <source>Return LIMMA's own settings to their defaults. Your files and app settings are not touched.</source>
-            <translation>[Ŕéţûŕñ Éɱàķî'š öŵñ šéţţîñĝš ţö ţĥéîŕ ðéƒàûļţš. Ÿöûŕ ƒîļéš àñð àþþ šéţţîñĝš àŕé ñöţ ţöûçĥéð.······························]</translation>
+            <translation>[Ŕéţûŕñ ĻÎṀṀÀ'š öŵñ šéţţîñĝš ţö ţĥéîŕ ðéƒàûļţš. Ÿöûŕ ƒîļéš àñð àþþ šéţţîñĝš àŕé ñöţ ţöûçĥéð.······························]</translation>
         </message>
         <message>
             <source>Undo</source>
@@ -3276,7 +3264,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>A copy of your current LIMMA settings is kept, so you can undo the reset.</source>
-            <translation>[À çöþÿ öƒ ÿöûŕ çûŕŕéñţ Éɱàķî šéţţîñĝš îš ķéþţ, šö ÿöû çàñ ûñðö ţĥé ŕéšéţ.························]</translation>
+            <translation>[À çöþÿ öƒ ÿöûŕ çûŕŕéñţ ĻÎṀṀÀ šéţţîñĝš îš ķéþţ, šö ÿöû çàñ ûñðö ţĥé ŕéšéţ.························]</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -3453,7 +3441,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Choose an LIMMA wallpaper or your own picture.</source>
-            <translation>[Çĥööšé àñ Éɱàķî ŵàļļþàþéŕ öŕ ÿöûŕ öŵñ þîçţûŕé.···············]</translation>
+            <translation>[Çĥööšé àñ ĻÎṀṀÀ ŵàļļþàþéŕ öŕ ÿöûŕ öŵñ þîçţûŕé.···············]</translation>
         </message>
         <message>
             <source>Choose your language, regional formats and clock settings.</source>
@@ -3473,7 +3461,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Your LIMMA version and this computer.</source>
-            <translation>[Ÿöûŕ Éɱàķî ṽéŕšîöñ àñð ţĥîš çöɱþûţéŕ.···········]</translation>
+            <translation>[Ÿöûŕ ĻÎṀṀÀ ṽéŕšîöñ àñð ţĥîš çöɱþûţéŕ.···········]</translation>
         </message>
         <message>
             <source>Check for updates or reset LIMMA settings.</source>
@@ -3897,7 +3885,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Shell and service errors are in the system journal (limma-shell.service and lili.service). This page does not collect or upload reports.</source>
-            <translation>[Šĥéļļ àñð šéŕṽîçé éŕŕöŕš àŕé îñ ţĥé šÿšţéɱ ĵöûŕñàļ (éɱàķî-šĥéļļ.šéŕṽîçé àñð ñîŕî-éɱàķî.šéŕṽîçé). Ţĥîš þàĝé ðöéš ñöţ çöļļéçţ öŕ ûþļöàð ŕéþöŕţš.················································]</translation>
+            <translation>[Šĥéļļ àñð šéŕṽîçé éŕŕöŕš àŕé îñ ţĥé šÿšţéɱ ĵöûŕñàļ (ļîɱɱà-šĥéļļ.šéŕṽîçé àñð ļîļî.šéŕṽîçé). Ţĥîš þàĝé ðöéš ñöţ çöļļéçţ öŕ ûþļöàð ŕéþöŕţš.··············································]</translation>
         </message>
     </context>
     <context>
@@ -3991,19 +3979,19 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>LIMMA settings could not be reset. Try again.</source>
-            <translation>[Éɱàķî šéţţîñĝš çöûļð ñöţ ƀé ŕéšéţ. Ţŕÿ àĝàîñ.··············]</translation>
+            <translation>[ĻÎṀṀÀ šéţţîñĝš çöûļð ñöţ ƀé ŕéšéţ. Ţŕÿ àĝàîñ.··············]</translation>
         </message>
         <message>
             <source>Your previous LIMMA settings could not be restored. Try Undo again.</source>
-            <translation>[Ÿöûŕ þŕéṽîöûš Éɱàķî šéţţîñĝš çöûļð ñöţ ƀé ŕéšţöŕéð. Ţŕÿ Ûñðö àĝàîñ.······················]</translation>
+            <translation>[Ÿöûŕ þŕéṽîöûš ĻÎṀṀÀ šéţţîñĝš çöûļð ñöţ ƀé ŕéšţöŕéð. Ţŕÿ Ûñðö àĝàîñ.······················]</translation>
         </message>
         <message>
             <source>LIMMA settings are back to their defaults.</source>
-            <translation>[Éɱàķî šéţţîñĝš àŕé ƀàçķ ţö ţĥéîŕ ðéƒàûļţš.·············]</translation>
+            <translation>[ĻÎṀṀÀ šéţţîñĝš àŕé ƀàçķ ţö ţĥéîŕ ðéƒàûļţš.·············]</translation>
         </message>
         <message>
             <source>LIMMA settings could not be reset, but some may show their defaults until you change a setting or log in again. Try the reset again, or Undo.</source>
-            <translation>[Éɱàķî šéţţîñĝš çöûļð ñöţ ƀé ŕéšéţ, ƀûţ šöɱé ɱàÿ šĥöŵ ţĥéîŕ ðéƒàûļţš ûñţîļ ÿöû çĥàñĝé à šéţţîñĝ öŕ ļöĝ îñ àĝàîñ. Ţŕÿ ţĥé ŕéšéţ àĝàîñ, öŕ Ûñðö.················································]</translation>
+            <translation>[ĻÎṀṀÀ šéţţîñĝš çöûļð ñöţ ƀé ŕéšéţ, ƀûţ šöɱé ɱàÿ šĥöŵ ţĥéîŕ ðéƒàûļţš ûñţîļ ÿöû çĥàñĝé à šéţţîñĝ öŕ ļöĝ îñ àĝàîñ. Ţŕÿ ţĥé ŕéšéţ àĝàîñ, öŕ Ûñðö.················································]</translation>
         </message>
         <message>
             <source>The reset could not be confirmed. Undo puts back what it can; History shows the rest.</source>
@@ -4011,7 +3999,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Some LIMMA settings could not be reset. Undo puts everything back.</source>
-            <translation>[Šöɱé Éɱàķî šéţţîñĝš çöûļð ñöţ ƀé ŕéšéţ. Ûñðö þûţš éṽéŕÿţĥîñĝ ƀàçķ.······················]</translation>
+            <translation>[Šöɱé ĻÎṀṀÀ šéţţîñĝš çöûļð ñöţ ƀé ŕéšéţ. Ûñðö þûţš éṽéŕÿţĥîñĝ ƀàçķ.······················]</translation>
         </message>
         <message>
             <source>The reset could not be confirmed. Reopen Settings to check your settings.</source>
@@ -4019,11 +4007,11 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>LIMMA settings could not be reset. Nothing was changed.</source>
-            <translation>[Éɱàķî šéţţîñĝš çöûļð ñöţ ƀé ŕéšéţ. Ñöţĥîñĝ ŵàš çĥàñĝéð.··················]</translation>
+            <translation>[ĻÎṀṀÀ šéţţîñĝš çöûļð ñöţ ƀé ŕéšéţ. Ñöţĥîñĝ ŵàš çĥàñĝéð.··················]</translation>
         </message>
         <message>
             <source>Your previous LIMMA settings are restored.</source>
-            <translation>[Ÿöûŕ þŕéṽîöûš Éɱàķî šéţţîñĝš àŕé ŕéšţöŕéð.·············]</translation>
+            <translation>[Ÿöûŕ þŕéṽîöûš ĻÎṀṀÀ šéţţîñĝš àŕé ŕéšţöŕéð.·············]</translation>
         </message>
         <message>
             <source>Dock pins, Night Light and screen blanking are restored. Other settings changed after the reset, so they stay as they are; see History.</source>
@@ -4035,7 +4023,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Your LIMMA settings were kept. Some may show their defaults until you change a setting or log in again.</source>
-            <translation>[Ÿöûŕ Éɱàķî šéţţîñĝš ŵéŕé ķéþţ. Šöɱé ɱàÿ šĥöŵ ţĥéîŕ ðéƒàûļţš ûñţîļ ÿöû çĥàñĝé à šéţţîñĝ öŕ ļöĝ îñ àĝàîñ.···································]</translation>
+            <translation>[Ÿöûŕ ĻÎṀṀÀ šéţţîñĝš ŵéŕé ķéþţ. Šöɱé ɱàÿ šĥöŵ ţĥéîŕ ðéƒàûļţš ûñţîļ ÿöû çĥàñĝé à šéţţîñĝ öŕ ļöĝ îñ àĝàîñ.···································]</translation>
         </message>
     </context>
     <context>
@@ -4773,7 +4761,7 @@ Shared or compressed extents can make returned space smaller. Only these exact e
         </message>
         <message>
             <source>LIMMA wallpapers</source>
-            <translation>[Éɱàķî ŵàļļþàþéŕš····]</translation>
+            <translation>[ĻÎṀṀÀ ŵàļļþàþéŕš····]</translation>
         </message>
         <message>
             <source>Choose a wallpaper from the installed collection.</source>
@@ -4848,7 +4836,7 @@ Shared or compressed extents can make returned space smaller. Only these exact e
         </message>
         <message>
             <source>On. LIMMA joins saved networks by itself.</source>
-            <translation>[Öñ. Éɱàķî ĵöîñš šàṽéð ñéţŵöŕķš ƀÿ îţšéļƒ.·············]</translation>
+            <translation>[Öñ. ĻÎṀṀÀ ĵöîñš šàṽéð ñéţŵöŕķš ƀÿ îţšéļƒ.·············]</translation>
         </message>
         <message>
             <source>Off. Turn Wi-Fi on to see nearby networks.</source>
@@ -5290,108 +5278,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>[Àñ àþþ·]</translation>
         </message>
         <message>
-            <source>Some startup files are not signed, so LIMMA will not start with Secure Boot on. Free some disk space, then choose Sign again.</source>
-            <translation>[Šöɱé šţàŕţûþ ƒîļéš àŕé ñöţ šîĝñéð, šö Éɱàķî ŵîļļ ñöţ šţàŕţ ŵîţĥ Šéçûŕé Ɓööţ öñ. Ƒŕéé šöɱé ðîšķ šþàçé, ţĥéñ çĥööšé Šîĝñ àĝàîñ.··········································]</translation>
-        </message>
-        <message>
-            <source>The Secure Boot state could not be read.</source>
-            <translation>[Ţĥé Šéçûŕé Ɓööţ šţàţé çöûļð ñöţ ƀé ŕéàð.············]</translation>
-        </message>
-        <message>
-            <source>A confirmation is waiting for the next restart.</source>
-            <translation>[À çöñƒîŕɱàţîöñ îš ŵàîţîñĝ ƒöŕ ţĥé ñéẋţ ŕéšţàŕţ.···············]</translation>
-        </message>
-        <message>
-            <source>This computer's key is not confirmed yet. Until it is, LIMMA cannot start with Secure Boot on.</source>
-            <translation>[Ţĥîš çöɱþûţéŕ'š ķéÿ îš ñöţ çöñƒîŕɱéð ÿéţ. Ûñţîļ îţ îš, Éɱàķî çàññöţ šţàŕţ ŵîţĥ Šéçûŕé Ɓööţ öñ.·······························]</translation>
-        </message>
-        <message>
-            <source>Secure Boot is on. LIMMA signs its startup files with this computer's key.</source>
-            <translation>[Šéçûŕé Ɓööţ îš öñ. Éɱàķî šîĝñš îţš šţàŕţûþ ƒîļéš ŵîţĥ ţĥîš çöɱþûţéŕ'š ķéÿ.························]</translation>
-        </message>
-        <message>
-            <source>Secure Boot is off. This computer's key is confirmed, so you can turn Secure Boot on in your firmware settings.</source>
-            <translation>[Šéçûŕé Ɓööţ îš öƒƒ. Ţĥîš çöɱþûţéŕ'š ķéÿ îš çöñƒîŕɱéð, šö ÿöû çàñ ţûŕñ Šéçûŕé Ɓööţ öñ îñ ÿöûŕ ƒîŕɱŵàŕé šéţţîñĝš.·····································]</translation>
-        </message>
-        <message>
-            <source>This computer's key is confirmed.</source>
-            <translation>[Ţĥîš çöɱþûţéŕ'š ķéÿ îš çöñƒîŕɱéð.··········]</translation>
-        </message>
-        <message>
-            <source>Secure Boot</source>
-            <translation>[Šéçûŕé Ɓööţ··]</translation>
-        </message>
-        <message>
-            <source>Status</source>
-            <translation>[Šţàţûš·]</translation>
-        </message>
-        <message>
-            <source>Confirm the key</source>
-            <translation>[Çöñƒîŕɱ ţĥé ķéÿ····]</translation>
-        </message>
-        <message>
-            <source>Get a one-time password, then confirm the key on the blue screen at the next restart.</source>
-            <translation>[Ĝéţ à öñé-ţîɱé þàššŵöŕð, ţĥéñ çöñƒîŕɱ ţĥé ķéÿ öñ ţĥé ƀļûé šçŕééñ àţ ţĥé ñéẋţ ŕéšţàŕţ.····························]</translation>
-        </message>
-        <message>
-            <source>Get password</source>
-            <translation>[Ĝéţ þàššŵöŕð···]</translation>
-        </message>
-        <message>
-            <source>One-time password</source>
-            <translation>[Öñé-ţîɱé þàššŵöŕð····]</translation>
-        </message>
-        <message>
-            <source>Restart the computer. When the blue screen appears, press any key within 10 seconds, choose Enroll MOK, then Continue and Yes, type this password and choose Reboot.</source>
-            <translation>[Ŕéšţàŕţ ţĥé çöɱþûţéŕ. Ŵĥéñ ţĥé ƀļûé šçŕééñ àþþéàŕš, þŕéšš àñÿ ķéÿ ŵîţĥîñ 10 šéçöñðš, çĥööšé Éñŕöļļ ṀÖĶ, ţĥéñ Çöñţîñûé àñð Ÿéš, ţÿþé ţĥîš þàššŵöŕð àñð çĥööšé Ŕéƀööţ.························································]</translation>
-        </message>
-        <message>
-            <source>After that, turn Secure Boot on in your firmware settings.</source>
-            <translation>[Àƒţéŕ ţĥàţ, ţûŕñ Šéçûŕé Ɓööţ öñ îñ ÿöûŕ ƒîŕɱŵàŕé šéţţîñĝš.···················]</translation>
-        </message>
-        <message>
-            <source>Authentication was cancelled.</source>
-            <translation>[Àûţĥéñţîçàţîöñ ŵàš çàñçéļļéð.·········]</translation>
-        </message>
-        <message>
-            <source>A new confirmation could not be set up. Try again.</source>
-            <translation>[À ñéŵ çöñƒîŕɱàţîöñ çöûļð ñöţ ƀé šéţ ûþ. Ţŕÿ àĝàîñ.················]</translation>
-        </message>
-        <message>
-            <source>Finish setting up Secure Boot.</source>
-            <translation>[Ƒîñîšĥ šéţţîñĝ ûþ Šéçûŕé Ɓööţ.·········]</translation>
-        </message>
-        <message>
-            <source>This computer's key is not confirmed, so LIMMA cannot start with Secure Boot on. Open Settings to get a one-time password, then confirm the key at the next restart.</source>
-            <translation>[Ţĥîš çöɱþûţéŕ'š ķéÿ îš ñöţ çöñƒîŕɱéð, šö Éɱàķî çàññöţ šţàŕţ ŵîţĥ Šéçûŕé Ɓööţ öñ. Öþéñ Šéţţîñĝš ţö ĝéţ à öñé-ţîɱé þàššŵöŕð, ţĥéñ çöñƒîŕɱ ţĥé ķéÿ àţ ţĥé ñéẋţ ŕéšţàŕţ.························································]</translation>
-        </message>
-        <message>
-            <source>Open Settings</source>
-            <translation>[Öþéñ Šéţţîñĝš···]</translation>
-        </message>
-        <message>
-            <source>Sign the startup files</source>
-            <translation>[Šîĝñ ţĥé šţàŕţûþ ƒîļéš······]</translation>
-        </message>
-        <message>
-            <source>Sign the startup files again with this computer's key.</source>
-            <translation>[Šîĝñ ţĥé šţàŕţûþ ƒîļéš àĝàîñ ŵîţĥ ţĥîš çöɱþûţéŕ'š ķéÿ.·················]</translation>
-        </message>
-        <message>
-            <source>Sign again</source>
-            <translation>[Šîĝñ àĝàîñ··]</translation>
-        </message>
-        <message>
-            <source>The startup files could not be signed. Free some disk space and try again.</source>
-            <translation>[Ţĥé šţàŕţûþ ƒîļéš çöûļð ñöţ ƀé šîĝñéð. Ƒŕéé šöɱé ðîšķ šþàçé àñð ţŕÿ àĝàîñ.························]</translation>
-        </message>
-        <message>
-            <source>Startup files are not signed.</source>
-            <translation>[Šţàŕţûþ ƒîļéš àŕé ñöţ šîĝñéð.·········]</translation>
-        </message>
-        <message>
-            <source>An update could not sign them, so LIMMA will not start with Secure Boot on. Free some disk space, then open Settings and choose Sign again.</source>
-            <translation>[Àñ ûþðàţé çöûļð ñöţ šîĝñ ţĥéɱ, šö Éɱàķî ŵîļļ ñöţ šţàŕţ ŵîţĥ Šéçûŕé Ɓööţ öñ. Ƒŕéé šöɱé ðîšķ šþàçé, ţĥéñ öþéñ Šéţţîñĝš àñð çĥööšé Šîĝñ àĝàîñ.···············································]</translation>
+            <source>LIMMA Store</source>
+            <translation>[ĻÎṀṀÀ Šţöŕé··]</translation>
         </message>
         <message>
             <source>Number of minutes</source>
@@ -5423,7 +5311,7 @@ Shared or compressed extents can make returned space smaller. Only these exact e
         </message>
         <message>
             <source>While a key is active, the agent and everything it starts can run any command as administrator without asking you. It can change or delete system files and your files. Any program that can control the agent can use the key too. LIMMA never stores your password.</source>
-            <translation>[Ŵĥîļé à ķéÿ îš àçţîṽé, ţĥé àĝéñţ àñð éṽéŕÿţĥîñĝ îţ šţàŕţš çàñ ŕûñ àñÿ çöɱɱàñð àš àðɱîñîšţŕàţöŕ ŵîţĥöûţ àšķîñĝ ÿöû. Îţ çàñ çĥàñĝé öŕ ðéļéţé šÿšţéɱ ƒîļéš àñð ÿöûŕ ƒîļéš. Àñÿ þŕöĝŕàɱ ţĥàţ çàñ çöñţŕöļ ţĥé àĝéñţ çàñ ûšé ţĥé ķéÿ ţöö. Éɱàķî ñéṽéŕ šţöŕéš ÿöûŕ þàššŵöŕð.··························································································]</translation>
+            <translation>[Ŵĥîļé à ķéÿ îš àçţîṽé, ţĥé àĝéñţ àñð éṽéŕÿţĥîñĝ îţ šţàŕţš çàñ ŕûñ àñÿ çöɱɱàñð àš àðɱîñîšţŕàţöŕ ŵîţĥöûţ àšķîñĝ ÿöû. Îţ çàñ çĥàñĝé öŕ ðéļéţé šÿšţéɱ ƒîļéš àñð ÿöûŕ ƒîļéš. Àñÿ þŕöĝŕàɱ ţĥàţ çàñ çöñţŕöļ ţĥé àĝéñţ çàñ ûšé ţĥé ķéÿ ţöö. ĻÎṀṀÀ ñéṽéŕ šţöŕéš ÿöûŕ þàššŵöŕð.··························································································]</translation>
         </message>
         <message>
             <source>You choose how long: a number of minutes (at least 5), a number of the agent's turns, or the agent's whole session. The key stays through screen lock and sleep. It ends when its time or turns run out, when the agent stops, when you sign out, or when you revoke it: click the key in the panel or press Super+Ctrl+Esc.</source>
@@ -5489,11 +5377,11 @@ Shared or compressed extents can make returned space smaller. Only these exact e
         </message>
         <message>
             <source>Welcome to LIMMA</source>
-            <translation>[Ŵéļçöɱé ţö Éɱàķî····]</translation>
+            <translation>[Ŵéļçöɱé ţö ĻÎṀṀÀ····]</translation>
         </message>
         <message>
             <source>LIMMA is a ready-to-use desktop where your windows sit side by side on one long strip.</source>
-            <translation>[Éɱàķî îš à ŕéàðÿ-ţö-ûšé ðéšķţöþ ŵĥéŕé ÿöûŕ ŵîñðöŵš šîţ šîðé ƀÿ šîðé öñ öñé ļöñĝ šţŕîþ.·····························]</translation>
+            <translation>[ĻÎṀṀÀ îš à ŕéàðÿ-ţö-ûšé ðéšķţöþ ŵĥéŕé ÿöûŕ ŵîñðöŵš šîţ šîðé ƀÿ šîðé öñ öñé ļöñĝ šţŕîþ.·····························]</translation>
         </message>
         <message>
             <source>This short tour shows the basics. It takes about a minute.</source>
@@ -5553,11 +5441,7 @@ Shared or compressed extents can make returned space smaller. Only these exact e
         </message>
         <message>
             <source>Open the launcher with Super + D or the LIMMA button at the top left, then type a name.</source>
-            <translation>[Öþéñ ţĥé ļàûñçĥéŕ ŵîţĥ Šûþéŕ + Ð öŕ ţĥé Éɱàķî ƀûţţöñ àţ ţĥé ţöþ ļéƒţ, ţĥéñ ţÿþé à ñàɱé.·····························]</translation>
-        </message>
-        <message>
-            <source>LIMMA Store</source>
-            <translation>[Þŕöĝŕàɱš &amp; Ûþðàţéš·····]</translation>
+            <translation>[Öþéñ ţĥé ļàûñçĥéŕ ŵîţĥ Šûþéŕ + Ð öŕ ţĥé ĻÎṀṀÀ ƀûţţöñ àţ ţĥé ţöþ ļéƒţ, ţĥéñ ţÿþé à ñàɱé.·····························]</translation>
         </message>
         <message>
             <source>Install programs and keep the whole system up to date.</source>
@@ -5649,11 +5533,11 @@ Shared or compressed extents can make returned space smaller. Only these exact e
         </message>
         <message>
             <source>Network status is unavailable. The wireless radio is blocked by the system. On. LIMMA joins saved networks by itself. Off. Turn Wi-Fi on to see nearby networks.</source>
-            <translation>[Ñéţŵöŕķ šţàţûš îš ûñàṽàîļàƀļé. Ţĥé ŵîŕéļéšš ŕàðîö îš ƀļöçķéð ƀÿ ţĥé šÿšţéɱ. Öñ. Éɱàķî ĵöîñš šàṽéð ñéţŵöŕķš ƀÿ îţšéļƒ. Öƒƒ. Ţûŕñ Ŵî-Ƒî öñ ţö šéé ñéàŕƀÿ ñéţŵöŕķš.······················································]</translation>
+            <translation>[Ñéţŵöŕķ šţàţûš îš ûñàṽàîļàƀļé. Ţĥé ŵîŕéļéšš ŕàðîö îš ƀļöçķéð ƀÿ ţĥé šÿšţéɱ. Öñ. ĻÎṀṀÀ ĵöîñš šàṽéð ñéţŵöŕķš ƀÿ îţšéļƒ. Öƒƒ. Ţûŕñ Ŵî-Ƒî öñ ţö šéé ñéàŕƀÿ ñéţŵöŕķš.······················································]</translation>
         </message>
         <message>
             <source>LIMMA joins saved networks by itself.</source>
-            <translation>[Éɱàķî ĵöîñš šàṽéð ñéţŵöŕķš ƀÿ îţšéļƒ.···········]</translation>
+            <translation>[ĻÎṀṀÀ ĵöîñš šàṽéð ñéţŵöŕķš ƀÿ îţšéļƒ.···········]</translation>
         </message>
         <message>
             <source>Other networks</source>
@@ -5865,15 +5749,15 @@ Shared or compressed extents can make returned space smaller. Only these exact e
         </message>
         <message>
             <source>Choose an LIMMA wallpaper or your own picture.</source>
-            <translation>[Çĥööšé àñ Éɱàķî ŵàļļþàþéŕ öŕ ÿöûŕ öŵñ þîçţûŕé.···············]</translation>
+            <translation>[Çĥööšé àñ ĻÎṀṀÀ ŵàļļþàþéŕ öŕ ÿöûŕ öŵñ þîçţûŕé.···············]</translation>
         </message>
         <message>
             <source>LIMMA wallpapers</source>
-            <translation>[Éɱàķî ŵàļļþàþéŕš····]</translation>
+            <translation>[ĻÎṀṀÀ ŵàļļþàþéŕš····]</translation>
         </message>
         <message>
             <source>LIMMA wallpapers background picture</source>
-            <translation>[Éɱàķî ŵàļļþàþéŕš ƀàçķĝŕöûñð þîçţûŕé···········]</translation>
+            <translation>[ĻÎṀṀÀ ŵàļļþàþéŕš ƀàçķĝŕöûñð þîçţûŕé···········]</translation>
         </message>
         <message>
             <source>Your own picture</source>
@@ -6737,15 +6621,15 @@ Shared or compressed extents can make returned space smaller. Only these exact e
         </message>
         <message>
             <source>Reset LIMMA settings</source>
-            <translation>[Ŕéšéţ Éɱàķî šéţţîñĝš·····]</translation>
+            <translation>[Ŕéšéţ ĻÎṀṀÀ šéţţîñĝš·····]</translation>
         </message>
         <message>
             <source>Reset LIMMA settings defaults restore undo</source>
-            <translation>[Ŕéšéţ Éɱàķî šéţţîñĝš ðéƒàûļţš ŕéšţöŕé ûñðö·············]</translation>
+            <translation>[Ŕéšéţ ĻÎṀṀÀ šéţţîñĝš ðéƒàûļţš ŕéšţöŕé ûñðö·············]</translation>
         </message>
         <message>
             <source>Return LIMMA's own settings to their defaults. Your files and app settings are not touched.</source>
-            <translation>[Ŕéţûŕñ Éɱàķî'š öŵñ šéţţîñĝš ţö ţĥéîŕ ðéƒàûļţš. Ÿöûŕ ƒîļéš àñð àþþ šéţţîñĝš àŕé ñöţ ţöûçĥéð.······························]</translation>
+            <translation>[Ŕéţûŕñ ĻÎṀṀÀ'š öŵñ šéţţîñĝš ţö ţĥéîŕ ðéƒàûļţš. Ÿöûŕ ƒîļéš àñð àþþ šéţţîñĝš àŕé ñöţ ţöûçĥéð.······························]</translation>
         </message>
         <message>
             <source>Your files and app settings are not touched.</source>
@@ -6957,7 +6841,7 @@ Shared or compressed extents can make returned space smaller. Only these exact e
         </message>
         <message>
             <source>This LIMMA version and this computer’s hardware.</source>
-            <translation>[Ţĥîš Éɱàķî ṽéŕšîöñ àñð ţĥîš çöɱþûţéŕ’š ĥàŕðŵàŕé.···············]</translation>
+            <translation>[Ţĥîš ĻÎṀṀÀ ṽéŕšîöñ àñð ţĥîš çöɱþûţéŕ’š ĥàŕðŵàŕé.···············]</translation>
         </message>
         <message>
             <source>Version</source>
@@ -6965,7 +6849,7 @@ Shared or compressed extents can make returned space smaller. Only these exact e
         </message>
         <message>
             <source>LIMMA version release version</source>
-            <translation>[Éɱàķî ṽéŕšîöñ ŕéļéàšé ṽéŕšîöñ·········]</translation>
+            <translation>[ĻÎṀṀÀ ṽéŕšîöñ ŕéļéàšé ṽéŕšîöñ·········]</translation>
         </message>
         <message>
             <source>This computer</source>
@@ -7051,7 +6935,7 @@ Shared or compressed extents can make returned space smaller. Only these exact e
         </message>
         <message>
             <source>It was set aside (%1). LIMMA is using its own panel until you sign in again.</source>
-            <translation>[Îţ ŵàš šéţ àšîðé (%1). Éɱàķî îš ûšîñĝ îţš öŵñ þàñéļ ûñţîļ ÿöû šîĝñ îñ àĝàîñ.·························]</translation>
+            <translation>[Îţ ŵàš šéţ àšîðé (%1). ĻÎṀṀÀ îš ûšîñĝ îţš öŵñ þàñéļ ûñţîļ ÿöû šîĝñ îñ àĝàîñ.·························]</translation>
         </message>
         <message>
             <source>Report…</source>
@@ -7116,7 +7000,7 @@ Shared or compressed extents can make returned space smaller. Only these exact e
         </message>
         <message>
             <source>LIMMA defaults · Personal changes may differ.</source>
-            <translation>[Éɱàķî ðéƒàûļţš · Þéŕšöñàļ çĥàñĝéš ɱàÿ ðîƒƒéŕ.··············]</translation>
+            <translation>[ĻÎṀṀÀ ðéƒàûļţš · Þéŕšöñàļ çĥàñĝéš ɱàÿ ðîƒƒéŕ.··············]</translation>
         </message>
         <message>
             <source>Search shortcuts</source>
@@ -7137,56 +7021,6 @@ Shared or compressed extents can make returned space smaller. Only these exact e
         <message>
             <source>Close</source>
             <translation>[Çļöšé]</translation>
-        </message>
-    </context>
-    <context>
-        <name>SnapshotPrompt</name>
-        <message>
-            <source>This state is ready</source>
-            <translation>[Ţĥîš šţàţé îš ŕéàðÿ·····]</translation>
-        </message>
-        <message>
-            <source>You are using a recovery snapshot</source>
-            <translation>[Ÿöû àŕé ûšîñĝ à ŕéçöṽéŕÿ šñàþšĥöţ··········]</translation>
-        </message>
-        <message>
-            <source>Restart to use the restored system. Your previous system has been kept for undo.</source>
-            <translation>[Ŕéšţàŕţ ţö ûšé ţĥé ŕéšţöŕéð šÿšţéɱ. Ÿöûŕ þŕéṽîöûš šÿšţéɱ ĥàš ƀééñ ķéþţ ƒöŕ ûñðö.··························]</translation>
-        </message>
-        <message>
-            <source>Snapshot %1 is temporary until you keep it. Keeping it restores the original snapshot, including apps and system settings. Changes made during this recovery session are discarded. Your home files stay as they are.</source>
-            <translation>[Šñàþšĥöţ %1 îš ţéɱþöŕàŕÿ ûñţîļ ÿöû ķééþ îţ. Ķééþîñĝ îţ ŕéšţöŕéš ţĥé öŕîĝîñàļ šñàþšĥöţ, îñçļûðîñĝ àþþš àñð šÿšţéɱ šéţţîñĝš. Çĥàñĝéš ɱàðé ðûŕîñĝ ţĥîš ŕéçöṽéŕÿ šéššîöñ àŕé ðîšçàŕðéð. Ÿöûŕ ĥöɱé ƒîļéš šţàÿ àš ţĥéÿ àŕé.·········································································]</translation>
-        </message>
-        <message>
-            <source>Keeping this state…</source>
-            <translation>[Ķééþîñĝ ţĥîš šţàţé…·····]</translation>
-        </message>
-        <message>
-            <source>Done</source>
-            <translation>[Ðöñé]</translation>
-        </message>
-        <message>
-            <source>Not now</source>
-            <translation>[Ñöţ ñöŵ·]</translation>
-        </message>
-        <message>
-            <source>Keep this state</source>
-            <translation>[Ķééþ ţĥîš šţàţé····]</translation>
-        </message>
-    </context>
-    <context>
-        <name>SnapshotRecovery</name>
-        <message>
-            <source>Authentication was cancelled. Nothing changed.</source>
-            <translation>[Àûţĥéñţîçàţîöñ ŵàš çàñçéļļéð. Ñöţĥîñĝ çĥàñĝéð.···············]</translation>
-        </message>
-        <message>
-            <source>Could not keep this state. You can try again.</source>
-            <translation>[Çöûļð ñöţ ķééþ ţĥîš šţàţé. Ÿöû çàñ ţŕÿ àĝàîñ.··············]</translation>
-        </message>
-        <message>
-            <source>Recovery snapshot</source>
-            <translation>[Ŕéçöṽéŕÿ šñàþšĥöţ····]</translation>
         </message>
     </context>
     <context>
@@ -7432,7 +7266,7 @@ Shared or compressed extents can make returned space smaller. Only these exact e
         </message>
         <message>
             <source>Let the agent tell LIMMA when each turn ends, so a key can count turns.</source>
-            <translation>[Ļéţ ţĥé àĝéñţ ţéļļ Éɱàķî ŵĥéñ éàçĥ ţûŕñ éñðš, šö à ķéÿ çàñ çöûñţ ţûŕñš.·······················]</translation>
+            <translation>[Ļéţ ţĥé àĝéñţ ţéļļ ĻÎṀṀÀ ŵĥéñ éàçĥ ţûŕñ éñðš, šö à ķéÿ çàñ çöûñţ ţûŕñš.·······················]</translation>
         </message>
     </context>
     <context>
@@ -8270,6 +8104,10 @@ Save your work first.</source>
     <context>
         <name>UpdatesNotice</name>
         <message>
+            <source>Open</source>
+            <translation>[Öþéñ]</translation>
+        </message>
+        <message>
             <source>Updates available</source>
             <translation>[Ûþðàţéš àṽàîļàƀļé····]</translation>
         </message>
@@ -8279,10 +8117,6 @@ Save your work first.</source>
                 <numerusform>[%n ûþðàţé îš ŕéàðÿ ţö îñšţàļļ.·········]</numerusform>
                 <numerusform>[%n ûþðàţéš àŕé ŕéàðÿ ţö îñšţàļļ.··········]</numerusform>
             </translation>
-        </message>
-        <message>
-            <source>Open</source>
-            <translation>[Öþéñ]</translation>
         </message>
     </context>
     <context>
@@ -8297,7 +8131,7 @@ Save your work first.</source>
         </message>
         <message>
             <source>Start using LIMMA</source>
-            <translation>[Šţàŕţ ûšîñĝ Éɱàķî····]</translation>
+            <translation>[Šţàŕţ ûšîñĝ ĻÎṀṀÀ····]</translation>
         </message>
         <message>
             <source>command</source>
@@ -8335,7 +8169,7 @@ Save your work first.</source>
         <name>WelcomeWindow</name>
         <message>
             <source>Welcome to LIMMA</source>
-            <translation>[Ŵéļçöɱé ţö Éɱàķî····]</translation>
+            <translation>[Ŵéļçöɱé ţö ĻÎṀṀÀ····]</translation>
         </message>
     </context>
     <context>
@@ -8346,7 +8180,7 @@ Save your work first.</source>
         </message>
         <message>
             <source>What's new in LIMMA 1.1</source>
-            <translation>[Ŵĥàţ'š ñéŵ îñ Éɱàķî 1.1·······]</translation>
+            <translation>[Ŵĥàţ'š ñéŵ îñ ĻÎṀṀÀ 1.1·······]</translation>
         </message>
         <message>
             <source>Close what's new</source>

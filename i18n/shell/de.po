@@ -229,17 +229,6 @@ msgstr "Zu Arbeitsfläche {number} wechseln"
 msgid "Image viewer"
 msgstr "Bildbetrachter"
 
-msgid "Installation"
-msgstr "Installation"
-
-#, python-brace-format
-msgid "Installed with LIMMA {value1}; current release matches"
-msgstr "Mit LIMMA {value1} installiert; aktuelle Version stimmt überein"
-
-#, python-brace-format
-msgid "Installed with LIMMA {value1}; now on {value2}"
-msgstr "Mit LIMMA {value1} installiert; jetzt Version {value2}"
-
 msgid "Invalid alarm identifier"
 msgstr "Ungültige Weckerkennung"
 
@@ -373,9 +362,6 @@ msgstr "Neues Passwort für {value1}: "
 
 msgid "Next track"
 msgstr "Nächster Titel"
-
-msgid "Not recorded (please say whether this is a fresh installation or an updated one)"
-msgstr "Nicht aufgezeichnet (bitte angeben, ob dies eine Neuinstallation oder ein aktualisiertes System ist)"
 
 msgid "Notifications, calendar and music"
 msgstr "Benachrichtigungen, Kalender und Musik"
@@ -670,9 +656,6 @@ msgstr "Unsichere Uhrzustandssperre"
 
 msgid "Unsupported clock state version"
 msgstr "Nicht unterstützte Uhrzustandsversion"
-
-msgid "Update channel"
-msgstr "Aktualisierungskanal"
 
 msgid "Use only letters, digits and symbols of the English (US) keyboard."
 msgstr "Verwenden Sie nur Buchstaben, Ziffern und Symbole der englischen (US) Tastatur."

@@ -3231,18 +3231,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>The password change could not be confirmed. Check the password window.</translation>
         </message>
         <message>
-            <source>Recovery snapshot</source>
-            <translation>Recovery snapshot</translation>
-        </message>
-        <message>
-            <source>Review snapshot</source>
-            <translation>Review snapshot</translation>
-        </message>
-        <message>
-            <source>Return to the recovery prompt to keep this state.</source>
-            <translation>Return to the recovery prompt to keep this state.</translation>
-        </message>
-        <message>
             <source>Reset</source>
             <translation>Reset</translation>
         </message>
@@ -5290,108 +5278,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>An app</translation>
         </message>
         <message>
-            <source>Some startup files are not signed, so LIMMA will not start with Secure Boot on. Free some disk space, then choose Sign again.</source>
-            <translation>Some startup files are not signed, so LIMMA will not start with Secure Boot on. Free some disk space, then choose Sign again.</translation>
-        </message>
-        <message>
-            <source>The Secure Boot state could not be read.</source>
-            <translation>The Secure Boot state could not be read.</translation>
-        </message>
-        <message>
-            <source>A confirmation is waiting for the next restart.</source>
-            <translation>A confirmation is waiting for the next restart.</translation>
-        </message>
-        <message>
-            <source>This computer's key is not confirmed yet. Until it is, LIMMA cannot start with Secure Boot on.</source>
-            <translation>This computer's key is not confirmed yet. Until it is, LIMMA cannot start with Secure Boot on.</translation>
-        </message>
-        <message>
-            <source>Secure Boot is on. LIMMA signs its startup files with this computer's key.</source>
-            <translation>Secure Boot is on. LIMMA signs its startup files with this computer's key.</translation>
-        </message>
-        <message>
-            <source>Secure Boot is off. This computer's key is confirmed, so you can turn Secure Boot on in your firmware settings.</source>
-            <translation>Secure Boot is off. This computer's key is confirmed, so you can turn Secure Boot on in your firmware settings.</translation>
-        </message>
-        <message>
-            <source>This computer's key is confirmed.</source>
-            <translation>This computer's key is confirmed.</translation>
-        </message>
-        <message>
-            <source>Secure Boot</source>
-            <translation>Secure Boot</translation>
-        </message>
-        <message>
-            <source>Status</source>
-            <translation>Status</translation>
-        </message>
-        <message>
-            <source>Confirm the key</source>
-            <translation>Confirm the key</translation>
-        </message>
-        <message>
-            <source>Get a one-time password, then confirm the key on the blue screen at the next restart.</source>
-            <translation>Get a one-time password, then confirm the key on the blue screen at the next restart.</translation>
-        </message>
-        <message>
-            <source>Get password</source>
-            <translation>Get password</translation>
-        </message>
-        <message>
-            <source>One-time password</source>
-            <translation>One-time password</translation>
-        </message>
-        <message>
-            <source>Restart the computer. When the blue screen appears, press any key within 10 seconds, choose Enroll MOK, then Continue and Yes, type this password and choose Reboot.</source>
-            <translation>Restart the computer. When the blue screen appears, press any key within 10 seconds, choose Enroll MOK, then Continue and Yes, type this password and choose Reboot.</translation>
-        </message>
-        <message>
-            <source>After that, turn Secure Boot on in your firmware settings.</source>
-            <translation>After that, turn Secure Boot on in your firmware settings.</translation>
-        </message>
-        <message>
-            <source>Authentication was cancelled.</source>
-            <translation>Authentication was cancelled.</translation>
-        </message>
-        <message>
-            <source>A new confirmation could not be set up. Try again.</source>
-            <translation>A new confirmation could not be set up. Try again.</translation>
-        </message>
-        <message>
-            <source>Finish setting up Secure Boot.</source>
-            <translation>Finish setting up Secure Boot.</translation>
-        </message>
-        <message>
-            <source>This computer's key is not confirmed, so LIMMA cannot start with Secure Boot on. Open Settings to get a one-time password, then confirm the key at the next restart.</source>
-            <translation>This computer's key is not confirmed, so LIMMA cannot start with Secure Boot on. Open Settings to get a one-time password, then confirm the key at the next restart.</translation>
-        </message>
-        <message>
-            <source>Open Settings</source>
-            <translation>Open Settings</translation>
-        </message>
-        <message>
-            <source>Sign the startup files</source>
-            <translation>Sign the startup files</translation>
-        </message>
-        <message>
-            <source>Sign the startup files again with this computer's key.</source>
-            <translation>Sign the startup files again with this computer's key.</translation>
-        </message>
-        <message>
-            <source>Sign again</source>
-            <translation>Sign again</translation>
-        </message>
-        <message>
-            <source>The startup files could not be signed. Free some disk space and try again.</source>
-            <translation>The startup files could not be signed. Free some disk space and try again.</translation>
-        </message>
-        <message>
-            <source>Startup files are not signed.</source>
-            <translation>Startup files are not signed.</translation>
-        </message>
-        <message>
-            <source>An update could not sign them, so LIMMA will not start with Secure Boot on. Free some disk space, then open Settings and choose Sign again.</source>
-            <translation>An update could not sign them, so LIMMA will not start with Secure Boot on. Free some disk space, then open Settings and choose Sign again.</translation>
+            <source>LIMMA Store</source>
+            <translation>LIMMA Store</translation>
         </message>
         <message>
             <source>Number of minutes</source>
@@ -5554,10 +5442,6 @@ Shared or compressed extents can make returned space smaller. Only these exact e
         <message>
             <source>Open the launcher with Super + D or the LIMMA button at the top left, then type a name.</source>
             <translation>Open the launcher with Super + D or the LIMMA button at the top left, then type a name.</translation>
-        </message>
-        <message>
-            <source>LIMMA Store</source>
-            <translation>LIMMA Store</translation>
         </message>
         <message>
             <source>Install programs and keep the whole system up to date.</source>
@@ -7140,56 +7024,6 @@ Shared or compressed extents can make returned space smaller. Only these exact e
         </message>
     </context>
     <context>
-        <name>SnapshotPrompt</name>
-        <message>
-            <source>This state is ready</source>
-            <translation>This state is ready</translation>
-        </message>
-        <message>
-            <source>You are using a recovery snapshot</source>
-            <translation>You are using a recovery snapshot</translation>
-        </message>
-        <message>
-            <source>Restart to use the restored system. Your previous system has been kept for undo.</source>
-            <translation>Restart to use the restored system. Your previous system has been kept for undo.</translation>
-        </message>
-        <message>
-            <source>Snapshot %1 is temporary until you keep it. Keeping it restores the original snapshot, including apps and system settings. Changes made during this recovery session are discarded. Your home files stay as they are.</source>
-            <translation>Snapshot %1 is temporary until you keep it. Keeping it restores the original snapshot, including apps and system settings. Changes made during this recovery session are discarded. Your home files stay as they are.</translation>
-        </message>
-        <message>
-            <source>Keeping this state…</source>
-            <translation>Keeping this state…</translation>
-        </message>
-        <message>
-            <source>Done</source>
-            <translation>Done</translation>
-        </message>
-        <message>
-            <source>Not now</source>
-            <translation>Not now</translation>
-        </message>
-        <message>
-            <source>Keep this state</source>
-            <translation>Keep this state</translation>
-        </message>
-    </context>
-    <context>
-        <name>SnapshotRecovery</name>
-        <message>
-            <source>Authentication was cancelled. Nothing changed.</source>
-            <translation>Authentication was cancelled. Nothing changed.</translation>
-        </message>
-        <message>
-            <source>Could not keep this state. You can try again.</source>
-            <translation>Could not keep this state. You can try again.</translation>
-        </message>
-        <message>
-            <source>Recovery snapshot</source>
-            <translation>Recovery snapshot</translation>
-        </message>
-    </context>
-    <context>
         <name>SoundSettingsBackend</name>
         <message>
             <source>Sound is unavailable. Check that the audio service is running.</source>
@@ -8270,6 +8104,10 @@ Save your work first.</translation>
     <context>
         <name>UpdatesNotice</name>
         <message>
+            <source>Open</source>
+            <translation>Open</translation>
+        </message>
+        <message>
             <source>Updates available</source>
             <translation>Updates available</translation>
         </message>
@@ -8279,10 +8117,6 @@ Save your work first.</translation>
                 <numerusform>%n update is ready to install.</numerusform>
                 <numerusform>%n updates are ready to install.</numerusform>
             </translation>
-        </message>
-        <message>
-            <source>Open</source>
-            <translation>Open</translation>
         </message>
     </context>
     <context>

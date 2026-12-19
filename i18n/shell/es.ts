@@ -3167,18 +3167,6 @@
       <translation>No se pudo confirmar el cambio de contraseña. Revisa la ventana de contraseña.</translation>
     </message>
     <message>
-      <source>Recovery snapshot</source>
-      <translation>Instantánea de recuperación</translation>
-    </message>
-    <message>
-      <source>Review snapshot</source>
-      <translation>Revisar instantánea</translation>
-    </message>
-    <message>
-      <source>Return to the recovery prompt to keep this state.</source>
-      <translation>Vuelve al diálogo de recuperación para conservar este estado.</translation>
-    </message>
-    <message>
       <source>Password</source>
       <translation>Contraseña</translation>
     </message>
@@ -5045,110 +5033,6 @@ Las extensiones compartidas o comprimidas pueden reducir el espacio recuperado. 
     <message>
       <source>An app</source>
       <translation>Una aplicación</translation>
-    </message>
-    <message>
-      <source>Some startup files are not signed, so LIMMA will not start with Secure Boot on. Free some disk space, then choose Sign again.</source>
-      <translation>Algunos archivos de arranque no están firmados, por lo que LIMMA no arrancará con Secure Boot activado. Libera espacio en el disco y elige Volver a firmar.</translation>
-    </message>
-    <message>
-      <source>The Secure Boot state could not be read.</source>
-      <translation>No se pudo consultar el estado de Secure Boot.</translation>
-    </message>
-    <message>
-      <source>A confirmation is waiting for the next restart.</source>
-      <translation>Hay una confirmación pendiente para el próximo reinicio.</translation>
-    </message>
-    <message>
-      <source>This computer's key is not confirmed yet. Until it is, LIMMA cannot start with Secure Boot on.</source>
-      <translation>La clave de esta computadora aún no está confirmada. Hasta que lo esté, LIMMA no podrá arrancar con Secure Boot activado.</translation>
-    </message>
-    <message>
-      <source>Secure Boot is on. LIMMA signs its startup files with this computer's key.</source>
-      <translation>Secure Boot está activado. LIMMA firma sus archivos de arranque con la clave de esta computadora.</translation>
-    </message>
-    <message>
-      <source>Secure Boot is off. This computer's key is confirmed, so you can turn Secure Boot on in your firmware settings.</source>
-      <translation>Secure Boot está desactivado. La clave de esta computadora está confirmada, así que puedes activar Secure Boot en la configuración del firmware.</translation>
-    </message>
-    <message>
-      <source>This computer's key is confirmed.</source>
-      <translation>La clave de esta computadora está confirmada.</translation>
-    </message>
-    <message>
-      <source>Secure Boot</source>
-      <translation>Secure Boot</translation>
-    </message>
-    <message>
-      <source>Status</source>
-      <translation>Estado</translation>
-    </message>
-    <message>
-      <source>Confirm the key</source>
-      <translation>Confirmar la clave</translation>
-    </message>
-    <message>
-      <source>Get a one-time password, then confirm the key on the blue screen at the next restart.</source>
-      <translation>Obtén una contraseña de un solo uso y confirma la clave en la pantalla azul al reiniciar.</translation>
-    </message>
-    <message>
-      <source>Get password</source>
-      <translation>Obtener contraseña</translation>
-    </message>
-    <message>
-      <source>One-time password</source>
-      <translation>Contraseña de un solo uso</translation>
-    </message>
-    <message>
-      <source>Restart the computer. When the blue screen appears, press any key within 10 seconds, choose Enroll MOK, then Continue and Yes, type this password and choose Reboot.</source>
-      <translation>Reinicia la computadora. Cuando aparezca la pantalla azul, presiona cualquier tecla antes de 10 segundos, elige Enroll MOK, luego Continue y Yes, ingresa esta contraseña y elige Reboot.</translation>
-    </message>
-    <message>
-      <source>After that, turn Secure Boot on in your firmware settings.</source>
-      <translation>Después, activa Secure Boot en la configuración del firmware.</translation>
-    </message>
-    <message>
-      <source>Authentication was cancelled.</source>
-      <translation>Se canceló la autenticación.</translation>
-    </message>
-    <message>
-      <source>A new confirmation could not be set up. Try again.</source>
-      <translation>No se pudo preparar una nueva confirmación. Inténtalo de nuevo.</translation>
-    </message>
-    <message>
-      <source>Finish setting up Secure Boot.</source>
-      <translation>Termina de configurar Secure Boot.</translation>
-    </message>
-    <message>
-      <source>This computer's key is not confirmed, so LIMMA cannot start with Secure Boot on. Open Settings to get a one-time password, then confirm the key at the next restart.</source>
-      <translation>La clave de esta computadora no está confirmada, por lo que LIMMA no puede arrancar con Secure Boot activado. Abre Configuración para obtener una contraseña de un solo uso y confirma la clave al reiniciar.</translation>
-    </message>
-    <message>
-      <source>Open Settings</source>
-      <translation>Abrir Configuración</translation>
-    </message>
-    <message>
-      <source>Sign the startup files</source>
-      <translation>Firmar los archivos de arranque</translation>
-    </message>
-    <message>
-      <source>Sign the startup files again with this computer's key.</source>
-      <translation>Vuelve a firmar los archivos de arranque con la clave de esta computadora.</translation>
-    </message>
-    <message>
-      <source>Sign again</source>
-      <translation>Volver a firmar</translation>
-    </message>
-    <message>
-      <source>The startup files could not be signed. Free some disk space and try again.</source>
-      <translation>No se pudieron firmar los archivos de arranque. Libera espacio en el disco e inténtalo de nuevo.</translation>
-    </message>
-    <message>
-      <source>Startup files are not signed.</source>
-      <translation>Los archivos de arranque no están firmados.</translation>
-    </message>
-    <message>
-      <source>An update could not sign them, so LIMMA will not start with Secure Boot on. Free some disk space, then open Settings and choose Sign again.</source>
-      <translation>Una actualización no pudo firmarlos, por lo que LIMMA no arrancará con Secure Boot activado. Libera espacio en el disco, abre Configuración y elige Volver a firmar.</translation>
     </message>
     <message>
       <source>Number of minutes</source>
@@ -7026,56 +6910,6 @@ Las extensiones compartidas o comprimidas pueden reducir el espacio recuperado. 
     <message>
       <source>Close</source>
       <translation>Cerrar</translation>
-    </message>
-  </context>
-  <context>
-    <name>SnapshotPrompt</name>
-    <message>
-      <source>This state is ready</source>
-      <translation>Este estado está listo</translation>
-    </message>
-    <message>
-      <source>You are using a recovery snapshot</source>
-      <translation>Estás usando una instantánea de recuperación</translation>
-    </message>
-    <message>
-      <source>Restart to use the restored system. Your previous system has been kept for undo.</source>
-      <translation>Reinicia para usar el sistema restaurado. Tu sistema anterior se conservó para poder deshacer el cambio.</translation>
-    </message>
-    <message>
-      <source>Snapshot %1 is temporary until you keep it. Keeping it restores the original snapshot, including apps and system settings. Changes made during this recovery session are discarded. Your home files stay as they are.</source>
-      <translation>La instantánea %1 es temporal hasta que la conserves. Conservarla restaura la instantánea original, incluidas las aplicaciones y la configuración del sistema. Los cambios realizados durante esta sesión de recuperación se descartan. Tus archivos personales permanecen como están.</translation>
-    </message>
-    <message>
-      <source>Keeping this state…</source>
-      <translation>Conservando este estado…</translation>
-    </message>
-    <message>
-      <source>Done</source>
-      <translation>Listo</translation>
-    </message>
-    <message>
-      <source>Not now</source>
-      <translation>Ahora no</translation>
-    </message>
-    <message>
-      <source>Keep this state</source>
-      <translation>Conservar este estado</translation>
-    </message>
-  </context>
-  <context>
-    <name>SnapshotRecovery</name>
-    <message>
-      <source>Authentication was cancelled. Nothing changed.</source>
-      <translation>Se canceló la autenticación. No cambió nada.</translation>
-    </message>
-    <message>
-      <source>Could not keep this state. You can try again.</source>
-      <translation>No se pudo conservar este estado. Puedes intentarlo de nuevo.</translation>
-    </message>
-    <message>
-      <source>Recovery snapshot</source>
-      <translation>Instantánea de recuperación</translation>
     </message>
   </context>
   <context>

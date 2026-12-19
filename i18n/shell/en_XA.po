@@ -168,12 +168,6 @@ msgstr "[Ðîšþļàÿ šéţţîñĝš çĥàñĝéð éļšéŵĥéŕé. Ŕé
 msgid "Display settings could not be saved. Check the available space and try again."
 msgstr "[Ðîšþļàÿ šéţţîñĝš çöûļð ñöţ ƀé šàṽéð. Çĥéçķ ţĥé àṽàîļàƀļé šþàçé àñð ţŕÿ àĝàîñ.·························]"
 
-msgid "LIMMA landscape"
-msgstr "[Éɱàķî ļàñðšçàþé····]"
-
-msgid "LIMMA problem report"
-msgstr "[Éɱàķî þŕöƀļéɱ ŕéþöŕţ·····]"
-
 msgid "Emoji"
 msgstr "[Éɱöĵî]"
 
@@ -241,17 +235,6 @@ msgstr "[Ĝö ţö ŵöŕķšþàçé {number}·······]"
 msgid "Image viewer"
 msgstr "[Îɱàĝé ṽîéŵéŕ···]"
 
-msgid "Installation"
-msgstr "[Îñšţàļļàţîöñ···]"
-
-#, python-brace-format
-msgid "Installed with LIMMA {value1}; current release matches"
-msgstr "[Îñšţàļļéð ŵîţĥ Éɱàķî {value1}; çûŕŕéñţ ŕéļéàšé ɱàţçĥéš·················]"
-
-#, python-brace-format
-msgid "Installed with LIMMA {value1}; now on {value2}"
-msgstr "[Îñšţàļļéð ŵîţĥ Éɱàķî {value1}; ñöŵ öñ {value2}···············]"
-
 msgid "Invalid alarm identifier"
 msgstr "[Îñṽàļîð àļàŕɱ îðéñţîƒîéŕ·······]"
 
@@ -290,6 +273,12 @@ msgstr "[Ķééþ öŕ ŕéṽéŕţ ţĥé çûŕŕéñţ ðîšþļàÿ çĥà
 
 msgid "Keyboard layouts"
 msgstr "[Ķéÿƀöàŕð ļàÿöûţš····]"
+
+msgid "LIMMA landscape"
+msgstr "[ĻÎṀṀÀ ļàñðšçàþé····]"
+
+msgid "LIMMA problem report"
+msgstr "[ĻÎṀṀÀ þŕöƀļéɱ ŕéþöŕţ·····]"
 
 msgid "Lid behavior is managed by the system."
 msgstr "[Ļîð ƀéĥàṽîöŕ îš ɱàñàĝéð ƀÿ ţĥé šÿšţéɱ.············]"
@@ -385,9 +374,6 @@ msgstr "[Ñéŵ þàššŵöŕð ƒöŕ {value1}: ········]"
 
 msgid "Next track"
 msgstr "[Ñéẋţ ţŕàçķ··]"
-
-msgid "Not recorded (please say whether this is a fresh installation or an updated one)"
-msgstr "[Ñöţ ŕéçöŕðéð (þļéàšé šàÿ ŵĥéţĥéŕ ţĥîš îš à ƒŕéšĥ îñšţàļļàţîöñ öŕ àñ ûþðàţéð öñé)··························]"
 
 msgid "Notifications, calendar and music"
 msgstr "[Ñöţîƒîçàţîöñš, çàļéñðàŕ àñð ɱûšîç··········]"
@@ -686,9 +672,6 @@ msgstr "[Ûñšàƒé çļöçķ šţàţé ļöçķ·······]"
 msgid "Unsupported clock state version"
 msgstr "[Ûñšûþþöŕţéð çļöçķ šţàţé ṽéŕšîöñ·········]"
 
-msgid "Update channel"
-msgstr "[Ûþðàţé çĥàññéļ···]"
-
 msgid "Use only letters, digits and symbols of the English (US) keyboard."
 msgstr "[Ûšé öñļÿ ļéţţéŕš, ðîĝîţš àñð šÿɱƀöļš öƒ ţĥé Éñĝļîšĥ (ÛŠ) ķéÿƀöàŕð.······················]"
 
@@ -702,7 +685,7 @@ msgid "Video player"
 msgstr "[Ṽîðéö þļàÿéŕ···]"
 
 msgid "Welcome to LIMMA"
-msgstr "[Ŵéļçöɱé ţö Éɱàķî····]"
+msgstr "[Ŵéļçöɱé ţö ĻÎṀṀÀ····]"
 
 msgid "Wi-Fi and VPN"
 msgstr "[Ŵî-Ƒî àñð ṼÞÑ···]"
@@ -722,18 +705,18 @@ msgstr "[àñ îñšţàļļéð ÛŢƑ-8 ļöçàļé (éñ_ÛŠ.ÛŢƑ-8)··�
 msgid "an installed UTF-8 locale for numbers, dates, money, units and paper; empty follows the language"
 msgstr "[àñ îñšţàļļéð ÛŢƑ-8 ļöçàļé ƒöŕ ñûɱƀéŕš, ðàţéš, ɱöñéÿ, ûñîţš àñð þàþéŕ; éɱþţÿ ƒöļļöŵš ţĥé ļàñĝûàĝé································]"
 
-msgid "limma-settings-wallpaper: wallpaper apply or verification failed"
-msgstr "[éɱàķî-šéţţîñĝš-ŵàļļþàþéŕ: ŵàļļþàþéŕ àþþļÿ öŕ ṽéŕîƒîçàţîöñ ƒàîļéð·····················]"
-
 msgid "invalid block tree"
 msgstr "[îñṽàļîð ƀļöçķ ţŕéé·····]"
+
+msgid "limma-settings-wallpaper: wallpaper apply or verification failed"
+msgstr "[ļîɱɱà-šéţţîñĝš-ŵàļļþàþéŕ: ŵàļļþàþéŕ àþþļÿ öŕ ṽéŕîƒîçàţîöñ ƒàîļéð·····················]"
 
 msgid "missing or unsafe runtime directory"
 msgstr "[ɱîššîñĝ öŕ ûñšàƒé ŕûñţîɱé ðîŕéçţöŕÿ···········]"
 
 #, python-brace-format
 msgid "read the machine: limma-machine-settings get {value1} --json"
-msgstr "[ŕéàð ţĥé ɱàçĥîñé: éɱàķî-ɱàçĥîñé-šéţţîñĝš ĝéţ {value1} --ĵšöñ···················]"
+msgstr "[ŕéàð ţĥé ɱàçĥîñé: ļîɱɱà-ɱàçĥîñé-šéţţîñĝš ĝéţ {value1} --ĵšöñ···················]"
 
 msgid "set the before value again to go back once that read shows the change; do not repeat the change blindly"
 msgstr "[šéţ ţĥé ƀéƒöŕé ṽàļûé àĝàîñ ţö ĝö ƀàçķ öñçé ţĥàţ ŕéàð šĥöŵš ţĥé çĥàñĝé; ðö ñöţ ŕéþéàţ ţĥé çĥàñĝé ƀļîñðļÿ···································]"

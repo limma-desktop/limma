@@ -2844,18 +2844,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Не удалось подтвердить смену пароля. Проверьте окно пароля.</translation>
         </message>
         <message>
-            <source>Recovery snapshot</source>
-            <translation>Снимок восстановления</translation>
-        </message>
-        <message>
-            <source>Review snapshot</source>
-            <translation>Просмотреть снимок</translation>
-        </message>
-        <message>
-            <source>Return to the recovery prompt to keep this state.</source>
-            <translation>Вернитесь к запросу восстановления, чтобы сохранить это состояние.</translation>
-        </message>
-        <message>
             <source>Password</source>
             <translation>Пароль</translation>
         </message>
@@ -4667,110 +4655,6 @@ Shared or compressed extents can make returned space smaller. Only these exact e
         <message>
             <source>An app</source>
             <translation>Приложение</translation>
-        </message>
-        <message>
-            <source>Some startup files are not signed, so LIMMA will not start with Secure Boot on. Free some disk space, then choose Sign again.</source>
-            <translation>Некоторые загрузочные файлы не подписаны, поэтому LIMMA не запустится при включённом Secure Boot. Освободите место на диске и выберите «Подписать снова».</translation>
-        </message>
-        <message>
-            <source>The Secure Boot state could not be read.</source>
-            <translation>Не удалось прочитать состояние Secure Boot.</translation>
-        </message>
-        <message>
-            <source>A confirmation is waiting for the next restart.</source>
-            <translation>Подтверждение ожидается при следующем перезапуске.</translation>
-        </message>
-        <message>
-            <source>This computer's key is not confirmed yet. Until it is, LIMMA cannot start with Secure Boot on.</source>
-            <translation>Ключ этого компьютера ещё не подтверждён. До подтверждения LIMMA не сможет запуститься при включённом Secure Boot.</translation>
-        </message>
-        <message>
-            <source>Secure Boot is on. LIMMA signs its startup files with this computer's key.</source>
-            <translation>Secure Boot включён. LIMMA подписывает загрузочные файлы ключом этого компьютера.</translation>
-        </message>
-        <message>
-            <source>Secure Boot is off. This computer's key is confirmed, so you can turn Secure Boot on in your firmware settings.</source>
-            <translation>Secure Boot выключен. Ключ этого компьютера подтверждён, поэтому можно включить Secure Boot в настройках прошивки.</translation>
-        </message>
-        <message>
-            <source>This computer's key is confirmed.</source>
-            <translation>Ключ этого компьютера подтверждён.</translation>
-        </message>
-        <message>
-            <source>Secure Boot</source>
-            <translation>Secure Boot</translation>
-        </message>
-        <message>
-            <source>Status</source>
-            <translation>Состояние</translation>
-        </message>
-        <message>
-            <source>Confirm the key</source>
-            <translation>Подтвердить ключ</translation>
-        </message>
-        <message>
-            <source>Get a one-time password, then confirm the key on the blue screen at the next restart.</source>
-            <translation>Получите одноразовый пароль и подтвердите ключ на синем экране при следующем перезапуске.</translation>
-        </message>
-        <message>
-            <source>Get password</source>
-            <translation>Получить пароль</translation>
-        </message>
-        <message>
-            <source>One-time password</source>
-            <translation>Одноразовый пароль</translation>
-        </message>
-        <message>
-            <source>Restart the computer. When the blue screen appears, press any key within 10 seconds, choose Enroll MOK, then Continue and Yes, type this password and choose Reboot.</source>
-            <translation>Перезапустите компьютер. Когда появится синий экран, нажмите любую клавишу в течение 10 секунд, выберите Enroll MOK, затем Continue и Yes, введите этот пароль и выберите Reboot.</translation>
-        </message>
-        <message>
-            <source>After that, turn Secure Boot on in your firmware settings.</source>
-            <translation>После этого включите Secure Boot в настройках прошивки.</translation>
-        </message>
-        <message>
-            <source>Authentication was cancelled.</source>
-            <translation>Аутентификация отменена.</translation>
-        </message>
-        <message>
-            <source>A new confirmation could not be set up. Try again.</source>
-            <translation>Не удалось подготовить новое подтверждение. Повторите попытку.</translation>
-        </message>
-        <message>
-            <source>Finish setting up Secure Boot.</source>
-            <translation>Завершите настройку Secure Boot.</translation>
-        </message>
-        <message>
-            <source>This computer's key is not confirmed, so LIMMA cannot start with Secure Boot on. Open Settings to get a one-time password, then confirm the key at the next restart.</source>
-            <translation>Ключ этого компьютера не подтверждён, поэтому LIMMA не сможет запуститься при включённом Secure Boot. Откройте Настройки, получите одноразовый пароль и подтвердите ключ при следующем перезапуске.</translation>
-        </message>
-        <message>
-            <source>Open Settings</source>
-            <translation>Открыть Настройки</translation>
-        </message>
-        <message>
-            <source>Sign the startup files</source>
-            <translation>Подписать загрузочные файлы</translation>
-        </message>
-        <message>
-            <source>Sign the startup files again with this computer's key.</source>
-            <translation>Повторно подписать загрузочные файлы ключом этого компьютера.</translation>
-        </message>
-        <message>
-            <source>Sign again</source>
-            <translation>Подписать снова</translation>
-        </message>
-        <message>
-            <source>The startup files could not be signed. Free some disk space and try again.</source>
-            <translation>Не удалось подписать загрузочные файлы. Освободите место на диске и повторите попытку.</translation>
-        </message>
-        <message>
-            <source>Startup files are not signed.</source>
-            <translation>Загрузочные файлы не подписаны.</translation>
-        </message>
-        <message>
-            <source>An update could not sign them, so LIMMA will not start with Secure Boot on. Free some disk space, then open Settings and choose Sign again.</source>
-            <translation>Обновление не смогло их подписать, поэтому LIMMA не запустится при включённом Secure Boot. Освободите место на диске, откройте Настройки и выберите «Подписать снова».</translation>
         </message>
         <message>
             <source>Number of minutes</source>
@@ -6650,56 +6534,6 @@ Shared or compressed extents can make returned space smaller. Only these exact e
         <message>
             <source>Close</source>
             <translation>Закрыть</translation>
-        </message>
-    </context>
-    <context>
-        <name>SnapshotPrompt</name>
-        <message>
-            <source>This state is ready</source>
-            <translation>Состояние сохранено</translation>
-        </message>
-        <message>
-            <source>You are using a recovery snapshot</source>
-            <translation>Используется снимок восстановления</translation>
-        </message>
-        <message>
-            <source>Restart to use the restored system. Your previous system has been kept for undo.</source>
-            <translation>Перезапустите компьютер, чтобы перейти на восстановленную систему. Прежняя система сохранена — к ней можно вернуться.</translation>
-        </message>
-        <message>
-            <source>Snapshot %1 is temporary until you keep it. Keeping it restores the original snapshot, including apps and system settings. Changes made during this recovery session are discarded. Your home files stay as they are.</source>
-            <translation>Снимок %1 временный, пока вы его не сохраните. Сохранение восстанавливает исходный снимок, включая приложения и настройки системы. Изменения, внесённые в этом сеансе восстановления, будут отброшены. Файлы домашней папки останутся без изменений.</translation>
-        </message>
-        <message>
-            <source>Keeping this state…</source>
-            <translation>Сохранение этого состояния…</translation>
-        </message>
-        <message>
-            <source>Done</source>
-            <translation>Готово</translation>
-        </message>
-        <message>
-            <source>Not now</source>
-            <translation>Не сейчас</translation>
-        </message>
-        <message>
-            <source>Keep this state</source>
-            <translation>Сохранить это состояние</translation>
-        </message>
-    </context>
-    <context>
-        <name>SnapshotRecovery</name>
-        <message>
-            <source>Authentication was cancelled. Nothing changed.</source>
-            <translation>Аутентификация отменена. Ничего не изменилось.</translation>
-        </message>
-        <message>
-            <source>Could not keep this state. You can try again.</source>
-            <translation>Не удалось сохранить это состояние. Можно повторить попытку.</translation>
-        </message>
-        <message>
-            <source>Recovery snapshot</source>
-            <translation>Снимок восстановления</translation>
         </message>
     </context>
     <context>

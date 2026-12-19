@@ -166,6 +166,9 @@ def validate_runtime(tree):
         path = BINDIR / name
         if path.exists() or path.is_symlink():
             tree.trusted_path(path)
+    diagnostic = LIBEXECDIR / 'limma_qt_backend.py'
+    if diagnostic.exists() or diagnostic.is_symlink():
+        tree.trusted_path(diagnostic)
     qt_config = Path(QS).parent / 'qt.conf'
     if qt_config.exists() or qt_config.is_symlink():
         tree.trusted_path(qt_config)

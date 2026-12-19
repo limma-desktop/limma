@@ -19,10 +19,22 @@ from unittest.mock import patch
 from shell_fixture import shell_wrapper
 
 ROOT = Path(__file__).resolve().parent.parent
-loader = importlib.machinery.SourceFileLoader('qt_check', str(ROOT / 'scripts/limma-qt-check'))
+loader = importlib.machinery.SourceFileLoader('qt_check', str(ROOT / 'packaging/limma-config/limma_qt_backend.py'))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 guard = importlib.util.module_from_spec(spec)
 loader.exec_module(guard)
+
+
+class QtDiagnosticTests(unittest.TestCase):
+    def test_optional_backend(self):
+        diagnostic = runpy.run_path(str(ROOT / 'scripts/limma-qt-check'))
+        with tempfile.TemporaryDirectory() as work:
+            backend = Path(work) / 'limma_qt_backend.py'
+            self.assertEqual(diagnostic['main'](backend), 0)
+            backend.write_text('if __name__ == "__main__": raise SystemExit(9)\n')
+            with self.assertRaises(SystemExit) as exit_status:
+                diagnostic['main'](backend)
+            self.assertEqual(exit_status.exception.code, 9)
 
 
 class QtAbiTests(unittest.TestCase):
@@ -112,7 +124,7 @@ class QtAbiTests(unittest.TestCase):
         with patch.object(sys, 'argv', command), \
                 patch.object(guard.subprocess, 'run', side_effect=OSError('unavailable package metadata')), \
                 redirect_stderr(io.StringIO()) as log, self.assertRaises(SystemExit) as result:
-            runpy.run_path(str(ROOT / 'scripts/limma-qt-check'), run_name='__main__')
+            runpy.run_path(str(ROOT / 'packaging/limma-config/limma_qt_backend.py'), run_name='__main__')
         self.assertEqual(result.exception.code, 0)
         self.assertIn('WARNING:', log.getvalue())
 
@@ -164,7 +176,7 @@ class QtAbiTests(unittest.TestCase):
             'from pathlib import Path\n'
             'from unittest.mock import patch\n'
             f'guard = importlib.machinery.SourceFileLoader("qt_check", '
-            f'{str(ROOT / "scripts/limma-qt-check")!r}).load_module()\n'
+            f'{str(ROOT / "packaging/limma-config/limma_qt_backend.py")!r}).load_module()\n'
             'result = subprocess.CompletedProcess([], 0, '
             '"Name : limma-quickshell\\nVersion : 0.3.1-1\\nProvides : quickshell=0.3.1\\n", "")\n'
             'with patch.object(guard.subprocess, "run", return_value=result):\n'

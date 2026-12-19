@@ -8,7 +8,11 @@ import shutil
 import subprocess
 
 root = Path(__file__).resolve().parent.parent
-qsb = os.environ.get('QSB') or shutil.which('qsb') or '/usr/lib/qt6/bin/qsb'
+compiler = os.environ.get('QSB') or shutil.which('qsb') or '/usr/lib/qt6/bin/qsb'
+qsb = shutil.which(compiler)
+if not qsb:
+    raise SystemExit(f'Qt 6 shader compiler {compiler!r} is missing or not executable. '
+                     'Set QSB to the command or path for qsb.')
 destination = Path(os.environ.get('LIMMA_SHELL_SHADER_DIR', root / '.cache/shell-shaders')).resolve()
 if not destination.is_relative_to(root) or destination == root:
     raise SystemExit('Shader output must stay inside the repository')

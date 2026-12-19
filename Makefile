@@ -28,7 +28,6 @@ SHARE   = $(DESTDIR)$(DATADIR)
 ICONS   = $(DESTDIR)$(PREFIX)/share/icons
 CURSOR_THEMES = LIMMA-White LIMMA-Dark
 SYSTEMD = $(DESTDIR)$(PREFIX)/lib/systemd
-QSB      ?= $(or $(shell command -v qsb),/usr/lib/qt6/bin/qsb)
 CMAKE_JOBS = $(or $(CMAKE_BUILD_PARALLEL_LEVEL),2)
 # Make splits targets at spaces even when the recipe quotes its arguments.
 empty :=
@@ -136,10 +135,11 @@ $(CORE_TARGET): $(CORE_SRC)
 	$(MAKE) build-core
 	touch "$@"
 
+# Let the shader builder resolve QSB for both incremental and direct builds.
+export QSB
 $(SHADERS) &: $(SHADER_SRC)
 	@$(NOT_ROOT)
-	@[ -x "$(QSB)" ] || { echo "make: qsb is missing ($(QSB)); install qt6-shadertools (packaging/limma-config)." >&2; exit 1; }
-	QSB="$(QSB)" python3 scripts/build-shell-shaders
+	python3 scripts/build-shell-shaders
 
 shell-shaders:
 	python3 scripts/build-shell-shaders

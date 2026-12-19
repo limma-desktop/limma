@@ -5,6 +5,7 @@ import configparser
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -79,6 +80,44 @@ echo "$LIMMA_PREFIX" >> "$CARGO_TARGET_DIR/builds"
             self.assertEqual(build('/usr'), defaults)
             self.assertEqual((target / 'builds').read_text().splitlines(),
                              ['/usr', '/opt/limma', '/opt/limma', '/usr'])
+
+    def test_shader_compiler_accepts_a_command_or_path_and_explains_missing_tools(self):
+        with tempfile.TemporaryDirectory(prefix='limma shaders ') as directory:
+            work = Path(directory)
+            (work / 'crates').mkdir()
+            (work / 'scripts').mkdir()
+            shutil.copyfile(ROOT / 'scripts/build-shell-shaders', work / 'scripts/build-shell-shaders')
+            (work / 'shell/shaders').mkdir(parents=True)
+            (work / 'shell/shaders/sample.frag').write_text('shader')
+            output = Path('.cache/shell-shaders/sample.frag.qsb')
+            compiler = work / 'tools/custom-qsb'
+            compiler.parent.mkdir()
+            compiler.write_text("""#!/usr/bin/env python3
+from pathlib import Path
+import sys
+Path(sys.argv[sys.argv.index('-o') + 1]).write_text('compiled')
+""")
+            compiler.chmod(0o755)
+            env = dict(os.environ, PATH=str(compiler.parent) + os.pathsep + os.environ['PATH'])
+            env.pop('LIMMA_SHELL_SHADER_DIR', None)
+
+            def build(target, tool):
+                return subprocess.run(['make', '-j1', '-B', '-f', ROOT / 'Makefile', target, f'QSB={tool}'],
+                                      cwd=work, env=env, text=True, capture_output=True, timeout=10)
+
+            for target in (output, 'shell-shaders'):
+                for tool in (compiler.name, compiler):
+                    with self.subTest(target=target, tool=tool):
+                        result = build(target, tool)
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertEqual((work / output).read_text(), 'compiled')
+                        (work / output).unlink()
+                missing = work / 'missing-qsb'
+                result = build(target, missing)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(str(missing), result.stderr)
+                self.assertIn('QSB', result.stderr)
+                self.assertNotIn('Traceback', result.stderr)
 
     def test_moving_desktop_preserves_the_host_python(self):
         with tempfile.TemporaryDirectory(prefix='limma prefix ') as directory:

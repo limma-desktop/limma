@@ -232,7 +232,10 @@ class DesktopInstall(unittest.TestCase):
         before = self.packages()
         (self.local / 'limma-sudo-key-1-1-any.pkg.tar.zst').replace(
             self.local / 'limma-shell-1-1-any.pkg.tar.zst')
-        self.run_command('install', self.local, success=False)
+        result = self.run_command('install', self.local, success=False)
+        self.assertIn('No archive for limma-shell', result.stderr)
+        self.assertIn('packaging/build.sh --syncdeps limma-config', result.stderr)
+        self.assertIn(r'local\ packages', result.stderr)
         self.assertEqual(before, self.packages())
         self.assertFalse(self.state.exists())
 
@@ -253,6 +256,8 @@ class DesktopInstall(unittest.TestCase):
         for action in ('check', 'install'):
             result = self.run_command(action, self.local, success=False)
             self.assertIn('Expected one archive for lili', result.stderr)
+            self.assertIn('lili-1-1-any.pkg.tar.zst', result.stderr)
+            self.assertIn('lili-2-1-any.pkg.tar.zst', result.stderr)
         self.assertEqual(before, self.packages())
         self.assertFalse(self.state.exists())
 

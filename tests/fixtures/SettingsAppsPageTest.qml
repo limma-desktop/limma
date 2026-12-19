@@ -38,6 +38,15 @@ ShellRoot {
         id: page
         width: 700
         catalog: catalog
+        property int snapshots: 0
+        onApplicationsChanged: {
+            if (!applications.length)
+                return;
+            ++snapshots;
+            // Start the next refresh while the previous start check is still queued.
+            if (snapshots === 1)
+                Qt.callLater(() => page.run(["status"]));
+        }
     }
     TestCase {
         name: "SettingsAppsPage"
@@ -54,6 +63,8 @@ ShellRoot {
                     roles: ["editor"]
                 }
             ]);
+            tryCompare(page, "snapshots", 2);
+            compare(page.error, "");
             compare(page.options("editor", null).length, 2);
             compare(page.options("editor", null)[0].label, "System default: Editor");
             compare(page.options("mail", null)[0].label, "System default: unavailable");

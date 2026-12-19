@@ -18,6 +18,7 @@ Column {
             return;
         error = "";
         request.completed = false;
+        request.serial += 1;
         request.command = ["limma-settings-apps"].concat(args).concat(["--json"]);
         request.running = true;
     }
@@ -106,10 +107,12 @@ Column {
         id: request
         property bool completed: false
         property string output: ""
+        property int serial: 0
         onRunningChanged: {
+            const serial = request.serial;
             if (!running)
                 Qt.callLater(function () {
-                    if (!request.completed)
+                    if (request.serial === serial && !request.completed)
                         page.error = qsTranslate("SettingsAppsPage", "Apps could not be read. Try again.");
                 });
         }

@@ -1,40 +1,21 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Check a pristine image's launcher inventory before accepting package changes.
+"""Check what a LIMMA installation adds to the launcher.
 
-Run on a fresh live, Minimal or Rich image, before adding personal applications.
-The baseline records the existing application set; it does not hide new entries.
+Pass an existing applications directory as a baseline to account for installed software.
 """
 import argparse
 import configparser
 import json
 from pathlib import Path
 import re
+import shlex
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-# The update manager and Report a problem come with limma-config, so every set shows them;
-# Blueman's two entries are hidden (Bluetooth lives in the shell panel); Printers comes with
-# limma-apps (Rich only).
-MINIMAL = {'limma-welcome', 'limma-notes', 'firefox', 'kitty', 'org.kde.dolphin',
-           'limma-store', 'limma-report'}
-LIVE = MINIMAL | {'limma-install'}
-RICH = MINIMAL | {
-    'org.kde.ark', 'org.kde.elisa', 'org.kde.filelight',
-    'org.kde.gwenview', 'org.kde.haruna', 'org.kde.isoimagewriter', 'org.kde.kate',
-    'org.kde.kcharselect', 'limma-printers',
-    'org.keepassxc.KeePassXC', 'com.obsproject.Studio',
-    'org.kde.okular', 'org.kde.partitionmanager', 'org.kde.plasma-systemmonitor',
-    'org.qbittorrent.qBittorrent', 'org.kde.skanlite', 'org.kde.spectacle',
-    'org.mozilla.Thunderbird', 'cups',
-    *('libreoffice-' + app for app in ('base', 'calc', 'draw', 'impress', 'math', 'startcenter', 'writer')),
-}
-
-
-# XDG_CURRENT_DESKTOP of an LIMMA session; limma-quickshell's 0006 applies OnlyShowIn and
-# NotShowIn against it as GLib does (the first named desktop decides).
-DESKTOPS = ('niri',)
+APPLICATIONS = {'limma-welcome', 'limma-notes', 'firefox', 'kitty', 'limma-store', 'limma-report'}
+DESKTOPS = ('limma',)
 
 
 ESCAPES = {'s': ' ', 'n': '\n', 't': '\t', 'r': '\r', '\\': '\\', ';': ';'}
@@ -72,7 +53,7 @@ def hidden_ids(catalog):
     return set(json.loads(re.search(r'hiddenIds: (\[[^\n]+\])', catalog.read_text())[1]))
 
 
-def inventory(directories, hidden, desktops=DESKTOPS):
+def desktop_entries(directories):
     entries = {}
     for directory in directories:
         for path in sorted(directory.rglob('*.desktop')):
@@ -82,6 +63,23 @@ def inventory(directories, hidden, desktops=DESKTOPS):
             parser = configparser.ConfigParser(interpolation=None, strict=False)
             parser.read(path, encoding='utf-8')
             entries[entry_id] = dict(parser['Desktop Entry']) if parser.has_section('Desktop Entry') else {}
+    return entries
+
+
+def expected_applications(directories):
+    for name, entry in desktop_entries(directories).items():
+        if 'luciole' not in name.lower() or 'inode/directory' not in string_list(entry.get('mimetype', '')):
+            continue
+        if entry.get('type') != 'Application' or entry.get('nodisplay') == 'true' or entry.get('hidden') == 'true':
+            continue
+        command = shlex.split(entry.get('exec', ''))
+        if command and Path(command[0]).name == 'luciole':
+            return APPLICATIONS | {name}
+    raise ValueError('Missing Luciole file manager entry')
+
+
+def inventory(directories, hidden, desktops=DESKTOPS):
+    entries = desktop_entries(directories)
     visible, redundant = set(), set()
     for entry_id, entry in entries.items():
         concealed = entry.get('nodisplay') == 'true' or entry.get('hidden') == 'true' or not shown_here(entry, desktops)
@@ -129,19 +127,19 @@ def self_test():
             assert 'Redundant hidden IDs' in str(error)
         else:
             raise AssertionError('An already hidden helper remained on the list')
-        # OnlyShowIn/NotShowIn hide an entry as NoDisplay does (Blueman's adapter dialog).
-        entry('other-desktops', 'OnlyShowIn=XFCE;MATE;\n')
-        entry('not-here', 'NotShowIn=niri;\n')
-        entry('also-here', 'OnlyShowIn=GNOME;niri;\n')
-        entry('not-kde', 'NotShowIn=KDE;\n')
-        check([apps], {'utility'}, {'app', 'also-here', 'not-kde'})
+        # OnlyShowIn and NotShowIn also control visibility.
+        entry('other-desktops', 'OnlyShowIn=One;Two;\n')
+        entry('not-here', 'NotShowIn=limma;\n')
+        entry('also-here', 'OnlyShowIn=Other;limma;\n')
+        entry('not-other', 'NotShowIn=Other;\n')
+        check([apps], {'utility'}, {'app', 'also-here', 'not-other'})
         try:
-            check([apps], {'utility', 'other-desktops'}, {'app', 'also-here', 'not-kde'})
+            check([apps], {'utility', 'other-desktops'}, {'app', 'also-here', 'not-other'})
         except ValueError as error:
             assert 'Redundant hidden IDs (already hidden by the package): other-desktops' in str(error)
         else:
             raise AssertionError('An entry hidden by OnlyShowIn remained on the list')
-        for name in ('other-desktops', 'not-here', 'also-here', 'not-kde'):
+        for name in ('other-desktops', 'not-here', 'also-here', 'not-other'):
             (apps / (name + '.desktop')).unlink()
         # A present but empty OnlyShowIn names no desktop, so it hides the entry everywhere.
         entry('only-empty', 'OnlyShowIn=\n')
@@ -150,33 +148,40 @@ def self_test():
         assert not shown_here({'onlyshowin': ''}, ()) and shown_here({}, ())
         for name in ('only-empty', 'only-empty-element'):
             (apps / (name + '.desktop')).unlink()
-        # List escapes decode before matching: "ni\sri" names the desktop "ni ri".
-        assert string_list(r'ni\sri;a\;b;c\\;\t\n\r;') == ['ni ri', 'a;b', 'c\\', '\t\n\r']
-        assert string_list('XFCE;MATE') == ['XFCE', 'MATE'] and string_list(';') == ['']
-        assert shown_here({'onlyshowin': r'XFCE;ni\sri;'}, ('ni ri',))
-        assert not shown_here({'notshowin': r'ni\sri;'}, ('ni ri',))
+        # List escapes decode before matching: "Test\sDesk" names the desktop "Test Desk".
+        assert string_list(r'Test\sDesk;a\;b;c\\;\t\n\r;') == ['Test Desk', 'a;b', 'c\\', '\t\n\r']
+        assert string_list('One;Two') == ['One', 'Two'] and string_list(';') == ['']
+        assert shown_here({'onlyshowin': r'One;Test\sDesk;'}, ('Test Desk',))
+        assert not shown_here({'notshowin': r'Test\sDesk;'}, ('Test Desk',))
         assert shown_here({'onlyshowin': r'a\;b;'}, ('a;b',))
-        entry('only-escaped', 'OnlyShowIn=XFCE;ni\\sri;\n')
-        entry('not-escaped', 'NotShowIn=ni\\sri;\n')
+        entry('only-escaped', 'OnlyShowIn=One;Test\\sDesk;\n')
+        entry('not-escaped', 'NotShowIn=Test\\sDesk;\n')
         assert inventory([apps], {'utility'})[0] == {'app', 'not-escaped'}
-        assert inventory([apps], {'utility'}, ('ni ri',))[0] == {'app', 'only-escaped'}
+        assert inventory([apps], {'utility'}, ('Test Desk',))[0] == {'app', 'only-escaped'}
         for name in ('only-escaped', 'not-escaped'):
             (apps / (name + '.desktop')).unlink()
-        # The packaged helpers remain valid desktop entries; only the launcher
-        # hides them, while the chosen player and editor remain visible.
         for path in apps.glob('*.desktop'):
             path.unlink()
-        for name in ('mpv', 'org.kde.kwrite', 'org.kde.haruna', 'org.kde.kate'):
+        for name in APPLICATIONS | {'existing'}:
             entry(name)
-        check([apps], hidden_ids(ROOT / 'shell/AppCatalog.qml'), {'org.kde.haruna', 'org.kde.kate'})
-        assert {'mpv', 'org.kde.kwrite'}.isdisjoint(RICH)
-        assert {'org.kde.haruna', 'org.kde.kate'} <= RICH
-    print('PASS: unexpected dependency and redundant hide-list regression checks')
+        entry('fixture.luciole-chooser', 'NoDisplay=true\n')
+        try:
+            expected_applications([apps])
+        except ValueError as error:
+            assert 'Missing Luciole' in str(error)
+        else:
+            raise AssertionError('A helper was accepted as the file manager')
+        (apps / 'fixture.luciole.desktop').write_text(
+            '[Desktop Entry]\nType=Application\nName=Files\nExec=/usr/bin/luciole %F\nMimeType=inode/directory;\n')
+        expected = expected_applications([apps])
+        assert expected == APPLICATIONS | {'fixture.luciole'}
+        check([apps], hidden_ids(ROOT / 'shell/AppCatalog.qml'), expected | {'existing'})
+    print('PASS launcher inventory, visibility rules and existing applications')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--profile', choices=('minimal', 'rich', 'live'))
+    parser.add_argument('--baseline', action='append', type=Path, default=[])
     parser.add_argument('--applications', action='append', type=Path)
     parser.add_argument('--catalog', type=Path, default=ROOT / 'shell/AppCatalog.qml')
     parser.add_argument('--self-test', action='store_true')
@@ -184,14 +189,14 @@ def main():
     if args.self_test:
         self_test()
     else:
-        if not args.profile:
-            parser.error('--profile is required for an image inventory')
-        expected = {'minimal': MINIMAL, 'rich': RICH, 'live': LIVE}[args.profile]
+        hidden = hidden_ids(args.catalog)
+        existing, _ = inventory(args.baseline, hidden)
         try:
-            actual = check(args.applications or [Path('/usr/share/applications')], hidden_ids(args.catalog), expected)
+            directories = args.applications or [Path('/usr/share/applications')]
+            actual = check(directories, hidden, expected_applications(directories) | existing)
         except ValueError as error:
             parser.exit(1, str(error) + '\n')
-        print(f'PASS: {args.profile} launcher inventory ({len(actual)} visible entries)')
+        print(f'PASS launcher inventory ({len(actual)} visible entries)')
 
 
 if __name__ == '__main__':

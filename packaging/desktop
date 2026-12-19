@@ -566,6 +566,14 @@ remove_desktop() {
         fi
         return "$status"
     fi
+    # The solver can exclude a requested application needed outside the desktop.
+    if ! "$partial" && (( ${#keep[@]} == 0 )); then
+        for name in "${apps[@]}"; do
+            if ! grep -Fxq "$name" "$work/plan"; then
+                printf 'Kept %s because another package requires it.\n' "$name" >&2
+            fi
+        done
+    fi
     finish_removal
 }
 

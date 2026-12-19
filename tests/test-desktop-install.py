@@ -925,11 +925,25 @@ class DesktopInstall(unittest.TestCase):
         result = self.run_command('remove', answer='\n')
         self.assertEqual(result.stderr.count('[y/N]'), 1)
         self.assertNotIn('Show in Folder', result.stderr)
+        self.assertNotIn('another package requires it', result.stderr)
         apps = {'firefox', 'kitty', 'luciole'}
         self.assertEqual(self.packages(), before | apps | {'common'})
         self.assertTrue(apps <= self.packages('-Qqe'))
         self.assertFalse(self.state.exists())
         self.assertFalse(self.alias.is_symlink())
+
+    def test_explain_why_an_application_requested_for_removal_stays(self):
+        self.run_command('pacman', '-S', 'luciole')
+        before = self.packages()
+        self.run_command('install', self.local)
+        self.run_command('pacman', '-U', archive(self.local, 'language-pack', 'firefox'))
+        result = self.run_command('remove', answer='yes\n')
+        self.assertEqual(result.stderr.count('[y/N]'), 1)
+        self.assertEqual(self.packages(), before | {'firefox', 'language-pack', 'common'})
+        self.assertIn('firefox', self.packages('-Qqd'))
+        self.assertIn('Kept firefox because another package requires it.', result.stderr)
+        self.assertEqual(result.stderr.count('another package requires it'), 1)
+        self.assertFalse(self.state.exists())
 
     def test_explain_duplicate_folder_handlers_only_when_offering_luciole(self):
         services = self.root / 'usr/share/dbus-1/services'

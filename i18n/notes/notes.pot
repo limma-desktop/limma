@@ -34,9 +34,6 @@ msgstr ""
 msgid "Duration must be a positive number of minutes."
 msgstr ""
 
-msgid "LIMMA Notes needs a user runtime directory"
-msgstr ""
-
 msgid "Enter a date as YYYY-MM-DD."
 msgstr ""
 
@@ -53,6 +50,9 @@ msgid "Invalid event identifier."
 msgstr ""
 
 msgid "Invalid note identifier."
+msgstr ""
+
+msgid "LIMMA Notes needs a user runtime directory"
 msgstr ""
 
 msgid "Larger than 1 MiB; open it in a text editor."

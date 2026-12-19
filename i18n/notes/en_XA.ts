@@ -27,7 +27,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>Open in LIMMA Notes</source>
-            <translation>[Öþéñ îñ Éɱàķî Ñöţéš·····]</translation>
+            <translation>[Öþéñ îñ ĻÎṀṀÀ Ñöţéš·····]</translation>
         </message>
         <message>
             <source>Unpin</source>
@@ -87,7 +87,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         </message>
         <message>
             <source>LIMMA Notes</source>
-            <translation>[Éɱàķî Ñöţéš··]</translation>
+            <translation>[ĻÎṀṀÀ Ñöţéš··]</translation>
         </message>
         <message>
             <source>Search notes</source>
@@ -210,18 +210,18 @@ Create your first note.</source>
         </message>
         <message>
             <source>Open in LIMMA Notes</source>
-            <translation>[Öþéñ îñ Éɱàķî Ñöţéš·····]</translation>
+            <translation>[Öþéñ îñ ĻÎṀṀÀ Ñöţéš·····]</translation>
         </message>
     </context>
     <context>
         <name>shell</name>
         <message>
             <source>LIMMA Notes — Unsaved draft</source>
-            <translation>[Éɱàķî Ñöţéš — Ûñšàṽéð ðŕàƒţ········]</translation>
+            <translation>[ĻÎṀṀÀ Ñöţéš — Ûñšàṽéð ðŕàƒţ········]</translation>
         </message>
         <message>
             <source>LIMMA Notes</source>
-            <translation>[Éɱàķî Ñöţéš··]</translation>
+            <translation>[ĻÎṀṀÀ Ñöţéš··]</translation>
         </message>
     </context>
 </TS>

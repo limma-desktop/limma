@@ -34,9 +34,6 @@ msgstr "[Çàññöţ ŵàţçĥ ñöţéš·····]"
 msgid "Duration must be a positive number of minutes."
 msgstr "[Ðûŕàţîöñ ɱûšţ ƀé à þöšîţîṽé ñûɱƀéŕ öƒ ɱîñûţéš.···············]"
 
-msgid "LIMMA Notes needs a user runtime directory"
-msgstr "[Éɱàķî Ñöţéš ñééðš à ûšéŕ ŕûñţîɱé ðîŕéçţöŕÿ·············]"
-
 msgid "Enter a date as YYYY-MM-DD."
 msgstr "[Éñţéŕ à ðàţé àš ŸŸŸŸ-ṀṀ-ÐÐ.········]"
 
@@ -55,6 +52,9 @@ msgstr "[Îñṽàļîð éṽéñţ îðéñţîƒîéŕ.·······]"
 msgid "Invalid note identifier."
 msgstr "[Îñṽàļîð ñöţé îðéñţîƒîéŕ.·······]"
 
+msgid "LIMMA Notes needs a user runtime directory"
+msgstr "[ĻÎṀṀÀ Ñöţéš ñééðš à ûšéŕ ŕûñţîɱé ðîŕéçţöŕÿ·············]"
+
 msgid "Larger than 1 MiB; open it in a text editor."
 msgstr "[Ļàŕĝéŕ ţĥàñ 1 ṀîƁ; öþéñ îţ îñ à ţéẋţ éðîţöŕ.··············]"
 
@@ -65,7 +65,7 @@ msgid "Note text must be text."
 msgstr "[Ñöţé ţéẋţ ɱûšţ ƀé ţéẋţ.·······]"
 
 msgid "Open LIMMA Notes as a regular user."
-msgstr "[Öþéñ Éɱàķî Ñöţéš àš à ŕéĝûļàŕ ûšéŕ.···········]"
+msgstr "[Öþéñ ĻÎṀṀÀ Ñöţéš àš à ŕéĝûļàŕ ûšéŕ.···········]"
 
 msgid "Reminder must be minutes before the event."
 msgstr "[Ŕéɱîñðéŕ ɱûšţ ƀé ɱîñûţéš ƀéƒöŕé ţĥé éṽéñţ.·············]"
@@ -80,7 +80,7 @@ msgid "Task line is missing."
 msgstr "[Ţàšķ ļîñé îš ɱîššîñĝ.······]"
 
 msgid "The LIMMA Notes window could not be shown."
-msgstr "[Ţĥé Éɱàķî Ñöţéš ŵîñðöŵ çöûļð ñöţ ƀé šĥöŵñ.·············]"
+msgstr "[Ţĥé ĻÎṀṀÀ Ñöţéš ŵîñðöŵ çöûļð ñöţ ƀé šĥöŵñ.·············]"
 
 msgid "The notes metadata is invalid; restore it before pinning."
 msgstr "[Ţĥé ñöţéš ɱéţàðàţà îš îñṽàļîð; ŕéšţöŕé îţ ƀéƒöŕé þîññîñĝ.··················]"
@@ -119,7 +119,7 @@ msgid "Usage: backend.py {serve|remind|snapshot}"
 msgstr "[Ûšàĝé: ƀàçķéñð.þÿ {serve|remind|snapshot}·············]"
 
 msgid "Usage: limma-notes [--note ID]"
-msgstr "[Ûšàĝé: éɱàķî-ñöţéš [--ñöţé ÎÐ]·········]"
+msgstr "[Ûšàĝé: ļîɱɱà-ñöţéš [--ñöţé ÎÐ]·········]"
 
 msgid "not an object"
 msgstr "[ñöţ àñ öƀĵéçţ···]"

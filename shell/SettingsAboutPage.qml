@@ -121,6 +121,49 @@ Column {
             }
         }
     }
+    component Detail: Column {
+        id: detail
+        required property var modelData
+        width: parent.width
+        spacing: 3
+        topPadding: 12
+        bottomPadding: 12
+        Grid {
+            id: fields
+            width: parent.width
+            columns: width < 360 ? 1 : 2
+            columnSpacing: 16
+            rowSpacing: detail.spacing
+            Text {
+                width: fields.columns === 1 ? fields.width : (fields.width - fields.columnSpacing) * .3
+                text: detail.modelData.title
+                color: SettingsTheme.ink
+                font.family: SettingsTheme.fontFamily
+                font.pixelSize: 14
+                font.weight: Font.Medium
+                wrapMode: Text.Wrap
+            }
+            Text {
+                width: fields.columns === 1 ? fields.width : (fields.width - fields.columnSpacing) * .7
+                text: page.details[detail.modelData.key] || qsTranslate("SettingsAboutPage", "Unavailable")
+                textFormat: Text.PlainText
+                horizontalAlignment: fields.columns === 1 ? Text.AlignLeft : Text.AlignRight
+                wrapMode: Text.Wrap
+                color: SettingsTheme.ink
+                font.family: SettingsTheme.fontFamily
+                font.pixelSize: 14
+            }
+        }
+        Text {
+            width: parent.width
+            visible: text.length > 0
+            text: detail.modelData.explanation || ""
+            wrapMode: Text.Wrap
+            color: SettingsTheme.dim
+            font.family: SettingsTheme.fontFamily
+            font.pixelSize: 13
+        }
+    }
     SettingsCard {
         width: parent.width
         title: qsTranslate("SettingsAboutPage", "This computer")
@@ -158,45 +201,7 @@ Column {
                     explanation: qsTranslate("SettingsAboutPage", "The firmware vendor and version.")
                 }
             ]
-            delegate: Column {
-                id: detailRow
-                required property var modelData
-                width: parent.width
-                spacing: 3
-                topPadding: 12
-                bottomPadding: 12
-                Row {
-                    width: parent.width
-                    spacing: 16
-                    Text {
-                        width: (parent.width - 16) * .3
-                        text: detailRow.modelData.title
-                        color: SettingsTheme.ink
-                        font.family: SettingsTheme.fontFamily
-                        font.pixelSize: 14
-                        font.weight: Font.Medium
-                        wrapMode: Text.WordWrap
-                    }
-                    Text {
-                        width: (parent.width - 16) * .7
-                        text: page.details[detailRow.modelData.key] || qsTranslate("SettingsAboutPage", "Unavailable")
-                        textFormat: Text.PlainText
-                        horizontalAlignment: Text.AlignRight
-                        wrapMode: Text.WordWrap
-                        color: SettingsTheme.ink
-                        font.family: SettingsTheme.fontFamily
-                        font.pixelSize: 14
-                    }
-                }
-                Text {
-                    width: parent.width
-                    text: parent.modelData.explanation
-                    wrapMode: Text.WordWrap
-                    color: SettingsTheme.dim
-                    font.family: SettingsTheme.fontFamily
-                    font.pixelSize: 13
-                }
-            }
+            delegate: Detail {}
         }
     }
     SettingsCard {
@@ -213,33 +218,7 @@ Column {
                     title: qsTranslate("SettingsAboutPage", "Window manager")
                 }
             ]
-            delegate: Row {
-                id: softwareRow
-                required property var modelData
-                width: parent.width
-                topPadding: 12
-                bottomPadding: 12
-                spacing: 16
-                Text {
-                    width: (parent.width - 16) * .3
-                    text: softwareRow.modelData.title
-                    color: SettingsTheme.ink
-                    font.family: SettingsTheme.fontFamily
-                    font.pixelSize: 14
-                    font.weight: Font.Medium
-                    wrapMode: Text.WordWrap
-                }
-                Text {
-                    width: (parent.width - 16) * .7
-                    text: page.details[softwareRow.modelData.key] || qsTranslate("SettingsAboutPage", "Unavailable")
-                    textFormat: Text.PlainText
-                    horizontalAlignment: Text.AlignRight
-                    wrapMode: Text.WordWrap
-                    color: SettingsTheme.ink
-                    font.family: SettingsTheme.fontFamily
-                    font.pixelSize: 14
-                }
-            }
+            delegate: Detail {}
         }
     }
     SettingsCard {

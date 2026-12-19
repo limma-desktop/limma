@@ -87,9 +87,9 @@ Scope {
   property var calls: []
   function open(part) { calls = calls.concat([part]); return "opened"; }
  }
- function find(item, name) {
-  if (item.objectName === name) return item;
-  for (let child of item.children || []) { const found = find(child, name); if (found) return found; }
+ function find(item, name, propertyName = "objectName") {
+  if (item[propertyName] === name) return item;
+  for (let child of item.children || []) { const found = find(child, name, propertyName); if (found) return found; }
   return null;
  }
  function check(ok, message) { if (!ok) { console.error("FAILED", message); Qt.exit(1); } }
@@ -106,7 +106,7 @@ Scope {
     check(catalog.saved === "false", "clock preference submitted");
     const version = find(about, "settings-about-version");
     check(version && version.visible && version.text === "Local build", "local desktop build");
-    about.details = { version: "preview" };
+    about.details = { version: "preview", firmware: "1234ABCD".repeat(8), kernel: "6.12." + "1234567890".repeat(5) };
     check(version.text === "Version preview", "desktop build without a distribution channel");
     const updates = find(about, "settings-about-updates");
     check(updates && updates.visible && updates.text === "Check for updates", "update entry");
@@ -124,8 +124,15 @@ Scope {
           "redistribution, warranty, third-party terms and installed full texts");
     const language = find(region, "settings-language");
     check(language && language.managed && !language.editable, "declared setting read only");
+    about.width = 312;
     region.apply("time.zone", "Europe/Berlin");
    } else if (step === 1) {
+    for (const value of [about.details.firmware, about.details.kernel]) {
+     const field = find(about, value, "text");
+     check(field && field.lineCount > 1 && field.contentWidth <= field.width + 1,
+           "long version fits the narrow page");
+    }
+    about.width = 740;
     check(region.message.length > 0 && region.row("time.zone").value === "UTC", "refusal visible and unchanged");
     region.start(["busy"]);
    } else if (step === 2) {

@@ -12,6 +12,7 @@ import tempfile
 import time
 
 from runtime_fixture import runtime_path
+from shell_fixture import shell_wrapper
 import reaper
 
 reaper.guard()
@@ -91,13 +92,14 @@ with tempfile.TemporaryDirectory(prefix='settings-launcher-') as temporary:
     else:
         shutil.copyfile(base / 'shell/SettingsIpcHarness.qml', base / 'shell/shell.qml')
         env['LIMMA_SHELL_DIR'] = str(base / 'shell')
+        client = shell_wrapper(base / 'client', env['PATH'])
         log_path = EVIDENCE / 'settings-ipc.log'
         with log_path.open('w') as log:
             process = subprocess.Popen(['qs', '-p', str(base / 'shell'), '--no-color'],
                                        env=env, stdout=log, stderr=subprocess.STDOUT)
             try:
                 def call(method, *args):
-                    reply = subprocess.run([str(ROOT / 'scripts/limma-shell'), 'call',
+                    reply = subprocess.run([str(client), 'call',
                                             'settings', method, *args], env=env,
                                            capture_output=True, text=True, timeout=3)
                     assert reply.returncode == 0, (reply.stdout, reply.stderr, log_path.read_text())

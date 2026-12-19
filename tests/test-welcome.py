@@ -110,6 +110,8 @@ def prepare(base, scale):
         (base / name).mkdir(mode=0o700)
     (base / 'data/applications').mkdir()
     shutil.copyfile(ROOT / 'shell/limma-welcome.desktop', base / 'data/applications/limma-welcome.desktop')
+    # The application list requires an executable for the desktop entry.
+    shutil.copy2(ROOT / 'scripts/limma-shell', base / 'bin/limma-shell')
     fake = base / 'bin/lili'
     fake.write_text('#!/usr/bin/python3\nimport json,os,sys\nfrom pathlib import Path\n'
                     'p=Path(os.environ["WELCOME_PROFILE"])\n'

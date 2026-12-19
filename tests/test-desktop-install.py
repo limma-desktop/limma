@@ -17,11 +17,13 @@ shift 2
 pacman() {
     local -a confirm=(--noconfirm)
     if [[ $1 == -U && -f $root/interactive ]]; then confirm=(); fi
+    if [[ $1 == -U && -f $root/stop-before-install ]]; then exit 130; fi
     if [[ $1 == -Qqd && -f $root/query-error ]]; then return 1; fi
     if [[ $1 == -D && -f $root/reason-error ]]; then return 1; fi
     command pacman --config "$root/pacman.conf" --root "$root" --dbpath "$root/db" \
         --hookdir "$root/hooks" "${confirm[@]}" "$@" || return $?
     if [[ $1 == -U && -f $root/interrupted ]]; then return 130; fi
+    if [[ $1 == -U && -f $root/stop-after-install ]]; then exit 130; fi
     if [[ $1 == -R && -f $root/stop-after-remove ]]; then exit 130; fi
 }
 systemctl() {
@@ -59,7 +61,7 @@ class DesktopInstall(unittest.TestCase):
         cls.addClassCleanup(tmp.cleanup)
         cls.repo = Path(tmp.name) / 'packages'
         cls.repo.mkdir()
-        for name in ('existing', 'common', 'old-dependency', 'untouched', 'luciole', 'greetd'):
+        for name in ('existing', 'common', 'old-dependency', 'untouched', 'unrelated', 'luciole', 'greetd'):
             archive(cls.repo, name)
         archive(cls.repo, 'kitty', 'common')
         archive(cls.repo, 'firefox', 'common')
@@ -251,6 +253,53 @@ class DesktopInstall(unittest.TestCase):
         self.assertNotIn('Start your display manager', result.stdout)
         self.assertNotIn('sudo systemctl start', result.stdout)
         self.assertNotIn('limma-login', self.packages())
+
+    def stop_after_install(self):
+        flag = self.root / 'stop-after-install'
+        flag.touch()
+        result = self.run_command('install', self.local, success=False)
+        self.assertEqual(result.returncode, 130)
+        self.assertIn('limma-desktop', self.packages())
+        flag.unlink()
+
+    def test_restart_after_installer_exits_before_writing_receipt(self):
+        before = self.packages()
+        self.stop_after_install()
+        self.assertFalse(self.alias.is_symlink())
+        for name in ('limma-login', 'greetd'):
+            (self.root / f'usr/lib/systemd/system/{name}.service').write_text(
+                '[Install]\nAlias=display-manager.service\n')
+        self.run_command('install', self.local)
+        self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
+        self.run_command('remove', answer='yes\n')
+        self.assertEqual(self.packages(), before)
+        self.assertFalse(self.state.exists())
+
+    def test_remove_after_interrupted_installer_preserves_existing_applications(self):
+        self.alias.symlink_to('existing.service')
+        self.run_command('pacman', '-S', 'firefox')
+        before = self.packages()
+        self.stop_after_install()
+        self.run_command('pacman', '-S', '--asdeps', 'unrelated')
+        result = self.run_command('remove', answer='y\n')
+        self.assertEqual(result.stderr.count('[y/N]'), 1)
+        self.assertEqual(self.packages(), before | {'unrelated'})
+        self.assertEqual(self.alias.readlink(), Path('existing.service'))
+        self.assertFalse(self.state.exists())
+
+    def test_uncommitted_plan_does_not_claim_an_application_installed_later(self):
+        flag = self.root / 'stop-before-install'
+        flag.touch()
+        result = self.run_command('install', self.local, success=False)
+        self.assertEqual(result.returncode, 130)
+        flag.unlink()
+        self.run_command('pacman', '-S', 'firefox')
+        before = self.packages()
+        self.run_command('install', self.local)
+        result = self.run_command('remove', answer='y\n')
+        self.assertNotIn('firefox', result.stderr)
+        self.assertEqual(self.packages(), before)
+        self.assertFalse(self.state.exists())
 
     def test_install_login_once(self):
         for _ in range(2):

@@ -21,7 +21,8 @@ Build and install LIMMA from a trusted checkout on an up-to-date system.
 
 Run the build and the optional package preview as an ordinary user.
 The default output is build/packages. To use another package directory,
-pass it after check or install.
+pass it after check or install. If installation is interrupted, run the
+same install command again to finish setup.
 
 Choose LIMMA in the session menu at the next login. An existing display
 manager is preserved. Otherwise LIMMA Login is enabled for graphical startup.
@@ -80,6 +81,40 @@ installed() {
     grep -Fxq -- "$1" "$work/before"
 }
 
+forget_install_plan() {
+    rm -f -- "$state/installing"
+    if [[ ! -f $state/added && ! -f $state/removing ]]; then
+        rmdir --ignore-fail-on-non-empty "$state"
+    fi
+}
+
+record_additions() {
+    # Preserve the original boundary across reinstalls and upgrades.
+    if [[ -f $state/added ]]; then
+        cat "$state/added" >> "$work/added"
+    fi
+    sort -u "$work/added" > "$state/added.new"
+    mv -f "$state/added.new" "$state/added"
+    if [[ $1 == true ]]; then
+        : > "$state/login-pending"
+    fi
+    forget_install_plan
+}
+
+recover_install() {
+    local login=false
+    # The installer may have stopped after pacman committed. Do not claim
+    # unrelated packages installed between that transaction and the retry.
+    comm -12 "$state/installing" "$work/before" > "$work/added"
+    printf '%s\n' "${components[@]}" limma-login > "$work/components"
+    if grep -Fxqf "$work/components" "$work/added"; then
+        if grep -Fxq limma-login "$work/added"; then login=true; fi
+        record_additions "$login"
+    else
+        forget_install_plan
+    fi
+}
+
 install_desktop() {
     local directory name file recipe user action=$2 enable_login=false status=0
     local -a packages=("${components[@]}") files=() matches
@@ -132,13 +167,13 @@ install_desktop() {
     done
     shopt -u nullglob
 
+    if ! pacman -Up --noconfirm --print-format '%n' -- "${files[@]}" > "$work/selection"; then
+        cat "$work/selection" >&2
+        fail 'Could not resolve the package transaction.'
+    fi
+    sort -u "$work/selection" > "$work/plan"
+    comm -13 "$work/before" "$work/plan" > "$work/added"
     if [[ $action == check ]]; then
-        if ! pacman -Up --noconfirm --print-format '%n' -- "${files[@]}" > "$work/selection"; then
-            cat "$work/selection" >&2
-            fail 'Could not resolve the package transaction.'
-        fi
-        sort -u "$work/selection" > "$work/plan"
-        comm -13 "$work/before" "$work/plan" > "$work/added"
         if grep -Fxq limma-login "$work/plan"; then
             printf 'The plan includes LIMMA Login.\n'
         else
@@ -150,6 +185,11 @@ install_desktop() {
         return
     fi
 
+    # The plan is only a fallback. The receipt uses the actual transaction
+    # so an interactive choice of another provider is recorded correctly.
+    install -d -m700 "$state"
+    cp "$work/added" "$state/installing.new"
+    mv -f "$state/installing.new" "$state/installing"
     pacman -U -- "${files[@]}" || status=$?
     pacman -Qq | sort -u > "$work/after"
     comm -13 "$work/before" "$work/after" > "$work/added"
@@ -157,19 +197,12 @@ install_desktop() {
     # transaction must leave both an existing receipt and login policy intact.
     if (( status )); then
         printf '%s\n' "${packages[@]}" > "$work/components"
-        grep -Fxqf "$work/components" "$work/added" || return "$status"
+        if ! grep -Fxqf "$work/components" "$work/added"; then
+            forget_install_plan
+            return "$status"
+        fi
     fi
-    # Preserve the original boundary across reinstalls and upgrades.
-    install -d -m700 "$state"
-    if [[ -f $state/added ]]; then
-        cat "$state/added" >> "$work/added"
-    fi
-    sort -u "$work/added" > "$state/added.new"
-    mv -f "$state/added.new" "$state/added"
-
-    if "$enable_login"; then
-        : > "$state/login-pending"
-    fi
+    record_additions "$enable_login"
     if (( status )); then
         printf 'Some packages were installed. Run the install command again to finish setup.\n' >&2
         return "$status"
@@ -298,6 +331,9 @@ desktop() {
     work=$(mktemp -d)
     trap 'rm -rf -- "$work"' EXIT
     pacman -Qq | sort -u > "$work/before"
+    if [[ $1 != check && -f $state/installing ]]; then
+        recover_install
+    fi
     case "$1" in
         check|install) install_desktop "$2" "$1" ;;
         remove) remove_desktop ;;

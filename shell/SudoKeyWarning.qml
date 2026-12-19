@@ -43,16 +43,6 @@ Rectangle {
                     color: LiquidPalette.polkitInk
                 }
             }
-            Text {
-                width: parent.width
-                visible: !!warning.backend && warning.backend.btrfs
-                text: warning.backend && warning.backend.snapguardAvailable ? Copy.keySnapguardOffer() : Copy.keySnapguardUnavailable()
-                textFormat: Text.PlainText
-                wrapMode: Text.WordWrap
-                font.family: ShellPalette.uiFont
-                font.pixelSize: 20
-                color: LiquidPalette.polkitInk
-            }
             Flow {
                 width: parent.width
                 spacing: 12

@@ -15,9 +15,6 @@ class SudoClient : public QObject {
   Q_PROPERTY(QVariantList keys READ keys NOTIFY keysChanged)
   Q_PROPERTY(bool installed READ installed NOTIFY stateChanged)
   Q_PROPERTY(bool warningAccepted READ warningAccepted NOTIFY stateChanged)
-  Q_PROPERTY(bool btrfs READ btrfs NOTIFY stateChanged)
-  Q_PROPERTY(
-      bool snapguardAvailable READ snapguardAvailable NOTIFY stateChanged)
 public:
   explicit SudoClient(QObject *parent = nullptr);
   ~SudoClient() override;
@@ -28,8 +25,6 @@ public:
   QVariantList keys() const { return keys_; }
   bool installed() const { return installed_; }
   bool warningAccepted() const { return acknowledged_; }
-  bool btrfs() const { return btrfs_; }
-  bool snapguardAvailable() const { return false; }
   Q_INVOKABLE void submit(const QString &id, const QString &password,
                           const QString &mode, int seconds);
   Q_INVOKABLE void cancel(const QString &id);
@@ -61,7 +56,6 @@ private:
   bool registered_ = false;
   bool installed_ = false;
   bool acknowledged_ = false;
-  bool btrfs_ = false;
   bool locked_ = true;
   bool memorySafe_ = false;
   QVariantMap request_;

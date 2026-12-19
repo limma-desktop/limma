@@ -19,8 +19,6 @@ ShellRoot {
         property var keys: []
         property bool installed: false
         property bool warningAccepted: false
-        property bool btrfs: false
-        property bool snapguardAvailable: false
         property int submissions: 0
         property string submittedMode: ""
         property string expectedPassword: "PRIVATE_SUDO_FIXTURE_71"
@@ -111,7 +109,8 @@ ShellRoot {
         input.wait(1050);
     }
     function run(): void {
-        check(Copy.keyTimestampPolicy() === "After a key ends, sudo's usual five minutes still apply.", "approved sudo timestamp warning");
+        check(Copy.keyTimestampPolicy() === "When the key ends, your system's sudo timeout still applies.", "respect the configured sudo timeout");
+        check(Copy.keyWarningRisk() === "Use it at your own risk.", "the risk notice is independent of the filesystem");
         check(Copy.keyMinutesError() === "At least 5 minutes", "approved typed minutes error");
         check(Copy.keyTurns(1) === "1 turn" && Copy.keyTurns(7) === "7 turns", "approved singular and plural turn counts");
         SudoKeySupport.backend = client;

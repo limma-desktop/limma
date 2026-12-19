@@ -5247,16 +5247,12 @@ Las extensiones compartidas o comprimidas pueden reducir el espacio recuperado. 
       <translation>Tú eliges la duración: una cantidad de minutos (al menos 5), una cantidad de turnos del agente o toda su sesión. La llave sigue activa durante el bloqueo de pantalla y la suspensión. Termina cuando se agotan el tiempo o los turnos, cuando el agente se detiene, cuando cierras sesión o cuando la revocas: haz clic en la llave del panel o presiona Super+Ctrl+Esc.</translation>
     </message>
     <message>
-      <source>After a key ends, sudo's usual five minutes still apply.</source>
-      <translation>Cuando termina una llave, siguen aplicándose los cinco minutos habituales de sudo.</translation>
+      <source>When the key ends, your system's sudo timeout still applies.</source>
+      <translation>Al caducar la llave, sigue aplicándose el tiempo de espera de sudo configurado en el sistema.</translation>
     </message>
     <message>
-      <source>Use it at your own risk. Without snapguard, an agent's mistake can't be rolled back.</source>
-      <translation>Úsala bajo tu responsabilidad. Sin snapguard, no se puede revertir un error del agente.</translation>
-    </message>
-    <message>
-      <source>Your system can roll back changes with snapguard. Set it up before you continue.</source>
-      <translation>Tu sistema puede revertir cambios con snapguard. Configúralo antes de continuar.</translation>
+      <source>Use it at your own risk.</source>
+      <translation>Úsala bajo tu responsabilidad.</translation>
     </message>
     <message>
       <source>I understand the risk</source>

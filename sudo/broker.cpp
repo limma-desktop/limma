@@ -30,7 +30,6 @@
 #include <sys/fsuid.h>
 #include <sys/syscall.h>
 #include <sys/stat.h>
-#include <sys/statfs.h>
 #include <sys/sysmacros.h>
 #include <sys/un.h>
 #include <systemd/sd-bus.h>
@@ -696,7 +695,7 @@ class Broker {
   WarningAcceptance warnings;
   std::map<pid_t, std::shared_ptr<TurnReporter>> reporters;
   std::uint64_t next = 1;
-  bool hadMarker = false, rootBtrfs = false;
+  bool hadMarker = false;
   int handledCursor = -1;
   // Keep timed-out children accounted for until the kernel releases them.
   // A stuck filesystem can exhaust only its own login's helper slots.
@@ -737,9 +736,6 @@ public:
         fchmodat(directory.get(), "broker.sock", 0666, 0) ||
         listen(listener.get(), 32))
       listener.reset();
-    struct statfs fs{};
-    rootBtrfs = !statfs("/", &fs) &&
-                static_cast<unsigned long>(fs.f_type) == 0x9123683EUL;
   }
 
 #endif
@@ -1090,8 +1086,7 @@ public:
            (u != users.end() && u->second.warning ? "true" : "false") +
            ",\"timestampCleanupPending\":" + std::to_string(timestamps.pending(uid)) +
            ",\"timestampCleanupAvailable\":" + (timestamps.healthy() ? "true" : "false") +
-           ",\"btrfs\":" + (rootBtrfs ? "true" : "false") +
-           ",\"snapguardAvailable\":false,\"promptAvailable\":" +
+           ",\"promptAvailable\":" +
            (available ? "true" : "false") + "}";
   }
   void sendStatus(int fd, Type type, uid_t uid) {

@@ -20,10 +20,8 @@ function keyWarningRequired() { return qsTranslate("Shell", "Read and accept the
 function keyWarningTitle() { return qsTranslate("Shell", "A sudo key lets an AI agent act as administrator"); }
 function keyWarningBody() { return qsTranslate("Shell", "While a key is active, the agent and everything it starts can run any command as administrator without asking you. It can change or delete system files and your files. Any program that can control the agent can use the key too. LIMMA never stores your password."); }
 function keyWarningLifetime() { return qsTranslate("Shell", "You choose how long: a number of minutes (at least 5), a number of the agent's turns, or the agent's whole session. The key stays through screen lock and sleep. It ends when its time or turns run out, when the agent stops, when you sign out, or when you revoke it: click the key in the panel or press Super+Ctrl+Esc."); }
-function keyTimestampPolicy() { return qsTranslate("Shell", "After a key ends, sudo's usual five minutes still apply."); }
-function keyWarningRisk() { return qsTranslate("Shell", "Use it at your own risk. Without snapguard, an agent's mistake can't be rolled back."); }
-function keySnapguardUnavailable() { return qsTranslate("Shell", "Your system can roll back changes with snapguard. Set it up before you continue."); }
-function keySnapguardOffer() { return qsTranslate("Shell", "Your system can roll back changes with snapguard. Set it up before you continue."); }
+function keyTimestampPolicy() { return qsTranslate("Shell", "When the key ends, your system's sudo timeout still applies."); }
+function keyWarningRisk() { return qsTranslate("Shell", "Use it at your own risk."); }
 function keyAcknowledge() { return qsTranslate("Shell", "I understand the risk"); }
 function keyNotNow() { return qsTranslate("Shell", "Not now"); }
 function keyReview() { return qsTranslate("Shell", "Read the warning"); }

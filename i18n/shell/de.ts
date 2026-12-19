@@ -4844,16 +4844,12 @@ Gemeinsame oder komprimierte Extents können den freigegebenen Speicher verringe
             <translation>Sie wählen die Dauer: eine Anzahl von Minuten (mindestens 5), eine Anzahl von Schritten des Agenten oder seine gesamte Sitzung. Der Schlüssel bleibt bei Bildschirmsperre und Bereitschaft aktiv. Er endet, wenn Zeit oder Schritte aufgebraucht sind, der Agent beendet wird, Sie sich abmelden oder ihn widerrufen: Klicken Sie auf den Schlüssel in der Leiste oder drücken Sie Super+Strg+Esc.</translation>
         </message>
         <message>
-            <source>After a key ends, sudo's usual five minutes still apply.</source>
-            <translation>Nach Ablauf eines Schlüssels gelten weiterhin die üblichen fünf Minuten von sudo.</translation>
+            <source>When the key ends, your system's sudo timeout still applies.</source>
+            <translation>Nach Ablauf des Schlüssels gilt weiterhin die im System festgelegte Zeitspanne für sudo.</translation>
         </message>
         <message>
-            <source>Use it at your own risk. Without snapguard, an agent's mistake can't be rolled back.</source>
-            <translation>Verwendung auf eigene Gefahr. Ohne snapguard lässt sich ein Fehler des Agenten nicht zurücksetzen.</translation>
-        </message>
-        <message>
-            <source>Your system can roll back changes with snapguard. Set it up before you continue.</source>
-            <translation>Ihr System kann Änderungen mit snapguard zurücksetzen. Richten Sie es ein, bevor Sie fortfahren.</translation>
+            <source>Use it at your own risk.</source>
+            <translation>Verwendung auf eigene Gefahr.</translation>
         </message>
         <message>
             <source>I understand the risk</source>

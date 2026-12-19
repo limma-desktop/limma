@@ -4869,16 +4869,12 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Вы выбираете срок: количество минут (не менее 5), число ходов агента или весь его сеанс. Ключ продолжает действовать при блокировке экрана и в спящем режиме. Он перестаёт действовать, когда истечёт время или закончатся ходы, когда агент остановится, когда вы выйдете из сеанса или отзовёте ключ: нажмите на ключ на панели или Super+Ctrl+Esc.</translation>
         </message>
         <message>
-            <source>After a key ends, sudo's usual five minutes still apply.</source>
-            <translation>Когда ключ перестанет действовать, sudo, как обычно, ещё пять минут не будет спрашивать пароль.</translation>
+            <source>When the key ends, your system's sudo timeout still applies.</source>
+            <translation>Когда срок действия ключа истечёт, время ожидания sudo по-прежнему будет определяться настройками системы.</translation>
         </message>
         <message>
-            <source>Use it at your own risk. Without snapguard, an agent's mistake can't be rolled back.</source>
-            <translation>Используйте на свой страх и риск. Без snapguard ошибку агента нельзя откатить.</translation>
-        </message>
-        <message>
-            <source>Your system can roll back changes with snapguard. Set it up before you continue.</source>
-            <translation>Ваша система может откатывать изменения с помощью snapguard. Прежде чем продолжить, настройте его.</translation>
+            <source>Use it at your own risk.</source>
+            <translation>Используйте на свой страх и риск.</translation>
         </message>
         <message>
             <source>I understand the risk</source>

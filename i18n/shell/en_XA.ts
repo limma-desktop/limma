@@ -5487,16 +5487,12 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>[Ÿöû çĥööšé ĥöŵ ļöñĝ: à ñûɱƀéŕ öƒ ɱîñûţéš (àţ ļéàšţ 5), à ñûɱƀéŕ öƒ ţĥé àĝéñţ'š ţûŕñš, öŕ ţĥé àĝéñţ'š ŵĥöļé šéššîöñ. Ţĥé ķéÿ šţàÿš ţĥŕöûĝĥ šçŕééñ ļöçķ àñð šļééþ. Îţ éñðš ŵĥéñ îţš ţîɱé öŕ ţûŕñš ŕûñ öûţ, ŵĥéñ ţĥé àĝéñţ šţöþš, ŵĥéñ ÿöû šîĝñ öûţ, öŕ ŵĥéñ ÿöû ŕéṽöķé îţ: çļîçķ ţĥé ķéÿ îñ ţĥé þàñéļ öŕ þŕéšš Šûþéŕ+Çţŕļ+Éšç.·············································································································]</translation>
         </message>
         <message>
-            <source>After a key ends, sudo's usual five minutes still apply.</source>
-            <translation>[Àƒţéŕ à ķéÿ éñðš, šûðö'š ûšûàļ ƒîṽé ɱîñûţéš šţîļļ àþþļÿ.··················]</translation>
+            <source>When the key ends, your system's sudo timeout still applies.</source>
+            <translation>[Ŵĥéñ ţĥé ķéÿ éñðš, ÿöûŕ šÿšţéɱ'š šûðö ţîɱéöûţ šţîļļ àþþļîéš.···················]</translation>
         </message>
         <message>
-            <source>Use it at your own risk. Without snapguard, an agent's mistake can't be rolled back.</source>
-            <translation>[Ûšé îţ àţ ÿöûŕ öŵñ ŕîšķ. Ŵîţĥöûţ šñàþĝûàŕð, àñ àĝéñţ'š ɱîšţàķé çàñ'ţ ƀé ŕöļļéð ƀàçķ.····························]</translation>
-        </message>
-        <message>
-            <source>Your system can roll back changes with snapguard. Set it up before you continue.</source>
-            <translation>[Ÿöûŕ šÿšţéɱ çàñ ŕöļļ ƀàçķ çĥàñĝéš ŵîţĥ šñàþĝûàŕð. Šéţ îţ ûþ ƀéƒöŕé ÿöû çöñţîñûé.··························]</translation>
+            <source>Use it at your own risk.</source>
+            <translation>[Ûšé îţ àţ ÿöûŕ öŵñ ŕîšķ.·······]</translation>
         </message>
         <message>
             <source>I understand the risk</source>

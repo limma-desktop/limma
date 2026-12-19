@@ -5247,16 +5247,12 @@ Blocos de dados (extents) compartilhados ou compactados podem reduzir o espaço 
             <translation>Você escolhe a duração: um número de minutos (pelo menos 5), um número de turnos do agente ou toda a sessão do agente. A chave permanece ativa durante o bloqueio da tela e a suspensão. Ela termina quando o tempo ou os turnos se esgotam, quando o agente para, quando você sai da sessão ou quando a revoga: clique na chave no painel ou pressione Super+Ctrl+Esc.</translation>
         </message>
         <message>
-            <source>After a key ends, sudo's usual five minutes still apply.</source>
-            <translation>Após o término de uma chave, os cinco minutos habituais do sudo ainda se aplicam.</translation>
+            <source>When the key ends, your system's sudo timeout still applies.</source>
+            <translation>Quando a chave expira, o tempo limite de sudo definido no sistema continua valendo.</translation>
         </message>
         <message>
-            <source>Use it at your own risk. Without snapguard, an agent's mistake can't be rolled back.</source>
-            <translation>Use por sua conta e risco. Sem o snapguard, um erro do agente não pode ser revertido.</translation>
-        </message>
-        <message>
-            <source>Your system can roll back changes with snapguard. Set it up before you continue.</source>
-            <translation>Seu sistema pode reverter alterações com o snapguard. Configure-o antes de continuar.</translation>
+            <source>Use it at your own risk.</source>
+            <translation>Use por sua conta e risco.</translation>
         </message>
         <message>
             <source>I understand the risk</source>

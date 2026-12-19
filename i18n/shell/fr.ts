@@ -4844,16 +4844,12 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Vous choisissez la durée : un nombre de minutes (au moins 5), un nombre de tours de l’agent ou toute sa session. La clé reste active pendant le verrouillage de l’écran et la veille. Elle expire à l’épuisement du temps ou des tours, à l’arrêt de l’agent, à la fermeture de session ou lorsque vous la révoquez : cliquez sur la clé dans le panneau ou appuyez sur Super+Ctrl+Esc.</translation>
         </message>
         <message>
-            <source>After a key ends, sudo's usual five minutes still apply.</source>
-            <translation>Après l’expiration d’une clé, les cinq minutes habituelles de sudo s’appliquent encore.</translation>
+            <source>When the key ends, your system's sudo timeout still applies.</source>
+            <translation>Après l’expiration de la clé, le délai défini sur votre système pour sudo reste en vigueur.</translation>
         </message>
         <message>
-            <source>Use it at your own risk. Without snapguard, an agent's mistake can't be rolled back.</source>
-            <translation>Utilisez cette fonction à vos risques et périls. Sans snapguard, une erreur de l’agent ne peut pas être annulée par une restauration.</translation>
-        </message>
-        <message>
-            <source>Your system can roll back changes with snapguard. Set it up before you continue.</source>
-            <translation>Votre système peut restaurer les modifications avec snapguard. Configurez-le avant de continuer.</translation>
+            <source>Use it at your own risk.</source>
+            <translation>Utilisez cette fonction à vos risques et périls.</translation>
         </message>
         <message>
             <source>I understand the risk</source>

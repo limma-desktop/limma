@@ -50,7 +50,7 @@ void SudoClient::reset() {
   if (socket_ >= 0)
     close(socket_);
   socket_ = -1;
-  registered_ = installed_ = acknowledged_ = btrfs_ = false;
+  registered_ = installed_ = acknowledged_ = false;
   request_.clear();
   keys_.clear();
   emit requestChanged();
@@ -132,7 +132,6 @@ void SudoClient::updateState(const QVariantMap &state) {
     return;
   installed_ = state.value("keyAvailable").toBool();
   acknowledged_ = state.value("warningAccepted").toBool();
-  btrfs_ = state.value("btrfs").toBool();
   if (!state.contains("keys")) {
     emit stateChanged();
     return;

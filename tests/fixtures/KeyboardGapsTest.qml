@@ -18,8 +18,6 @@ ShellRoot {
         property var keys: []
         property bool installed: false
         property bool warningAccepted: false
-        property bool btrfs: false
-        property bool snapguardAvailable: false
         property int submissions: 0
         property string submittedPassword: ""
         property int cancellations: 0

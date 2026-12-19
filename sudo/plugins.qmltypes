@@ -14,8 +14,6 @@ Module {
         Property { name: "keys"; type: "QVariantList"; isReadonly: true }
         Property { name: "installed"; type: "bool"; isReadonly: true }
         Property { name: "warningAccepted"; type: "bool"; isReadonly: true }
-        Property { name: "btrfs"; type: "bool"; isReadonly: true }
-        Property { name: "snapguardAvailable"; type: "bool"; isReadonly: true }
         Signal { name: "stateChanged" }
         Signal { name: "requestChanged" }
         Signal { name: "keysChanged" }

@@ -5487,16 +5487,12 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>You choose how long: a number of minutes (at least 5), a number of the agent's turns, or the agent's whole session. The key stays through screen lock and sleep. It ends when its time or turns run out, when the agent stops, when you sign out, or when you revoke it: click the key in the panel or press Super+Ctrl+Esc.</translation>
         </message>
         <message>
-            <source>After a key ends, sudo's usual five minutes still apply.</source>
-            <translation>After a key ends, sudo's usual five minutes still apply.</translation>
+            <source>When the key ends, your system's sudo timeout still applies.</source>
+            <translation>When the key ends, your system's sudo timeout still applies.</translation>
         </message>
         <message>
-            <source>Use it at your own risk. Without snapguard, an agent's mistake can't be rolled back.</source>
-            <translation>Use it at your own risk. Without snapguard, an agent's mistake can't be rolled back.</translation>
-        </message>
-        <message>
-            <source>Your system can roll back changes with snapguard. Set it up before you continue.</source>
-            <translation>Your system can roll back changes with snapguard. Set it up before you continue.</translation>
+            <source>Use it at your own risk.</source>
+            <translation>Use it at your own risk.</translation>
         </message>
         <message>
             <source>I understand the risk</source>

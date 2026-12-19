@@ -23,9 +23,11 @@ Column {
         request.running = true;
     }
     function options(role, current) {
+        const name = defaults[role]?.name || qsTranslate("SettingsAppsPage", "unavailable");
         let result = [
             {
-                label: qsTranslate("SettingsAppsPage", "System default: %1").arg(defaults[role]?.name || qsTranslate("SettingsAppsPage", "unavailable")),
+                label: qsTranslate("SettingsAppsPage", "System default: %1").arg(name),
+                compactLabel: name,
                 value: null
             }
         ];
@@ -256,7 +258,7 @@ Column {
                 value: row ? row.value : null
                 defaultValue: null
                 options: page.options(modelData.key, value)
-                controlWidth: Math.min(280, width * .48)
+                controlWidth: Math.min(280, editorSpace)
                 busy: page.catalog.writing || request.running
                 unavailable: !row
                 onValueRequested: value => value === null ? page.catalog.reset("defaults." + modelData.key) : page.catalog.set("defaults." + modelData.key, value)

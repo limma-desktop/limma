@@ -11,6 +11,7 @@ SettingsRow {
     control: Component {
         SettingsComboBox {
             model: root.options
+            compactText: root.options[currentIndex]?.compactLabel ?? ""
             currentIndex: root.options.findIndex(option => option.value === root.value)
             Accessible.name: root.title
             onActivated: root.requestValue(currentValue)

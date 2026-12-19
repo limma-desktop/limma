@@ -13,6 +13,7 @@ ComboBox {
     hoverEnabled: true
     Accessible.description: displayText
     property bool keyboardOpened: false
+    property string compactText: ""
     Keys.onReleased: event => {
         if (keyboardOpened && [Qt.Key_Return, Qt.Key_Enter].includes(event.key)) {
             keyboardOpened = false;
@@ -45,7 +46,12 @@ ComboBox {
         textFormat: Text.PlainText
         leftPadding: 13
         rightPadding: 26
-        text: choice.displayText
+        // Keep the full label in the menu, tooltip and accessible description.
+        text: choice.compactText && metrics.advanceWidth(choice.displayText) > width - leftPadding - rightPadding ? choice.compactText : choice.displayText
+        FontMetrics {
+            id: metrics
+            font: choice.font
+        }
         font: choice.font
         color: SettingsTheme.ink
         verticalAlignment: Text.AlignVCenter

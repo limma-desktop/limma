@@ -69,6 +69,16 @@ ShellRoot {
             compare(page.options("editor", null)[0].label, "System default: Editor");
             compare(page.options("mail", null)[0].label, "System default: unavailable");
             compare(page.options("mail", "mail.desktop").length, 2);
+            const editor = findChild(page, "setting-defaults.editor");
+            const choice = editor.controlItem;
+            tryCompare(choice.contentItem, "text", "System default: Editor");
+            page.width = 212;
+            tryCompare(choice.contentItem, "text", "Editor");
+            verify(!choice.contentItem.truncated);
+            compare(choice.displayText, "System default: Editor");
+            compare(choice.width, editor.editorSpace);
+            page.width = 700;
+            tryCompare(choice.contentItem, "text", "System default: Editor");
             const mail = findChild(page, "setting-defaults.mail");
             verify(mail !== null);
             mail.requestValue("other.desktop");

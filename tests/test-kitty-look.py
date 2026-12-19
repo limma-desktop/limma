@@ -101,6 +101,53 @@ class KittyLook(unittest.TestCase):
             theme.unlink()
             self.assertEqual(arguments(), [])
 
+    def test_launcher_themes_only_the_unmodified_system_entry(self):
+        render = runpy.run_path(str(ROOT / 'scripts/render-paths'))
+        with tempfile.TemporaryDirectory(prefix='kitty-entry-') as directory:
+            base = Path(directory)
+            paths = render['paths'](str(base / 'prefix%u'))
+            theme = Path(paths['DATADIR']) / 'kitty/theme.conf'
+            entry = Path(paths['PREFIX']) / 'share/applications/kitty.desktop'
+            personal = base / 'data/applications/kitty.desktop'
+            for folder in (theme.parent, entry.parent, personal.parent, base / 'config', base / 'bin'):
+                folder.mkdir(parents=True)
+            launcher = base / 'bin/limma-terminal'
+            launcher.write_text(render['substitute']((ROOT / 'scripts/limma-terminal').read_text(), paths))
+            launcher.chmod(0o755)
+            for program in ('kitty', 'gtk-launch'):
+                stub = base / 'bin' / program
+                stub.write_text('#!/usr/bin/python3 -I\nimport json, sys\nprint(json.dumps(['
+                                + repr(program) + ', *sys.argv[1:]]))\n')
+                stub.chmod(0o755)
+            env = dict(HOME=directory, PATH=str(base / 'bin'), XDG_DATA_HOME=str(base / 'data'),
+                       XDG_DATA_DIRS=str(entry.parent.parent), XDG_CONFIG_HOME=str(base / 'config'),
+                       XDG_CONFIG_DIRS=str(base / 'site'), XDG_RUNTIME_DIR=directory, LANG='C.UTF-8',
+                       DBUS_SESSION_BUS_ADDRESS='unix:path=' + directory + '/no-bus')
+
+            def launch():
+                return json.loads(subprocess.check_output([launcher, '--launch-kitty'], env=env,
+                                                          text=True, timeout=8))
+
+            original = '[Desktop Entry]\nName=Terminal\nType=Application\nExec=kitty\n'
+            entry.write_text(original)
+            regular = ['gtk-launch', '--', 'kitty.desktop']
+            self.assertEqual(launch(), regular)
+            theme.touch()
+            self.assertEqual(launch(), ['kitty', '--config', str(theme)])
+            self.assertEqual(entry.read_text(), original)
+            self.assertEqual(list((base / 'config').iterdir()), [])
+            personal.write_text(original)
+            self.assertEqual(launch(), regular)
+            personal.unlink()
+            entry.write_text(original.replace('Exec=kitty', 'Exec=kitty --single-instance'))
+            self.assertEqual(launch(), regular)
+            entry.write_text(original + 'DBusActivatable=true\n')
+            self.assertEqual(launch(), regular)
+            entry.write_text(original)
+            (base / 'config/kitty').mkdir()
+            (base / 'config/kitty/kitty.conf').touch()
+            self.assertEqual(launch(), regular)
+
     def test_packaged_look(self):
         look = self.load()
         self.assertEqual(look['bad_lines'], [])

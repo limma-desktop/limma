@@ -126,7 +126,9 @@ Scope {
         // Always pass the file name with ".desktop": gtk-launch keeps a name that already
         // ends in ".desktop" as is, so a bare "org.telegram.desktop" names a missing file.
         launchState = "pending";
-        process.command = AppLaunch.command(entry.id, [launcher, "--", entry.id + ".desktop"].concat(urls));
+        const plainKitty = entry.id === "kitty" && !urls.length && launcher === "gtk-launch";
+        const command = plainKitty ? ["limma-terminal", "--launch-kitty"] : [launcher, "--", entry.id + ".desktop"].concat(urls);
+        process.command = AppLaunch.command(entry.id, command);
         process.running = true;
         deadline.restart();
         return true;

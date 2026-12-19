@@ -1,38 +1,55 @@
-# Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-# shellcheck shell=bash
-# shellcheck disable=SC2034,SC2154
+# shellcheck shell=bash disable=SC2034,SC2154
 pkgname=limma-themes
-pkgver=1.1.0
+pkgver=local
 pkgrel=1
-pkgdesc='LIMMA lane wallpapers, overview videos and theme previews'
-arch=('any')
+pkgdesc='LIMMA wallpapers, overview videos and theme previews'
+arch=(any)
 url='https://github.com/limma-desktop/limma'
-license=('GPL-3.0-or-later')
-makedepends=('python')
-options=('!strip')
+license=(GPL-3.0-or-later)
+makedepends=(python)
+options=(!strip)
 source=()
+if [[ -z ${LIMMA_THEME_STAGE:-} ]]; then
+    _archive=emaki-themes-1.1.0-1-any.pkg.tar.zst
+    source=("https://pkgs.emaki.sh/stable/x86_64/$_archive")
+    noextract=("$_archive")
+    sha256sums=('d4c17a3adbd6ee081975de59019b1a396b8d4acb78dfdc328145059206e12579')
+fi
 
-# Media is deliberately external to the source repository. The release engineer
-# supplies a reviewed immutable stage made by scripts/prepare-theme-assets.
 prepare() {
-    if [[ -z ${LIMMA_THEME_STAGE:-} || ! -d $LIMMA_THEME_STAGE ]]; then
-        printf 'Set LIMMA_THEME_STAGE to a prepared theme asset directory.\n' >&2
-        return 1
-    fi
-    python "$startdir/../../scripts/prepare-theme-assets" --verify "$LIMMA_THEME_STAGE" --release || return
     install -Dm644 "$startdir/../../scripts/prepare-theme-assets" "$srcdir/prepare-theme-assets"
     install -Dm644 "$startdir/../../themes/catalog.json" "$srcdir/theme-catalog.json"
     install -Dm644 "$startdir/../../LICENSE" "$srcdir/LICENSE"
     mkdir -p "$srcdir/themes"
-    cp -a "$LIMMA_THEME_STAGE/." "$srcdir/themes/"
+    if [[ -n ${LIMMA_THEME_STAGE:-} ]]; then
+        python "$srcdir/prepare-theme-assets" --verify "$LIMMA_THEME_STAGE" --release || return
+        cp -R --preserve=mode,timestamps "$LIMMA_THEME_STAGE/." "$srcdir/themes/"
+    else
+        # Import only the published media. Keep all original media digests.
+        bsdtar -xf "$srcdir/$_archive" -C "$srcdir/themes" --strip-components 4 usr/share/emaki/themes
+        mv "$srcdir/themes/emaki" "$srcdir/themes/limma"
+        cp "$srcdir/theme-catalog.json" "$srcdir/themes/catalog.json"
+        python - "$srcdir/themes" <<'PYTHON'
+import hashlib
+import json
+from pathlib import Path
+import sys
+root = Path(sys.argv[1])
+manifest = root / "assets.json"
+record = json.loads(manifest.read_text())
+record["themes"] = ["limma" if name == "emaki" else name for name in record["themes"]]
+record["sha256"] = {name.replace("emaki/", "limma/"): value for name, value in record["sha256"].items()}
+record["sha256"]["catalog.json"] = hashlib.sha256((root / "catalog.json").read_bytes()).hexdigest()
+manifest.write_text(json.dumps(record, indent=2) + "\n")
+PYTHON
+    fi
     find "$srcdir/themes" -type d -exec chmod 0755 {} +
     find "$srcdir/themes" -type f -exec chmod 0644 {} +
 }
 
 check() {
     python "$srcdir/prepare-theme-assets" --verify "$srcdir/themes" --release || return
-    # Development staging can be partial; the shipped defaults include every choice.
     python - "$srcdir/theme-catalog.json" "$srcdir/themes/assets.json" <<'PYTHON'
 import json
 from pathlib import Path
@@ -45,28 +62,13 @@ PYTHON
 }
 
 package() {
-    # Reverify the copy at the installation boundary, including its checksums.
     check || return
     install -d "$pkgdir/usr/share/limma/themes"
-    cp -a "$srcdir/themes/." "$pkgdir/usr/share/limma/themes/"
-    find "$pkgdir/usr/share/limma/themes" -type d -exec chmod 0755 {} +
-    find "$pkgdir/usr/share/limma/themes" -type f -exec chmod 0644 {} +
-    # The catalog is supplied by limma-config; the media package owns only assets.
+    cp -R --preserve=mode,timestamps "$srcdir/themes/." "$pkgdir/usr/share/limma/themes/"
+    # The shell owns the catalog.
     rm "$pkgdir/usr/share/limma/themes/catalog.json"
     install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
-    # The exact payload must match the complete bundled catalog.
-    python - "$startdir/expected-files.list" "$srcdir/themes/assets.json" > "$srcdir/expected-paths.list" <<'PYTHON'
-import json
-from pathlib import Path
-import sys
-inventory = Path(sys.argv[1]).read_text().splitlines()
-selected = json.loads(Path(sys.argv[2]).read_text())["themes"]
-base = "/usr/share/limma/themes/"
-required = {base + "assets.json", "/usr/share/licenses/limma-themes/LICENSE"}
-prefixes = tuple(base + theme + "/" for theme in selected)
-print("\n".join(sorted(path for path in inventory
-                       if path in required or path.startswith(prefixes))))
-PYTHON
     find "$pkgdir" \( -type f -o -type l \) -printf '/%P\n' | LC_ALL=C sort > "$srcdir/actual-files.list"
+    sed '/^#/d; /^$/d' "$startdir/expected-files.list" | LC_ALL=C sort > "$srcdir/expected-paths.list"
     diff -u "$srcdir/expected-paths.list" "$srcdir/actual-files.list"
 }

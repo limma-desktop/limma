@@ -162,6 +162,36 @@ class Staging(unittest.TestCase):
                 path = Path('usr/share/limma/themes') / row[field]
                 self.assertEqual((rebuilt / path).read_bytes(), (package / path).read_bytes())
 
+    def test_published_media_uses_local_catalog_and_preserves_digests(self):
+        shutil.copyfile(self.video, self.root / 'videos/final-fixed-ship.mp4')
+        assets.stage(self.args)
+        self.complete_stage()
+        stage = self.args.output
+        (stage / 'catalog.json').unlink()
+        (stage / 'limma').rename(stage / 'emaki')
+        manifest = stage / 'assets.json'
+        manifest.write_text(manifest.read_text().replace('"limma', '"emaki'))
+        source = self.root / 'source'
+        upstream = self.root / 'usr/share/emaki/themes'
+        upstream.parent.mkdir(parents=True)
+        stage.rename(upstream)
+        source.mkdir()
+        env = dict(os.environ, startdir=str(ROOT / 'packaging/limma-themes'), srcdir=str(source))
+        env.pop('LIMMA_THEME_STAGE', None)
+        subprocess.run(['bash', '-euc', '''
+            source "$startdir/PKGBUILD"
+            bsdtar --zstd -cf "$srcdir/$_archive" usr/share/emaki/themes
+            prepare
+            check
+        '''], env=env, cwd=self.root, check=True)
+        result = source / 'themes'
+        self.assertEqual((result / 'catalog.json').read_bytes(), (ROOT / 'themes/catalog.json').read_bytes())
+        original = json.loads((upstream / 'assets.json').read_text())['sha256']
+        copied = json.loads((result / 'assets.json').read_text())['sha256']
+        for path, digest in original.items():
+            if path != 'catalog.json':
+                self.assertEqual(copied[path.replace('emaki/', 'limma/')], digest)
+
     def test_partial_stage_is_valid_for_development_but_not_the_package(self):
         shutil.copyfile(self.video, self.root / 'videos/final-fixed-ship.mp4')
         assets.stage(self.args)

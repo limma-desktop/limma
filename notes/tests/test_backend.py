@@ -45,10 +45,12 @@ class Launcher(unittest.TestCase):
                 with (root / 'limma-notes.lock').open('w') as lock:
                     if running:
                         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                    subprocess.run([str(wrapper), '--note', '42'], env=env, capture_output=True,
-                                   check=True, timeout=10)
-                expected = ['ipc', '-p', config, 'call', 'notes', 'present', '42'] if running else ['-p', config]
-                self.assertEqual((root / 'args').read_text().splitlines(), expected)
+                    for identity in ('42', '--help', '-a quick thought'):
+                        subprocess.run([str(wrapper), '--note', identity], env=env, capture_output=True,
+                                       check=True, timeout=10)
+                        expected = ['ipc', '-p', config, 'call', 'notes', 'present', '--', identity]
+                        self.assertEqual((root / 'args').read_text().splitlines(),
+                                         expected if running else ['-p', config])
 
 
 class Lines:

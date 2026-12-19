@@ -9,6 +9,7 @@ arch=(x86_64)
 url="https://github.com/niri-wm/niri"
 license=(GPL-3.0-or-later)
 provides=(wayland-compositor)
+options=(!debug !lto)
 depends=(
   cairo
   glib2

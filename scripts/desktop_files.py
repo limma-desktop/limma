@@ -63,7 +63,7 @@ class Payload:
         self.scripts('limma-autostart limma-config-path limma-idle limma-lock limma-machine-settings '
                      'limma-power limma-qt-check limma-report limma-session-files limma-session-update '
                      'limma-shell limma-shell-generations limma-shell-health limma-shell-trusted '
-                     'limma-sleep-guard limma-terminal limma-transaction-inhibit')
+                     'limma-sleep-guard limma-terminal')
         self.scripts('limma-settings-about limma-settings-apps limma-settings-network '
                      'limma-settings-power limma-settings-privacy limma-settings-storage '
                      'limma-settings-users limma-settings-wallpaper')

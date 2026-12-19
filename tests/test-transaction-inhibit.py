@@ -20,7 +20,8 @@ import reaper
 reaper.guard()
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / 'scripts/limma-transaction-inhibit'
+sys.path.insert(0, str(ROOT / 'scripts'))
+SCRIPT = ROOT / 'packaging/limma-config/limma-transaction-inhibit'
 MODULE = runpy.run_path(str(SCRIPT))
 GLOBALS = MODULE['main'].__globals__
 

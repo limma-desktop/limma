@@ -5,7 +5,7 @@
 The package manager decides what a removal takes: a recursive removal without
 cascade or dependency overrides never removes a package another installed
 package still requires. These rules are the second line: the preview must not
-contain an LIMMA component or a system package, whatever pacman would allow.
+contain a LIMMA component or a system package, whatever pacman would allow.
 A list of what must stay is never complete, so the person also reads the full
 preview before anything is removed.
 """
@@ -64,7 +64,7 @@ def clean_display(value):
 NAME = re.compile(r'[a-z0-9@_+][a-z0-9@._+-]{0,127}')
 # A preview token is the sorted list of package names the person saw.
 TOKEN = re.compile(r'[a-z0-9@_+][a-z0-9@._+,-]{0,8191}')
-LIMMA = re.compile(r'limma(?:-[a-z0-9@._+-]+)?|[a-z0-9@._+-]+-limma')
+LIMMA = re.compile(r'lili|limma(?:-[a-z0-9@._+-]+)?')
 # LIMMA's own optional packages. A person who installed one may remove
 # it again; every other LIMMA component stays.
 OPTIONAL = frozenset(('limma-sudo-key',))

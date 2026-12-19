@@ -153,8 +153,11 @@ class Refusals(unittest.TestCase):
         self.assertEqual(catalog.assess('x', 0, 'x\nx\n', '')['code'], 'failed')
 
     def test_desktop_and_host_dependencies_are_protected(self):
-        for name in ('limma-config', 'limma-desktop', 'lili', 'limma-quickshell'):
-            self.assertTrue(catalog.is_limma(name))
+        for name in ('limma-session', 'limma-shell', 'limma-desktop', 'lili', 'limma-quickshell', 'limma-portal'):
+            self.assertTrue(catalog.is_limma(name), name)
+            plan = catalog.assess('program', 0, f'program\n{name}\n', '')
+            self.assertFalse(plan['ok'], name)
+            self.assertEqual(plan['blocked'], [name])
         for name in ('linux', 'glibc', 'systemd', 'pacman'):
             self.assertTrue(catalog.is_system(name))
 
@@ -221,7 +224,7 @@ class Listing(unittest.TestCase):
             answer = programs.listing()
         self.assertTrue(answer['ok'])
         self.assertEqual([call[0] for call in calls], ['-Qo', '-Qi', '-Qmq'])
-        self.assertEqual(calls[1][1:], ('limma-config', 'gwenview', 'kitty', 'libreoffice-fresh', 'nvidia-settings'))
+        self.assertEqual(calls[1][1:], ('gwenview', 'kitty', 'libreoffice-fresh', 'limma-config', 'nvidia-settings'))
         # A package no configured repository has is marked: the window keeps its AUR identity.
         self.assertEqual({row['package']: row['foreign'] for row in answer['programs']},
                          {'gwenview': True, 'kitty': False, 'libreoffice-fresh': False,

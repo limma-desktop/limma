@@ -401,14 +401,28 @@ ShellRoot {
             wait(80);
             equal(view().page, 0);
             equal(controller.shortcutError, "");
-            // A scaled output can leave less room than the normal minimum.
-            controller.window.implicitWidth = 464;
-            controller.window.implicitHeight = 264;
+            // Shrink an already visible tour below its normal minimum.
+            // Changing the usable space must keep the current page and focus.
+            const tour = view();
+            const popup = controller.window;
+            popup.availableSize = Qt.size(800, 648);
+            tryVerify(() => popup.canFit && !popup.fitPending);
+            tour.Window.window.width = 800;
+            tour.Window.window.height = 648;
+            tryCompare(tour, "width", 800);
+            tryCompare(tour, "height", 648);
+            keyClick(Qt.Key_Right);
+            equal(tour.page, 1);
+            popup.availableSize = Qt.size(464, 264);
             equal(controller.window.minimumSize.width, 464);
             equal(controller.window.minimumSize.height, 264);
-            view().Window.window.width = 464;
-            view().Window.window.height = 264;
-            tryCompare(view(), "height", 264);
+            tryCompare(tour, "width", 464);
+            tryCompare(tour, "height", 264);
+            tryVerify(() => tour.Window.active);
+            equal(view(), tour);
+            equal(tour.page, 1);
+            keyClick(Qt.Key_Right);
+            equal(tour.page, 2);
             const smallBody = control("body");
             for (let page = 0; page < Content.pages().length; ++page) {
                 view().go(page);
@@ -423,6 +437,9 @@ ShellRoot {
                 keyClick(Qt.Key_PageDown);
                 tryVerify(() => smallBody.contentY > 0);
             }
+            popup.availableSize = Qt.size(800, 648);
+            tryVerify(() => tour.width >= 560 && tour.height >= 420 && tour.Window.active);
+            equal(tour.page, Content.pages().length - 1);
             keyClick(Qt.Key_Escape);
             tryCompare(controller, "opened", false);
             controller.present();

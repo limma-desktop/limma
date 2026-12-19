@@ -23,12 +23,15 @@ fn run(args: &[&str]) -> Output {
 
 #[test]
 fn version_is_available_without_session_or_home() {
+    let build = option_env!("LIMMA_VERSION")
+        .filter(|value| !value.is_empty())
+        .unwrap_or("local");
     for args in [["version"], ["--version"], ["-V"]] {
         let output = run(&args);
         assert!(output.status.success());
         assert_eq!(
             String::from_utf8(output.stdout).unwrap(),
-            format!("limma {}\n", limma_core::VERSION)
+            format!("limma {build}\n")
         );
         assert!(output.stderr.is_empty());
     }
@@ -40,6 +43,7 @@ fn version_is_stable_in_a_translated_session() {
     let result = Command::new(env!("CARGO_BIN_EXE_limma"))
         .arg("--version")
         .env_clear()
+        .env("LIMMA_VERSION", "runtime-override")
         .env("PATH", "/nonexistent")
         .env("LIMMA_LANGUAGE", "en_XA")
         .env(

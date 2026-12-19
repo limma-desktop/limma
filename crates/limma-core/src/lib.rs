@@ -11,8 +11,11 @@ pub mod settings;
 pub mod state;
 mod transport;
 
-/// Version shared by the core and command-line interface.
-pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// The desktop build can be identified independently of the Rust crate version.
+pub const VERSION: &str = match option_env!("LIMMA_VERSION") {
+    Some(version) if !version.is_empty() => version,
+    _ => "local",
+};
 
 /// Independently versioned public JSON contracts (additive fields are allowed).
 pub const STATE_SCHEMA_VERSION: u32 = 1;

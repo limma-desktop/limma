@@ -242,7 +242,8 @@ class DesktopInstall(unittest.TestCase):
         result = subprocess.run([INSTALLER, '--help'], cwd=self.root, text=True,
                                 capture_output=True, check=True)
         for line in ('packaging/build.sh --syncdeps', 'sudo packaging/desktop install',
-                     'sudo packaging/desktop remove', 'Press Enter to keep', '    lili-session'):
+                     'sudo packaging/desktop remove', 'Press Enter to keep', 'Both choices keep personal notes',
+                     '    lili-session'):
             self.assertIn(line, result.stdout)
         self.assertFalse(self.state.exists())
 
@@ -1039,6 +1040,7 @@ class DesktopInstall(unittest.TestCase):
         self.run_command('install', self.local)
         result = self.run_command('remove', answer='\n')
         self.assertEqual(result.stderr.count('[y/N]'), 1)
+        self.assertEqual(result.stdout.count('Personal notes, settings and caches were kept.'), 1)
         self.assertNotIn('Show in Folder', result.stderr)
         self.assertNotIn('another package requires it', result.stderr)
         apps = {'firefox', 'kitty', 'luciole'}

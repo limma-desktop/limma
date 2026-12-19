@@ -41,8 +41,9 @@ another desktop, run
     sudo packaging/desktop remove
 
 Press Enter to keep Firefox, kitty and Luciole. Removal only offers to
-uninstall applications added with LIMMA. If interrupted, repeat the removal
-command to finish cleanup.
+uninstall applications added with LIMMA. Both choices keep personal notes,
+settings and caches. If interrupted, repeat the removal command to finish
+cleanup.
 EOF
 }
 
@@ -431,6 +432,7 @@ finish_removal() {
     remove_resolved_copies
     rm -f -- "$state/added" "$state/login-pending" "$state/removing" "$state/pacnew"
     printf 'LIMMA has been removed.\n'
+    printf 'Personal notes, settings and caches were kept.\n'
 }
 
 check_sessions() {

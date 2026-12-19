@@ -1,0 +1,202 @@
+#!/usr/bin/python3 -IB
+# Copyright (C) 2026 Artur Yakymenko
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The desktop state: record desktop upgrades, answer `state` in JSON, notify sessions.
+
+`emaki-session-update state` is the one interface the session reads to learn that the desktop
+changed under it; it prints {"schema": 1, "busy", "desktop", "update"} (see docs/system-map.md,
+component desktop-update-signal). Running sessions are never restarted.
+"""
+
+from datetime import datetime, timezone
+import os
+import json
+from pathlib import Path
+import pwd
+import subprocess
+import sys
+import time
+import uuid
+
+sys.path.insert(0, '@EMAKI_LIBEXECDIR@')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import emaki_paths
+import emaki_session_state as state
+import emaki_session_arch as arch
+
+SCHEMA = 1
+MARKER = Path('/run/emaki-session-update')
+LOGINCTL = 'loginctl'
+SUMMARY = 'Sign out and sign in again to finish updating the desktop.'
+BODY = 'Save your work first.'
+# What a running session must do after a desktop update. Shell, compositor and Qt are all
+# loaded once per login, so every recorded update asks for a new session.
+SIGN_OUT = 'sign-out'
+
+
+def mark_update(path=MARKER, components=()):
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o644)
+    try:
+        token = uuid.uuid4().hex
+        value = json.dumps(dict(root=state.root_id(), boot=state.boot_id(), transaction=token,
+                                at=datetime.now(timezone.utc).isoformat(timespec='seconds'),
+                                components=list(components), action=SIGN_OUT)).encode()
+        os.ftruncate(fd, 0)
+        os.write(fd, value)
+    finally:
+        os.close(fd)
+    return token
+
+
+def desktop_state(marker=None):
+    """The answer of `state`: a missing, malformed or other-boot record means no update."""
+    record = state.marker_record(MARKER if marker is None else marker)
+    update = None
+    if record is not None:
+        # Records of the previous release carry only the identity fields.
+        components = record.get('components', [])
+        update = dict(id=record['transaction'], at=record.get('at'),
+                      components=components if isinstance(components, list) else [],
+                      action=record.get('action', SIGN_OUT))
+    return dict(schema=SCHEMA, busy=arch.transaction_running(), desktop=arch.desktop_id(), update=update)
+
+
+def state_sources(marker=None):
+    """The answer of `sources`: the files whose change can change the answer of `state`."""
+    return dict(schema=SCHEMA, paths=[str(path) for path in [MARKER if marker is None else marker,
+                                                             *arch.state_sources()]])
+
+
+def targets():
+    # The hook passes the matched package names on standard input, one per line.
+    try:
+        return arch.session_components(sys.stdin.read().split()) if sys.stdin and not sys.stdin.isatty() else []
+    except (OSError, ValueError):
+        return []
+
+
+def graphical_users():
+    result = subprocess.run([LOGINCTL, 'list-sessions', '--no-legend', '--no-pager'],
+                            capture_output=True, text=True, check=True, timeout=5)
+    users = set()
+    for line in result.stdout.splitlines():
+        fields = line.split()
+        if not fields:
+            continue
+        session = fields[0]
+        if not session.isalnum():
+            continue
+        try:
+            info = subprocess.run(
+                [LOGINCTL, 'show-session', session, '--no-pager',
+                 '-p', 'User', '-p', 'Remote', '-p', 'Type', '-p', 'Class', '-p', 'State'],
+                capture_output=True, text=True, check=True, timeout=5)
+            props = dict(row.split('=', 1) for row in info.stdout.splitlines() if '=' in row)
+            uid = int(props.get('User', '-1'))
+            if (uid > 0 and props.get('Remote') == 'no'
+                    and props.get('Type') in ('wayland', 'x11')
+                    and props.get('Class') == 'user'
+                    and props.get('State') in ('active', 'online')):
+                users.add(uid)
+        except (ValueError, OSError, subprocess.SubprocessError):
+            continue
+    return sorted(users)
+
+
+def send_notification():
+    # This interpreter starts only after the parent drops all user/group privileges.
+    import gi
+    gi.require_version('Gio', '2.0')
+    from gi.repository import Gio, GLib
+    connection = Gio.DBusConnection.new_for_address_sync(
+        'unix:path=/run/user/' + str(os.getuid()) + '/bus',
+        Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT
+        | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION, None, None)
+    connection.call_sync(
+        'org.freedesktop.Notifications', '/org/freedesktop/Notifications',
+        'org.freedesktop.Notifications', 'Notify',
+        GLib.Variant('(susssasa{sv}i)', (
+            'Desktop update', 0, '', SUMMARY, BODY, [],
+            {'urgency': GLib.Variant('y', 2), 'resident': GLib.Variant('b', True)}, 0)),
+        None, Gio.DBusCallFlags.NO_AUTO_START, 3000, None)
+
+
+def notify_user(uid):
+    user = pwd.getpwuid(uid)
+    subprocess.run(
+        ['python3', '-I', '-B', str(Path(__file__).resolve()), '--notify'],
+        user=uid, group=user.pw_gid, extra_groups=[], cwd='/',
+        env={'PATH': emaki_paths.TRUSTED_PATH, 'LANG': 'C.UTF-8'},
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        check=False, timeout=5)
+
+
+def deliver(token):
+    # The last hook still runs inside pacman. Wait in a detached process so it
+    # can return, complete later admin hooks and release the package database.
+    deadline = time.monotonic() + 86400
+    while arch.transaction_running():
+        if time.monotonic() >= deadline:
+            return 0
+        time.sleep(1)
+    if state.foreign_root() or state.LIVE.exists() or state.marker_value(MARKER) != token:
+        return 0
+    try:
+        users = graphical_users()
+    except (OSError, subprocess.SubprocessError):
+        return 0
+    for uid in users:
+        # A subsequent transaction may have started during recipient discovery.
+        if arch.transaction_running() or state.marker_value(MARKER) != token:
+            return 0
+        try:
+            notify_user(uid)
+        except (KeyError, OSError, subprocess.SubprocessError):
+            continue
+    return 0
+
+
+def main():
+    if sys.argv[1:] == ['state']:
+        # Read-only and open to every user: the session polls it.
+        try:
+            print(json.dumps(desktop_state(), sort_keys=True), flush=True)
+        except OSError as error:
+            print(f'The desktop state could not be read: {error} [Emaki].', file=sys.stderr)
+            return 75
+        return 0
+    if sys.argv[1:] == ['sources']:
+        # Read-only as well: the session waits on these files instead of polling `state`.
+        print(json.dumps(state_sources(), sort_keys=True), flush=True)
+        return 0
+    if sys.argv[1:] == ['--notify']:
+        if os.getuid() == 0:
+            return 1
+        try:
+            send_notification()
+        except Exception:
+            return 1
+        return 0
+    if os.geteuid() != 0:
+        return 1
+    if state.foreign_root() or state.LIVE.exists():
+        return 0
+    if len(sys.argv) == 3 and sys.argv[1] == '--after-transaction':
+        return deliver(sys.argv[2])
+    if sys.argv[1:]:
+        return 1
+    token = mark_update(components=targets())
+    # No user bus is contacted from inside the transaction or a foreign root.
+    try:
+        subprocess.Popen(['python3', '-I', '-B', str(Path(__file__).resolve()),
+                          '--after-transaction', token], start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, close_fds=True, cwd='/',
+                         env={'PATH': emaki_paths.TRUSTED_PATH, 'LANG': 'C.UTF-8'})
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

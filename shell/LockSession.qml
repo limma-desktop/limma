@@ -25,6 +25,7 @@ Scope {
     property real wrongAt: -100
     property real referenceHeight: 1080
     property string selectedOutput: ""
+    property int nextSurfaceId: 0
     readonly property string idleMode: ["lake", "letters", "breath", "wind"][Math.floor(Math.random() * 4)]
     property var surfaces: ({})
     property bool presentationSettled: false
@@ -61,6 +62,13 @@ Scope {
         const fraction = (height / 2 + 100) / (height + 130);
         const birth = .9 * Math.acos(1 - 2 * fraction) / Math.PI;
         return clock < birth ? -1 : clock - birth;
+    }
+    function registerSurface(): string {
+        // Qt can move a closing window onto a surviving screen before destroying it.
+        // Track the lifetime of each lock surface independently of its screen name.
+        const key = "surface-" + nextSurfaceId++;
+        registerOutput(key);
+        return key;
     }
     function registerOutput(name: string): void {
         resetPresentation();

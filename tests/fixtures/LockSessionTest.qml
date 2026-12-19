@@ -11,8 +11,10 @@ ShellRoot {
     property int releases: 0
     property int lostLocks: 0
     function check(ok: bool, name: string): void {
-        if (!ok)
+        if (!ok) {
+            Qt.exit(1);
             throw new Error(name);
+        }
         console.log("LOCK_SESSION_PASS " + name);
     }
     LockAuth {
@@ -49,6 +51,16 @@ ShellRoot {
             auth: authController
             environment: metadata
         }
+        Loader {
+            id: other
+            active: false
+            visible: false
+            sourceComponent: LockSurface {
+                session: sessionController
+                auth: authController
+                environment: metadata
+            }
+        }
         TestCase {
             id: keyboard
             when: false
@@ -60,6 +72,15 @@ ShellRoot {
         onTriggered: {
             root.check(preflightClock.clock === 0 && preflightClock.elapsed === 0, "capture preflight does not consume the pour animation clock");
             root.check(!lockSurface.glassReady, "flat input independent of broken visual components");
+            const first = sessionController.selectedOutput;
+            other.active = true;
+            const second = Object.keys(sessionController.surfaces).find(key => key !== first);
+            root.check(!!second && lockSurface.controls && !other.item.controls, "two surfaces sharing a screen name keep separate registrations");
+            sessionController.chooseOutput(second, 700);
+            root.check(!lockSurface.controls && other.item.controls, "the lock field moves to the second surface");
+            other.active = false;
+            keyboard.wait(20);
+            root.check(Object.keys(sessionController.surfaces).length === 1 && lockSurface.controls && sessionController.selectedOutput === first, "removing the selected surface restores the field on the surviving surface");
             keyboard.keyClick(Qt.Key_A);
             root.check(authController.buffer.length === 1, "real Qt input once delivered to the lock surface");
             keyboard.keyClick(Qt.Key_Backspace);
@@ -79,14 +100,14 @@ ShellRoot {
             root.check(authController.checking, "queued Enter starts only after secure and full pour");
             const current = authController.attemptId;
             sessionController.registerOutput("B");
-            sessionController.painted("offscreen");
+            sessionController.painted(first);
             sessionController.painted("B");
             root.check(!sessionController.poured, "a queued pre-transition frame cannot acknowledge privacy");
-            sessionController.painted("offscreen");
+            sessionController.painted(first);
             root.check(!sessionController.poured, "all outputs must commit a private frame");
             sessionController.painted("B");
             root.check(sessionController.poured, "all private frames establish readiness");
-            sessionController.removeOutput("offscreen");
+            sessionController.removeOutput(first);
             root.check(authController.checking && authController.attemptId === current, "output removal preserves active PAM conversation");
             sessionController.registerOutput("C");
             root.check(!sessionController.poured, "hotplug revokes readiness until new safe frame");

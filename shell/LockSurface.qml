@@ -29,9 +29,9 @@ Item {
             userPicked(accounts[next].login);
     }
     readonly property bool revealCapture: session.phase === "pour" || (session.authenticated && session.phase === "drain")
-    readonly property string outputName: screen ? screen.name : "offscreen"
+    property string surfaceKey: ""
     readonly property real dpr: screen ? screen.devicePixelRatio : 1
-    readonly property bool controls: session.selectedOutput === outputName
+    readonly property bool controls: surfaceKey !== "" && session.selectedOutput === surfaceKey
     readonly property bool fieldsVisible: controls && !(greeter && session.phase === "handoff")
     readonly property real age: session.bubbleAge(height)
     readonly property real life: geometry.fieldLife
@@ -54,34 +54,18 @@ Item {
     readonly property var visualItem: visual.item
     readonly property bool glassReady: visualItem !== null && visualItem.glassReady === true
     property real keyAt: -100
-    property string registeredName: ""
-    property bool initialized: false
-
-    function register(): void {
-        if (registeredName === outputName)
-            return;
-        if (registeredName)
-            session.removeOutput(registeredName);
-        registeredName = outputName;
-        session.registerOutput(registeredName);
-        session.visualReady(registeredName, visualItem !== null && visualItem.readyForPour === true);
-    }
     readonly property bool readyForPour: visualItem !== null && visualItem.readyForPour === true
     onReadyForPourChanged: {
-        if (initialized)
-            session.visualReady(registeredName, readyForPour);
-    }
-    onOutputNameChanged: {
-        if (initialized)
-            register();
+        if (surfaceKey)
+            session.visualReady(surfaceKey, readyForPour);
     }
     Component.onCompleted: {
-        initialized = true;
-        register();
+        surfaceKey = session.registerSurface();
+        session.visualReady(surfaceKey, readyForPour);
     }
     Component.onDestruction: {
-        if (session)
-            session.removeOutput(registeredName);
+        if (session && surfaceKey)
+            session.removeOutput(surfaceKey);
     }
     Rectangle {
         anchors.fill: parent
@@ -322,7 +306,7 @@ Item {
         auth: surface.auth
         showToggle: surface.fieldsVisible && surface.life > .95
         toggleX: surface.width / 2 + surface.shake + surface.fieldWidth / 2 - 40
-        onEngaged: surface.session.chooseOutput(surface.outputName, surface.height)
+        onEngaged: surface.session.chooseOutput(surface.surfaceKey, surface.height)
         onEdited: surface.keyAt = surface.session.clock
         onStep: delta => surface.stepUser(delta)
     }
@@ -343,8 +327,8 @@ Item {
     Connections {
         target: surface.Window.window
         function onFrameSwapped(): void {
-            surface.session.painted(surface.outputName);
-            if (surface.session.phase === "locked" && surface.session.surfaces[surface.outputName] < 2)
+            surface.session.painted(surface.surfaceKey);
+            if (surface.session.phase === "locked" && surface.session.surfaces[surface.surfaceKey] < 2)
                 surface.Window.window.update();
         }
     }

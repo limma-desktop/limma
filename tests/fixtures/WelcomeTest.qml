@@ -151,7 +151,10 @@ ShellRoot {
                 tryVerify(() => mark.age >= .55, 3000);
                 const point = mark.mapToItem(view(), mark.originX * mark.cell, mark.originY * mark.cell);
                 console.log("WELCOME_WORDMARK " + JSON.stringify({
-                    name: name, x: point.x, y: point.y, cell: mark.cell
+                    name: name,
+                    x: point.x,
+                    y: point.y,
+                    cell: mark.cell
                 }));
             }
             const regions = [];

@@ -3232,8 +3232,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Šéţţîñĝš îñšîðé ÿöûŕ àþþš·······]</translation>
         </message>
         <message>
-            <source>Your own niri configuration</source>
-            <translation>[Ÿöûŕ öŵñ ñîŕî çöñƒîĝûŕàţîöñ········]</translation>
+            <source>Your own lili configuration</source>
+            <translation>[Ÿöûŕ öŵñ ļîļî çöñƒîĝûŕàţîöñ········]</translation>
         </message>
         <message>
             <source>Displays, keyboard layouts, language and time zone</source>

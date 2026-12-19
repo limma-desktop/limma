@@ -3295,8 +3295,8 @@
       <translation>La configuración dentro de tus aplicaciones</translation>
     </message>
     <message>
-      <source>Your own niri configuration</source>
-      <translation>Tu propia configuración de niri</translation>
+      <source>Your own lili configuration</source>
+      <translation>Tu propia configuración de lili</translation>
     </message>
     <message>
       <source>Displays, keyboard layouts, language and time zone</source>

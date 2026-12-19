@@ -104,7 +104,7 @@ ShellRoot {
             compare(kept.length, 5);
             verify(kept.some(text => text.includes("Your files, notes, pictures and wallpapers")));
             verify(kept.some(text => text.includes("Settings inside your apps")));
-            verify(kept.some(text => text.includes("Your own niri configuration")));
+            verify(kept.some(text => text.includes("Your own lili configuration")));
             button("settings-reset-cancel").clicked();
             verify(!review.visible);
             compare(resetter.state, "idle");

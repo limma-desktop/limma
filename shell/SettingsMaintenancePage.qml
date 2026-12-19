@@ -22,7 +22,7 @@ Column {
     property bool resetHere: false
     // What the reset returns to defaults, and what it never touches (docs: Reset LIMMA settings).
     readonly property var resetItems: [qsTranslate("SettingsMaintenancePage", "Theme, accent, wallpaper choice and window gaps"), qsTranslate("SettingsMaintenancePage", "Top bar, dock and when they hide"), qsTranslate("SettingsMaintenancePage", "Apps pinned to the dock"), qsTranslate("SettingsMaintenancePage", "Mouse, touchpad, key repeat and shortcuts"), qsTranslate("SettingsMaintenancePage", "Default apps"), qsTranslate("SettingsMaintenancePage", "Notification rules and Do Not Disturb"), qsTranslate("SettingsMaintenancePage", "System sounds and Night Light"), qsTranslate("SettingsMaintenancePage", "Screen blanking and lock delay")]
-    readonly property var keptItems: [qsTranslate("SettingsMaintenancePage", "Your files, notes, pictures and wallpapers"), qsTranslate("SettingsMaintenancePage", "Settings inside your apps"), qsTranslate("SettingsMaintenancePage", "Your own niri configuration"), qsTranslate("SettingsMaintenancePage", "Displays, keyboard layouts, language and time zone"), qsTranslate("SettingsMaintenancePage", "Clipboard and notification history")]
+    readonly property var keptItems: [qsTranslate("SettingsMaintenancePage", "Your files, notes, pictures and wallpapers"), qsTranslate("SettingsMaintenancePage", "Settings inside your apps"), qsTranslate("SettingsMaintenancePage", "Your own lili configuration"), qsTranslate("SettingsMaintenancePage", "Displays, keyboard layouts, language and time zone"), qsTranslate("SettingsMaintenancePage", "Clipboard and notification history")]
     function reviewReset(): void {
         if (!resetter || resetter.busy)
             return;

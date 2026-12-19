@@ -2951,8 +2951,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Einstellungen in Ihren Apps</translation>
         </message>
         <message>
-            <source>Your own niri configuration</source>
-            <translation>Ihre eigene niri-Konfiguration</translation>
+            <source>Your own lili configuration</source>
+            <translation>Ihre eigene lili-Konfiguration</translation>
         </message>
         <message>
             <source>Displays, keyboard layouts, language and time zone</source>

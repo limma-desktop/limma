@@ -7,8 +7,6 @@ import io
 import json
 import os
 from pathlib import Path
-import runpy
-import shlex
 import subprocess
 import sys
 import tempfile
@@ -370,27 +368,18 @@ class RestoreIndexTimer(unittest.TestCase):
         for operation in ('Install', 'Upgrade', 'Remove'):
             self.assertIn(f'Operation = {operation}\n', text)
         for line in ('Type = Package', 'Target = *', 'When = PostTransaction',
-                     'Exec = @LIMMA_SYSTEMCTL@ --no-block start limma-restore-index.service'):
+                     'Exec = /usr/bin/systemctl --no-block start limma-restore-index.service'):
             self.assertIn(line + '\n', text)
         # ext4 installs and the live system have no snap-pac: a Depends line would make pacman print
         # "error: unable to run hook … could not satisfy dependencies" after every transaction (RV10).
         self.assertNotIn('Depends', text)
         service = (root / 'update-manager/limma-restore-index.service').read_text()
         self.assertIn('ConditionPathIsDirectory=/.snapshots\n', service.split('[Service]')[0])
-        render = runpy.run_path(str(root / 'scripts/render-paths'))
         with tempfile.TemporaryDirectory() as directory:
-            command = Path(directory) / 'systemctl'
-            recorded = Path(directory) / 'arguments.json'
-            command.write_text(f'#!{sys.executable}\nimport json, sys\n'
-                               f'open({str(recorded)!r}, "w").write(json.dumps(sys.argv[1:]))\n')
-            command.chmod(0o755)
-            values = render['paths']('/relocated', system={'SYSTEMCTL': str(command)})
-            rendered = render['substitute'](text, values)
-            execute = next(line.removeprefix('Exec = ') for line in rendered.splitlines()
-                           if line.startswith('Exec = '))
-            subprocess.run(shlex.split(execute), check=True, timeout=5)
-            self.assertEqual(json.loads(recorded.read_text()),
-                             ['--no-block', 'start', 'limma-restore-index.service'])
+            subprocess.run([str(hook.parent / 'install-hooks'), 'limma-store', directory],
+                           check=True, timeout=5)
+            installed = Path(directory) / 'usr/share/libalpm/hooks' / hook.name
+            self.assertEqual(installed.read_bytes(), hook.read_bytes())
 
     def test_timer_runs_only_where_restore_points_can_exist(self):
         # Without /.snapshots (ext4 installs, the live stick) refresh-index exits 1; a timer that still

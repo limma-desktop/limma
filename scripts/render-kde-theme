@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+# Copyright (C) 2026 Artur Yakymenko
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Generate KDE's system palette from the same tokens used by qt6ct."""
+from pathlib import Path
+import sys
+import tomllib
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def render(tokens):
+    colors, ansi = dict(tokens['color']), tokens['ansi']
+    light = tokens['shell_light']
+    colors.update(background=light['manager_background'], surface=light['manager_panel'],
+                  surface_high=light['settings_tooltip'], text=light['manager_ink'],
+                  text_muted=light['manager_dim'], critical=light['settings_error'])
+
+    def rgb(value):
+        return ','.join(str(n) for n in bytes.fromhex(value))
+
+    # TerminalApplication: Dolphin's Open Terminal (KIO's KTerminalLauncherJob) starts this
+    # terminal; without it KIO looks only for Konsole and xterm, which Emaki does not install.
+    # Never TerminalService: KIO reads it first, so from this system file it would beat a
+    # person's own TerminalApplication in ~/.config/kdeglobals.
+    # [UiSettings] ColorScheme names a scheme that deliberately does not exist: KColorSchemeManager
+    # (which Dolphin creates) applies BreezeLight when the key is empty, and nothing when no
+    # .colors file matches, so the session's qt6ct accent palette stays. Never ship an
+    # Emaki.colors: a match would replace the live accent with a fixed palette.
+    lines = ['# GENERATED from tokens.toml by scripts/render-kde-theme.',
+             '[General]', 'ColorScheme=Emaki', 'TerminalApplication=kitty',
+             '', '[UiSettings]', 'ColorScheme=Emaki',
+             '', '[KDE]', 'contrast=4']
+    for group, background, foreground in (
+        ('View', 'background', 'text'), ('Window', 'background', 'text'),
+        ('Button', 'surface', 'text'), ('Selection', 'accent', 'on_accent'),
+        ('Tooltip', 'surface', 'text'), ('Complementary', 'surface', 'text'),
+        ('Header', 'surface', 'text'),
+    ):
+        roles = {
+            'BackgroundNormal': colors[background], 'BackgroundAlternate': colors['surface_high'],
+            'ForegroundNormal': colors[foreground], 'ForegroundInactive': colors['text_muted'],
+            'ForegroundActive': colors['accent'], 'ForegroundLink': colors['accent'],
+            'ForegroundVisited': ansi['magenta'], 'ForegroundNegative': colors['critical'],
+            'ForegroundNeutral': ansi['yellow'], 'ForegroundPositive': ansi['green'],
+            'DecorationFocus': colors['accent'], 'DecorationHover': colors['accent'],
+        }
+        lines += ['', f'[Colors:{group}]', *(f'{key}={rgb(value)}' for key, value in roles.items())]
+    return '\n'.join(lines) + '\n'
+
+
+if __name__ == '__main__':
+    target = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'packaging/emaki-config/kdeglobals'
+    target.write_text(render(tomllib.loads((ROOT / 'tokens.toml').read_text())))

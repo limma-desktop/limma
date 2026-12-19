@@ -14,6 +14,7 @@ source "$1"
 root=$2
 shift 2
 pacman() {
+    if [[ $1 == -Qqd && -f $root/query-error ]]; then return 1; fi
     command pacman --config "$root/pacman.conf" --root "$root" --dbpath "$root/db" \
         --hookdir "$root/hooks" --noconfirm "$@"
 }
@@ -163,6 +164,26 @@ class DesktopInstall(unittest.TestCase):
         self.run_command('remove', answer='y\n')
         self.assertEqual(self.packages(), before | {'other-tool', 'library', 'common'})
         self.assertEqual(self.alias.readlink(), Path('replacement.service'))
+
+    def test_remove_when_every_package_was_installed_explicitly(self):
+        self.run_command('pacman', '-S', 'firefox', 'kitty', 'luciole', 'library')
+        before = self.packages()
+        self.run_command('pacman', '-D', '--asexplicit', *sorted(before))
+        self.run_command('install', self.local)
+        self.assertEqual(self.packages(), self.packages('-Qqe'))
+        result = self.run_command('remove')
+        self.assertNotIn('[y/N]', result.stderr)
+        self.assertEqual(self.packages(), before)
+        self.assertFalse(self.state.exists())
+
+    def test_failed_dependency_query_prevents_removal(self):
+        self.run_command('install', self.local)
+        before = self.packages()
+        (self.root / 'query-error').touch()
+        result = self.run_command('remove', success=False)
+        self.assertIn('Cannot determine package install reasons', result.stderr)
+        self.assertEqual(self.packages(), before)
+        self.assertTrue(self.state.exists())
 
     def test_external_requirement_prevents_partial_removal(self):
         self.run_command('install', self.local)

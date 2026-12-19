@@ -96,7 +96,13 @@ remove_desktop() {
             fi
         done
         # Only new dependencies still marked as such are eligible for removal.
-        pacman -Qqd | sort -u > "$work/dependencies"
+        if ! pacman -Qqd | sort -u > "$work/dependencies"; then
+            # An empty query also returns one. Confirm the entire set is explicit.
+            pacman -Qqe | sort -u > "$work/explicit"
+            comm -3 "$work/before" "$work/explicit" > "$work/difference"
+            [[ ! -s $work/difference ]] || fail 'Cannot determine package install reasons.'
+            : > "$work/dependencies"
+        fi
         comm -12 "$state/added" "$work/dependencies" > "$work/candidates"
         while read -r name; do
             case "$name" in

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The window at a niri third of every screen size: layout checks at each width, and the
-unchanged pages at the default size drawn exactly as in the released reference.
+"""Check the Store at tiled window sizes and compare the default size to a reviewed revision.
 
   layout.py                  layout checks, minimum size, pixel comparison with BASE
   layout.py --platform-theme qt6ct  explicitly repeat with the session platform theme
@@ -33,15 +32,11 @@ SIZES = [[206, 342], [206, 399], [206, 400], [240, 420], [313, 482], [400, 600],
          [560, 700], [632, 342], [633, 1022], [720, 700], [846, 1542], [960, 600], [1000, 700], [1180, 780], [1200, 800]]
 # The narrowest and the shortest third above: the window's minimum must stay within it.
 THIRD = (206, 342)
-# The released 1.0.1 look includes the heading-width repair, release mark and progress labels.
-# The shared fixture includes a foreign package, so its AUR-off notice remains visible.
-# Interaction tests separately cover zero/unknown counts. Keep this reference pinned:
-# only an intentional, reviewed visual change may advance the pixel baseline.
-# Browse was redesigned for local discovery in 1.1 (DECISIONS, 2026-10-31); its
-# current layout is checked above, while the other pages keep the released pixel guard.
-BASE = 'bdd6f3c759d879eda5bc217dfee663609e22af14'
+# The reference includes the desktop release link and the browse-only AUR warning.
+# Advance it only after reviewing intentional visual changes.
+BASE = 'f59316d8df91c1fdeeff0a205faa398238364c10'
 DEFAULT = [[1180, 780]]
-# The release gate exercises Qt defaults; a theme is used only when explicitly requested.
+# Exercise Qt defaults unless a platform theme is requested.
 PLATFORM_THEME = None
 
 
@@ -75,7 +70,7 @@ def minimum(source=UI):
     found = re.search(r'minimumSize: Qt\.size\((\d+), (\d+)\)', text)
     assert found, 'shell.qml sets the window minimum size'
     width, height = int(found.group(1)), int(found.group(2))
-    assert width <= THIRD[0] and height <= THIRD[1], f'the window minimum {width}x{height} is over {THIRD[0]}x{THIRD[1]}: niri cannot narrow it to a third'
+    assert width <= THIRD[0] and height <= THIRD[1], f'the window minimum {width}x{height} is over {THIRD[0]}x{THIRD[1]}: lili cannot narrow it to a third'
     layout(source, [[width, height]])
     print('PASS minimum size', f'{width}x{height}', 'fits a third and every page is usable at it')
 
@@ -109,18 +104,13 @@ def identical():
                              extra={'TEST_SIZES': json.dumps(DEFAULT), 'TEST_SHOTS': str(root / f'{name}-shots'), 'TEST_SHOTS_ONLY': '1'})
             shots[name] = {path.name: path.read_bytes() for path in (root / f'{name}-shots').glob('*.png')}
         assert shots['base'] and set(shots['base']) == set(shots['now']), (sorted(shots['base']), sorted(shots['now']))
-        # The default-font review dialog intentionally grows to fit fallback stars.
-        # Keep its exact released-pixel guard with qt6ct, where they already fit.
-        compared = [name for name in shots["base"] if not name.startswith("browse-")
-                    and (PLATFORM_THEME == 'qt6ct' or not name.startswith("review-dialog-"))]
-        assert compared, "the historical guard compares unchanged pages"
-        differ = sorted(name for name in compared if shots["base"][name] != shots["now"][name])
+        differ = sorted(name for name in shots["base"] if shots["base"][name] != shots["now"][name])
         if differ:
             keep = ROOT / '.cache/evidence/N81W/pixel-diff'
             shutil.rmtree(keep, ignore_errors=True)
             shutil.copytree(root, keep, ignore=shutil.ignore_patterns('*.qml', '*.js', 'tests'))
             raise AssertionError(f'the default size draws differently from {BASE}: {differ} (shots kept in {keep})')
-        print('PASS pixel-identical at 1180x780 with', BASE, f'({len(compared)} unchanged pages; Browse and the resized default-font review dialog use current layout checks)')
+        print('PASS pixel-identical at 1180x780 with', BASE, f'({len(shots["base"])} pages)')
 
 
 # Program icons as a picture that takes a while to load: a plain fill with many tiny shapes in one

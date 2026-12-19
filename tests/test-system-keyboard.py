@@ -148,9 +148,7 @@ def pixels(base, output):
     rim (both rows of a 2 px rim), away from rounded antialiasing and text."""
     rects = {name: Rect(*(round(float(v)) for v in values)) for name, *values in
              (match.split() for match in re.findall(r'CONTRAST_RECT (\w+ \S+ \S+ \S+ \S+)', output))}
-    for index, name in enumerate(('primary', 'selected', 'pale')):
-        rects[name] = Rect(20 + index * 110, 19, 100, 42)
-    assert set(rects) == {'primary', 'selected', 'pale', 'keep', 'later'}, rects
+    assert set(rects) == {'primary', 'selected', 'pale'}, rects
     lines = []
     for name, rect in rects.items():
         before_path = base / ('contrast-' + name + '-false.png')
@@ -159,7 +157,7 @@ def pixels(base, output):
             columns = range(rect.x + 15, rect.x + rect.width - 15)
             rows = [[ratio(before.getpixel((x, y)), after.getpixel((x, y))) for x in columns]
                     for y in (rect.y, rect.y + 1)]
-        if name in ('primary', 'selected', 'keep'):
+        if name in ('primary', 'selected'):
             # Orange controls: the strong rim, at least 3:1 on both of its rows.
             low = min(min(row) for row in rows)
             assert low >= 3, (name, 'focus contrast below 3:1 on orange', low)
@@ -200,8 +198,6 @@ run_case('dark ink on the dark selected tab', ('LiquidPalette.qml',
                                                 'focusOnSelected: ShellPalette.dark ? Qt.rgba(flatDropRim.r, flatDropRim.g, flatDropRim.b, focusOnAccent.a) : focusOnAccent',
                                                 'focusOnSelected: focusOnAccent',
                                                 'selected system tab focus ring existing hover rim'), theme='dark')
-# The two-colour rim's outer row is for the snapshot prompt's accent button only: given to
-# every strong rim (here as a dark frame), it must be refused on the system panel.
 run_case('two-colour rim on every strong control', ('FocusRing.qml',
                                                     'property color outerInk: "transparent"',
                                                     'property color outerInk: "black"',

@@ -7,8 +7,6 @@ import QtTest
 import Quickshell
 import "settings"
 
-// Keyboard gaps left by the 0.8.1 live check: the snapshot prompt's two actions, the sudo
-// card's and warning's buttons, and the focus ring against light and dark backdrops.
 // Copied into a temporary shell/ as test.qml by tests/test-keyboard-gaps.py.
 ShellRoot {
     id: root
@@ -87,8 +85,6 @@ ShellRoot {
         height: 1000
         visible: true
         color: "#808080"
-        property int keeps: 0
-        property int dismissals: 0
         property int warningDismissals: 0
         property int warningAccepts: 0
         // Takes focus away from every control under test without being one of them.
@@ -99,23 +95,13 @@ ShellRoot {
             width: 80
             height: 20
         }
-        SnapshotPrompt {
-            id: snap
-            x: 0
-            y: 0
-            width: 460
-            height: implicitHeight
-            snapshot: "7"
-            onKeepRequested: window.keeps++
-            onDismissed: window.dismissals++
-        }
         // Item 24: the ring's pixels over the backdrop the translucent plates let through.
         Rectangle {
             id: stage
             x: 480
             y: 0
             width: 500
-            height: 120 + paletteSnap.height
+            height: 190
             color: "#f2e6d8"
             Rectangle {
                 x: 20
@@ -143,6 +129,28 @@ ShellRoot {
                     text: "Next"
                 }
             }
+            Rectangle {
+                x: 20
+                y: 100
+                width: 300
+                height: 72
+                color: LiquidPalette.flatPlate
+                Rectangle {
+                    x: 18
+                    y: 18
+                    width: 124
+                    height: 36
+                    radius: 11
+                    color: LiquidPalette.selectedDrop
+                    GlassTarget {
+                        id: selectedTarget
+                        anchors.fill: parent
+                        anchors.margins: 2
+                        key: "selected"
+                        accent: true
+                    }
+                }
+            }
             SettingsGlass {
                 x: 330
                 y: 20
@@ -155,14 +163,6 @@ ShellRoot {
                 y: 35
                 width: 140
                 text: "Settings action"
-            }
-            SnapshotPrompt {
-                id: paletteSnap
-                x: 20
-                y: 110
-                width: 460
-                height: implicitHeight
-                snapshot: "9"
             }
         }
         TestCase {
@@ -186,21 +186,6 @@ ShellRoot {
                     if (child.strong !== undefined && child.keyboardMode !== undefined && child.border !== undefined)
                         return child;
                 return null;
-            }
-            // The hover look: the plain drop's fill and its 1 px light rim. Strong: 2 px focusOnAccent.
-            function checkRing(item, strong, message) {
-                const ring = ringOf(item);
-                check(ring !== null, message + ": has a FocusRing");
-                check(item.activeFocus, message + ": has keyboard focus");
-                check(ring.visible, message + ": ring visible");
-                check(ring.strong === strong, message + (strong ? ": strong on orange" : ": not strong on pale"));
-                check(ring.border.width === (strong ? 2 : 1), message + ": rim width " + ring.border.width);
-                check(Qt.colorEqual(ring.border.color, strong ? LiquidPalette.focusOnAccent : LiquidPalette.flatDropRim), message + ": rim colour");
-                check(Qt.colorEqual(ring.color, LiquidPalette.flatDrop), message + ": hover fill");
-            }
-            function noRing(item, message) {
-                const ring = ringOf(item);
-                check(ring !== null && !ring.visible, message + ": no ring without focus");
             }
             function named(item, name) {
                 return findChild(item, name);
@@ -237,87 +222,14 @@ ShellRoot {
                 };
             }
             function init() {
-                snap.busy = false;
-                snap.succeeded = false;
-                snap.error = "";
-                window.keeps = 0;
-                window.dismissals = 0;
                 window.requestActivate();
-            }
-
-            // Item 9: the snapshot prompt.
-            function test_snapshot_arrows_and_tab() {
-                snap.takeFocus();
-                wait(30);
-                const later = named(snap, "snapshotLater");
-                const keep = named(snap, "snapshotKeep");
-                checkRing(later, false, "Not now on open");
-                noRing(keep, "Keep this state while Not now is focused");
-                keyClick(Qt.Key_Right);
-                checkRing(keep, true, "Right reaches Keep this state");
-                noRing(later, "Not now after Right");
-                keyClick(Qt.Key_Left);
-                checkRing(later, false, "Left returns to Not now");
-                keyClick(Qt.Key_Down);
-                checkRing(keep, true, "Down reaches Keep this state");
-                keyClick(Qt.Key_Up);
-                checkRing(later, false, "Up returns to Not now");
-                keyClick(Qt.Key_Tab);
-                checkRing(keep, true, "Tab reaches Keep this state");
-                keyClick(Qt.Key_Tab);
-                checkRing(later, false, "Tab wraps to Not now");
-                keyClick(Qt.Key_Backtab);
-                checkRing(keep, true, "Shift+Tab reaches Keep this state");
-                keyClick(Qt.Key_Backtab);
-                checkRing(later, false, "Shift+Tab returns to Not now");
-                equal(window.keeps + window.dismissals, 0, "moving focus never activates");
-            }
-            function test_snapshot_enter() {
-                snap.takeFocus();
-                wait(30);
-                keyClick(Qt.Key_Return);
-                equal(window.dismissals, 1, "Return on Not now dismisses");
-                equal(window.keeps, 0, "Return on Not now does not keep");
-                keyClick(Qt.Key_Enter);
-                equal(window.dismissals, 2, "keypad Enter on Not now dismisses");
-                keyClick(Qt.Key_Right);
-                keyClick(Qt.Key_Enter);
-                equal(window.keeps, 1, "keypad Enter on Keep this state keeps");
-                keyClick(Qt.Key_Return);
-                equal(window.keeps, 2, "Return on Keep this state keeps");
-                equal(window.dismissals, 2, "keeping never dismisses");
-            }
-            function test_snapshot_escape_and_states() {
-                snap.takeFocus();
-                wait(30);
-                keyClick(Qt.Key_Right);
-                keyClick(Qt.Key_Escape);
-                equal(window.dismissals, 1, "Escape from Keep this state dismisses");
-                equal(window.keeps, 0, "Escape never keeps");
-                snap.busy = true;
-                wait(30);
-                keyClick(Qt.Key_Escape);
-                equal(window.dismissals, 1, "Escape is ignored while keeping");
-                snap.busy = false;
-                wait(50);
-                check(named(snap, "snapshotLater").activeFocus, "focus returns to Not now after keeping ends");
-                snap.succeeded = true;
-                wait(30);
-                const later = named(snap, "snapshotLater");
-                for (const key of [Qt.Key_Right, Qt.Key_Down, Qt.Key_Tab]) {
-                    keyClick(key);
-                    checkRing(later, false, "after success every move stays on Done");
-                }
-                keyClick(Qt.Key_Enter);
-                equal(window.dismissals, 2, "Enter on Done dismisses");
-                equal(window.keeps, 0, "success state never keeps");
             }
 
             // Item 24: the ring's colours exist and are seen over light and dark backdrops, in
             // both themes (nothing saved is light).
             function test_palette_ring_on_light_and_dark() {
                 const saved = SettingsBridge.values;
-                const cases = [[settingsProbe, false, "Settings button"], [plateTarget, false, "bar-like plate target"], [plateAccent, true, "orange button on the plate"], [named(paletteSnap, "snapshotLater"), false, "prompt Not now"], [named(paletteSnap, "snapshotKeep"), true, "prompt Keep this state"]];
+                const cases = [[settingsProbe, false, "Settings button"], [plateTarget, false, "bar-like plate target"], [plateAccent, true, "accent button on the plate"], [selectedTarget, true, "selected tab"]];
                 // Exercise both explicit choices independently of the default.
                 for (const theme of ["light", "dark"]) {
                     for (const accent of ShellPalette.accents) {

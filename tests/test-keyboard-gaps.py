@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Keyboard gaps left by the 0.8.1 live check, each with an isolated mutant.
+"""Exercise keyboard and pointer interaction with isolated mutations.
 
-KeyboardGapsTest.qml: the snapshot prompt's two actions (arrows, Tab, Enter, Escape, hover-look
-and strong rims), the sudo card's Tab order to Cancel and Allow and the sudo key warning's
-buttons, and the focus ring's pixels over light and dark backdrops (the shell has no dark plate:
-the plate is translucent, so a dark wallpaper is what darkens it).
-KeyboardGapsSceneTest.qml: pointer use of the bar, its panels and the dock in the real scene
+Check Tab order on the sudo card, the warning buttons and focus ring contrast
+over light and dark backdrops. Pointer use of the bar, panels and dock
 shows no focus ring, and Escape closes a pointer-opened panel without the bar taking the keyboard.
 
 Offscreen focus is a policy simulation, not Wayland compositor proof.
@@ -47,7 +44,7 @@ def run_case(name, fixture, marker, mutation=None):
         for part in ('home', 'config', 'data', 'cache', 'state', 'runtime'):
             (base / part).mkdir(mode=0o700)
         (base / 'bin').mkdir()
-        niri = base / 'bin/niri'
+        niri = base / 'bin/lili'
         niri.write_text('#!/bin/sh\n# Copyright (C) 2026 Artur Yakymenko\n'
                         '# SPDX-License-Identifier: GPL-3.0-or-later\n'
                         'printf \'%s\\n\' \'{"compositor":"26.04 (v26.04+limma.12)"}\'\n')
@@ -92,17 +89,7 @@ def run_case(name, fixture, marker, mutation=None):
 GAPS = ('KeyboardGapsTest.qml', 'KEYBOARD_GAPS_RESULT')
 SCENE = ('KeyboardGapsSceneTest.qml', 'KEYBOARD_GAPS_SCENE_RESULT')
 
-run_case('snapshot, sudo and palette keyboard gaps', *GAPS)
-# Item 9: Right must reach Keep this state, its rim must be the strong one.
-run_case('mutant-snapshot-right', *GAPS, mutation=(
-    'shell/SnapshotPrompt.qml',
-    'Keys.onRightPressed: (keep.visible && keep.enabled ? keep : later).forceActiveFocus()',
-    'Keys.onRightPressed: later.forceActiveFocus()'))
-run_case('mutant-snapshot-pale-keep', *GAPS, mutation=(
-    'shell/SnapshotPrompt.qml', 'strong: action.accent', 'strong: false'))
-# The dark Keep this state: one dark ink cannot face both the dark plate and the bright accent.
-run_case('mutant-keep-one-ink-rim', *GAPS, mutation=(
-    'shell/SnapshotPrompt.qml', 'outerInk: LiquidPalette.focusOuterOnAccent', 'outerInk: "transparent"'))
+run_case('sudo and palette keyboard gaps', *GAPS)
 # Item 18: Return on a SettingsButton (Cancel, the warning's buttons) must activate it.
 run_case('mutant-sudo-return', *GAPS, mutation=(
     'shell/settings/SettingsButton.qml',

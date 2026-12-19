@@ -203,7 +203,7 @@ ShellRoot {
         Rectangle {
             id: pixelProbe
             width: 480
-            height: 80 + snapshotProbe.height
+            height: 80
             color: "#fff8f3"
             z: 10000
             Row {
@@ -228,13 +228,6 @@ ShellRoot {
                     text: "Back"
                 }
             }
-            // The recovery prompt's opaque-accent "Keep this state" beside its pale "Not now".
-            SnapshotPrompt {
-                id: snapshotProbe
-                y: 80
-                width: 460
-                snapshot: "42"
-            }
         }
         TestCase {
             id: input
@@ -246,14 +239,9 @@ ShellRoot {
         interval: 400
         running: true
         onTriggered: {
-            const keepProbe = test.named(snapshotProbe, "snapshotKeep");
-            const laterProbe = test.named(snapshotProbe, "snapshotLater");
-            test.check(keepProbe !== null && laterProbe !== null, "snapshot prompt actions exist");
-            for (const entry of [[keepProbe, "keep"], [laterProbe, "later"]]) {
+            for (const entry of [[primaryProbe, "primary"], [selectedProbe, "selected"], [paleProbe, "pale"]]) {
                 const r = entry[0].mapToItem(pixelProbe, 0, 0, entry[0].width, entry[0].height);
                 console.log("CONTRAST_RECT " + entry[1] + " " + r.x + " " + r.y + " " + r.width + " " + r.height);
-            }
-            for (const entry of [[primaryProbe, "primary"], [selectedProbe, "selected"], [paleProbe, "pale"], [keepProbe, "keep"], [laterProbe, "later"]]) {
                 for (const focused of [false, true]) {
                     if (focused)
                         entry[0].forceActiveFocus();

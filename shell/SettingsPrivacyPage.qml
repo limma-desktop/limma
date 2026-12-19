@@ -16,7 +16,6 @@ Column {
     property string pendingKey: ""
     property string reply: ""
     property bool revoking: false
-    readonly property var recovery: available ? snapshot.recovery : ({})
     readonly property var portals: available ? snapshot.portals : ({})
     readonly property var sudoBackend: sudoSupport ? sudoSupport.backend : null
     signal lockRequested
@@ -42,45 +41,13 @@ Column {
         run(["limma-settings-privacy", "revoke-portal", row.table, row.id, row.app, "--json"], true);
     }
     function valid(result) {
-        return result && result.schema_version === 1 && result.status === "ready" && result.recovery && result.recovery.snapshot && result.recovery.rollback && result.recovery.menu && result.encryption && Array.isArray(result.encryption.mounts) && result.portals && Array.isArray(result.portals.rows) && Array.isArray(result.portals.unavailable) && ["ready", "none", "unavailable"].includes(result.recovery.snapshot.state) && (result.recovery.snapshot.state !== "ready" || (typeof result.recovery.snapshot.number === "string" && /^[0-9]+$/.test(result.recovery.snapshot.number))) && ["normal", "snapshot", "pending", "unsupported", "unavailable"].includes(result.recovery.rollback.mode) && ["checked", "missing", "invalid", "unavailable"].includes(result.recovery.menu.state) && ["encrypted", "unencrypted", "mixed", "unavailable"].includes(result.encryption.state) && ["ready", "partial", "unavailable"].includes(result.portals.state) && result.lock && ["ready", "unavailable"].includes(result.lock.state) && (result.lock.state !== "ready" || (Number.isInteger(result.lock.delay) && result.lock.delay >= 0)) && result.reports && typeof result.reports.saved === "string" && result.portals.rows.every(row => typeof row.table === "string" && typeof row.id === "string" && typeof row.app === "string" && Array.isArray(row.permissions) && row.permissions.every(permission => typeof permission === "string") && typeof row.can_revoke === "boolean");
+        return result && result.schema_version === 1 && result.status === "ready" && result.encryption && Array.isArray(result.encryption.mounts) && result.portals && Array.isArray(result.portals.rows) && Array.isArray(result.portals.unavailable) && ["encrypted", "unencrypted", "mixed", "unavailable"].includes(result.encryption.state) && ["ready", "partial", "unavailable"].includes(result.portals.state) && result.lock && ["ready", "unavailable"].includes(result.lock.state) && (result.lock.state !== "ready" || (Number.isInteger(result.lock.delay) && result.lock.delay >= 0)) && result.reports && typeof result.reports.saved === "string" && result.portals.rows.every(row => typeof row.table === "string" && typeof row.id === "string" && typeof row.app === "string" && Array.isArray(row.permissions) && row.permissions.every(permission => typeof permission === "string") && typeof row.can_revoke === "boolean");
     }
     function failed() {
         available = false;
         snapshot = ({});
         pending = false;
         message = qsTranslate("SettingsPrivacyPage", "Privacy status could not be confirmed. Retry to read it again.");
-    }
-    function snapshotText() {
-        const snapshot = recovery.snapshot;
-        if (!snapshot || snapshot.state === "unavailable")
-            return qsTranslate("SettingsPrivacyPage", "Unavailable");
-        if (snapshot.state === "none")
-            return qsTranslate("SettingsPrivacyPage", "No pre-update snapshot found.");
-        return qsTranslate("SettingsPrivacyPage", "Snapshot %1").arg(snapshot.number) + (snapshot.date ? " · " + snapshot.date : "");
-    }
-    function rollbackText() {
-        const rollback = recovery.rollback;
-        if (!rollback)
-            return qsTranslate("SettingsPrivacyPage", "Unavailable");
-        const labels = {
-            normal: qsTranslate("SettingsPrivacyPage", "Running the normal system."),
-            snapshot: qsTranslate("SettingsPrivacyPage", "Running a snapshot."),
-            pending: qsTranslate("SettingsPrivacyPage", "Rollback is pending."),
-            unsupported: qsTranslate("SettingsPrivacyPage", "Rollback is not supported on this installation.")
-        };
-        return labels[rollback.mode] || qsTranslate("SettingsPrivacyPage", "Unavailable");
-    }
-    function menuText() {
-        const menu = recovery.menu;
-        if (!menu)
-            return qsTranslate("SettingsPrivacyPage", "Unavailable");
-        if (menu.state === "checked")
-            return qsTranslate("SettingsPrivacyPage", "Menu structure checked; bootability has not been tested. ") + (menu.latest_snapshot_present === true ? qsTranslate("SettingsPrivacyPage", "Latest snapshot entry found.") : menu.latest_snapshot_present === false ? qsTranslate("SettingsPrivacyPage", "Latest snapshot entry missing.") : qsTranslate("SettingsPrivacyPage", "Latest snapshot entry could not be confirmed."));
-        if (menu.state === "missing")
-            return qsTranslate("SettingsPrivacyPage", "Snapshot boot menu is missing.");
-        if (menu.state === "invalid")
-            return qsTranslate("SettingsPrivacyPage", "Snapshot boot menu needs repair.");
-        return qsTranslate("SettingsPrivacyPage", "Unavailable");
     }
     function encryptionText(value) {
         return ({
@@ -166,29 +133,6 @@ Column {
                     onClicked: root.refresh()
                 }
             }
-        }
-    }
-    SettingsCard {
-        width: parent.width
-        objectName: "settings-privacy-recovery"
-        title: qsTranslate("SettingsPrivacyPage", "Snapshots and rollback")
-        SettingsRow {
-            width: parent.width
-            controlWidth: 0
-            title: qsTranslate("SettingsPrivacyPage", "Last pre-update snapshot")
-            explanation: root.snapshotText()
-        }
-        SettingsRow {
-            width: parent.width
-            controlWidth: 0
-            title: qsTranslate("SettingsPrivacyPage", "Rollback status")
-            explanation: root.rollbackText()
-        }
-        SettingsRow {
-            width: parent.width
-            controlWidth: 0
-            title: qsTranslate("SettingsPrivacyPage", "Snapshot boot menu")
-            explanation: root.menuText()
         }
     }
     SettingsCard {

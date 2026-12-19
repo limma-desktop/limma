@@ -15,7 +15,6 @@ import tempfile
 import types
 import unittest
 from unittest.mock import patch
-import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,9 +30,7 @@ class Privacy(unittest.TestCase):
         self.portals = types.ModuleType('limma_privacy_portals')
         self.portals.status = lambda: {'state': 'unavailable', 'rows': [], 'unavailable': []}
         self.portals.revoke = lambda *args: False
-        paths = types.ModuleType('limma_paths')
-        paths.LIBEXECDIR = '/test-prefix/libexec/limma'
-        with patch.dict(sys.modules, limma_paths=paths, limma_privacy_portals=self.portals):
+        with patch.dict(sys.modules, limma_privacy_portals=self.portals):
             loader.exec_module(self.helper)
 
     def test_encrypted_plain_and_unknown_roots(self):
@@ -79,41 +76,17 @@ class Privacy(unittest.TestCase):
         self.assertTrue(all('--json' in args for args in calls))
 
     def test_missing_or_bad_helpers_are_unavailable(self):
-        for response in ({}, {'schema_version': 2}, {'schema_version': 1, 'status': 'ready', 'snapshot': []}):
+        for response in ({}, {'schema_version': 2}, {'schema_version': 1, 'state': 'ready', 'values': []}):
             with patch.object(self.helper, 'command', return_value=response):
-                self.assertEqual(self.helper.recovery()['snapshot']['state'], 'unavailable')
                 self.assertEqual(self.helper.lock_status()['state'], 'unavailable')
 
-    def test_recovery_uses_only_fixed_noninteractive_privileged_status(self):
-        response = {'schema_version': 1, 'status': 'ready',
-                    'snapshot': {'state': 'ready', 'number': '42', 'date': '2026-10-11'},
-                    'rollback': {'mode': 'normal'},
-                    'menu': {'state': 'checked', 'latest_snapshot_present': True}}
-        with patch.object(self.helper, 'command', return_value=response) as command:
-            self.assertEqual(self.helper.recovery(),
-                             {key: response[key] for key in ('snapshot', 'rollback', 'menu')})
-        command.assert_called_once_with(['pkexec', '--disable-internal-agent',
-                                        '/test-prefix/libexec/limma/limma-privacy-recovery',
-                                        'status', '--json'], timeout=60)
-
-    def test_policy_denial_or_missing_pkexec_does_not_retry_with_more_privilege(self):
-        for result in (subprocess.CompletedProcess([], 126, '', ''),
-                       subprocess.CompletedProcess([], 127, '', 'denied')):
-            with patch.object(self.helper.subprocess, 'run', return_value=result) as run:
-                self.assertEqual(self.helper.recovery()['snapshot']['state'], 'unavailable')
-            self.assertEqual(run.call_count, 1)
-
-    def test_policy_authorizes_only_active_local_status_reader(self):
-        policy = ET.parse(ROOT / 'update-manager/org.limma.privacy.recovery.policy').getroot()
-        actions = policy.findall('action')
-        self.assertEqual(len(actions), 1)
-        action = actions[0]
-        self.assertEqual(action.attrib, {'id': 'org.limma.privacy.recovery'})
-        self.assertEqual({child.tag: child.text for child in action.find('defaults')},
-                         {'allow_any': 'no', 'allow_inactive': 'no', 'allow_active': 'yes'})
-        self.assertEqual({child.get('key'): child.text for child in action.findall('annotate')},
-                         {'org.freedesktop.policykit.exec.path': '@LIMMA_LIBEXECDIR@/limma-privacy-recovery',
-                          'org.freedesktop.policykit.exec.argv1': 'status'})
+    def test_status_only_needs_unprivileged_desktop_queries(self):
+        with patch.object(self.helper, 'command', return_value={}) as command:
+            result = self.helper.status()
+        self.assertEqual(result['status'], 'ready')
+        self.assertNotIn('recovery', result)
+        self.assertEqual([call.args[0][0] for call in command.call_args_list],
+                         ['lsblk', 'findmnt', 'findmnt', 'limma-settings-power'])
 
     def test_lock_delay_needs_available_idle_backend(self):
         for available, delay, expected in [(True, 0, 'ready'), (True, 300, 'ready'), (False, 300, 'unavailable'),

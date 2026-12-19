@@ -3380,8 +3380,8 @@
       <translation>Elige un tema claro u oscuro, horarios automáticos, un color de acento y un estilo de cursor.</translation>
     </message>
     <message>
-      <source>Review recovery, encryption, sudo keys and remembered portal permissions.</source>
-      <translation>Revisa la recuperación, el cifrado, las llaves sudo y los permisos recordados de los portales.</translation>
+      <source>Review encryption, sudo keys and saved portal permissions.</source>
+      <translation>Revisa el cifrado, las claves de sudo y los permisos guardados de los portales.</translation>
     </message>
     <message>
       <source>Choose when the panel and dock appear.</source>
@@ -3653,54 +3653,6 @@
       <translation>No disponible</translation>
     </message>
     <message>
-      <source>No pre-update snapshot found.</source>
-      <translation>No se encontró ninguna instantánea previa a la actualización.</translation>
-    </message>
-    <message>
-      <source>Snapshot %1</source>
-      <translation>Instantánea %1</translation>
-    </message>
-    <message>
-      <source>Running the normal system.</source>
-      <translation>Ejecutando el sistema normal.</translation>
-    </message>
-    <message>
-      <source>Running a snapshot.</source>
-      <translation>Ejecutando una instantánea.</translation>
-    </message>
-    <message>
-      <source>Rollback is pending.</source>
-      <translation>Hay una reversión pendiente.</translation>
-    </message>
-    <message>
-      <source>Rollback is not supported on this installation.</source>
-      <translation>Esta instalación no admite la reversión.</translation>
-    </message>
-    <message>
-      <source>Menu structure checked; bootability has not been tested. </source>
-      <translation>Se comprobó la estructura del menú; no se ha probado que pueda arrancar. </translation>
-    </message>
-    <message>
-      <source>Latest snapshot entry found.</source>
-      <translation>Se encontró la entrada de la instantánea más reciente.</translation>
-    </message>
-    <message>
-      <source>Latest snapshot entry missing.</source>
-      <translation>Falta la entrada de la instantánea más reciente.</translation>
-    </message>
-    <message>
-      <source>Latest snapshot entry could not be confirmed.</source>
-      <translation>No se pudo confirmar la entrada de la instantánea más reciente.</translation>
-    </message>
-    <message>
-      <source>Snapshot boot menu is missing.</source>
-      <translation>Falta el menú de arranque de instantáneas.</translation>
-    </message>
-    <message>
-      <source>Snapshot boot menu needs repair.</source>
-      <translation>El menú de arranque de instantáneas necesita reparación.</translation>
-    </message>
-    <message>
       <source>Encrypted</source>
       <translation>Cifrado</translation>
     </message>
@@ -3762,22 +3714,6 @@
     <message>
       <source>Retry</source>
       <translation>Reintentar</translation>
-    </message>
-    <message>
-      <source>Snapshots and rollback</source>
-      <translation>Instantáneas y reversión</translation>
-    </message>
-    <message>
-      <source>Last pre-update snapshot</source>
-      <translation>Última instantánea previa a la actualización</translation>
-    </message>
-    <message>
-      <source>Rollback status</source>
-      <translation>Estado de la reversión</translation>
-    </message>
-    <message>
-      <source>Snapshot boot menu</source>
-      <translation>Menú de arranque de instantáneas</translation>
     </message>
     <message>
       <source>Disk encryption</source>
@@ -6393,16 +6329,8 @@ Las extensiones compartidas o comprimidas pueden reducir el espacio recuperado. 
       <translation>Privacidad y seguridad</translation>
     </message>
     <message>
-      <source>Review recovery, encryption, sudo keys and remembered portal permissions.</source>
-      <translation>Revisa la recuperación, el cifrado, las llaves sudo y los permisos recordados de los portales.</translation>
-    </message>
-    <message>
-      <source>Snapshots and rollback</source>
-      <translation>Instantáneas y reversión</translation>
-    </message>
-    <message>
-      <source>snapshot rollback recovery boot menu</source>
-      <translation>instantánea reversión recuperación menú de arranque</translation>
+      <source>Review encryption, sudo keys and saved portal permissions.</source>
+      <translation>Revisa el cifrado, las claves de sudo y los permisos guardados de los portales.</translation>
     </message>
     <message>
       <source>Disk encryption</source>

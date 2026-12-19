@@ -3036,8 +3036,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Wählen Sie hell oder dunkel, automatische Zeiten, eine Akzentfarbe und einen Zeigerstil.</translation>
         </message>
         <message>
-            <source>Review recovery, encryption, sudo keys and remembered portal permissions.</source>
-            <translation>Prüfen Sie Wiederherstellung, Verschlüsselung, Sudo-Schlüssel und gespeicherte Portalberechtigungen.</translation>
+            <source>Review encryption, sudo keys and saved portal permissions.</source>
+            <translation>Verschlüsselung, sudo-Schlüssel und gespeicherte Portalberechtigungen prüfen.</translation>
         </message>
         <message>
             <source>Choose when the panel and dock appear.</source>
@@ -3309,54 +3309,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Nicht verfügbar</translation>
         </message>
         <message>
-            <source>No pre-update snapshot found.</source>
-            <translation>Kein Schnappschuss vor der Aktualisierung gefunden.</translation>
-        </message>
-        <message>
-            <source>Snapshot %1</source>
-            <translation>Schnappschuss %1</translation>
-        </message>
-        <message>
-            <source>Running the normal system.</source>
-            <translation>Das normale System läuft.</translation>
-        </message>
-        <message>
-            <source>Running a snapshot.</source>
-            <translation>Das System läuft aus einem Schnappschuss.</translation>
-        </message>
-        <message>
-            <source>Rollback is pending.</source>
-            <translation>Eine Rücksetzung steht aus.</translation>
-        </message>
-        <message>
-            <source>Rollback is not supported on this installation.</source>
-            <translation>Rücksetzung wird bei dieser Installation nicht unterstützt.</translation>
-        </message>
-        <message>
-            <source>Menu structure checked; bootability has not been tested. </source>
-            <translation>Menüstruktur geprüft; Startfähigkeit wurde nicht getestet. </translation>
-        </message>
-        <message>
-            <source>Latest snapshot entry found.</source>
-            <translation>Neuester Schnappschusseintrag gefunden.</translation>
-        </message>
-        <message>
-            <source>Latest snapshot entry missing.</source>
-            <translation>Neuester Schnappschusseintrag fehlt.</translation>
-        </message>
-        <message>
-            <source>Latest snapshot entry could not be confirmed.</source>
-            <translation>Neuester Schnappschusseintrag konnte nicht bestätigt werden.</translation>
-        </message>
-        <message>
-            <source>Snapshot boot menu is missing.</source>
-            <translation>Schnappschuss-Bootmenü fehlt.</translation>
-        </message>
-        <message>
-            <source>Snapshot boot menu needs repair.</source>
-            <translation>Schnappschuss-Bootmenü muss repariert werden.</translation>
-        </message>
-        <message>
             <source>Encrypted</source>
             <translation>Verschlüsselt</translation>
         </message>
@@ -3418,22 +3370,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         <message>
             <source>Retry</source>
             <translation>Wiederholen</translation>
-        </message>
-        <message>
-            <source>Snapshots and rollback</source>
-            <translation>Schnappschüsse und Rücksetzung</translation>
-        </message>
-        <message>
-            <source>Last pre-update snapshot</source>
-            <translation>Letzter Schnappschuss vor Aktualisierung</translation>
-        </message>
-        <message>
-            <source>Rollback status</source>
-            <translation>Rücksetzungsstatus</translation>
-        </message>
-        <message>
-            <source>Snapshot boot menu</source>
-            <translation>Schnappschuss-Bootmenü</translation>
         </message>
         <message>
             <source>Disk encryption</source>
@@ -5990,16 +5926,8 @@ Gemeinsame oder komprimierte Extents können den freigegebenen Speicher verringe
             <translation>Datenschutz &amp; Sicherheit</translation>
         </message>
         <message>
-            <source>Review recovery, encryption, sudo keys and remembered portal permissions.</source>
-            <translation>Prüfen Sie Wiederherstellung, Verschlüsselung, Sudo-Schlüssel und gespeicherte Portalberechtigungen.</translation>
-        </message>
-        <message>
-            <source>Snapshots and rollback</source>
-            <translation>Schnappschüsse und Rücksetzung</translation>
-        </message>
-        <message>
-            <source>snapshot rollback recovery boot menu</source>
-            <translation>Schnappschuss Rücksetzung Wiederherstellung Bootmenü</translation>
+            <source>Review encryption, sudo keys and saved portal permissions.</source>
+            <translation>Verschlüsselung, sudo-Schlüssel und gespeicherte Portalberechtigungen prüfen.</translation>
         </message>
         <message>
             <source>Disk encryption</source>

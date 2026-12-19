@@ -3396,8 +3396,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Çĥööšé ļîĝĥţ öŕ ðàŕķ, àûţöɱàţîç ĥöûŕš, àñ àççéñţ çöļöûŕ àñð à çûŕšöŕ šţÿļé.·························]</translation>
         </message>
         <message>
-            <source>Review recovery, encryption, sudo keys and remembered portal permissions.</source>
-            <translation>[Ŕéṽîéŵ ŕéçöṽéŕÿ, éñçŕÿþţîöñ, šûðö ķéÿš àñð ŕéɱéɱƀéŕéð þöŕţàļ þéŕɱîššîöñš.························]</translation>
+            <source>Review encryption, sudo keys and saved portal permissions.</source>
+            <translation>[Ŕéṽîéŵ éñçŕÿþţîöñ, šûðö ķéÿš àñð šàṽéð þöŕţàļ þéŕɱîššîöñš.···················]</translation>
         </message>
         <message>
             <source>Choose when the panel and dock appear.</source>
@@ -3661,58 +3661,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Þŕîṽàçÿ šţàţûš çöûļð ñöţ ƀé çöñƒîŕɱéð. Ŕéţŕÿ ţö ŕéàð îţ àĝàîñ.····················]</translation>
         </message>
         <message>
-            <source>Unavailable</source>
-            <translation>[Ûñàṽàîļàƀļé··]</translation>
-        </message>
-        <message>
-            <source>No pre-update snapshot found.</source>
-            <translation>[Ñö þŕé-ûþðàţé šñàþšĥöţ ƒöûñð.·········]</translation>
-        </message>
-        <message>
-            <source>Snapshot %1</source>
-            <translation>[Šñàþšĥöţ %1··]</translation>
-        </message>
-        <message>
-            <source>Running the normal system.</source>
-            <translation>[Ŕûññîñĝ ţĥé ñöŕɱàļ šÿšţéɱ.········]</translation>
-        </message>
-        <message>
-            <source>Running a snapshot.</source>
-            <translation>[Ŕûññîñĝ à šñàþšĥöţ.·····]</translation>
-        </message>
-        <message>
-            <source>Rollback is pending.</source>
-            <translation>[Ŕöļļƀàçķ îš þéñðîñĝ.·····]</translation>
-        </message>
-        <message>
-            <source>Rollback is not supported on this installation.</source>
-            <translation>[Ŕöļļƀàçķ îš ñöţ šûþþöŕţéð öñ ţĥîš îñšţàļļàţîöñ.···············]</translation>
-        </message>
-        <message>
-            <source>Menu structure checked; bootability has not been tested. </source>
-            <translation>[Ṁéñû šţŕûçţûŕé çĥéçķéð; ƀööţàƀîļîţÿ ĥàš ñöţ ƀééñ ţéšţéð. ··················]</translation>
-        </message>
-        <message>
-            <source>Latest snapshot entry found.</source>
-            <translation>[Ļàţéšţ šñàþšĥöţ éñţŕÿ ƒöûñð.········]</translation>
-        </message>
-        <message>
-            <source>Latest snapshot entry missing.</source>
-            <translation>[Ļàţéšţ šñàþšĥöţ éñţŕÿ ɱîššîñĝ.·········]</translation>
-        </message>
-        <message>
-            <source>Latest snapshot entry could not be confirmed.</source>
-            <translation>[Ļàţéšţ šñàþšĥöţ éñţŕÿ çöûļð ñöţ ƀé çöñƒîŕɱéð.··············]</translation>
-        </message>
-        <message>
-            <source>Snapshot boot menu is missing.</source>
-            <translation>[Šñàþšĥöţ ƀööţ ɱéñû îš ɱîššîñĝ.·········]</translation>
-        </message>
-        <message>
-            <source>Snapshot boot menu needs repair.</source>
-            <translation>[Šñàþšĥöţ ƀööţ ɱéñû ñééðš ŕéþàîŕ.··········]</translation>
-        </message>
-        <message>
             <source>Encrypted</source>
             <translation>[Éñçŕÿþţéð··]</translation>
         </message>
@@ -3723,6 +3671,10 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         <message>
             <source>Partly encrypted</source>
             <translation>[Þàŕţļÿ éñçŕÿþţéð····]</translation>
+        </message>
+        <message>
+            <source>Unavailable</source>
+            <translation>[Ûñàṽàîļàƀļé··]</translation>
         </message>
         <message>
             <source>Automatic lock delay is disabled.</source>
@@ -3774,22 +3726,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         <message>
             <source>Retry</source>
             <translation>[Ŕéţŕÿ]</translation>
-        </message>
-        <message>
-            <source>Snapshots and rollback</source>
-            <translation>[Šñàþšĥöţš àñð ŕöļļƀàçķ······]</translation>
-        </message>
-        <message>
-            <source>Last pre-update snapshot</source>
-            <translation>[Ļàšţ þŕé-ûþðàţé šñàþšĥöţ·······]</translation>
-        </message>
-        <message>
-            <source>Rollback status</source>
-            <translation>[Ŕöļļƀàçķ šţàţûš····]</translation>
-        </message>
-        <message>
-            <source>Snapshot boot menu</source>
-            <translation>[Šñàþšĥöţ ƀööţ ɱéñû·····]</translation>
         </message>
         <message>
             <source>Disk encryption</source>
@@ -6640,16 +6576,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>[Ÿöûŕ ƒîļéš àñð àþþ šéţţîñĝš àŕé ñöţ ţöûçĥéð.··············]</translation>
         </message>
         <message>
-            <source>Review recovery, encryption, sudo keys and remembered portal permissions.</source>
-            <translation>[Ŕéṽîéŵ ŕéçöṽéŕÿ, éñçŕÿþţîöñ, šûðö ķéÿš àñð ŕéɱéɱƀéŕéð þöŕţàļ þéŕɱîššîöñš.························]</translation>
-        </message>
-        <message>
-            <source>Snapshots and rollback</source>
-            <translation>[Šñàþšĥöţš àñð ŕöļļƀàçķ······]</translation>
-        </message>
-        <message>
-            <source>snapshot rollback recovery boot menu</source>
-            <translation>[šñàþšĥöţ ŕöļļƀàçķ ŕéçöṽéŕÿ ƀööţ ɱéñû···········]</translation>
+            <source>Review encryption, sudo keys and saved portal permissions.</source>
+            <translation>[Ŕéṽîéŵ éñçŕÿþţîöñ, šûðö ķéÿš àñð šàṽéð þöŕţàļ þéŕɱîššîöñš.···················]</translation>
         </message>
         <message>
             <source>Disk encryption</source>

@@ -43,9 +43,6 @@ if revoked:
 else:
     assert sys.argv[1:] == ['status', '--json']
 print(json.dumps({'schema_version': 1, 'status': 'ready',
-    'recovery': {'snapshot': {'state': 'ready', 'number': '42', 'date': '2026-10-11'},
-                 'rollback': {'mode': 'normal'},
-                 'menu': {'state': 'checked', 'latest_snapshot_present': True}},
     'encryption': {'state': 'encrypted', 'mounts': [{'mount': '/', 'state': 'encrypted'}]},
     'portals': {'state': 'ready', 'rows': [] if revoked and mode != 'revoke-failed' else [{'table': 'screencast',
         'id': 'private-token', 'app': 'org.example.App', 'permissions': ['yes'], 'can_revoke': True}],

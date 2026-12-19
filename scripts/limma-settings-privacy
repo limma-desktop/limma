@@ -11,7 +11,6 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, '@LIMMA_LIBEXECDIR@')
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import limma_paths
 import limma_privacy_portals
 
 from limma_i18n import translation
@@ -89,17 +88,6 @@ def encryption():
     return {'state': combine(row['state'] for row in rows), 'mounts': rows}
 
 
-def recovery():
-    response = command(['pkexec', '--disable-internal-agent',
-                        str(Path(limma_paths.LIBEXECDIR) / 'limma-privacy-recovery'), 'status', '--json'],
-                       timeout=60)
-    if (response.get('schema_version') == 1 and response.get('status') == 'ready'
-            and all(isinstance(response.get(key), dict) for key in ('snapshot', 'rollback', 'menu'))):
-        return {key: response[key] for key in ('snapshot', 'rollback', 'menu')}
-    return {'snapshot': {'state': 'unavailable'}, 'rollback': {'mode': 'unavailable'},
-            'menu': {'state': 'unavailable', 'latest_snapshot_present': None}}
-
-
 def lock_status():
     power = command(['limma-settings-power', 'status', '--json'])
     values = power.get('values')
@@ -120,7 +108,7 @@ def report_locations():
 
 
 def status():
-    return {'schema_version': 1, 'status': 'ready', 'recovery': recovery(),
+    return {'schema_version': 1, 'status': 'ready',
             'encryption': encryption(), 'portals': limma_privacy_portals.status(),
             'lock': lock_status(), 'reports': report_locations()}
 

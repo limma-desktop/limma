@@ -261,10 +261,9 @@ function sections() {
         id: "privacy",
         title: qsTranslate("Shell", "Privacy & Security"),
         group: qsTranslate("Shell", "System"),
-        description: qsTranslate("Shell", "Review recovery, encryption, sudo keys and remembered portal permissions."),
+        description: qsTranslate("Shell", "Review encryption, sudo keys and saved portal permissions."),
         colors: ["sectionBlueStart","sectionBlueEnd"],
         items: [
-            {"id":"privacy-recovery","title":qsTranslate("Shell", "Snapshots and rollback"),"keywords":qsTranslate("Shell", "snapshot rollback recovery boot menu"),"source":"SettingsPrivacyPage.qml","explanation":qsTranslate("Shell", "Snapshots and rollback")},
             {"id":"privacy-encryption","title":qsTranslate("Shell", "Disk encryption"),"keywords":qsTranslate("Shell", "disk encryption home storage"),"source":"SettingsPrivacyPage.qml","explanation":qsTranslate("Shell", "System and home storage")},
             {"id":"privacy-sudo-key","title":qsTranslate("Shell", "Sudo key"),"keywords":qsTranslate("Shell", "sudo key installed active revoke"),"source":"SettingsPrivacyPage.qml","explanation":qsTranslate("Shell", "Select a key to revoke it.")},
             {"id":"privacy-portals","title":qsTranslate("Shell", "Portal permissions"),"keywords":qsTranslate("Shell", "apps screen capture camera microphone permissions revoke"),"source":"SettingsPrivacyPage.qml","explanation":qsTranslate("Shell", "These are remembered portal grants, not a complete list of application access or active screen captures. Revoking a grant does not stop active sessions.")},

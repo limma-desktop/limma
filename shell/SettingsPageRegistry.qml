@@ -51,9 +51,8 @@ QtObject {
         },
         SettingsPageDefinition {
             pageId: "privacy"
-            description: qsTranslate("SettingsPageRegistry", "Review recovery, encryption, sudo keys and remembered portal permissions.")
+            description: qsTranslate("SettingsPageRegistry", "Review encryption, sudo keys and saved portal permissions.")
             searchAnchors: ({
-                    "privacy-recovery": "settings-privacy-recovery",
                     "privacy-encryption": "settings-privacy-encryption",
                     "privacy-sudo-key": "settings-privacy-sudo",
                     "privacy-portals": "settings-privacy-portals",

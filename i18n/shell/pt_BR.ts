@@ -3380,8 +3380,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Escolha o tema claro ou escuro, horários automáticos, uma cor de destaque e um estilo de cursor.</translation>
         </message>
         <message>
-            <source>Review recovery, encryption, sudo keys and remembered portal permissions.</source>
-            <translation>Revise a recuperação, criptografia, chaves sudo e permissões de portal lembradas.</translation>
+            <source>Review encryption, sudo keys and saved portal permissions.</source>
+            <translation>Confira a criptografia, as chaves sudo e as permissões de portal salvas.</translation>
         </message>
         <message>
             <source>Choose when the panel and dock appear.</source>
@@ -3653,54 +3653,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Indisponível</translation>
         </message>
         <message>
-            <source>No pre-update snapshot found.</source>
-            <translation>Nenhum snapshot anterior à atualização encontrado.</translation>
-        </message>
-        <message>
-            <source>Snapshot %1</source>
-            <translation>Snapshot %1</translation>
-        </message>
-        <message>
-            <source>Running the normal system.</source>
-            <translation>Usando o sistema normal.</translation>
-        </message>
-        <message>
-            <source>Running a snapshot.</source>
-            <translation>Usando um snapshot.</translation>
-        </message>
-        <message>
-            <source>Rollback is pending.</source>
-            <translation>A reversão está pendente.</translation>
-        </message>
-        <message>
-            <source>Rollback is not supported on this installation.</source>
-            <translation>A reversão não é compatível com esta instalação.</translation>
-        </message>
-        <message>
-            <source>Menu structure checked; bootability has not been tested. </source>
-            <translation>Estrutura do menu verificada; a capacidade de inicialização não foi testada. </translation>
-        </message>
-        <message>
-            <source>Latest snapshot entry found.</source>
-            <translation>Entrada do snapshot mais recente encontrada.</translation>
-        </message>
-        <message>
-            <source>Latest snapshot entry missing.</source>
-            <translation>Entrada do snapshot mais recente ausente.</translation>
-        </message>
-        <message>
-            <source>Latest snapshot entry could not be confirmed.</source>
-            <translation>Não foi possível confirmar a entrada do snapshot mais recente.</translation>
-        </message>
-        <message>
-            <source>Snapshot boot menu is missing.</source>
-            <translation>O menu de inicialização de snapshots está ausente.</translation>
-        </message>
-        <message>
-            <source>Snapshot boot menu needs repair.</source>
-            <translation>O menu de inicialização de snapshots precisa de reparo.</translation>
-        </message>
-        <message>
             <source>Encrypted</source>
             <translation>Criptografado</translation>
         </message>
@@ -3762,22 +3714,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         <message>
             <source>Retry</source>
             <translation>Tentar novamente</translation>
-        </message>
-        <message>
-            <source>Snapshots and rollback</source>
-            <translation>Snapshots e reversão</translation>
-        </message>
-        <message>
-            <source>Last pre-update snapshot</source>
-            <translation>Último snapshot anterior à atualização</translation>
-        </message>
-        <message>
-            <source>Rollback status</source>
-            <translation>Estado da reversão</translation>
-        </message>
-        <message>
-            <source>Snapshot boot menu</source>
-            <translation>Menu de inicialização de snapshots</translation>
         </message>
         <message>
             <source>Disk encryption</source>
@@ -6393,16 +6329,8 @@ Blocos de dados (extents) compartilhados ou compactados podem reduzir o espaço 
             <translation>Privacidade e segurança</translation>
         </message>
         <message>
-            <source>Review recovery, encryption, sudo keys and remembered portal permissions.</source>
-            <translation>Confira recuperação, criptografia, chaves sudo e permissões de portal salvas.</translation>
-        </message>
-        <message>
-            <source>Snapshots and rollback</source>
-            <translation>Snapshots e reversão</translation>
-        </message>
-        <message>
-            <source>snapshot rollback recovery boot menu</source>
-            <translation>snapshot reversão recuperação menu inicialização</translation>
+            <source>Review encryption, sudo keys and saved portal permissions.</source>
+            <translation>Confira a criptografia, as chaves sudo e as permissões de portal salvas.</translation>
         </message>
         <message>
             <source>Disk encryption</source>

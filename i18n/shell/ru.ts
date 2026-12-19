@@ -3057,8 +3057,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Выберите светлую или тёмную тему, автоматическое расписание, цвет акцента и стиль указателя.</translation>
         </message>
         <message>
-            <source>Review recovery, encryption, sudo keys and remembered portal permissions.</source>
-            <translation>Проверьте восстановление, шифрование, ключи sudo и сохранённые разрешения порталов.</translation>
+            <source>Review encryption, sudo keys and saved portal permissions.</source>
+            <translation>Проверьте шифрование, ключи sudo и сохранённые разрешения порталов.</translation>
         </message>
         <message>
             <source>Choose when the panel and dock appear.</source>
@@ -3331,54 +3331,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Недоступно</translation>
         </message>
         <message>
-            <source>No pre-update snapshot found.</source>
-            <translation>Снимок перед обновлением не найден.</translation>
-        </message>
-        <message>
-            <source>Snapshot %1</source>
-            <translation>Снимок %1</translation>
-        </message>
-        <message>
-            <source>Running the normal system.</source>
-            <translation>Запущена обычная система.</translation>
-        </message>
-        <message>
-            <source>Running a snapshot.</source>
-            <translation>Система загружена из снимка.</translation>
-        </message>
-        <message>
-            <source>Rollback is pending.</source>
-            <translation>Ожидается откат.</translation>
-        </message>
-        <message>
-            <source>Rollback is not supported on this installation.</source>
-            <translation>Откат не поддерживается в этой установке.</translation>
-        </message>
-        <message>
-            <source>Menu structure checked; bootability has not been tested. </source>
-            <translation>Структура меню проверена; возможность загрузки не проверялась. </translation>
-        </message>
-        <message>
-            <source>Latest snapshot entry found.</source>
-            <translation>Пункт последнего снимка в меню загрузки найден.</translation>
-        </message>
-        <message>
-            <source>Latest snapshot entry missing.</source>
-            <translation>Пункта последнего снимка в меню загрузки нет.</translation>
-        </message>
-        <message>
-            <source>Latest snapshot entry could not be confirmed.</source>
-            <translation>Не удалось проверить пункт последнего снимка в меню загрузки.</translation>
-        </message>
-        <message>
-            <source>Snapshot boot menu is missing.</source>
-            <translation>Меню загрузки снимков отсутствует.</translation>
-        </message>
-        <message>
-            <source>Snapshot boot menu needs repair.</source>
-            <translation>Меню загрузки снимков требует исправления.</translation>
-        </message>
-        <message>
             <source>Encrypted</source>
             <translation>Зашифровано</translation>
         </message>
@@ -3441,22 +3393,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         <message>
             <source>Retry</source>
             <translation>Повторить</translation>
-        </message>
-        <message>
-            <source>Snapshots and rollback</source>
-            <translation>Снимки и откат</translation>
-        </message>
-        <message>
-            <source>Last pre-update snapshot</source>
-            <translation>Последний снимок перед обновлением</translation>
-        </message>
-        <message>
-            <source>Rollback status</source>
-            <translation>Состояние отката</translation>
-        </message>
-        <message>
-            <source>Snapshot boot menu</source>
-            <translation>Меню загрузки снимков</translation>
         </message>
         <message>
             <source>Disk encryption</source>
@@ -6017,16 +5953,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Конфиденциальность и безопасность</translation>
         </message>
         <message>
-            <source>Review recovery, encryption, sudo keys and remembered portal permissions.</source>
-            <translation>Проверьте восстановление, шифрование, ключи sudo и сохранённые разрешения порталов.</translation>
-        </message>
-        <message>
-            <source>Snapshots and rollback</source>
-            <translation>Снимки и откат</translation>
-        </message>
-        <message>
-            <source>snapshot rollback recovery boot menu</source>
-            <translation>снимок откат восстановление меню загрузки</translation>
+            <source>Review encryption, sudo keys and saved portal permissions.</source>
+            <translation>Проверьте шифрование, ключи sudo и сохранённые разрешения порталов.</translation>
         </message>
         <message>
             <source>Disk encryption</source>

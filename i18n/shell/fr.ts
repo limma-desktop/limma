@@ -3036,8 +3036,8 @@
             <translation>Choisissez un thème clair ou sombre, des horaires automatiques, une couleur d’accentuation et un style de curseur.</translation>
         </message>
         <message>
-            <source>Review recovery, encryption, sudo keys and remembered portal permissions.</source>
-            <translation>Vérifiez l’état de la récupération, du chiffrement, des clés sudo et des autorisations enregistrées du portail.</translation>
+            <source>Review encryption, sudo keys and saved portal permissions.</source>
+            <translation>Vérifiez le chiffrement, les clés sudo et les autorisations enregistrées des portails.</translation>
         </message>
         <message>
             <source>Choose when the panel and dock appear.</source>
@@ -3309,54 +3309,6 @@
             <translation>Indisponible</translation>
         </message>
         <message>
-            <source>No pre-update snapshot found.</source>
-            <translation>Aucun instantané d’avant mise à jour trouvé.</translation>
-        </message>
-        <message>
-            <source>Snapshot %1</source>
-            <translation>Instantané %1</translation>
-        </message>
-        <message>
-            <source>Running the normal system.</source>
-            <translation>Le système a démarré normalement.</translation>
-        </message>
-        <message>
-            <source>Running a snapshot.</source>
-            <translation>Le système a démarré depuis un instantané.</translation>
-        </message>
-        <message>
-            <source>Rollback is pending.</source>
-            <translation>Une restauration est en attente.</translation>
-        </message>
-        <message>
-            <source>Rollback is not supported on this installation.</source>
-            <translation>La restauration n’est pas prise en charge sur cette installation.</translation>
-        </message>
-        <message>
-            <source>Menu structure checked; bootability has not been tested. </source>
-            <translation>Structure du menu vérifiée ; la capacité de démarrage n’a pas été testée. </translation>
-        </message>
-        <message>
-            <source>Latest snapshot entry found.</source>
-            <translation>Entrée du dernier instantané trouvée.</translation>
-        </message>
-        <message>
-            <source>Latest snapshot entry missing.</source>
-            <translation>L’entrée du dernier instantané est absente.</translation>
-        </message>
-        <message>
-            <source>Latest snapshot entry could not be confirmed.</source>
-            <translation>L’entrée du dernier instantané n’a pas pu être confirmée.</translation>
-        </message>
-        <message>
-            <source>Snapshot boot menu is missing.</source>
-            <translation>Le menu de démarrage des instantanés est absent.</translation>
-        </message>
-        <message>
-            <source>Snapshot boot menu needs repair.</source>
-            <translation>Le menu de démarrage des instantanés doit être réparé.</translation>
-        </message>
-        <message>
             <source>Encrypted</source>
             <translation>Chiffré</translation>
         </message>
@@ -3418,22 +3370,6 @@
         <message>
             <source>Retry</source>
             <translation>Réessayer</translation>
-        </message>
-        <message>
-            <source>Snapshots and rollback</source>
-            <translation>Instantanés et restauration</translation>
-        </message>
-        <message>
-            <source>Last pre-update snapshot</source>
-            <translation>Dernier instantané d’avant mise à jour</translation>
-        </message>
-        <message>
-            <source>Rollback status</source>
-            <translation>État de la restauration</translation>
-        </message>
-        <message>
-            <source>Snapshot boot menu</source>
-            <translation>Menu de démarrage des instantanés</translation>
         </message>
         <message>
             <source>Disk encryption</source>
@@ -5990,16 +5926,8 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Confidentialité et sécurité</translation>
         </message>
         <message>
-            <source>Review recovery, encryption, sudo keys and remembered portal permissions.</source>
-            <translation>Vérifiez l’état de la récupération, du chiffrement, des clés sudo et des autorisations enregistrées du portail.</translation>
-        </message>
-        <message>
-            <source>Snapshots and rollback</source>
-            <translation>Instantanés et restauration</translation>
-        </message>
-        <message>
-            <source>snapshot rollback recovery boot menu</source>
-            <translation>instantané restauration récupération menu démarrage</translation>
+            <source>Review encryption, sudo keys and saved portal permissions.</source>
+            <translation>Vérifiez le chiffrement, les clés sudo et les autorisations enregistrées des portails.</translation>
         </message>
         <message>
             <source>Disk encryption</source>

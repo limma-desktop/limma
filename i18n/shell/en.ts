@@ -3396,8 +3396,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Choose light or dark, automatic hours, an accent colour and a cursor style.</translation>
         </message>
         <message>
-            <source>Review recovery, encryption, sudo keys and remembered portal permissions.</source>
-            <translation>Review recovery, encryption, sudo keys and remembered portal permissions.</translation>
+            <source>Review encryption, sudo keys and saved portal permissions.</source>
+            <translation>Review encryption, sudo keys and saved portal permissions.</translation>
         </message>
         <message>
             <source>Choose when the panel and dock appear.</source>
@@ -3661,58 +3661,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Privacy status could not be confirmed. Retry to read it again.</translation>
         </message>
         <message>
-            <source>Unavailable</source>
-            <translation>Unavailable</translation>
-        </message>
-        <message>
-            <source>No pre-update snapshot found.</source>
-            <translation>No pre-update snapshot found.</translation>
-        </message>
-        <message>
-            <source>Snapshot %1</source>
-            <translation>Snapshot %1</translation>
-        </message>
-        <message>
-            <source>Running the normal system.</source>
-            <translation>Running the normal system.</translation>
-        </message>
-        <message>
-            <source>Running a snapshot.</source>
-            <translation>Running a snapshot.</translation>
-        </message>
-        <message>
-            <source>Rollback is pending.</source>
-            <translation>Rollback is pending.</translation>
-        </message>
-        <message>
-            <source>Rollback is not supported on this installation.</source>
-            <translation>Rollback is not supported on this installation.</translation>
-        </message>
-        <message>
-            <source>Menu structure checked; bootability has not been tested. </source>
-            <translation>Menu structure checked; bootability has not been tested. </translation>
-        </message>
-        <message>
-            <source>Latest snapshot entry found.</source>
-            <translation>Latest snapshot entry found.</translation>
-        </message>
-        <message>
-            <source>Latest snapshot entry missing.</source>
-            <translation>Latest snapshot entry missing.</translation>
-        </message>
-        <message>
-            <source>Latest snapshot entry could not be confirmed.</source>
-            <translation>Latest snapshot entry could not be confirmed.</translation>
-        </message>
-        <message>
-            <source>Snapshot boot menu is missing.</source>
-            <translation>Snapshot boot menu is missing.</translation>
-        </message>
-        <message>
-            <source>Snapshot boot menu needs repair.</source>
-            <translation>Snapshot boot menu needs repair.</translation>
-        </message>
-        <message>
             <source>Encrypted</source>
             <translation>Encrypted</translation>
         </message>
@@ -3723,6 +3671,10 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         <message>
             <source>Partly encrypted</source>
             <translation>Partly encrypted</translation>
+        </message>
+        <message>
+            <source>Unavailable</source>
+            <translation>Unavailable</translation>
         </message>
         <message>
             <source>Automatic lock delay is disabled.</source>
@@ -3774,22 +3726,6 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
         <message>
             <source>Retry</source>
             <translation>Retry</translation>
-        </message>
-        <message>
-            <source>Snapshots and rollback</source>
-            <translation>Snapshots and rollback</translation>
-        </message>
-        <message>
-            <source>Last pre-update snapshot</source>
-            <translation>Last pre-update snapshot</translation>
-        </message>
-        <message>
-            <source>Rollback status</source>
-            <translation>Rollback status</translation>
-        </message>
-        <message>
-            <source>Snapshot boot menu</source>
-            <translation>Snapshot boot menu</translation>
         </message>
         <message>
             <source>Disk encryption</source>
@@ -6640,16 +6576,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Your files and app settings are not touched.</translation>
         </message>
         <message>
-            <source>Review recovery, encryption, sudo keys and remembered portal permissions.</source>
-            <translation>Review recovery, encryption, sudo keys and remembered portal permissions.</translation>
-        </message>
-        <message>
-            <source>Snapshots and rollback</source>
-            <translation>Snapshots and rollback</translation>
-        </message>
-        <message>
-            <source>snapshot rollback recovery boot menu</source>
-            <translation>snapshot rollback recovery boot menu</translation>
+            <source>Review encryption, sudo keys and saved portal permissions.</source>
+            <translation>Review encryption, sudo keys and saved portal permissions.</translation>
         </message>
         <message>
             <source>Disk encryption</source>

@@ -10,7 +10,6 @@ LOCALSTATEDIR ?= /var/lib/limma
 # Other packages' files and system defaults: where the host installs them, not under PREFIX.
 LIMMA_PYTHON ?= /usr/bin/python3
 LIMMA_XKB_RULES  ?= /usr/share/X11/xkb/rules/evdev.lst
-LIMMA_PAM_KWALLET_INIT ?= /usr/lib/pam_kwallet_init
 LIMMA_XDG_DATA_DIRS_DEFAULT ?= /usr/local/share:/usr/share
 LIMMA_TRUSTED_PATH ?= /usr/bin
 LIMMA_QS ?= /usr/lib/limma/qs
@@ -18,7 +17,7 @@ LIMMA_QMLDIR ?= /usr/lib/qt6/qml
 LIMMA_QT_PLUGINSDIR ?= /usr/lib/qt6/plugins
 
 PATH_ARGS = --prefix "$(PREFIX)" --datadir "$(DATADIR)" --libexecdir "$(LIBEXECDIR)" \
-	--xkb-rules "$(LIMMA_XKB_RULES)" --pam-kwallet-init "$(LIMMA_PAM_KWALLET_INIT)" \
+	--xkb-rules "$(LIMMA_XKB_RULES)" \
 	--xdg-data-dirs-default "$(LIMMA_XDG_DATA_DIRS_DEFAULT)" \
 	--trusted-path "$(LIMMA_TRUSTED_PATH)" \
 	--localstatedir "$(LOCALSTATEDIR)" --python "$(LIMMA_PYTHON)" --qs "$(LIMMA_QS)" \

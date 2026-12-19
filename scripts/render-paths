@@ -17,7 +17,6 @@ HEADER = 'Copyright (C) 2026 Artur Yakymenko\nSPDX-License-Identifier: GPL-3.0-o
 # when LIMMA's prefix moves; the Makefile passes the same values to the core build.
 SYSTEM = {
     'XKB_RULES': '/usr/share/X11/xkb/rules/evdev.lst',
-    'PAM_KWALLET_INIT': '/usr/lib/pam_kwallet_init',
     'XDG_DATA_DIRS_DEFAULT': '/usr/local/share:/usr/share',
     'TRUSTED_PATH': '/usr/bin',
     'PYTHON': '/usr/bin/python3',

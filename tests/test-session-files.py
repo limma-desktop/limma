@@ -119,6 +119,32 @@ class SessionFiles(unittest.TestCase):
         with patch.dict(os.environ, NIRI_SOCKET='session-two'):
             self.assertFalse(self.helper.changed(self.prepare().parent))
 
+    def clear_marker(self, *, foreign=False, uid=0):
+        with (patch.object(self.update, 'MARKER', self.marker),
+              patch.object(self.update.state, 'foreign_root', return_value=foreign),
+              patch.object(os, 'geteuid', return_value=uid),
+              patch.object(sys, 'argv', ['limma-session-update', '--clear-marker'])):
+            return self.update.main()
+
+    def test_removal_clears_only_the_local_update_marker(self):
+        self.update.mark_update(self.marker)
+        self.assertNotEqual(self.clear_marker(uid=1000), 0)
+        self.assertEqual(self.clear_marker(foreign=True), 0)
+        self.assertTrue(self.marker.exists())
+        self.assertEqual(self.clear_marker(), 0)
+        self.assertFalse(self.marker.exists())
+        self.assertEqual(self.clear_marker(), 0)
+
+    def test_removal_preserves_foreign_and_redirected_update_markers(self):
+        self.update.mark_update(self.marker)
+        with patch.object(self.update.state, 'boot_id', return_value='other'):
+            self.assertEqual(self.clear_marker(), 0)
+        destination = self.marker.rename(self.base / 'other')
+        self.marker.symlink_to(destination)
+        self.assertEqual(self.clear_marker(), 0)
+        self.assertTrue(self.marker.is_symlink())
+        self.assertTrue(destination.is_file())
+
     def test_desktop_state_without_a_package_manager(self):
         programs = [self.base / name for name in ('lili', 'limma', 'qs')]
         files = self.update.InstalledFiles

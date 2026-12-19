@@ -10,5 +10,6 @@ post_upgrade() {
 }
 
 pre_remove() {
+    /usr/bin/python3 -IB /usr/bin/limma-session-update --clear-marker
     /usr/bin/python3 -IB /usr/bin/limma-shell-generations remove
 }

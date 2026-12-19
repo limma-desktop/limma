@@ -40,11 +40,12 @@ assert sys.flags.isolated and sys.dont_write_bytecode
 assert len(sys.argv) == 2
 print(sys.argv[1])
 PY
-    sed "s|/usr/bin/limma-shell-generations|\"$root/publisher\"|g" "$install" > "$root/callbacks"
+    sed -e "s|/usr/bin/limma-shell-generations|\"$root/publisher\"|g" \
+        -e "s|/usr/bin/limma-session-update|\"$root/publisher\"|g" "$install" > "$root/callbacks"
     # shellcheck source=/dev/null
     source "$root/callbacks"
     test "$(post_install 1)" = install
     test "$(post_upgrade 2 1)" = install
-    test "$(pre_remove 2)" = remove
+    test "$(pre_remove 2)" = $'--clear-marker\nremove'
 )
 echo 'PASS: trusted shell publication, upgrade and removal'

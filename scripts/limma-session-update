@@ -217,6 +217,10 @@ def main():
         return 1
     if state.foreign_root():
         return 0
+    if sys.argv[1:] == ['--clear-marker']:
+        if not MARKER.is_symlink() and MARKER.is_file() and state.marker_record(MARKER) is not None:
+            MARKER.unlink(missing_ok=True)
+        return 0
     if len(sys.argv) == 3 and sys.argv[1] == '--after-transaction':
         return deliver(sys.argv[2])
     if sys.argv[1:]:

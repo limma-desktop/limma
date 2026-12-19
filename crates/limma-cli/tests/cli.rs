@@ -83,13 +83,34 @@ fn help_starts_with_desktop_guidance() {
         assert!(!text.contains("map [--json]"));
         assert!(!text.contains("apply"));
         assert!(text.contains("limma settings [page]"));
+        assert!(text.contains("limma report"));
         assert!(output.stderr.is_empty());
     }
 }
 
 #[test]
+fn report_help_works_without_a_session() {
+    for option in ["-h", "--help"] {
+        let result = run(&["report", option]);
+        assert!(result.status.success());
+        assert!(result.stderr.is_empty());
+        assert!(
+            String::from_utf8(result.stdout)
+                .unwrap()
+                .contains("Usage: limma report")
+        );
+    }
+    let missing = run(&["report"]);
+    assert_eq!(missing.status.code(), Some(1));
+    assert!(missing.stdout.is_empty());
+    assert!(!missing.stderr.is_empty());
+}
+
+#[test]
 fn unsupported_commands_and_extra_arguments_fail_explicitly() {
     for args in [
+        vec!["report", "--send"],
+        vec!["report", "other"],
         vec!["state", "--timeout-ms", "0"],
         vec!["state", "--timeout-ms", "10001"],
         vec!["state", "--timeout-ms", "oops"],

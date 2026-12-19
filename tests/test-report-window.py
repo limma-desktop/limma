@@ -4,13 +4,16 @@
 """Report a problem: the real controller and window offscreen, with a stub limma-report and
 browser. Nothing leaves before Send; the preview is exactly what Send hands to the browser."""
 from desktop_payload import files
+from shell_fixture import shell_wrapper
 import configparser
+import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parent.parent
 EVIDENCE = ROOT / '.cache/evidence'
@@ -42,6 +45,57 @@ def entries():
     assert "['limma-shell', 'call', 'report', 'offer', part]" in (ROOT / 'update-manager/reminder.py').read_text()
     assert '["limma-shell", "call", "report", "offer", "install"]' in (ROOT / 'update-manager/ui/ProgramsController.qml').read_text()
     assert '"report:shell"' in (ROOT / 'shell/ShellRecoveryNotice.qml').read_text()
+
+
+def cli_open(base, env, runner):
+    """Run the ipc mode with LIMMA_BIN pointing at a built CLI."""
+    binary = Path(os.environ['LIMMA_BIN']).resolve(strict=True)
+    (base / 'bin/timeout').symlink_to(shutil.which('timeout'))
+    wrapper = shell_wrapper(base / 'bin', env['PATH'], qs=runner)
+    shell = base / 'shell'
+    env['LIMMA_SHELL_DIR'] = str(shell)
+    (shell / 'shell.qml').write_text('''import Quickshell
+ShellRoot {
+    ReportController {
+        property int requests: 0
+        enabled: requests < 2
+        onOpening: requests++
+    }
+}
+''')
+    log = base / 'server.log'
+
+    def status_when(predicate):
+        deadline = time.monotonic() + 8
+        while time.monotonic() < deadline and server.poll() is None:
+            reply = subprocess.run([wrapper, 'call', 'report', 'status'], env=env, timeout=3,
+                                   capture_output=True, text=True)
+            if reply.returncode == 0:
+                status = json.loads(reply.stdout)
+                if predicate(status):
+                    return status
+            time.sleep(.05)
+        raise AssertionError(log.read_text())
+
+    with log.open('w') as stream:
+        server = subprocess.Popen([runner, '-p', shell, '--no-color'], env=env,
+                                  stdout=stream, stderr=subprocess.STDOUT)
+        try:
+            assert not status_when(lambda s: True)['opened']
+            for _ in range(2):
+                result = subprocess.run([binary, 'report'], env=env, timeout=6, capture_output=True)
+                assert result.returncode == 0 and not result.stdout and not result.stderr, result
+                status = status_when(lambda s: s['state'] == 'ready')
+                assert status['opened'] and status['part'] == 'other' and not status['sent'], status
+            # An unavailable window still produces a successful IPC process.
+            rejected = subprocess.run([binary, 'report'], env=env, timeout=6, capture_output=True)
+            assert rejected.returncode == 1 and not rejected.stdout and rejected.stderr, rejected
+            calls = (base / 'profile/calls.jsonl').read_text().splitlines()
+            assert list(map(json.loads, calls)) == [['compose', '--part', 'other']], calls
+            assert not (base / 'profile/opened').exists()
+        finally:
+            server.terminate()
+            server.wait(timeout=5)
 
 
 def run(mode, mutation=None):
@@ -87,6 +141,8 @@ def run(mode, mutation=None):
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
         for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'QT_LOGGING_RULES'):
             env.pop(key, None)
+        if mode == 'ipc':
+            return cli_open(base, env, runner)
         result = subprocess.run([runner, '-p', str(base / 'shell/ReportTest.qml'), '--no-color'], env=env,
                                 text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60)
         output = result.stdout

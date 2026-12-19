@@ -9,6 +9,7 @@ Desktop help:
 Commands:
   limma                         Show this help
   limma settings [page]         Open settings, optionally at a page
+  limma report                  Open “Report a problem”
   limma --version               Show the LIMMA version
   limma help                    Show this help
   limma help --internal         Show diagnostic commands

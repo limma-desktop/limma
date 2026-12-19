@@ -5,7 +5,7 @@ use limma_core::i18n::tr;
 
 use std::env;
 use std::io::{self, Write};
-use std::process::ExitCode;
+use std::process::{Command, ExitCode, Stdio};
 use std::time::Duration;
 
 const HELP: &str = "Usage: limma [command]
@@ -19,11 +19,16 @@ Desktop help:
 Commands:
   limma                         Show this help
   limma settings [page]         Open settings, optionally at a page
+  limma report                  Open “Report a problem”
   limma --version               Show the LIMMA version
   limma help                    Show this help
   limma help --internal         Show diagnostic commands
 
 Super is the Windows key, or Command on a Mac keyboard.";
+
+const REPORT_HELP: &str = "Usage: limma report
+Open “Report a problem” in LIMMA Shell. Review the report before sharing it.
+Nothing is sent when the window opens.";
 
 const INTERNAL_HELP: &str = "Usage: limma <command> [options]
 
@@ -92,6 +97,26 @@ fn output(text: &str, code: u8) -> ExitCode {
     }
 }
 
+// Ask once and let each window check its own acknowledgement.
+fn open_window(target: &str, page: &str) -> Option<Vec<u8>> {
+    Command::new("timeout")
+        .args([
+            "--kill-after=1s",
+            "3s",
+            "limma-shell",
+            "call",
+            target,
+            "open",
+            page,
+        ])
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .output()
+        .ok()
+        .filter(|reply| reply.status.success())
+        .map(|reply| reply.stdout)
+}
+
 fn bad_arguments() -> ExitCode {
     eprintln!("{}\n\n{}", tr("limma: invalid arguments"), tr(HELP));
     ExitCode::from(2)
@@ -113,6 +138,18 @@ fn main() -> ExitCode {
             output(&format!("{}\n", tr(INTERNAL_HELP)), 0)
         }
         ["settings", tail @ ..] => settings::run(tail),
+        ["report", "--help" | "-h"] => output(&format!("{}\n", tr(REPORT_HELP)), 0),
+        ["report"] => {
+            if open_window("report", "other").is_some_and(|reply| reply.trim_ascii() == b"opened") {
+                ExitCode::SUCCESS
+            } else {
+                eprintln!(
+                    "{}",
+                    tr("Could not open the report window. Try again in a LIMMA session.")
+                );
+                ExitCode::from(1)
+            }
+        }
         ["map"] => {
             let map = limma_core::map::collect();
             output(&map.human(), map.exit_code())

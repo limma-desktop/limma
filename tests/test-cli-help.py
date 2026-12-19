@@ -31,7 +31,8 @@ with TemporaryDirectory() as directory:
         subprocess.run(['msgfmt', '--check-format', source, '-o', output], check=True)
         with output.open('rb') as stream:
             catalogue = gettext.GNUTranslations(stream)
-        for command in [('--help',), ('help', '--internal'), ('lili', '--help'), ('settings', '--help')]:
+        for command in [('--help',), ('help', '--internal'), ('lili', '--help'),
+                        ('settings', '--help'), ('report', '--help')]:
             original = help_text('C', *command)
             localized = catalogue.gettext(original)
             if language != 'en':

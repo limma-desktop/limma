@@ -4,7 +4,7 @@ use crate::{bad_arguments, json_output, output};
 use limma_core::i18n::{format_text, tr};
 use limma_core::settings::{Operation, run as settings};
 use std::path::Path;
-use std::process::{Command, ExitCode, Stdio};
+use std::process::ExitCode;
 use std::time::Duration;
 
 #[path = "settings_tui.rs"]
@@ -161,28 +161,10 @@ const PAGES: &[&str] = &[
 ];
 
 fn open_launcher_settings(page: &str) -> ExitCode {
-    // A successful IPC process can still mean an unavailable method. Require the
-    // launcher's structured acknowledgement, with one bounded request and no retry.
-    let reply = Command::new("timeout")
-        .args([
-            "--kill-after=1s",
-            "3s",
-            "limma-shell",
-            "call",
-            "settings",
-            "open",
-            page,
-        ])
-        .stdin(Stdio::null())
-        .stderr(Stdio::null())
-        .output();
-    let opened = reply
-        .ok()
-        .filter(|reply| reply.status.success())
-        .is_some_and(|reply| {
-            serde_json::from_slice::<serde_json::Value>(&reply.stdout)
-                .is_ok_and(|value| value["schema_version"] == 1 && value["status"] == "opened")
-        });
+    let opened = crate::open_window("settings", page).is_some_and(|reply| {
+        serde_json::from_slice::<serde_json::Value>(&reply)
+            .is_ok_and(|value| value["schema_version"] == 1 && value["status"] == "opened")
+    });
     if opened {
         ExitCode::SUCCESS
     } else {

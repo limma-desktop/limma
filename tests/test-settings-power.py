@@ -131,6 +131,11 @@ class Power(unittest.TestCase):
                 self.power.set_value('blank_ac', 900)
         self.assertEqual(self.power.read_settings()['blank_ac'], 0)
 
+    def test_no_saved_limits_do_not_create_system_state(self):
+        code, response = self.helper('apply')
+        self.assertEqual((code, response['state']), (0, 'ready'))
+        self.assertFalse(self.charge.STATE.parent.exists())
+
     def test_root_helper_set_apply_and_missing_battery(self):
         battery = self.battery()
         code, response = self.helper('set', 'BAT0', '80')
@@ -154,6 +159,7 @@ class Power(unittest.TestCase):
         (battery / 'type').write_text('Mains')
         self.assertEqual(self.helper('set', 'BAT0', '80')[0], 1)
         self.assertFalse(self.charge.STATE.exists())
+        self.assertFalse(self.charge.STATE.parent.exists())
         self.assertEqual((battery / 'charge_control_end_threshold').read_text(), '100')
 
     def test_root_helper_save_failure_restores_hardware(self):

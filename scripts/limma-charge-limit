@@ -65,16 +65,21 @@ def main(argv):
             raise PermissionError('Administrator approval is required.')
         if not (argv == ['apply'] or len(argv) == 3 and argv[0] == 'set'):
             raise ValueError('Use set BATTERY PERCENT or apply.')
+        ready = json.dumps({'schema_version': 1, 'state': 'ready'})
+        if argv[0] == 'set':
+            name, raw = argv[1:]
+            if not raw.isdecimal():
+                raise ValueError('Invalid charge limit.')
+            value = int(raw)
+            path = validate(name, value)
+        elif not STATE.exists():
+            print(ready)
+            return 0
         STATE.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
         with (STATE.parent / '.charge-limits.lock').open('a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             values = load()
             if argv[0] == 'set':
-                name, raw = argv[1:]
-                if not raw.isdecimal():
-                    raise ValueError('Invalid charge limit.')
-                value = int(raw)
-                path = validate(name, value)
                 previous = path.read_text()
                 try:
                     apply(name, value)
@@ -89,7 +94,7 @@ def main(argv):
                     if not (SUPPLIES / name).exists():
                         continue
                     apply(name, value)
-        print(json.dumps({'schema_version': 1, 'state': 'ready'}))
+        print(ready)
         return 0
     except (OSError, ValueError, RuntimeError) as error:
         print(json.dumps({'schema_version': 1, 'state': 'error', 'message': str(error)}))

@@ -44,7 +44,7 @@ class Parsing(unittest.TestCase):
         installed = catalog.packages(fixtures.INSTALLED)
         rows = catalog.transaction(fixtures.TRANSACTION, installed)
         self.assertEqual([(row['source'], row['name']) for row in rows],
-                         [('Arch core', 'linux'), ('LIMMA', 'limma-config'), ('Arch extra', 'new-dependency')])
+                         [('Arch core', 'linux'), ('LIMMA', 'limma-shell'), ('Arch extra', 'new-dependency')])
         self.assertEqual(rows[0]['old'], '6.16.8.arch3-1')
         self.assertEqual(rows[2]['old'], 'Not installed')
         self.assertEqual(rows[2]['new'], '1:2.0-1')
@@ -807,7 +807,7 @@ class Authorization(unittest.TestCase):
     def test_restart_and_signout_follow_changed_versions(self):
         self.assertEqual(helper.changed({'linux': '1'}, {'linux': '1'}), (False, False))
         self.assertEqual(helper.changed({'linux': '1'}, {'linux': '2'}), (True, False))
-        self.assertEqual(helper.changed({}, {'limma-config': '2'}), (False, True))
+        self.assertEqual(helper.changed({}, {'limma-shell': '2'}), (False, True))
 
     def test_failed_transaction_reports_journal_once_and_actual_package_changes(self):
         for changed in (False, True):
@@ -839,12 +839,13 @@ class Authorization(unittest.TestCase):
         targets = tuple(line.removeprefix('Target = ') for line in hook.read_text().splitlines()
                         if line.startswith('Target = '))
         self.assertEqual(catalog.SESSION_TARGETS, targets)
-        for name in ('limma-config', 'niri', 'lili', 'limma-quickshell', 'qt6-base', 'qt6-wayland'):
+        for name in ('limma-session', 'limma-shell', 'lili', 'limma-quickshell', 'qt6-base', 'qt6-wayland'):
             with self.subTest(name=name):
                 self.assertEqual(helper.changed({name: '1'}, {name: '2'}), (False, True))
                 self.assertTrue(any('sign out' in warning for warning in catalog.warnings_for([dict(name=name, aur=False)])))
                 self.assertEqual(helper.changed({name: '1'}, {name: '1'}), (False, False))
-        for name in ('limma', 'archlinux-keyring', 'limma-mirrorlist', 'qt5-base', 'niri-extra'):
+        for name in ('limma', 'limma-notes', 'limma-store', 'limma-config', 'niri',
+                     'archlinux-keyring', 'limma-mirrorlist', 'qt5-base', 'niri-extra'):
             with self.subTest(name=name):
                 self.assertEqual(helper.changed({name: '1'}, {name: '2'}), (False, False))
                 self.assertFalse(any('sign out' in warning for warning in catalog.warnings_for([dict(name=name, aur=False)])))

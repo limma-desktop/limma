@@ -3,17 +3,17 @@
 """C-locale pacman and AUR RPC v5 wire-format fixtures."""
 INSTALLED = '''bash 5.3.8-1
 linux 6.16.8.arch3-1
-limma-config 0.3.1-2
+limma-shell 0.3.1-2
 ffmpeg 2:8.0-1
 paru 2.0.4-1
 example-local 1-1
 '''
 AVAILABLE = '''linux 6.16.8.arch3-1 -> 6.17.1.arch1-1
-limma-config 0.3.1-2 -> 0.3.1-3
+limma-shell 0.3.1-2 -> 0.3.1-3
 ffmpeg 2:8.0-1 -> 2:8.0-2 [ignored]
 '''
 TRANSACTION = '''core|linux|6.17.1.arch1-1|145827301
-limma|limma-config|0.3.1-3|82153
+limma|limma-shell|0.3.1-3|82153
 extra|new-dependency|1:2.0-1|0
 '''
 AUR = {'version': 5, 'type': 'multiinfo', 'resultcount': 1, 'results': [

@@ -38,8 +38,7 @@ for filename in [*FILES, *map(str, sorted(Path('tests/fixtures').rglob('*.qml'))
     assert formatted == Path(filename).read_text(), f'Run qmlformat --ignore-settings -i {filename}'
 # Qt 6.12.0's QML engine has no Object.hasOwn (IV9 2026-10-16: Alt+Tab threw on every press); the host may be older.
 for script in sorted([*Path('shell').rglob('*.qml'), *Path('shell').rglob('*.js'), *Path('update-manager/ui').rglob('*.qml'),
-                      *Path('update-manager/ui').rglob('*.js'), *Path('installer/ui').rglob('*.qml'),
-                      *Path('installer/ui').rglob('*.js')]):
+                      *Path('update-manager/ui').rglob('*.js')]):
     assert 'Object.hasOwn(' not in script.read_text(), f'{script}: use Object.prototype.hasOwnProperty.call'
 
 # qmllint searches its default import directory before any -I, so --bare makes QML_IMPORT_DIR
@@ -93,9 +92,6 @@ additional_metadata = {
     ('SettingsUsersService.qml', 'signal-handler-parameters', 'Type QProcess::ExitStatus of parameter exitStatus in signal called exited was not found, but is required to compile onExited. Did you add all imports and dependencies?'),
     ('NiriService.qml', 'signal-handler-parameters', 'Type QProcess::ExitStatus of parameter exitStatus in signal called exited was not found, but is required to compile onExited. Did you add all imports and dependencies?'),
     ('SessionUpdateNotice.qml', 'signal-handler-parameters', 'Type QProcess::ExitStatus of parameter exitStatus in signal called exited was not found, but is required to compile onExited. Did you add all imports and dependencies?'),
-    ('SecureBootNotice.qml', 'signal-handler-parameters', 'Type QProcess::ExitStatus of parameter exitStatus in signal called exited was not found, but is required to compile onExited. Did you add all imports and dependencies?'),
-    ('SecureBootSettings.qml', 'signal-handler-parameters', 'Type QProcess::ExitStatus of parameter exitStatus in signal called exited was not found, but is required to compile onExited. Did you add all imports and dependencies?'),
-    ('SnapshotRecovery.qml', 'signal-handler-parameters', 'Type QProcess::ExitStatus of parameter exitStatus in signal called exited was not found, but is required to compile onExited. Did you add all imports and dependencies?'),
     ('greeter.qml', 'signal-handler-parameters', 'Type QProcess::ExitStatus of parameter exitStatus in signal called exited was not found, but is required to compile onExited. Did you add all imports and dependencies?'),
     ('AppCatalog.qml', 'signal-handler-parameters', 'Type QProcess::ExitStatus of parameter exitStatus in signal called exited was not found, but is required to compile onExited. Did you add all imports and dependencies?'),
     ('GreeterState.qml', 'signal-handler-parameters', 'Type QProcess::ExitStatus of parameter exitStatus in signal called exited was not found, but is required to compile onExited. Did you add all imports and dependencies?'),
@@ -121,8 +117,7 @@ def opaque_native_type(module, name):
 
 if opaque_native_type('_Window/quickshell-window.qmltypes', 'QuickshellScreenInfo'):
     for filename, members, optional_chains in (('ReportWindow.qml', ('width', 'height', 'name'), 1),
-                                               ('WelcomeWindow.qml', ('width', 'height', 'name'), 1),
-                                               ('SnapshotRecovery.qml', ('width', 'height'), 2)):
+                                               ('WelcomeWindow.qml', ('width', 'height', 'name'), 1)):
         for member in members:
             native_metadata[(filename, 'missing-property', f'Member "{member}" not found on type "QuickshellScreenInfo"')] = 1
         native_metadata[(filename, 'redundant-optional-chaining',
@@ -157,16 +152,6 @@ for file in report['files']:
         else:
             raise AssertionError((file['filename'], warning))
 # Exact Quickshell metadata gaps; runtime tests exercise these handlers.
-# The integrated settings sections add handlers to the installed metadata gaps;
-# the Apps page's installed-programs request adds one, the Users page's account and password
-# commands add two. Capture adds two process handlers and two panel interfaces (0.6.0).
-# The About page's report request, the Report a problem window and the account picture
-# add one process handler each (0.8.1).
-# Secure Boot's status and enrolment handlers add three (0.9.0), signing again one more.
-# The 0.9.0 greeter, start-up repair and recovery branches each counted against 54 alone;
-# merged into one tree they reach 55, every one listed above by file.
-# Clock tools add two Process exit handlers, covered by the isolated service test.
-# OverviewVideoSurface uses the same runtime-registered PanelWindow interface.
 # The opaque-metadata exemptions above are counted exactly, apart from this ceiling.
 assert native_seen == native_metadata, ('opaque-metadata diagnostics changed', native_seen, native_metadata)
 assert len(known) <= 58, known

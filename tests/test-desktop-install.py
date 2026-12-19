@@ -21,6 +21,7 @@ systemctl() {
     case "$*" in
         'is-active --quiet display-manager.service') test -e "$root/active" ;;
         'enable limma-login.service') ln -s limma-login.service "$root/etc/systemd/system/display-manager.service" ;;
+        'daemon-reload') : ;;
         *) fail "Unexpected service operation: $*" ;;
     esac
 }
@@ -127,6 +128,51 @@ class DesktopInstall(unittest.TestCase):
         self.run_command('install', self.local, success=False)
         self.assertEqual(before, self.packages())
         self.assertFalse(self.state.exists())
+
+    def test_enter_keeps_applications_and_their_dependencies(self):
+        before = self.packages()
+        self.run_command('install', self.local)
+        result = self.run_command('remove', answer='\n')
+        self.assertEqual(result.stderr.count('[y/N]'), 1)
+        apps = {'firefox', 'kitty', 'luciole'}
+        self.assertEqual(self.packages(), before | apps | {'common'})
+        self.assertTrue(apps <= self.packages('-Qqe'))
+        self.assertFalse(self.state.exists())
+        self.assertFalse(self.alias.is_symlink())
+
+    def test_remove_after_upgrade_restores_original_installation(self):
+        self.run_command('pacman', '-S', 'firefox')
+        self.alias.symlink_to('other.service')
+        before = self.packages()
+        for _ in range(2):
+            self.run_command('install', self.local)
+        result = self.run_command('remove', answer='Yes\n')
+        self.assertEqual(result.stderr.count('[y/N]'), 1)
+        self.assertEqual(self.packages(), before)
+        self.assertEqual(self.alias.readlink(), Path('other.service'))
+        self.assertFalse(self.state.exists())
+        self.run_command('remove')
+
+    def test_shared_and_promoted_dependencies_survive(self):
+        before = self.packages()
+        self.run_command('install', self.local)
+        self.run_command('pacman', '-S', 'other-tool')
+        self.run_command('pacman', '-D', '--asexplicit', 'common')
+        self.alias.unlink()
+        self.alias.symlink_to('replacement.service')
+        self.run_command('remove', answer='y\n')
+        self.assertEqual(self.packages(), before | {'other-tool', 'library', 'common'})
+        self.assertEqual(self.alias.readlink(), Path('replacement.service'))
+
+    def test_external_requirement_prevents_partial_removal(self):
+        self.run_command('install', self.local)
+        extra = archive(self.local, 'additional', 'limma-shell')
+        self.run_command('pacman', '-U', extra)
+        before = self.packages()
+        self.run_command('remove', answer='yes\n', success=False)
+        self.assertEqual(self.packages(), before)
+        self.assertTrue(self.state.exists())
+        self.assertTrue(self.alias.is_symlink())
 
 
 if __name__ == '__main__':

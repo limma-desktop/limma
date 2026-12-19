@@ -76,14 +76,83 @@ install_desktop() {
     printf 'LIMMA is installed. Choose LIMMA at the next login.\n'
 }
 
+remove_desktop() {
+    local name answer alias target
+    local -a packages=() apps=() candidates=() keep=() plan=()
+    for name in "${components[@]}" limma-login limma-sudo-key; do
+        if installed "$name"; then
+            packages+=("$name")
+        fi
+    done
+    if (( ${#packages[@]} == 0 )); then
+        printf 'LIMMA is not installed.\n'
+        return 0
+    fi
+
+    if [[ -f $state/added ]]; then
+        for name in firefox kitty luciole; do
+            if installed "$name" && grep -Fxq "$name" "$state/added"; then
+                apps+=("$name")
+            fi
+        done
+        # Only new dependencies still marked as such are eligible for removal.
+        pacman -Qqd | sort -u > "$work/dependencies"
+        comm -12 "$state/added" "$work/dependencies" > "$work/candidates"
+        while read -r name; do
+            case "$name" in
+                firefox|kitty|luciole) continue ;;
+                *) candidates+=("$name") ;;
+            esac
+        done < "$work/candidates"
+    fi
+    if (( ${#apps[@]} )); then
+        printf 'Remove the applications installed with LIMMA (%s) too? [y/N] ' "${apps[*]}" >&2
+        read -r answer || answer=
+        case "${answer,,}" in
+            y|yes) candidates+=("${apps[@]}") ;;
+            *) keep=("${apps[@]}") ;;
+        esac
+    fi
+
+    # Let the solver protect shared dependencies. Refuse partial desktop removal.
+    printf '%s\n' "${packages[@]}" "${candidates[@]}" | sort -u > "$work/targets"
+    mapfile -t candidates < "$work/targets"
+    pacman -Ru --print-format '%n' -- "${candidates[@]}" > "$work/plan"
+    for name in "${packages[@]}"; do
+        grep -Fxq "$name" "$work/plan" || fail "$name is required by another package."
+    done
+    mapfile -t plan < "$work/plan"
+    pacman -R --noconfirm -- "${plan[@]}"
+    if (( ${#keep[@]} )); then
+        pacman -D --asexplicit -- "${keep[@]}"
+    fi
+    alias=$root/etc/systemd/system/display-manager.service
+    if installed limma-login && [[ -L $alias ]]; then
+        target=$(readlink -- "$alias")
+        if [[ ${target##*/} == limma-login.service ]]; then
+            rm -- "$alias"
+            systemctl daemon-reload
+        fi
+    fi
+    if [[ -d $state ]]; then
+        rm -f -- "$state/added"
+        rmdir "$state"
+    fi
+    printf 'LIMMA has been removed.\n'
+}
+
 desktop() {
-    [[ $# == 2 && $1 == install ]] || fail 'Usage: desktop install PACKAGE_DIRECTORY'
+    [[ ( $# == 2 && $1 == install ) || ( $# == 1 && $1 == remove ) ]] ||
+        fail 'Usage: desktop install PACKAGE_DIRECTORY | desktop remove'
     (( EUID == 0 )) || fail 'Run as root.'
     state=$root/var/lib/limma-desktop
     work=$(mktemp -d)
     trap 'rm -rf -- "$work"' EXIT
     pacman -Qq | sort -u > "$work/before"
-    install_desktop "$2"
+    case "$1" in
+        install) install_desktop "$2" ;;
+        remove) remove_desktop ;;
+    esac
 }
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then

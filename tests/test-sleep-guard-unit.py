@@ -324,7 +324,7 @@ class SleepGuardRestart(UnitChecks, unittest.TestCase):
         # would instead hold up the compositor while the guard waits for it.
         before = set(self.unit['Unit'].get('Before', '').split())
         after = set(self.unit['Unit'].get('After', '').split())
-        self.assertTrue({'lili.service', 'niri.service', 'graphical-session.target'} <= before)
+        self.assertEqual(before, {'lili.service', 'graphical-session.target'})
         self.assertNotIn('graphical-session.target', after)
 
     def test_start_outside_a_graphical_session_is_skipped(self):

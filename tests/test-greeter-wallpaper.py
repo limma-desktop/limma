@@ -1126,7 +1126,7 @@ Scope {
         assert 'StartLimitIntervalSec=60' in watcher_unit and 'StartLimitBurst=5' in watcher_unit
         # Started before the compositor, a publisher has no NIRI_SOCKET and keeps the old photo.
         for unit in ('limma-greeter-wallpaper-watch.service', 'limma-greeter-wallpaper.service'):
-            assert 'After=niri.service lili.service' in (ROOT / 'systemd' / unit).read_text(), unit
+            assert 'After=lili.service' in (ROOT / 'systemd' / unit).read_text(), unit
     print('Greeter wallpaper: safe publication/removal/purge, PNG/JPEG/WebP-only/no Ghostscript, bounds/symlinks/races, private roots, inotify, isolated QS helpers, optional provisioning/hints, private refusal codes: PASS')
 
 

@@ -118,7 +118,7 @@ class GuardCase(unittest.TestCase):
             outcome = results.get(' '.join(argv), results.get(argv[0], 0))
             if isinstance(outcome, BaseException):
                 raise outcome
-            return subprocess.CompletedProcess(argv, outcome, stdout='inactive\ninactive\ninactive\n', stderr='')
+            return subprocess.CompletedProcess(argv, outcome, stdout='inactive\ninactive\n', stderr='')
         return patch('subprocess.run', side_effect=run)
 
 
@@ -229,7 +229,7 @@ class FlagCase(GuardCase):
                 outcome = outcome()
             if isinstance(outcome, BaseException):
                 raise outcome
-            return subprocess.CompletedProcess(argv, outcome, stdout='inactive\ninactive\ninactive\n', stderr='')
+            return subprocess.CompletedProcess(argv, outcome, stdout='inactive\ninactive\n', stderr='')
         with patch('subprocess.run', side_effect=run), patch('sys.stderr') as errors:
             guard.prepare_for_sleep(True)
         self.assertTrue(errors.write.called)
@@ -476,11 +476,10 @@ class ShutdownRegression(FlagCase):
     SHUTDOWN = ['systemctl', '--user', 'start', '--no-block',
                 '--job-mode=replace-irreversibly', 'limma-shutdown.target']
     SHOW = ['systemctl', '--user', 'show', '--property=ActiveState', '--value',
-            'lili.service', 'niri.service', 'graphical-session.target']
+            'lili.service', 'graphical-session.target']
 
     def scenario(self, *, login_result=0, shutdown_result=0, state='inactive',
-                 fallback_delay=None, late_lock=False, poll_states=None, poll_result=0,
-                 compositor='lili.service'):
+                 fallback_delay=None, late_lock=False, poll_states=None, poll_result=0):
         guard = self.policy_guard('end-session')
         guard.delay_window = 20
         clock = [100.0]
@@ -518,14 +517,12 @@ class ShutdownRegression(FlagCase):
                 self.assertIsNotNone(shutdown_at[0], 'polling must follow the shutdown request')
                 clock[0] += min(0.01, kwargs['timeout'])
                 ready = clock[0] - shutdown_at[0] >= 0.30
-                states = ['inactive', 'inactive', state]
-                states[self.SHOW[-3:].index(compositor)] = (
-                    'inactive' if ready and state == 'inactive' else 'deactivating')
+                states = ['inactive' if ready and state == 'inactive' else 'deactivating', state]
                 stdout = '\n'.join(states) + '\n'
                 if poll_states is not None:
                     stdout = '\n'.join(poll_states) + '\n'
                 result = poll_result
-                observed_inactive[0] = result == 0 and stdout == 'inactive\ninactive\ninactive\n'
+                observed_inactive[0] = result == 0 and stdout == 'inactive\ninactive\n'
             else:
                 self.fail(f'unexpected command: {argv}')
             return subprocess.CompletedProcess(argv, result, stdout=stdout, stderr='')
@@ -554,14 +551,12 @@ class ShutdownRegression(FlagCase):
         self.assertLessEqual(self.shutdown_elapsed, 2 + 1e-9)
         self.assertEqual(self.state_flag().read_text().splitlines()[0], 'end-session')
 
-    def test_each_compositor_must_finish_stopping_before_release(self):
-        for compositor in ('lili.service', 'niri.service'):
-            with self.subTest(compositor=compositor):
-                self.scenario(compositor=compositor)
-                self.assertTrue(self.observed_inactive)
-                self.assertGreaterEqual(self.calls.count(self.SHOW), 2)
-                self.assertEqual(self.state_flag().read_text().splitlines()[0], 'end-session')
-                self.assertFalse(self.runtime_flag().exists())
+    def test_compositor_must_finish_stopping_before_release(self):
+        self.scenario()
+        self.assertTrue(self.observed_inactive)
+        self.assertGreaterEqual(self.calls.count(self.SHOW), 2)
+        self.assertEqual(self.state_flag().read_text().splitlines()[0], 'end-session')
+        self.assertFalse(self.runtime_flag().exists())
 
     def test_refused_termination_leaves_the_failure_notice(self):
         self.scenario(login_result=1)
@@ -585,11 +580,11 @@ class ShutdownRegression(FlagCase):
         self.assertFalse(self.state_flag().exists())
 
     def test_shutdown_requires_all_units_and_a_successful_complete_query(self):
-        for states, result in ((('active', 'inactive', 'inactive'), 0),
-                               (('inactive', 'active', 'inactive'), 0),
-                               (('inactive', 'inactive', 'active'), 0),
-                               (('inactive', 'inactive'), 0),
-                               (('inactive', 'inactive', 'inactive'), 1)):
+        for states, result in ((('active', 'inactive'), 0),
+                               (('inactive', 'active'), 0),
+                               (('inactive',), 0),
+                               (('inactive', 'inactive', 'inactive'), 0),
+                               (('inactive', 'inactive'), 1)):
             with self.subTest(states=states, result=result):
                 self.scenario(poll_states=states, poll_result=result)
                 self.assertIn(self.SHOW, self.calls)

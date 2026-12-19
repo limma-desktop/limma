@@ -2,7 +2,7 @@
 Description=Publish a private wallpaper copy for the LIMMA Login screen
 PartOf=graphical-session.target
 # NIRI_SOCKET: see limma-greeter-wallpaper-watch.service.
-After=niri.service lili.service
+After=lili.service
 ConditionUser=!root
 ConditionPathIsDirectory=/var/lib/limma-greeter/users/%u
 

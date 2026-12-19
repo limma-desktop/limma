@@ -266,16 +266,16 @@ class SleepGuard:
                 log(f'could not remove the notice flag: {error}')
 
     def wait_for_session_exit(self):
-        """Observe both supported compositors: either can own this session."""
+        """Wait for the LIMMA compositor and the graphical session to stop."""
+        units = ('lili.service', 'graphical-session.target')
         while self.remaining() > 0:
             try:
                 result = subprocess.run(
-                    [SYSTEMCTL, '--user', 'show', '--property=ActiveState', '--value',
-                     'lili.service', 'niri.service', 'graphical-session.target'],
+                    [SYSTEMCTL, '--user', 'show', '--property=ActiveState', '--value', *units],
                     stdin=subprocess.DEVNULL, close_fds=True, capture_output=True,
                     text=True, timeout=self.remaining(), check=False)
                 states = result.stdout.split()
-                if (result.returncode == 0 and len(states) == 3
+                if (result.returncode == 0 and len(states) == len(units)
                         and all(state in ('inactive', 'failed') for state in states)):
                     return True
             except (subprocess.TimeoutExpired, OSError) as error:

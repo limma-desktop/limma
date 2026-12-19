@@ -111,6 +111,9 @@ b2sums=('65fc4df85ab40c1a7a82900a9812c542a8a00467a0f1742f2dede50c0e323bd8957149e
 # Keep fetched sources inside the build directory for path remapping.
 _cargo_home() {
   export CARGO_HOME="$srcdir/cargo-home"
+  # The upstream release profile enables line tables, which also embed
+  # build paths in the debug information of native C dependencies.
+  export CARGO_PROFILE_RELEASE_DEBUG=0
   # file!() and panic locations also survive stripping. Preserve Cargo's
   # flag precedence and keep paths with spaces in a single argument.
   local separator=$'\x1f'

@@ -86,6 +86,8 @@ def replacements(values):
         '/usr/share/limma': values['DATADIR'],
         '/usr/libexec/limma': values['LIBEXECDIR'],
         '/usr/lib/limma': values['LIBDIR'],
+        # Only children of this directory share the desktop state location.
+        '/var/lib/limma/': values['LOCALSTATEDIR'].rstrip('/') + '/',
         '/usr/bin/limma': values['BINDIR'] + '/limma',
         '/usr/bin/lili-session': values['BINDIR'] + '/lili-session',
         '/usr/share/doc/limma': values['PREFIX'] + '/share/doc/limma',

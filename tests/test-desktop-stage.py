@@ -15,6 +15,20 @@ COMPONENTS = ('session', 'shell', 'store', 'notes', 'login', 'sudo-key')
 
 
 class InstallPathTests(unittest.TestCase):
+    def test_service_and_helper_share_the_selected_state_directory(self):
+        for directory in ('/var/opt/limma', '/var/lib/limma/current'):
+            with self.subTest(directory=directory):
+                def render(source):
+                    return subprocess.check_output(
+                        ['python3', 'scripts/render-paths', '--localstatedir', directory, '--text', source],
+                        cwd=ROOT, text=True)
+
+                settings = directory + '/charge-limits.json'
+                self.assertIn(f"STATE = Path('{settings}')", render('scripts/limma-charge-limit'))
+                self.assertIn('ConditionPathExists=' + settings, render('systemd/limma-charge-limit.service'))
+                self.assertIn(directory + '/shell-generations', render('scripts/limma_shell_tree.py'))
+                self.assertIn('/var/lib/limma-greeter/', render('systemd/limma-greeter-wallpaper.path'))
+
     def test_incomplete_staging_commands_leave_the_target_empty(self):
         with tempfile.TemporaryDirectory(prefix='limma stage ') as destination:
             for args, diagnostic in [

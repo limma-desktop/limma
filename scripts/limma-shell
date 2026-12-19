@@ -104,9 +104,9 @@ def main():
         status, shell = capture([SESSION_FILES, 'active', shell])
         if status:
             return execute(previous_window) if fallback else 75
-        call = ['qs', '-p', shell, 'ipc', 'call', *args[1:]]
+        call = [limma_paths.QS, '-p', shell, 'ipc', 'call', *args[1:]]
         if switcher:
-            call = ['qs', '-p', shell, 'ipc', 'call', 'switcher', 'step', args[2], str(pressed)]
+            call = [limma_paths.QS, '-p', shell, 'ipc', 'call', 'switcher', 'step', args[2], str(pressed)]
             try:
                 answer = subprocess.run(call, stdout=subprocess.PIPE, text=True, timeout=2)
             except (OSError, subprocess.SubprocessError) as error:
@@ -191,7 +191,7 @@ def main():
     env['QML_IMPORT_PATH'] = shell
     env['QT_LOGGING_RULES'] = '*.debug=false'
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-    return execute(['qs', '-n', '-p', shell])
+    return execute([limma_paths.QS, '-n', '-p', shell])
 
 
 if __name__ == '__main__':

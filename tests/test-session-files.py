@@ -484,23 +484,32 @@ class SessionFiles(unittest.TestCase):
             with patch.object(self.helper.state, 'process_start', return_value='different-start'):
                 self.assertEqual(self.helper.active(self.source), self.source)
 
+    @staticmethod
+    def shell_wrapper(tools, qs):
+        wrapper = tools / 'limma-shell'
+        render = runpy.run_path(str(ROOT / 'scripts/render-paths'))
+        values = dict(render['paths'](), TRUSTED_PATH=str(tools) + ':/usr/bin', QS=str(qs))
+        wrapper.write_text(render['substitute']((ROOT / 'scripts/limma-shell').read_text(), values))
+        (tools / 'limma_paths.py').write_text(render['modules'](values)[0])
+        for name in ('limma-session-files', 'limma_session_state.py'):
+            (tools / name).symlink_to(ROOT / 'scripts' / name)
+        return wrapper
+
     def test_shell_call_from_ssh_reaches_selected_configuration(self):
         shell = self.prepare()
         tools = self.base / 'bin'
         tools.mkdir()
-        qs = tools / 'qs'
+        other = tools / 'qs'
+        other.write_text('#!/bin/sh\nexit 42\n')
+        other.chmod(0o700)
+        qs = self.base / 'qs'
         qs.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
         qs.chmod(0o700)
         env = dict(os.environ, PATH=str(tools) + ':' + os.environ['PATH'],
                    LIMMA_SHELL_DIR=str(self.source))
         env.pop('NIRI_SOCKET', None)
         env.pop('WAYLAND_DISPLAY', None)
-        wrapper = tools / 'limma-shell'
-        render = runpy.run_path(str(ROOT / 'scripts/render-paths'))
-        values = dict(render['paths'](), TRUSTED_PATH=str(tools) + ':/usr/bin')
-        wrapper.write_text(render['substitute']((ROOT / 'scripts/limma-shell').read_text(), values))
-        for name in ('limma_paths.py', 'limma-session-files', 'limma_session_state.py'):
-            (tools / name).symlink_to(ROOT / 'scripts' / name)
+        wrapper = self.shell_wrapper(tools, qs)
         result = subprocess.run([sys.executable, '-I', str(wrapper), 'call', 'dock', 'status'],
                                 env=env, text=True, capture_output=True, check=True)
         self.assertEqual(result.stdout.splitlines(), ['-p', str(shell), 'ipc', 'call', 'dock', 'status'])
@@ -517,12 +526,7 @@ class SessionFiles(unittest.TestCase):
                    LIMMA_SHELL_DIR=str(self.source))
         env.pop('NIRI_SOCKET', None)
         env.pop('WAYLAND_DISPLAY', None)
-        wrapper = tools / 'limma-shell'
-        render = runpy.run_path(str(ROOT / 'scripts/render-paths'))
-        values = dict(render['paths'](), TRUSTED_PATH=str(tools) + ':/usr/bin')
-        wrapper.write_text(render['substitute']((ROOT / 'scripts/limma-shell').read_text(), values))
-        for name in ('limma_paths.py', 'limma-session-files', 'limma_session_state.py'):
-            (tools / name).symlink_to(ROOT / 'scripts' / name)
+        wrapper = self.shell_wrapper(tools, tools / 'qs')
         qs = tools / 'qs'
         # The panel's answer to "switcher step <direction> <press time>": it handled the press, it
         # could not, or no panel answered. The press time is this process's start, in ms.
@@ -556,10 +560,11 @@ class SessionFiles(unittest.TestCase):
     def test_wrapper_starts_installed_files_after_capture_failure_or_timeout(self):
         tools = self.base / 'launch-tools'
         tools.mkdir()
+        render = runpy.run_path(str(ROOT / 'scripts/render-paths'))
+        values = dict(render['paths'](), TRUSTED_PATH=str(tools) + ':/usr/bin', QS=str(tools / 'qs'))
         scripts = {
-            'limma-shell': (ROOT / 'scripts/limma-shell').read_text().replace(
-                '@LIMMA_TRUSTED_PATH@', str(tools) + ':/usr/bin'),
-            'limma_paths.py': (ROOT / 'scripts/limma_paths.py').read_text(),
+            'limma-shell': render['substitute']((ROOT / 'scripts/limma-shell').read_text(), values),
+            'limma_paths.py': render['modules'](values)[0],
             'paths': (ROOT / 'scripts/paths').read_text(),
             'limma-shell-health': '#!/bin/sh\nprintf "%s\\n" "$2"\n',
             'limma-qt-check': '#!/bin/sh\nexit 0\n',

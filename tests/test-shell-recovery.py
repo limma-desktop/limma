@@ -23,10 +23,11 @@ def wrapper(base):
     directory = base / 'wrapper'
     directory.mkdir(exist_ok=True)
     script = directory / 'limma-shell'
-    values = dict(PATHS, TRUSTED_PATH=str(base) + ':/usr/bin')
+    values = dict(PATHS, TRUSTED_PATH=str(base) + ':/usr/bin', QS=str(base / 'qs'))
     script.write_text(RENDER['substitute']((ROOT / 'scripts/limma-shell').read_text(), values))
     script.chmod(0o700)
-    for name in ('limma_paths.py', 'limma-shell-health', 'limma-shell-trusted',
+    (directory / 'limma_paths.py').write_text(RENDER['modules'](values)[0])
+    for name in ('limma-shell-health', 'limma-shell-trusted',
                  'limma-session-files', 'limma_session_state.py'):
         destination = directory / name
         if not destination.exists():

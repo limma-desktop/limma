@@ -95,6 +95,65 @@ printf '%s\\n' "$LIMMA_FILE_MANAGER_ID" "$XDG_CONFIG_DIRS"
         self.assertFalse(self.setup_session()[0])
         self.assertFalse((self.config / 'mimeapps.list').exists())
 
+    def login_fixture(self):
+        wrapper = self.root / 'lili-session'
+        wrapper.write_text(WRAPPER)
+        (self.root / 'paths').write_text(':\n')
+        scripts = self.root / 'bin'
+        scripts.mkdir()
+        for name, body in {
+            'systemctl': '''
+if [[ $* == "--user -q is-active "* ]]; then
+    [[ $* == "--user -q is-active $ACTIVE_UNIT" ]]
+    exit $?
+fi
+echo "unit $*" >> "$HOME/calls"
+if [[ $* == "--user --wait start lili.service" ]]; then exit "$START_STATUS"; fi
+''',
+            'systemd-cat': 'cat >/dev/null',
+            'limma-session-import-environment': 'echo "import $LIMMA_FILE_MANAGER_ID" >> "$HOME/calls"',
+            'dbus-update-activation-environment': 'echo "bus $* ${LIMMA_FILE_MANAGER_ID-unset}" >> "$HOME/calls"',
+        }.items():
+            binary = scripts / name
+            binary.write_text('#!/bin/bash\n' + body + '\n')
+            binary.chmod(0o755)
+        self.env.update(PATH=f'{scripts}:/usr/bin', SHELL='/bin/false')
+        return wrapper
+
+    def test_rejected_login_preserves_the_active_session(self):
+        wrapper = self.login_fixture()
+        for unit in ('niri.service', 'lili.service'):
+            with self.subTest(unit=unit):
+                original = self.layer / 'mimeapps.list'
+                if unit == 'lili.service':
+                    self.layer.mkdir(exist_ok=True)
+                    original.write_text('Active session\n')
+                env = dict(self.env, ACTIVE_UNIT=unit)
+                result = subprocess.run(['/bin/bash', wrapper, '-l'], env=env, timeout=5)
+                self.assertEqual(result.returncode, 1)
+                self.assertFalse((self.root / 'calls').exists())
+                if unit == 'lili.service':
+                    self.assertEqual(original.read_text(), 'Active session\n')
+                else:
+                    self.assertFalse(self.layer.exists())
+
+    def test_session_defaults_are_removed_after_logout_or_start_failure(self):
+        wrapper = self.login_fixture()
+        for status in (0, 9):
+            with self.subTest(status=status):
+                calls = self.root / 'calls'
+                calls.write_text('')
+                env = dict(self.env, START_STATUS=str(status))
+                result = subprocess.run(['/bin/bash', wrapper, '-l'], env=env, timeout=5)
+                self.assertEqual(result.returncode, status)
+                events = calls.read_text().splitlines()
+                self.assertIn('import vendor.luciole', events)
+                self.assertIn('bus --all unset', events)
+                self.assertIn('unit --user unset-environment LIMMA_FILE_MANAGER_ID', events)
+                self.assertIn('unit --user set-environment XDG_CONFIG_DIRS=/fixture/custom', events)
+                self.assertFalse(self.layer.exists())
+                self.assertFalse((self.config / 'mimeapps.list').exists())
+
 
 if __name__ == '__main__':
     unittest.main()

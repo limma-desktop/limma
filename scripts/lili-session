@@ -122,16 +122,6 @@ if [ -n "$SHELL" ] &&
   fi
 fi
 
-# A login shell may set its own desktop search path.
-limma_previous_dirs=${XDG_CONFIG_DIRS-}
-limma_had_dirs=${XDG_CONFIG_DIRS+x}
-unset LIMMA_FILE_MANAGER_ID
-limma_session_environment
-
-# Read profile exports before applying automatic graphics defaults. Otherwise a
-# profile value equal to an earlier default could be mistaken for our own value.
-limma_nvidia_session_policy
-
 if ! hash systemctl >/dev/null 2>&1; then
     echo "lili-session needs systemd."
     exit 1
@@ -142,6 +132,16 @@ if systemctl --user -q is-active lili.service || systemctl --user -q is-active n
   echo 'A compositor session is already running.'
   exit 1
 fi
+
+# A login shell may set its own desktop search path.
+limma_previous_dirs=${XDG_CONFIG_DIRS-}
+limma_had_dirs=${XDG_CONFIG_DIRS+x}
+unset LIMMA_FILE_MANAGER_ID
+limma_session_environment
+
+# Read profile exports before applying automatic graphics defaults. Otherwise a
+# profile value equal to an earlier default could be mistaken for our own value.
+limma_nvidia_session_policy
 
 # Globs match only loaded units, including a previous failed compositor.
 # Leave failures from other applications available to the user.
@@ -157,7 +157,8 @@ if hash dbus-update-activation-environment 2>/dev/null; then
     # The user manager needs the marker for the compositor service; D-Bus
     # activation has no consumer for it. Omit it: dbus-broker forwards updates
     # to the manager, where an empty assignment would erase the login copy.
-    env -u LIMMA_LOGIN_HANDOFF dbus-update-activation-environment --all
+    # Only the shell needs the dock's file manager ID.
+    env -u LIMMA_LOGIN_HANDOFF -u LIMMA_FILE_MANAGER_ID dbus-update-activation-environment --all
 fi
 
 systemctl --user --wait start lili.service
@@ -170,7 +171,7 @@ systemctl --user start --job-mode=replace-irreversibly limma-shutdown.target
 # was no explicit one, then restore the distinction in the user manager.
 if hash dbus-update-activation-environment 2>/dev/null; then
     dbus-update-activation-environment "XDG_CONFIG_DIRS=${limma_previous_dirs:-/etc/xdg}" \
-        XDG_CURRENT_DESKTOP= XDG_SESSION_DESKTOP= XDG_SESSION_TYPE= XDG_MENU_PREFIX= LIMMA_FILE_MANAGER_ID=
+        XDG_CURRENT_DESKTOP= XDG_SESSION_DESKTOP= XDG_SESSION_TYPE= XDG_MENU_PREFIX=
 fi
 if [[ $limma_had_dirs ]]; then
     systemctl --user set-environment "XDG_CONFIG_DIRS=$limma_previous_dirs"

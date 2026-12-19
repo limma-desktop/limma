@@ -43,8 +43,7 @@ const PACKAGE: Rules = Rules {
     on_update: "replaced",
     history: "none",
 };
-/// Package files in /etc that pacman protects (backup=): an edit stays, the new file
-/// is saved next to it as .pacnew.
+/// System configuration may retain administrator changes across package updates.
 const PACKAGE_ETC: Rules = Rules {
     zone: "package",
     change_via: "administrator",
@@ -145,7 +144,7 @@ pub fn collect() -> Map {
         PACKAGE,
     );
     add(
-        "niri_defaults",
+        "lili_defaults",
         "limma_package",
         &data,
         "niri/default.kdl",
@@ -170,15 +169,6 @@ pub fn collect() -> Map {
         &libexec_source,
         "planned",
         PACKAGE,
-    );
-    add(
-        "personal_niri",
-        "user",
-        &config,
-        "niri/config.kdl",
-        &config_source,
-        "existing_layout",
-        YOURS,
     );
     add(
         "limma_settings",

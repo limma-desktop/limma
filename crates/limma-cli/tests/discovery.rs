@@ -302,9 +302,11 @@ fn map_resolves_xdg_and_marks_planned_paths_without_creating_them() {
     assert_eq!(map["schema_version"], 1);
     let entries = map["entries"].as_array().unwrap();
     let find = |id| entries.iter().find(|e| e["id"] == id).unwrap();
+    assert!(!entries.iter().any(|e| e["id"] == "personal_niri"));
+    assert_eq!(find("lili_defaults")["zone"], "package");
     assert_eq!(
-        find("personal_niri")["path"],
-        json!(f.root.join("config/niri/config.kdl"))
+        find("personal_lili")["path"],
+        json!(f.root.join("config/limma/lili.kdl"))
     );
     assert_eq!(find("managed_generations")["lifecycle"], "installed");
     assert_eq!(find("history")["lifecycle"], "installed");
@@ -321,8 +323,8 @@ fn map_resolves_xdg_and_marks_planned_paths_without_creating_them() {
     let map: Value = serde_json::from_slice(&out.stdout).unwrap();
     let entries = map["entries"].as_array().unwrap();
     assert_eq!(
-        entries.iter().find(|e| e["id"] == "personal_niri").unwrap()["path"],
-        json!(f.root.join("home/.config/niri/config.kdl"))
+        entries.iter().find(|e| e["id"] == "personal_lili").unwrap()["path"],
+        json!(f.root.join("home/.config/limma/lili.kdl"))
     );
     assert!(entries.iter().find(|e| e["id"] == "runtime").unwrap()["path"].is_null());
 }

@@ -216,7 +216,7 @@ class StageTests(unittest.TestCase):
             self.installed('shell', f'/usr/share/icons/hicolor/scalable/apps/{name}.svg')
 
     def test_apps(self):
-        for component in ('store', 'notes'):
+        for component, category in (('store', 'System'), ('notes', 'Office')):
             name = 'limma-' + component
             path = self.installed(component, f'/usr/share/applications/{name}.desktop')
             desktop = configparser.ConfigParser(interpolation=None)
@@ -225,6 +225,7 @@ class StageTests(unittest.TestCase):
             self.assertEqual(fields['Name'], 'LIMMA ' + component.title())
             self.assertEqual(fields['Exec'], name)
             self.assertEqual(fields['Icon'], name)
+            self.assertEqual(fields['Categories'], category + ';')
             self.installed(component, '/usr/bin/' + name)
             self.installed(component, f'/usr/share/{name}/ui/shell.qml')
             self.installed(component, f'/usr/share/icons/hicolor/scalable/apps/{name}.svg')

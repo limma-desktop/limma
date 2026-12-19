@@ -26,7 +26,7 @@ UNIT = re.compile(r'^[\w.-]+@[\w.-]*\.(?:service|socket|target|timer|mount|autom
 
 
 def norm(line):
-    value = line.rstrip().lower().replace('niri-emaki', '\u00a7c').replace('lili', '\u00a7c')
+    value = line.rstrip().lower().replace('niri-emaki', '\u00a7c').replace('niri', '\u00a7c').replace('lili', '\u00a7c')
     return hashlib.sha1(value.replace('emaki', '\u00a7').replace('limma', '\u00a7').encode('utf-8', 'surrogateescape')).hexdigest()[:16]
 
 
@@ -78,6 +78,21 @@ class Check:
         self.show = show_lines
         self.stops, self.notes = [], []
 
+    def serious(self, index, line, match):
+        word = match.group()
+        if self.rx['ambiguous'].fullmatch(word) or UNIT.match(word):
+            return False
+        # the Russian «модель» is the same ambiguous word as «model» (a window model, a data model)
+        if word.lower().startswith('модел'):
+            return False
+        # a product name inside a longer ordinary word is not that name: «llamada», «opuscule»
+        if index in (1, 2):
+            before = line[match.start() - 1] if match.start() > 0 else ' '
+            tail = re.match(r'[^\W\d_]*', line[match.end():]).group().lower()
+            if before.isalpha() or tail not in ('', 's', 'es'):
+                return False
+        return True
+
     def text(self, where, line):
         if not line.strip() or line == self.signoff or norm(line) in self.lines:
             return
@@ -92,8 +107,7 @@ class Check:
         if self.core.search(line):
             hits.append('core')
         for i, guard in enumerate(self.guards):
-            if any(not self.rx['ambiguous'].fullmatch(m.group()) and not UNIT.match(m.group())
-                   for m in guard.finditer(line)):
+            if any(self.serious(i, line, m) for m in guard.finditer(line)):
                 hits.append('guard%d' % i)
         shown = (': ' + line.strip()[:200]) if self.show else ''
         if hits:

@@ -12,6 +12,18 @@ INSTALLER = Path(__file__).resolve().parents[1] / 'packaging/desktop'
 LOGIN_UNIT = Path('/usr/lib/systemd/system/limma-login.service')
 COMPONENTS = {'limma-desktop', 'limma-session', 'limma-shell', 'limma-store', 'limma-notes',
               'limma-themes', 'limma-font-iosevka', 'lili', 'limma-quickshell', 'limma-portal'}
+SESSION_FILES = {
+    'lili': ('usr/bin/lili',),
+    'limma-quickshell': ('usr/lib/limma/qs',),
+    'limma-session': ('usr/bin/lili-session', 'usr/lib/systemd/user/lili.service',
+                      'usr/share/wayland-sessions/lili.desktop', 'usr/share/limma/niri/fork.kdl',
+                      'usr/share/limma/niri/default.kdl', 'usr/share/limma/niri/fork-rules.kdl',
+                      'usr/share/limma/niri/shell.kdl', 'usr/share/limma/niri/theme.kdl'),
+    'limma-shell': ('usr/bin/limma', 'usr/bin/limma-autostart', 'usr/bin/limma-shell',
+                    'usr/bin/limma-shell-trusted', 'usr/libexec/limma/paths'),
+    'limma-login': ('usr/bin/limma-greeter-run', 'usr/bin/limma-greeter-compositor',
+                    'usr/share/limma/greetd/config.toml'),
+}
 RUNNER = r'''
 source "$1"
 root=$2
@@ -95,7 +107,14 @@ def archive(directory, name, *dependencies, provides=()):
                         + ''.join(f'depend = {dep}\n' for dep in dependencies)
                         + ''.join(f'provides = {feature}\n' for feature in provides))
     path = directory / f'{name}-1-1-any.pkg.tar.zst'
-    subprocess.run(['bsdtar', '--zstd', '-cf', path, '-C', directory, '.PKGINFO'], check=True)
+    files = SESSION_FILES.get(name, ())
+    for member in files:
+        target = directory / member
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not target.exists():
+            target.write_text('fixture\n')
+            target.chmod(0o755)
+    subprocess.run(['bsdtar', '--zstd', '-cf', path, '-C', directory, '.PKGINFO', *files], check=True)
     return path
 
 
@@ -338,6 +357,46 @@ class DesktopInstall(unittest.TestCase):
         self.run_command('remove', answer='y\n')
         self.assertEqual(self.alias.readlink(), Path('existing.service'))
         self.assertEqual(self.packages(), before)
+
+    def test_excluded_session_entry_is_reported_before_offering_the_session(self):
+        self.alias.symlink_to('existing.service')
+        before = self.packages()
+        config = self.root / 'pacman.conf'
+        original = config.read_text()
+        entry = 'usr/share/wayland-sessions/lili.desktop'
+        config.write_text(original.replace('[options]', f'[options]\nNoExtract = {entry}'))
+        result = self.run_command('install', self.local, success=False)
+        self.assertNotIn('Choose LIMMA', result.stdout)
+        self.assertIn('/' + entry, result.stderr)
+        self.assertIn('NoExtract', result.stderr)
+        self.assertEqual(self.alias.readlink(), Path('existing.service'))
+        config.write_text(original)
+        self.run_command('install', self.local)
+        self.assertTrue((self.root / entry).is_file())
+        self.run_command('remove', answer='yes\n')
+        self.assertEqual(self.packages(), before)
+
+    def test_compositor_without_execute_permission_prevents_login_activation(self):
+        (self.local / 'usr/bin/lili').chmod(0o644)
+        archive(self.local, 'lili')
+        result = self.run_command('install', self.local, success=False)
+        self.assertIn('Cannot execute /usr/bin/lili', result.stderr)
+        self.assertFalse(self.alias.is_symlink())
+        self.assertTrue((self.state / 'login-pending').is_file())
+
+    def test_excluded_runtime_or_greeter_prevents_login_activation(self):
+        config = self.root / 'pacman.conf'
+        original = config.read_text()
+        for filename in ('usr/lib/limma/qs', 'usr/bin/limma-greeter-compositor',
+                         'usr/share/limma/niri/fork-rules.kdl'):
+            with self.subTest(filename=filename):
+                config.write_text(original.replace('[options]', f'[options]\nNoExtract = {filename}'))
+                result = self.run_command('install', self.local, success=False)
+                self.assertIn('/' + filename, result.stderr)
+                self.assertFalse(self.alias.is_symlink())
+                self.assertFalse((self.root / 'usr/bin/provisioned').exists())
+                self.assertTrue((self.state / 'login-pending').is_file())
+                self.run_command('remove', answer='yes\n')
 
     def test_retry_when_enabling_login_fails(self):
         before = self.packages()

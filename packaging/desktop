@@ -162,6 +162,25 @@ recover_install() {
     fi
 }
 
+check_session_files() {
+    # Package file checks honour NoExtract, even for the session entry itself.
+    local path hint='Check NoExtract in pacman.conf and run the install command again.'
+    local -a commands=(/usr/bin/{lili,lili-session,limma,limma-autostart,limma-shell,limma-shell-trusted}
+                       /usr/lib/limma/qs)
+    local -a files=(/usr/share/wayland-sessions/lili.desktop /usr/lib/systemd/user/lili.service
+                    /usr/share/limma/niri/{fork,fork-rules,default,shell,theme}.kdl /usr/libexec/limma/paths)
+    if [[ $1 == true ]] || selects_login "$root/etc/systemd/system/display-manager.service"; then
+        commands+=(/usr/bin/limma-greeter-run /usr/bin/limma-greeter-compositor)
+        files+=(/usr/share/limma/greetd/config.toml)
+    fi
+    for path in "${files[@]}" "${commands[@]}"; do
+        [[ -f $root$path && -s $root$path ]] || fail "Missing or empty session file $path. $hint"
+    done
+    for path in "${commands[@]}"; do
+        [[ -x $root$path ]] || fail "Cannot execute $path. Check file permissions and run the install command again."
+    done
+}
+
 install_desktop() {
     local directory name file recipe user action=$2 enable_login=false status=0
     local retry='Fix the error above and run the install command again.'
@@ -255,6 +274,7 @@ install_desktop() {
         printf 'Some packages were installed. Run the install command again to finish setup.\n' >&2
         return "$status"
     fi
+    check_session_files "$enable_login"
     # A failed post_install script can leave pacman reporting success. Repeat
     # the idempotent publication before offering a session or enabling login.
     python3 -IB "$root/usr/bin/limma-shell-generations" install ||

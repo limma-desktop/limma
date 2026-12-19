@@ -21,6 +21,13 @@ ShellRoot {
                 view.create();
                 tryVerify(() => !!view.selectedId, 5000);
                 const id = view.selectedId;
+                const title = findChild(view, "notesTitle");
+                verify(title && title.activeFocus && title.text.length > 0);
+                compare(title.selectedText, title.text);
+                for (const key of "weekend")
+                    keyClick(key);
+                compare(title.text, "weekend");
+                compare(view.draft, "weekend\n");
                 view.draft = "Weekend\n- [ ] Read a book\n- [x] Walk outside";
                 view.save(false);
                 tryCompare(view, "pendingId", "", 5000);
@@ -58,6 +65,7 @@ ShellRoot {
                 tryCompare(view, "pendingId", "", 5000);
                 verify(view.selectedId !== id);
                 verify(NotesService.find(view.selectedId).body.endsWith("Local draft"));
+                compare(title.selectedText, "");
                 compare(NotesService.notes.length, 2);
                 island.taskDrafts = ({[id]: "Submitted task"});
                 island.addTask(NotesService.find(id), "Submitted task");
@@ -99,6 +107,8 @@ ShellRoot {
                 tryVerify(() => !!view.selectedId && view.selectedId !== previous && !view.pendingId, 5000);
                 compare(NotesService.find(view.selectedId).body, "A quick thought");
                 compare(view.quickText, "");
+                compare(title.selectedText, "");
+                compare(title.cursorPosition, title.length);
                 view.compact = false;
                 view.select(previous);
                 wait(100);

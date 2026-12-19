@@ -20,6 +20,7 @@ Item {
     property bool confirmDelete: false
     property string pendingId: ""
     property string pendingAction: ""
+    property string newTitleRequest: ""
     property string submittedDraft: ""
     property string message: ""
     property alias quickText: quick.text
@@ -88,6 +89,7 @@ Item {
         send("notes.create", {
             body: body || qsTranslate("NotesView", "New note\n")
         });
+        newTitleRequest = body ? "" : pendingId;
     }
     function quickCreate(): void {
         if (!quick.text.trim() || pendingId)
@@ -136,6 +138,10 @@ Item {
                 root.reload();
                 root.editing = true;
                 titleEditor.forceActiveFocus();
+                if (result.id === root.newTitleRequest)
+                    titleEditor.selectAll();
+                else
+                    titleEditor.cursorPosition = titleEditor.length;
             } else if (root.pendingAction === "notes.delete") {
                 root.selectedId = "";
                 root.showList = true;

@@ -68,7 +68,22 @@ with tempfile.TemporaryDirectory(prefix='limma-notes-ui-') as temporary:
                 return;
             }
             view.draft = "Keep my changes";
+            let hidden = false;
+            const observe = () => { if (!window.visible) hidden = true; };
+            window.visibleChanged.connect(observe);
             notesIpc.present("first");
+            window.visibleChanged.disconnect(observe);
+            if (hidden) {
+                console.log("Presenting an open note hid its window");
+                Qt.exit(4);
+                return;
+            }
+            window.visible = false;
+            notesIpc.present("");
+            if (!window.visible) {
+                Qt.exit(5);
+                return;
+            }
             if (view.selectedId !== "second note" || view.draft !== "Keep my changes") {
                 Qt.exit(3);
                 return;

@@ -207,7 +207,13 @@ REOPEN = '''
             windowLoader.active = false; root.present();
             root.check(programs.mutating && programs.output === "Installing Krita", "program transaction survives recreated window");
             const sameWindow = windowLoader.item;
+            lifecycleInput.wait(50);
+            let hidden = false;
+            const observe = () => { if (!sameWindow.visible) hidden = true; };
+            sameWindow.visibleChanged.connect(observe);
             root.check(root.presentUpdates() && windowLoader.item === sameWindow && sameWindow.manager.page === "updates", "Updates IPC presents same window and tab");
+            sameWindow.visibleChanged.disconnect(observe);
+            root.check(!hidden, "presenting Updates keeps the existing surface mapped");
             sameWindow.manager.navigate("installed");
             windowLoader.active = false; root.present();
             root.check(windowLoader.item.manager.page === "installed", "recreated window retains tab");

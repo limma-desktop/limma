@@ -64,9 +64,7 @@ ShellRoot {
         const window = windowLoader.item as FloatingWindow;
         if (!window) { presenting = false; return false; }
         if (controller.phase === "idle") controller.check();
-        window.visible = false;
-        window.visible = true;
-        window.minimized = false;
+        Shell.WindowPresenter.present(window);
         presenting = false;
         return window.visible;
     }

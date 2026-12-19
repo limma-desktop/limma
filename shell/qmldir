@@ -25,6 +25,7 @@ WindowSwitcher 1.0 WindowSwitcher.qml
 SwitcherCapture 1.0 SwitcherCapture.qml
 AppCatalog 1.0 AppCatalog.qml
 singleton AppLaunch 1.0 AppLaunch.qml
+singleton WindowPresenter 1.0 WindowPresenter.qml
 RecentFiles 1.0 RecentFiles.qml
 WallpaperSource 1.0 WallpaperSource.qml
 singleton LiquidPalette 1.0 LiquidPalette.qml

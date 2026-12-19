@@ -37,7 +37,7 @@ ShellRoot {
     IpcHandler {
         target: "notes"
         function present(noteId: string): string {
-            window.visible = false; window.visible = true; window.minimized = false;
+            Shell.WindowPresenter.present(window);
             if (noteId) {
                 if (Shell.NotesService.ready)
                     view.select(noteId);

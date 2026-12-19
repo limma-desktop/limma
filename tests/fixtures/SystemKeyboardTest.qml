@@ -324,6 +324,32 @@ ShellRoot {
             const stream = test.tabTo("stream-0");
             const top = stream.mapToItem(panel.body.scroller, 0, 0).y;
             test.check(top >= -1 && top + stream.height <= panel.body.scroller.height + 1, "focused app slider scrolls into view");
+            const track = backend.streams[0];
+            backend.streams = [Object.assign({}, track, {
+                    detail: "Next track"
+                })];
+            input.wait(30);
+            const updated = test.find(panel, "stream-0");
+            test.check(updated.activeFocus && updated === stream, "stream title change keeps slider focus");
+            const point = updated.mapToItem(panel, updated.trackX + updated.trackWidth * .35, 14);
+            input.mousePress(panel, point.x, point.y);
+            backend.streams = [Object.assign({}, track, {
+                    detail: "Another track"
+                })];
+            input.wait(30);
+            input.mouseRelease(panel, point.x, point.y);
+            test.check(Math.abs(track.audio.volume - .35) < .01, "stream title change keeps the pointer grab");
+            const louder = updated.mapToItem(panel, updated.trackX + updated.trackWidth * .7, 14);
+            input.mousePress(panel, louder.x, louder.y);
+            backend.streams = [Object.assign({}, track, {
+                    id: 10
+                })];
+            input.wait(30);
+            input.mouseRelease(panel, louder.x, louder.y);
+            test.check(Math.abs(track.audio.volume - .35) < .01, "a new stream cannot inherit the previous drag");
+            const replacement = test.tabTo("stream-0");
+            input.mouseClick(replacement, replacement.trackX + replacement.trackWidth * .7, 14);
+            test.check(service.lastValue.ids[0] === 10 && Math.abs(track.audio.volume - .7) < .01, "the replacement slider controls the new stream");
             const lightTab = test.tabTo("cell-light");
             input.keyClick(Qt.Key_Return);
             test.checkRing(lightTab, "selected system tab focus ring", true);

@@ -1275,21 +1275,26 @@ Item {
                     visible: body.streamGroups.length > 0
                 }
                 Repeater {
-                    model: body.streamGroups
+                    // Replacing the model destroys focused sliders and active pointer grabs.
+                    // Rebuild only when the streams controlled by a slider change.
+                    readonly property string membership: JSON.stringify(body.streamGroups.map(group => group.ids))
+                    model: JSON.parse(membership)
                     Column {
                         id: stream
+                        required property int index
                         required property var modelData
+                        readonly property var group: body.streamGroups[index]
                         width: body.inner
                         AppHead {
-                            text: stream.modelData.name
-                            detail: stream.modelData.detail
-                            image: body.appIcon(stream.modelData.name, stream.modelData.icon)
+                            text: stream.group?.name ?? ""
+                            detail: stream.group?.detail ?? ""
+                            image: stream.group ? body.appIcon(stream.group.name, stream.group.icon) : ""
                         }
                         PanelSlider {
-                            key: stream.modelData.key
-                            value: (stream.modelData.audio?.volume ?? 0) * 100
+                            key: stream.group?.key ?? ""
+                            value: (stream.group?.audio?.volume ?? 0) * 100
                             onCommitted: v => body.service.act("stream-volume", {
-                                    ids: stream.modelData.ids,
+                                    ids: stream.modelData,
                                     percent: v
                                 })
                         }

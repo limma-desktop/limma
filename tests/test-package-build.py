@@ -59,19 +59,37 @@ if [[ ${FAIL_RECIPE:-} == "${PWD##*/}" ]]; then exit 9; fi
 
     def test_retry_after_interruption_preserves_options_and_order(self):
         self.env['FAIL_RECIPE'] = 'limma-themes'
+        self.env['SRCDEST'] = "local sources' $cache"
         result = self.build('--syncdeps', 'lili', 'limma-themes', 'limma-desktop', success=False)
         self.assertEqual(result.returncode, 9)
         self.assertIn('Build stopped at limma-themes', result.stderr)
-        retry = result.stderr.splitlines()[-1].split()
-        self.assertEqual(retry, ['packaging/build.sh', '--syncdeps', 'limma-themes', 'limma-desktop'])
-        del self.env['FAIL_RECIPE']
-        self.build(*retry[1:])
+        retry = shlex.split(result.stderr.splitlines()[-1])
+        self.assertEqual(retry[-4:], ['packaging/build.sh', '--syncdeps', 'limma-themes', 'limma-desktop'])
+        self.assertEqual(retry[0], 'env')
+        expected = {f'{key}={self.work / self.env[key]}' for key in ('PKGDEST', 'BUILDDIR', 'SRCDEST')}
+        self.assertEqual(set(retry[1:-4]), expected | {'LIMMA_JOBS=3'})
+        fresh = {'PATH': self.env['PATH'], 'HOME': str(self.work)}
+        subprocess.run(retry, cwd=ROOT, env=fresh, check=True, capture_output=True)
         self.assertEqual([line.split()[0] for line in self.log.read_text().splitlines()],
                          ['lili', 'limma-themes', 'limma-themes', 'limma-desktop'])
 
     def test_retry_does_not_enable_dependency_changes(self):
         self.env['FAIL_RECIPE'] = 'lili'
         result = self.build('lili', success=False)
+        retry = shlex.split(result.stderr.splitlines()[-1])
+        self.assertEqual(retry[-2:], ['packaging/build.sh', 'lili'])
+        self.assertNotIn('--syncdeps', retry)
+
+    def test_default_retry_works_without_environment_overrides(self):
+        script = self.work / 'packaging/build.sh'
+        recipe = script.parent / 'lili'
+        recipe.mkdir(parents=True)
+        (recipe / 'PKGBUILD').touch()
+        shutil.copy(ROOT / 'packaging/build.sh', script)
+        (self.work / 'makepkg').write_text('#!/bin/sh\nexit 9\n')
+        result = subprocess.run([script, 'lili'], cwd=self.work, env={'PATH': self.env['PATH']},
+                                text=True, capture_output=True)
+        self.assertEqual(result.returncode, 9)
         self.assertEqual(result.stderr.splitlines()[-1].strip(), 'packaging/build.sh lili')
 
     def test_reject_misspelled_recipe_before_building(self):

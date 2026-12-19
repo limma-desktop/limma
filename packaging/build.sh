@@ -85,7 +85,14 @@ for index in "${!recipes[@]}"; do
         status=$?
         {
             printf '\nBuild stopped at %s. After fixing the error, continue from the checkout with\n' "$name"
-            printf '    packaging/build.sh'
+            overrides=()
+            if [[ $PKGDEST != "$root/build/packages" ]]; then overrides+=("PKGDEST=$PKGDEST"); fi
+            if [[ $SRCDEST != "$root/build/sources" ]]; then overrides+=("SRCDEST=$SRCDEST"); fi
+            if [[ $BUILDDIR != "$root/build/work" ]]; then overrides+=("BUILDDIR=$BUILDDIR"); fi
+            if [[ $LIMMA_JOBS != 2 ]]; then overrides+=("LIMMA_JOBS=$LIMMA_JOBS"); fi
+            printf '    '
+            if (( ${#overrides[@]} )); then printf '%q ' env "${overrides[@]}"; fi
+            printf 'packaging/build.sh'
             if (( ${#options[@]} )); then printf ' --syncdeps'; fi
             printf ' %s' "${recipes[@]:index}"
             printf '\n'

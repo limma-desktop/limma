@@ -10,7 +10,11 @@ SettingsRow {
     controlWidth: 230
     control: Component {
         Item {
-            implicitHeight: 38
+            id: group
+            readonly property bool vertical: width < root.controlWidth
+            readonly property int buttonHeight: 30
+            readonly property int rows: vertical ? root.options.length : 1
+            implicitHeight: 8 + rows * buttonHeight + 2 * (rows - 1)
             Rectangle {
                 antialiasing: true
                 x: 0
@@ -28,13 +32,13 @@ SettingsRow {
                     id: segment
                     required property var modelData
                     required property int index
-                    width: (root.controlWidth - 8 - 2 * (root.options.length - 1)) / root.options.length
-                    x: 4 + index * (width + 2)
-                    y: 4
+                    width: group.vertical ? group.width - 8 : (group.width - 8 - 2 * (root.options.length - 1)) / root.options.length
+                    x: group.vertical ? 4 : 4 + index * (width + 2)
+                    y: group.vertical ? 4 + index * (height + 2) : 4
                     text: modelData.label
                     font.pixelSize: 13
                     padding: 6
-                    implicitHeight: 30
+                    implicitHeight: group.buttonHeight
                     contentItem: Text {
                         textFormat: Text.PlainText
                         text: segment.text

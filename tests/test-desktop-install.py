@@ -14,7 +14,11 @@ LOGIN_UNIT = Path('/usr/lib/systemd/system/limma-login.service')
 COMPONENTS = {'limma-desktop', 'limma-session', 'limma-shell', 'limma-store', 'limma-notes',
               'limma-themes', 'limma-font-iosevka', 'lili', 'limma-quickshell', 'limma-portal'}
 LOCK_FILES = ('usr/bin/limma-lock', 'usr/share/limma/shell/lock.qml',
-              'usr/share/limma/shell/LockPam.qml', 'etc/pam.d/limma-lock')
+              'usr/share/limma/shell/LockPam.qml', 'usr/share/limma/shell/LockAuth.qml',
+              'usr/share/limma/shell/GreeterUsers.qml', 'etc/pam.d/limma-lock')
+GREETER_FILES = ('usr/share/limma/shell/greeter.qml', 'usr/share/limma/shell/GreeterAuth.qml')
+SHELL_MODULES = ('usr/share/limma/shell/NiriService.qml', 'usr/share/limma/shell/AppearanceLogic.js',
+                 'usr/share/limma/shell/qmldir', 'usr/lib/qt6/qml/LIMMA/I18n/liblimmai18nplugin.so')
 SESSION_FILES = {
     'lili': ('usr/bin/lili',),
     'limma-quickshell': ('usr/lib/limma/qs',),
@@ -25,7 +29,7 @@ SESSION_FILES = {
                       'usr/share/limma/niri/shell.kdl', 'usr/share/limma/niri/theme.kdl'),
     'limma-shell': ('usr/bin/limma', 'usr/bin/limma-autostart', 'usr/bin/limma-shell',
                     'usr/bin/limma-shell-trusted', 'usr/libexec/limma/paths',
-                    'usr/share/limma/shell/greeter.qml', *LOCK_FILES),
+                    *GREETER_FILES, *LOCK_FILES, *SHELL_MODULES),
     'limma-login': ('usr/bin/limma-greeter-run', 'usr/bin/limma-greeter-compositor',
                     'usr/bin/limma-text-session', 'usr/libexec/limma/limma-login-wait',
                     'usr/lib/systemd/system/limma-login.service', 'usr/lib/pam.d/limma-greetd',
@@ -480,7 +484,7 @@ class DesktopInstall(unittest.TestCase):
         config = self.root / 'pacman.conf'
         original = config.read_text()
         for filename in ('usr/lib/limma/qs', 'usr/share/limma/niri/fork-rules.kdl',
-                         'usr/share/limma/shell/greeter.qml', *SESSION_FILES['limma-login']):
+                         *GREETER_FILES, *SESSION_FILES['limma-login']):
             with self.subTest(filename=filename):
                 config.write_text(original.replace('[options]', f'[options]\nNoExtract = {filename}'))
                 result = self.run_command('install', self.local, success=False)
@@ -493,10 +497,11 @@ class DesktopInstall(unittest.TestCase):
     def test_existing_display_manager_does_not_need_the_greeter(self):
         self.alias.symlink_to('existing.service')
         config = self.root / 'pacman.conf'
-        greeter = 'usr/share/limma/shell/greeter.qml'
-        config.write_text(config.read_text().replace('[options]', f'[options]\nNoExtract = {greeter}'))
+        excludes = ' '.join(GREETER_FILES)
+        config.write_text(config.read_text().replace('[options]', f'[options]\nNoExtract = {excludes}'))
         self.run_command('install', self.local)
-        self.assertFalse((self.root / greeter).exists())
+        for filename in GREETER_FILES:
+            self.assertFalse((self.root / filename).exists())
         self.assertNotIn('limma-login', self.packages())
         self.assertEqual(self.alias.readlink(), Path('existing.service'))
 
@@ -512,6 +517,25 @@ class DesktopInstall(unittest.TestCase):
                 self.assertNotIn('Choose LIMMA', result.stdout)
                 self.assertEqual(self.alias.readlink(), Path('existing.service'))
                 self.run_command('remove', answer='yes\n')
+
+    def test_missing_shell_import_can_be_restored_by_retrying_installation(self):
+        self.alias.symlink_to('existing.service')
+        config = self.root / 'pacman.conf'
+        original = config.read_text()
+        before = self.packages()
+        for filename in SHELL_MODULES:
+            with self.subTest(filename=filename):
+                config.write_text(original.replace('[options]', f'[options]\nNoExtract = {filename}'))
+                result = self.run_command('install', self.local, success=False)
+                self.assertIn('/' + filename, result.stderr)
+                self.assertIn('NoExtract', result.stderr)
+                self.assertNotIn('LIMMA is installed', result.stdout)
+                self.assertEqual(self.alias.readlink(), Path('existing.service'))
+                config.write_text(original)
+                self.run_command('install', self.local)
+                self.assertTrue((self.root / filename).is_file())
+                self.run_command('remove', answer='yes\n')
+                self.assertEqual(self.packages(), before)
 
     def test_site_lock_policy_can_differ_from_the_packaged_update(self):
         self.run_command('install', self.local)

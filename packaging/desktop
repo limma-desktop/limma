@@ -170,18 +170,32 @@ recover_install() {
 
 check_session_files() {
     # Package file checks honour NoExtract, even for the session entry itself.
-    local path hint='Check NoExtract in pacman.conf and run the install command again.'
+    local path login=false hint='Check NoExtract in pacman.conf and run the install command again.'
     local -a commands=(/usr/bin/{lili,lili-session,limma,limma-autostart,limma-shell,limma-shell-trusted,limma-lock}
                        /usr/lib/limma/qs)
     local -a files=(/usr/share/wayland-sessions/lili.desktop /usr/lib/systemd/user/lili.service
                     /usr/share/limma/shell/{lock.qml,LockPam.qml} /etc/pam.d/limma-lock
                     /usr/share/limma/niri/{fork,fork-rules,default,shell,theme}.kdl /usr/libexec/limma/paths)
     if [[ $1 == true ]] || selects_login "$root/etc/systemd/system/display-manager.service"; then
+        login=true
         commands+=(/usr/bin/{limma-greeter-run,limma-greeter-compositor,limma-text-session}
                    /usr/libexec/limma/limma-login-wait)
         files+=(/usr/lib/systemd/system/limma-login.service /usr/lib/pam.d/{limma-greetd,limma-greetd-auth}
                 /usr/share/limma/greetd/{config.toml,niri.kdl} /usr/share/limma/shell/greeter.qml)
     fi
+    # The entry points can be intact while a type they import is missing.
+    # Query the package inventory because file verification skips NoExtract.
+    pacman -Qql -- limma-shell > "$work/shell-files" ||
+        fail 'Could not list the installed LIMMA Shell files.'
+    while IFS= read -r path; do
+        case "${path##*/}" in
+            # GreeterUsers is also a type in the lock screen.
+            greeter.qml|GreeterAuth.qml|GreeterSession.qml|GreeterState.qml) "$login" || continue ;;
+            *.qml|*.js|qmldir|*plugin.so) ;;
+            *) continue ;;
+        esac
+        files+=("${path#"$root"}")
+    done < "$work/shell-files"
     for path in "${files[@]}" "${commands[@]}"; do
         [[ -f $root$path && -s $root$path ]] || fail "Missing or empty session file $path. $hint"
         # The lock policy is a backup file. Local policy can differ from an update.

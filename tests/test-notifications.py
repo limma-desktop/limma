@@ -24,6 +24,7 @@ if '--inside' not in sys.argv:
 <busconfig><type>session</type><listen>unix:path={runtime_path(profile)}/bus</listen><auth>EXTERNAL</auth><policy context="default"><allow send_destination="*"/><allow receive_sender="*"/><allow own="*"/></policy></busconfig>''')
     env=dict(os.environ, QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
              QML_DISABLE_DISK_CACHE='1', PYTHONDONTWRITEBYTECODE='1', LIMMA_BIN='',
+             PATH=str(ROOT/'tests/fixtures/compositor') + os.pathsep + os.environ['PATH'],
              XDG_CONFIG_HOME=str(profile/'config'), XDG_STATE_HOME=str(profile/'state'),
              XDG_DATA_HOME=str(profile/'data'), XDG_DATA_DIRS=str(profile/'data'),
              XDG_CACHE_HOME=str(profile/'cache'), XDG_RUNTIME_DIR=str(runtime_path(profile)),

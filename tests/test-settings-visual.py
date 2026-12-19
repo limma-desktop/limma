@@ -66,7 +66,7 @@ with tempfile.TemporaryDirectory(prefix='settings-visual-') as temporary:
                               properties={'requestedPage': page}, width=1240, height=810,
                               warmup=700, milliseconds=100, ready_property='ready',
                               shader_dir=ROOT / '.cache/shell-shaders',
-                              extra_env={'PATH': str(binaries) + os.pathsep + os.environ['PATH'],
+                              extra_env={'PATH': os.pathsep.join([str(binaries), str(ROOT / 'tests/fixtures/compositor'), os.environ['PATH']]),
                                          'LIMMA_LANGUAGE': 'en',
                                          'LIMMA_FIXTURE_WALLPAPER': wallpaper['texture'],
                                          'LIMMA_FIXTURE_ACCOUNT': json.dumps(account),
@@ -74,7 +74,7 @@ with tempfile.TemporaryDirectory(prefix='settings-visual-') as temporary:
                                          'QT_QUICK_CONTROLS_STYLE': 'Basic'})
         (OUTPUT / (page + '.log')).write_text(log)
         for error in ('ReferenceError', 'TypeError', 'Binding loop', 'Unable to assign',
-                      'Cannot assign', 'Cannot create delegate', 'Required property', 'Failed to deserialize', 'Failed to find shader'):
+                      'Cannot assign', 'Process failed to start', 'Cannot create delegate', 'Required property', 'Failed to deserialize', 'Failed to find shader'):
             assert error not in log, log
         result = json.loads(stats.read_text())
         assert result['readiness_reached'] and 'llvmpipe' in result['renderer'], result

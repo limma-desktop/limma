@@ -204,14 +204,21 @@ class StartupTests(unittest.TestCase):
         self.assertFalse(result['barMapped'])
         self.assertFalse(result['wallpaperMapped'])
 
-    def test_ready_ring_satisfies_cover_without_image_daemon(self):
-        layers = [dict(output='A', namespace='limma-session-cover')]
-        for state in ('loading', 'ready', 'failed'):
-            responses = [SimpleNamespace(returncode=0, stdout=json.dumps(value).encode())
-                         for value in (layers, [], dict(mode='ring', load_state=state))]
-            with patch.object(helper.subprocess, 'run', side_effect=responses):
-                result = helper.niri_snapshot(dict(NIRI_SOCKET='/fixture/socket'))
-            self.assertEqual(result['wallpaperMapped'], state == 'ready')
+    def test_compositor_wallpaper_satisfies_cover_without_image_daemon(self):
+        layers = [dict(output='A', namespace=name) for name in
+                  ('limma-session-cover', 'limma-test-bar', 'limma-test-dock')]
+        for mode in ('strip', 'ring', 'image', 'unknown'):
+            for state in ('loading', 'ready', 'failed'):
+                with self.subTest(mode=mode, state=state):
+                    responses = [SimpleNamespace(returncode=0, stdout=json.dumps(value).encode())
+                                 for value in (layers, [], dict(mode=mode, load_state=state))]
+                    with patch.object(helper.subprocess, 'run', side_effect=responses):
+                        result = helper.niri_snapshot(dict(NIRI_SOCKET='/fixture/socket'))
+                    expected = mode in ('strip', 'ring') and state == 'ready'
+                    self.assertEqual(result['wallpaperMapped'], expected)
+                    observer = helper.Readiness(0)
+                    self.assertFalse(observer.sample(result, True, 0)['ready'])
+                    self.assertEqual(observer.sample(result, True, 1.1)['ready'], expected)
 
     def test_wallpaper_starts_without_cover_wait_and_once(self):
         binary = self.base / 'bin'; binary.mkdir()

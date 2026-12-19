@@ -254,7 +254,7 @@ def niri_snapshot(environment):
                                       env=environment, capture_output=True, timeout=.25)
             if not response.returncode and len(response.stdout) <= 65536:
                 wallpaper = json.loads(response.stdout)
-                wallpaper_mapped = wallpaper.get('mode') == 'ring' and wallpaper.get('load_state') == 'ready'
+                wallpaper_mapped = wallpaper.get('mode') in ('strip', 'ring') and wallpaper.get('load_state') == 'ready'
         except (OSError, ValueError, AttributeError, subprocess.SubprocessError):
             pass
     return dict(

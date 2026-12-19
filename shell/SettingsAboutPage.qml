@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Io
 import "settings"
+import "LockWordmarkData.js" as Wordmark
 
 Column {
     id: page
@@ -84,13 +85,24 @@ Column {
             spacing: 12
             topPadding: 18
             bottomPadding: 18
-            Image {
+            Canvas {
+                objectName: "settings-about-wordmark"
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 200
-                height: 48
-                source: "file://" + Platform.dataDir + "/fetch/wordmark.png"
-                fillMode: Image.PreserveAspectFit
+                width: Wordmark.W
+                height: Wordmark.H
+                Accessible.role: Accessible.Graphic
                 Accessible.name: "LIMMA"
+                antialiasing: false
+                smooth: false
+                onAvailableChanged: requestPaint()
+                onPaint: {
+                    const context = getContext("2d");
+                    context.clearRect(0, 0, width, height);
+                    for (const pixel of Wordmark.PIXELS) {
+                        context.fillStyle = Wordmark.HOT[pixel[4]];
+                        context.fillRect(pixel[0], pixel[1], 1, 1);
+                    }
+                }
             }
             Text {
                 width: parent.width

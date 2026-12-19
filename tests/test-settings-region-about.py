@@ -61,8 +61,8 @@ sys.exit({3 if browser_fails else 0})
         test = HEADER + '''import QtQuick
 import Quickshell
 Scope {
- Item {
-  width: 760
+ Window {
+  width: 760; height: 480; visible: true
   QtObject {
    id: catalog
    property string saved: ""
@@ -97,6 +97,9 @@ Scope {
     find(region, "settings-24-hour-clock").valueRequested(false);
     check(catalog.saved === "false", "clock preference submitted");
     check(about.details.version === "0.5.0", "about read");
+    const wordmark = find(about, "settings-about-wordmark");
+    check(wordmark && wordmark.visible && wordmark.available && wordmark.width === 200 && wordmark.height === 48,
+          "the desktop wordmark is available without system artwork");
     const licenses = find(about, "settings-about-licenses");
     check(licenses && licenses.visible && licenses.title === "Licenses", "visible licenses entry");
     const terms = find(about, "settings-about-license-terms");

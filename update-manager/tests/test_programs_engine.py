@@ -99,16 +99,18 @@ class EngineTests(unittest.TestCase):
 
     def test_installed_engine_uses_packaged_shared_redactor(self):
         root = Path(__file__).resolve().parents[2]
-        source = 'update-manager/limma_redaction.py'
-        destination = Path(self.tmp.name) / 'installed'
-        destination.mkdir()
-        for path in (root / 'update-manager').glob('programs_*.py'):
-            shutil.copyfile(path, destination / path.name)
-        shutil.copyfile(root / 'update-manager/restore.py', destination / 'restore.py')
-        shutil.copyfile(engine.__file__, destination / 'programs_engine.py')
-        shutil.copyfile(root / source, destination / 'limma_redaction.py')
-        for module in ('limma_i18n.py', 'limma_paths.py'):
-            shutil.copyfile(root / 'scripts' / module, destination / module)
+        stage = Path(self.tmp.name) / 'installed'
+        subprocess.run(['make', '-j1', 'install-store', 'PREFIX=/usr', f'DESTDIR={stage}'],
+                       cwd=root, check=True, stdout=subprocess.DEVNULL)
+        destination = stage / 'usr/libexec/limma'
+        # The Store also uses the shell's shared helpers. Resolve these without
+        # requiring a native shell build for this Python test.
+        files = runpy.run_path(str(root / 'tests/desktop_payload.py'))['files']
+        redaction = files('shell')['/usr/libexec/limma/limma_redaction.py']
+        shutil.copyfile(redaction, destination / redaction.name)
+        shutil.copyfile(root / 'scripts/limma_i18n.py', destination / 'limma_i18n.py')
+        render = runpy.run_path(str(root / 'scripts/render-paths'))
+        (destination / 'limma_paths.py').write_text(render['modules'](render['paths']())[0])
         code = """import sys
 sys.path.insert(0, sys.argv[1])
 import programs_engine as engine

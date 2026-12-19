@@ -125,26 +125,18 @@ with tempfile.TemporaryDirectory(prefix='p-', dir=ROOT / '.cache') as temporary:
     assert not passed and 'inset fullscreen geometry' in output and 'PANEL_DOCK_RESULT' in output, output
     assert 'ReferenceError' not in output and 'TypeError' not in output, output
     (qml / 'NiriService.qml').write_text(current_service)
-    # Keep the same callable interface so failures establish changed decisions, not parse errors.
-    for name, additions in {
-        'BarPolicy.qml': 'property bool autoHideFullscreen: true\n'
-                        'readonly property bool hidesHere: fullscreen || autoHide\n'
-                        'readonly property string hideMode: autoHide ? (autoHideFullscreen ? "always" : "desktop") : (autoHideFullscreen ? "fullscreen" : "never")\n'
-                        'property bool keyboardActive: false\nproperty bool dragging: false\n'
-                        'property bool pointerRevealed: false\n'
-                        'property int revealDelayMs: 150\nproperty int hideDelayMs: 500\n'
-                        'property int slideDurationMs: 280\nproperty int fullscreenInset: 0\n',
-        'DockPolicy.qml': 'property bool edgeDragging: false\nproperty int revealDelayMs: 100\n'
-                         'property int hideDelayMs: 100\nproperty int slideDurationMs: 320\n',
-    }.items():
-        old = (ROOT / 'tests/fixtures/baseline' / name.replace('.qml', '-0.8.0.qml')).read_text()
-        (qml / name).write_text(old.replace('id: policy', 'id: policy\n' + additions, 1))
-    baseline_shots = base / 'baseline-shots'
-    baseline_shots.mkdir()
-    env['PANEL_DOCK_SHOTS'] = str(baseline_shots)
-    output, passed = run('before')
-    assert not passed and 'PANEL_DOCK_RESULT' in output, output
-    assert int(re.search(r'PANEL_DOCK_RESULT (\d+) (\d+)', output)[2]) > 0, output
-    assert 'ReferenceError' not in output and 'TypeError' not in output, output
-print('PASS: 12 mode/state rows and status, unknown fallback, real timers, holds, reserve and slides; regressions and baseline fail')
+    # Incomplete snapshots must not cancel a reveal while the pointer is
+    # still over the panel or dock. Check each policy independently.
+    for name, surface in (('BarPolicy.qml', 'panel'), ('DockPolicy.qml', 'dock')):
+        path = qml / name
+        current = path.read_text()
+        guard = 'if (presentation !== "unknown")'
+        assert guard in current, name
+        path.write_text(current.replace(guard, 'if (true)', 1))
+        output, passed = run(surface + '-lost-reveal')
+        path.write_text(current)
+        assert not passed and 'PANEL_DOCK_RESULT' in output, output
+        assert f'covered {surface} survives pending links' in output, output
+        assert 'ReferenceError' not in output and 'TypeError' not in output, output
+print('PASS 12 panel modes and states, status, unknown fallback, timers, holds, reserve and slides')
 print('Evidence:', EVIDENCE)

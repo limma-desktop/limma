@@ -17,12 +17,20 @@ fail() {
 
 has_display_manager() {
     local directory alias
+    local -a skip=()
     systemctl is-active --quiet display-manager.service && return 0
     for directory in "$root"/{etc,run,usr/local/lib,usr/lib}/systemd/system; do
         alias=$directory/display-manager.service
         # Preserve masks and dangling links too. An installed manager may be disabled.
         [[ -e $alias || -L $alias ]] && return 0
-        grep -qsE '^[[:space:]]*Alias[[:space:]]*=([^#]*[[:space:]])?display-manager\.service([[:space:]]|$)' \
+        # Retrying a failed setup must recognize the vendor units it just installed.
+        if [[ $directory == "$root/usr/lib/systemd/system" && -f $state/login-pending ]]; then
+            skip+=(--exclude=limma-login.service)
+            if grep -Fxq greetd "$state/added"; then
+                skip+=(--exclude=greetd.service)
+            fi
+        fi
+        grep -qsE "${skip[@]}" '^[[:space:]]*Alias[[:space:]]*=([^#]*[[:space:]])?display-manager\.service([[:space:]]|$)' \
             "$directory"/*.service && return 0
     done
     return 1
@@ -38,6 +46,9 @@ install_desktop() {
     directory=$(realpath -e -- "$1") || fail 'Package directory not found.'
     if installed limma-login; then
         packages+=(limma-login)
+        if [[ -f $state/login-pending ]] && ! has_display_manager; then
+            enable_login=true
+        fi
     elif ! has_display_manager; then
         packages+=(limma-login)
         enable_login=true
@@ -68,11 +79,13 @@ install_desktop() {
     mv -f "$state/added.new" "$state/added"
 
     if "$enable_login"; then
+        : > "$state/login-pending"
         user=${SUDO_USER:-}
         [[ $user != root ]] || user=
         python -I "$root/usr/bin/limma-greeter-provision" --user "$user"
         systemctl enable limma-login.service
     fi
+    rm -f -- "$state/login-pending"
     printf 'LIMMA is installed. Choose LIMMA at the next login.\n'
 }
 
@@ -141,7 +154,7 @@ remove_desktop() {
         fi
     fi
     if [[ -d $state ]]; then
-        rm -f -- "$state/added"
+        rm -f -- "$state/added" "$state/login-pending"
         rmdir "$state"
     fi
     printf 'LIMMA has been removed.\n'

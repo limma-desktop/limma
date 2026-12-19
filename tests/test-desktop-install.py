@@ -51,7 +51,7 @@ class DesktopInstall(unittest.TestCase):
         cls.addClassCleanup(tmp.cleanup)
         cls.repo = Path(tmp.name) / 'packages'
         cls.repo.mkdir()
-        for name in ('existing', 'common', 'old-dependency', 'untouched', 'luciole'):
+        for name in ('existing', 'common', 'old-dependency', 'untouched', 'luciole', 'greetd'):
             archive(cls.repo, name)
         archive(cls.repo, 'kitty', 'common')
         archive(cls.repo, 'firefox', 'common')
@@ -75,8 +75,9 @@ class DesktopInstall(unittest.TestCase):
             f'LocalFileSigLevel = Optional\nSigLevel = Optional\n[fixture]\nServer = file://{self.repo}\n')
         (self.root / 'usr/bin/limma-greeter-provision').write_text(
             'from pathlib import Path\nPath(__file__).with_name("provisioned").touch()\n')
-        for name in COMPONENTS - {'limma-desktop'} | {'limma-login', 'limma-sudo-key'}:
+        for name in COMPONENTS - {'limma-desktop'} | {'limma-sudo-key'}:
             archive(self.local, name)
+        archive(self.local, 'limma-login', 'greetd')
         archive(self.local, 'limma-desktop', *sorted(COMPONENTS - {'limma-desktop'}),
                 'kitty', 'luciole', 'firefox', 'library', 'old-dependency')
         self.run_command('pacman', '-Sy', 'existing')
@@ -122,6 +123,54 @@ class DesktopInstall(unittest.TestCase):
             self.assertIn('limma-login', self.packages())
             self.assertTrue((self.root / 'usr/bin/provisioned').exists())
 
+    def fail_provisioning(self):
+        script = self.root / 'usr/bin/limma-greeter-provision'
+        original = script.read_text()
+        script.write_text('raise SystemExit(1)\n')
+        self.run_command('install', self.local, success=False)
+        self.assertIn('limma-login', self.packages())
+        self.assertFalse(self.alias.is_symlink())
+        script.write_text(original)
+        for name in ('limma-login', 'greetd'):
+            unit = self.root / f'usr/lib/systemd/system/{name}.service'
+            unit.write_text('[Install]\nAlias=display-manager.service\n')
+
+    def test_retry_interrupted_login_setup(self):
+        before = self.packages()
+        self.fail_provisioning()
+        self.run_command('install', self.local)
+        self.assertEqual(self.alias.readlink(), Path('limma-login.service'))
+        self.alias.unlink()
+        self.run_command('install', self.local)
+        self.assertFalse(self.alias.is_symlink())
+        self.run_command('remove', answer='y\n')
+        self.assertEqual(self.packages(), before)
+
+    def test_retry_respects_new_display_manager(self):
+        self.fail_provisioning()
+        self.alias.symlink_to('other.service')
+        self.run_command('install', self.local)
+        self.assertEqual(self.alias.readlink(), Path('other.service'))
+        self.assertFalse((self.root / 'usr/bin/provisioned').exists())
+        self.run_command('remove', answer='y\n')
+        self.assertEqual(self.alias.readlink(), Path('other.service'))
+        self.assertFalse(self.state.exists())
+
+    def test_retry_respects_disabled_manager(self):
+        self.fail_provisioning()
+        (self.root / 'usr/lib/systemd/system/other.service').write_text(
+            '[Install]\nAlias=display-manager.service\n')
+        self.run_command('install', self.local)
+        self.assertFalse(self.alias.is_symlink())
+        self.assertFalse((self.root / 'usr/bin/provisioned').exists())
+
+    def test_uninstall_after_interrupted_login_setup(self):
+        before = self.packages()
+        self.fail_provisioning()
+        self.run_command('remove', answer='y\n')
+        self.assertEqual(self.packages(), before)
+        self.assertFalse(self.state.exists())
+
     def test_reject_wrong_archive_before_install(self):
         before = self.packages()
         (self.local / 'limma-sudo-key-1-1-any.pkg.tar.zst').replace(
@@ -166,7 +215,7 @@ class DesktopInstall(unittest.TestCase):
         self.assertEqual(self.alias.readlink(), Path('replacement.service'))
 
     def test_remove_when_every_package_was_installed_explicitly(self):
-        self.run_command('pacman', '-S', 'firefox', 'kitty', 'luciole', 'library')
+        self.run_command('pacman', '-S', 'firefox', 'kitty', 'luciole', 'library', 'greetd')
         before = self.packages()
         self.run_command('pacman', '-D', '--asexplicit', *sorted(before))
         self.run_command('install', self.local)

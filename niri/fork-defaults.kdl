@@ -1,0 +1,9 @@
+// Both direct and managed sessions start from the packaged desktop.
+include "default.kdl"
+// Personal and managed settings may override the cube strip.
+limma-wallpaper {
+    mode "strip"
+    ring "@LIMMA_DATADIR@/themes/limma/wallpaper.png"
+    front ""
+    trains "off"
+}

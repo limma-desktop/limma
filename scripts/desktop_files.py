@@ -47,7 +47,7 @@ class Payload:
         self.add('niri/lili.desktop', self.share / 'wayland-sessions/lili.desktop')
         self.copy('systemd', 'lili.service limma-shutdown.target limma-folder-handler.service', self.units / 'user')
         self.copy('systemd', 'limma-folder-handler.conf', self.units / 'user/graphical-session-pre.target.d')
-        self.copy('niri', 'default.kdl theme.kdl shell.kdl fork.kdl fork-system.kdl fork-rules.kdl',
+        self.copy('niri', 'default.kdl theme.kdl shell.kdl fork.kdl fork-system.kdl fork-defaults.kdl fork-rules.kdl',
                   self.data / 'niri')
         self.add('packaging/limma-sudo-key/sudo-key.kdl', self.data / 'niri/sudo-key.kdl')
         self.add('packaging/limma-nvidia/session.sh', self.data / 'nvidia/session.sh')

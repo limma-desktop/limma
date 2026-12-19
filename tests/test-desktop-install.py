@@ -25,6 +25,7 @@ SESSION_FILES = {
     'limma-session': ('usr/bin/lili-session', 'usr/lib/systemd/user/lili.service',
                       'usr/lib/systemd/user/limma-folder-handler.service',
                       'usr/share/wayland-sessions/lili.desktop', 'usr/share/limma/niri/fork.kdl',
+                      'usr/share/limma/niri/fork-defaults.kdl',
                       'usr/share/limma/niri/default.kdl', 'usr/share/limma/niri/fork-rules.kdl',
                       'usr/share/limma/niri/shell.kdl', 'usr/share/limma/niri/theme.kdl'),
     'limma-shell': ('usr/bin/limma', 'usr/bin/limma-autostart', 'usr/bin/limma-shell',
@@ -483,7 +484,8 @@ class DesktopInstall(unittest.TestCase):
     def test_excluded_runtime_or_greeter_prevents_login_activation(self):
         config = self.root / 'pacman.conf'
         original = config.read_text()
-        for filename in ('usr/lib/limma/qs', 'usr/share/limma/niri/fork-rules.kdl',
+        for filename in ('usr/lib/limma/qs', 'usr/share/limma/niri/fork-defaults.kdl',
+                         'usr/share/limma/niri/fork-rules.kdl',
                          *GREETER_FILES, *SESSION_FILES['limma-login']):
             with self.subTest(filename=filename):
                 config.write_text(original.replace('[options]', f'[options]\nNoExtract = {filename}'))

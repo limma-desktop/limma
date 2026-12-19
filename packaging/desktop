@@ -175,7 +175,7 @@ check_session_files() {
                        /usr/lib/limma/qs)
     local -a files=(/usr/share/wayland-sessions/lili.desktop /usr/lib/systemd/user/lili.service
                     /usr/share/limma/shell/{lock.qml,LockPam.qml} /etc/pam.d/limma-lock
-                    /usr/share/limma/niri/{fork,fork-rules,default,shell,theme}.kdl /usr/libexec/limma/paths)
+                    /usr/share/limma/niri/{fork,fork-defaults,fork-rules,default,shell,theme}.kdl /usr/libexec/limma/paths)
     if [[ $1 == true ]] || selects_login "$root/etc/systemd/system/display-manager.service"; then
         login=true
         commands+=(/usr/bin/{limma-greeter-run,limma-greeter-compositor,limma-text-session}

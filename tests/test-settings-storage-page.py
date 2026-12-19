@@ -41,9 +41,9 @@ if args == ['status', '--json']:
     categories = {kind: dict(bytes=(None if kind == 'trash' else 200) if name == 'pkexec' else 100-cleaned, reason='')
                   for kind in ['snapshots', 'cache', 'logs', 'trash']}
     categories['logs']['bytes'] = 3 << 30
+    categories['snapshots'] = dict(bytes=None, reason='', supported=False)
     if os.environ.get('STORAGE_FIXTURE_MODE') == 'generic':
-        for kind in ('snapshots', 'cache'):
-            categories[kind] = dict(bytes=None, reason='', supported=False)
+        categories['cache'] = dict(bytes=None, reason='', supported=False)
     reply('ready', filesystems=[dict(path=path,filesystem='btrfs',pool='fixture',total_bytes=1 << 40,used_bytes=1 << 39,available_bytes=1 << 39,shared_with=shared) for path,shared in [('/',None),('/home','/')]], categories=categories)
 action, kind = args[:2]
 if action == 'preview':

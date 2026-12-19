@@ -4069,8 +4069,12 @@ Shared pool with: %1</source>
             <translation>[Þŕöţéçţéð šţöŕàĝé ðéţàîļš·······]</translation>
         </message>
         <message>
-            <source>Authenticate to inspect system snapshots, cache and logs.</source>
-            <translation>[Àûţĥéñţîçàţé ţö îñšþéçţ šÿšţéɱ šñàþšĥöţš, çàçĥé àñð ļöĝš.··················]</translation>
+            <source>Authenticate to inspect the package cache and system logs.</source>
+            <translation>[Àûţĥéñţîçàţé ţö îñšþéçţ ţĥé þàçķàĝé çàçĥé àñð šÿšţéɱ ļöĝš.···················]</translation>
+        </message>
+        <message>
+            <source>Authenticate to inspect system logs.</source>
+            <translation>[Àûţĥéñţîçàţé ţö îñšþéçţ šÿšţéɱ ļöĝš.···········]</translation>
         </message>
         <message>
             <source>Inspect</source>

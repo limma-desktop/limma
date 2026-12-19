@@ -206,8 +206,11 @@ Column {
         }
         SettingsRow {
             width: parent.width
+            objectName: "settings-storage-inspection"
             title: qsTranslate("SettingsStoragePage", "Protected storage details")
-            explanation: qsTranslate("SettingsStoragePage", "Authenticate to inspect system snapshots, cache and logs.")
+            explanation: root.canPreview("cache")
+                ? qsTranslate("SettingsStoragePage", "Authenticate to inspect the package cache and system logs.")
+                : qsTranslate("SettingsStoragePage", "Authenticate to inspect system logs.")
             busy: root.pending
             controlWidth: 180
             control: Component {

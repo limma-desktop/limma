@@ -4061,8 +4061,12 @@ Espacio compartido con: %1</translation>
       <translation>Detalles del almacenamiento protegido</translation>
     </message>
     <message>
-      <source>Authenticate to inspect system snapshots, cache and logs.</source>
-      <translation>Autentícate para revisar las instantáneas, la caché y los registros del sistema.</translation>
+      <source>Authenticate to inspect the package cache and system logs.</source>
+      <translation>Autentícate para revisar la caché de paquetes y los registros del sistema.</translation>
+    </message>
+    <message>
+      <source>Authenticate to inspect system logs.</source>
+      <translation>Autentícate para revisar los registros del sistema.</translation>
     </message>
     <message>
       <source>Inspect</source>

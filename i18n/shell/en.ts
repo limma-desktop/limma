@@ -4069,8 +4069,12 @@ Shared pool with: %1</translation>
             <translation>Protected storage details</translation>
         </message>
         <message>
-            <source>Authenticate to inspect system snapshots, cache and logs.</source>
-            <translation>Authenticate to inspect system snapshots, cache and logs.</translation>
+            <source>Authenticate to inspect the package cache and system logs.</source>
+            <translation>Authenticate to inspect the package cache and system logs.</translation>
+        </message>
+        <message>
+            <source>Authenticate to inspect system logs.</source>
+            <translation>Authenticate to inspect system logs.</translation>
         </message>
         <message>
             <source>Inspect</source>

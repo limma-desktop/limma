@@ -3658,8 +3658,12 @@ Gemeinsamer Speicherpool mit: %1</translation>
             <translation>Geschützte Speicherdetails</translation>
         </message>
         <message>
-            <source>Authenticate to inspect system snapshots, cache and logs.</source>
-            <translation>Authentifizieren Sie sich, um System-Schnappschüsse, Zwischenspeicher und Protokolle zu prüfen.</translation>
+            <source>Authenticate to inspect the package cache and system logs.</source>
+            <translation>Authentifizieren Sie sich, um den Paketcache und die Systemprotokolle zu prüfen.</translation>
+        </message>
+        <message>
+            <source>Authenticate to inspect system logs.</source>
+            <translation>Authentifizieren Sie sich, um die Systemprotokolle zu prüfen.</translation>
         </message>
         <message>
             <source>Inspect</source>

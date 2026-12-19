@@ -3682,8 +3682,12 @@ Shared pool with: %1</source>
             <translation>Защищённые сведения о хранилище</translation>
         </message>
         <message>
-            <source>Authenticate to inspect system snapshots, cache and logs.</source>
-            <translation>Пройдите аутентификацию для просмотра системных снимков, кэша и журналов.</translation>
+            <source>Authenticate to inspect the package cache and system logs.</source>
+            <translation>Подтвердите права для просмотра кэша пакетов и системных журналов.</translation>
+        </message>
+        <message>
+            <source>Authenticate to inspect system logs.</source>
+            <translation>Подтвердите права для просмотра системных журналов.</translation>
         </message>
         <message>
             <source>Inspect</source>

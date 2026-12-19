@@ -23,6 +23,11 @@ ShellRoot {
             }
             tryVerify(() => !page.pending && page.inventory.filesystems.length === 2);
             compare(findChild(page, "settings-storage-snapshots").controlItem, null);
+            compare(findChild(page, "settings-storage-snapshots").explanation, "Unavailable");
+            const inspection = findChild(page, "settings-storage-inspection");
+            compare(inspection.explanation, mode === "generic"
+                ? "Authenticate to inspect system logs."
+                : "Authenticate to inspect the package cache and system logs.");
             compare(page.inventory.filesystems[1].shared_with, "/");
             const logs = findChild(page, "settings-storage-logs");
             compare(logs.explanation, Qt.locale().formattedDataSize(3 * 1024 ** 3, 1));
@@ -34,7 +39,6 @@ ShellRoot {
                 const cache = findChild(page, "settings-storage-cache");
                 compare(cache.controlItem, null);
                 compare(cache.explanation, "Unavailable");
-                compare(findChild(page, "settings-storage-snapshots").explanation, "Unavailable");
                 verify(findChild(page, "settings-storage-trash").controlItem !== null);
                 verify(findChild(page, "settings-storage-logs").controlItem !== null);
                 page.requestPreview("cache");
@@ -48,7 +52,8 @@ ShellRoot {
             page.refresh(true);
             tryCompare(page, "pending", false);
             compare(page.inventory.categories.trash.bytes, 100);
-            compare(page.inventory.categories.snapshots.bytes, 200);
+            compare(page.inventory.categories.snapshots.bytes, null);
+            compare(page.inventory.categories.cache.bytes, 200);
             findChild(page, "settings-storage-trash").controlItem.clicked();
             page.requestPreview("cache"); // Duplicate input while pending is ignored.
             tryVerify(() => page.preview !== null);

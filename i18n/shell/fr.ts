@@ -3658,8 +3658,12 @@ Espace partagé avec : %1</translation>
             <translation>Détails du stockage protégé</translation>
         </message>
         <message>
-            <source>Authenticate to inspect system snapshots, cache and logs.</source>
-            <translation>Authentifiez-vous pour examiner les instantanés système, le cache et les journaux.</translation>
+            <source>Authenticate to inspect the package cache and system logs.</source>
+            <translation>Authentifiez-vous pour examiner le cache des paquets et les journaux système.</translation>
+        </message>
+        <message>
+            <source>Authenticate to inspect system logs.</source>
+            <translation>Authentifiez-vous pour examiner les journaux système.</translation>
         </message>
         <message>
             <source>Inspect</source>

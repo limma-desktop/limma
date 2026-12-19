@@ -7,10 +7,28 @@ import os
 from pathlib import Path
 import runpy
 import subprocess
+import time
 
 
 def query(*arguments):
     return json.loads(subprocess.check_output(arguments, timeout=5))
+
+
+def startup_wallpaper(probe):
+    # The installed client bounds each request to 200 ms. On a software
+    # renderer, the first desktop frames can take longer than that.
+    deadline = time.monotonic() + 5
+    while True:
+        try:
+            status = probe(os.environ['NIRI_SOCKET'])
+        except TimeoutError:
+            if time.monotonic() >= deadline:
+                raise
+        else:
+            if (status.get('load_state') != 'loading' or status.get('error')
+                    or time.monotonic() >= deadline):
+                return status
+        time.sleep(0.1)
 
 
 def observe(datadir):
@@ -37,7 +55,7 @@ def observe(datadir):
     # Exercise the installed client so a protocol mismatch cannot hide behind
     # a working compositor command or a mock that repeats the same spelling.
     helper = runpy.run_path(str(datadir / 'shell/helpers/wallpaper.py'))
-    wallpaper = helper['compositor_wallpaper'](os.environ['NIRI_SOCKET'])
+    wallpaper = startup_wallpaper(helper['compositor_wallpaper'])
     if (wallpaper.get('mode') != 'strip' or wallpaper.get('load_state') != 'ready'
             or wallpaper.get('error') or not Path(wallpaper['files']['ring']).is_file()):
         raise ValueError('The installed theme wallpaper is unavailable')

@@ -20,7 +20,7 @@ fi
 limma_session_environment() {
     export XDG_CURRENT_DESKTOP=limma XDG_SESSION_DESKTOP=limma XDG_SESSION_TYPE=wayland
     export XDG_MENU_PREFIX=limma-
-    local limma_defaults_root limma_config_dir
+    local limma_defaults_root limma_config_dir limma_app_root=
     local -a limma_config_dirs
 
     # Packaged autostart overrides precede system defaults.
@@ -30,6 +30,19 @@ limma_session_environment() {
     esac
     IFS=: read -r -a limma_config_dirs <<< "${XDG_CONFIG_DIRS:-/etc/xdg}"
     XDG_CONFIG_DIRS="$LIMMA_DATADIR/xdg"
+    # File manager IDs are supplied by the host. Keep these defaults private
+    # to this session and below the user's managed and personal preferences.
+    if [[ ${XDG_RUNTIME_DIR:-} == /* && $XDG_RUNTIME_DIR != *:* &&
+          -r ${LIMMA_LIBEXECDIR:-}/session-apps.py ]]; then
+        limma_app_root=$XDG_RUNTIME_DIR/limma-applications
+        if [[ -z ${LIMMA_FILE_MANAGER_ID:-} || ! -f $limma_app_root/mimeapps.list ]]; then
+            LIMMA_FILE_MANAGER_ID=$(python3 -I -B "$LIMMA_LIBEXECDIR/session-apps.py") || LIMMA_FILE_MANAGER_ID=
+        fi
+        if [[ -n $LIMMA_FILE_MANAGER_ID && -f $limma_app_root/mimeapps.list ]]; then
+            export LIMMA_FILE_MANAGER_ID
+            XDG_CONFIG_DIRS="$limma_app_root:$XDG_CONFIG_DIRS"
+        fi
+    fi
     # Personal config remains above this search list. Repeated wrapper entry keeps
     # each owned layer once, with managed defaults above packaged defaults.
     case "$limma_defaults_root" in
@@ -40,7 +53,7 @@ limma_session_environment() {
     esac
     for limma_config_dir in "${limma_config_dirs[@]}"; do
         case "$limma_config_dir" in
-            ""|"$LIMMA_DATADIR/xdg"|"$limma_defaults_root") ;;
+            ""|"$LIMMA_DATADIR/xdg"|"$limma_defaults_root"|"$limma_app_root") ;;
             *) XDG_CONFIG_DIRS="$XDG_CONFIG_DIRS:$limma_config_dir" ;;
         esac
     done
@@ -112,6 +125,7 @@ fi
 # A login shell may set its own desktop search path.
 limma_previous_dirs=${XDG_CONFIG_DIRS-}
 limma_had_dirs=${XDG_CONFIG_DIRS+x}
+unset LIMMA_FILE_MANAGER_ID
 limma_session_environment
 
 # Read profile exports before applying automatic graphics defaults. Otherwise a
@@ -156,7 +170,7 @@ systemctl --user start --job-mode=replace-irreversibly limma-shutdown.target
 # was no explicit one, then restore the distinction in the user manager.
 if hash dbus-update-activation-environment 2>/dev/null; then
     dbus-update-activation-environment "XDG_CONFIG_DIRS=${limma_previous_dirs:-/etc/xdg}" \
-        XDG_CURRENT_DESKTOP= XDG_SESSION_DESKTOP= XDG_SESSION_TYPE= XDG_MENU_PREFIX=
+        XDG_CURRENT_DESKTOP= XDG_SESSION_DESKTOP= XDG_SESSION_TYPE= XDG_MENU_PREFIX= LIMMA_FILE_MANAGER_ID=
 fi
 if [[ $limma_had_dirs ]]; then
     systemctl --user set-environment "XDG_CONFIG_DIRS=$limma_previous_dirs"
@@ -164,6 +178,10 @@ else
     systemctl --user unset-environment XDG_CONFIG_DIRS
 fi
 systemctl --user unset-environment PAM_KWALLET5_LOGIN WAYLAND_DISPLAY DISPLAY XDG_SESSION_TYPE XDG_SESSION_DESKTOP XDG_CURRENT_DESKTOP XDG_MENU_PREFIX XCURSOR_THEME NIRI_SOCKET LIMMA_SHELL_DOCK_BACKDROP LIMMA_LOGIN_HANDOFF
+if [[ -n ${LIMMA_FILE_MANAGER_ID:-} ]]; then
+    systemctl --user unset-environment LIMMA_FILE_MANAGER_ID
+    python3 -I -B "$LIMMA_LIBEXECDIR/session-apps.py" --clear
+fi
 if declare -F limma_nvidia_clear_activation >/dev/null; then
     limma_nvidia_clear_activation
 fi

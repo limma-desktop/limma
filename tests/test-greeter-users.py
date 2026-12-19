@@ -65,6 +65,7 @@ DRIVER = '''
         running: true
         property int stage: 0
         property bool grabbing: false
+        property bool dispatching: false
         property real settledAt: 0
         function check(ok, label) {
             if (!ok)
@@ -98,8 +99,11 @@ DRIVER = '''
             return Appearance.theme === theme && Appearance.accent === accent && ShellPalette.dark === (theme === "dark");
         }
         onTriggered: {
-            if (grabbing || !root.testSurface || !root.testKeyboard)
+            // QtTest can process another timer tick while delivering a key.
+            // Only the outer invocation may advance the current stage.
+            if (dispatching || grabbing || !root.testSurface || !root.testKeyboard)
                 return;
+            dispatching = true;
             try {
                 const row = findItem(root.testSurface, "greeter-users");
                 if (stage === 0) {
@@ -191,6 +195,8 @@ DRIVER = '''
                 console.error("GREETER_USERS_FAILED " + error.message);
                 stop();
                 Qt.exit(2);
+            } finally {
+                dispatching = false;
             }
         }
     }
@@ -336,7 +342,18 @@ Window {
         repeat: true
         running: true
         property int index: 0
+        property bool dispatching: false
         onTriggered: {
+            if (dispatching)
+                return;
+            dispatching = true;
+            try {
+                checkTile();
+            } finally {
+                dispatching = false;
+            }
+        }
+        function checkTile() {
             const login = "person" + index;
             const tile = window.find(people, "greeter-user-" + login);
             const point = tile.mapToItem(window.contentItem, 0, 0);

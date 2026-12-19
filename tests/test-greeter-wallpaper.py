@@ -580,8 +580,8 @@ def pam_account_provision_checks():
         assert provision.call_count == 2
 
 
-def current_selection_checks(base):
-    source = base / 'current-selection'
+def current_selection_checks(base, mode):
+    source = base / ('current-selection-' + mode)
     config = source / 'wpaperd/config.toml'
     config.parent.mkdir(parents=True)
     stale = source / 'old.png'
@@ -592,7 +592,7 @@ def current_selection_checks(base):
     write_config(config, stale)
     original = config.read_bytes()
     destination = source / 'published'
-    status = {'mode': 'ring', 'load_state': 'ready', 'files': {'ring': str(ring)}}
+    status = {'mode': mode, 'load_state': 'ready', 'files': {'ring': str(ring)}}
     connection = MagicMock()
     connection.__enter__.return_value = connection
     def response():
@@ -652,7 +652,7 @@ def current_selection_checks(base):
         published = tomllib.loads((destination / 'wpaperd/config.toml').read_text())
         assert Path(published['default']['path']).read_bytes() == ring.read_bytes(), 'the resolved loading ring is published'
         started.assert_not_called()
-        # A ring that fails later (a GPU reset) gets the image daemon back once per failure.
+        # A compositor wallpaper that fails later gets the image daemon back once per failure.
         sequence = ['failed', 'failed', 'ready', 'failed']
         status['load_state'] = sequence[0]
         response()
@@ -671,9 +671,9 @@ def current_selection_checks(base):
                 publisher.watch(config, destination)
             except Finished:
                 pass
-        assert started.call_count == 2, 'one image daemon start per ring failure, never a loop'
+        assert started.call_count == 2, f'one image daemon start per {mode} failure, never a loop'
         with patch.dict(os.environ, {'NIRI_SOCKET': ''}):
-            assert publisher.ring_failed() is None
+            assert publisher.compositor_wallpaper_failed() is None
         for outcome in (MagicMock(returncode=0), FileNotFoundError(), subprocess.TimeoutExpired('limma-autostart', 5)):
             with patch.object(publisher.subprocess, 'run', side_effect=[outcome]) as run:
                 publisher.start_image_daemon()
@@ -1176,7 +1176,8 @@ Scope {
         stage = stage_login(base)
         package_removal_checks(base)
         default_config_checks(base, stage)
-        current_selection_checks(base)
+        for mode in ('ring', 'strip'):
+            current_selection_checks(base, mode)
         look_publication_checks(base)
         watcher_unit =(ROOT / 'systemd/limma-greeter-wallpaper-watch.service').read_text()
         assert 'StartLimitIntervalSec=60' in watcher_unit and 'StartLimitBurst=5' in watcher_unit

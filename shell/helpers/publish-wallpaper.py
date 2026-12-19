@@ -385,20 +385,20 @@ def attempt(config_path, destination, wait=True):
         return refusal(error)
 
 
-def ring_failed():
-    """True when the compositor's ring failed (GPU reset, texture or shader limits); None if unknown."""
+def compositor_wallpaper_failed():
+    """Return None when the compositor cannot report its wallpaper state."""
     endpoint = os.environ.get('NIRI_SOCKET')
     if not endpoint:
         return None
     try:
         status = compositor_wallpaper(endpoint)
-        return status['mode'] == 'ring' and status['load_state'] == 'failed'
+        return status['mode'] in ('strip', 'ring') and status['load_state'] == 'failed'
     except (OSError, ValueError, KeyError, TypeError):
         return None
 
 
 def start_image_daemon():
-    """No image daemon runs under a ready ring; a failed one leaves the desktop bare without it.
+    """Restore the image daemon if the compositor can no longer draw the wallpaper.
     The login opt-out still applies, and the compositor owns the started daemon."""
     try:
         subprocess.run(IMAGE_DAEMON, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
@@ -501,7 +501,7 @@ def watch(config_path, destination, settings=None):
     try:
         while True:
             # Once per failure: the wrapper's claim stops a second daemon on a repeat.
-            failed = ring_failed()
+            failed = compositor_wallpaper_failed()
             if failed and not was_failed:
                 start_image_daemon()
             if failed is not None:

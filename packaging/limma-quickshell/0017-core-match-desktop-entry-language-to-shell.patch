@@ -1,0 +1,99 @@
+Subject: [PATCH] Resolve desktop entries in the shell's language order
+SPDX-License-Identifier: LGPL-3.0-only
+
+The panel and a launcher for the same application can disagree when
+LC_ALL, LANGUAGE or LIMMA_LANGUAGE overrides the default locale. Rank
+translations by language preference first, then by regional specificity.
+A C or POSIX preference ends the search. Leave the process environment
+unchanged so launched applications retain their own locale settings.
+
+diff --git a/src/core/desktopentry.cpp b/src/core/desktopentry.cpp
+--- a/src/core/desktopentry.cpp
++++ b/src/core/desktopentry.cpp
+@@ -9,0 +10 @@
++#include <qlist.h>
+@@ -18,0 +20 @@
++#include <qstringlist.h>
+@@ -38,21 +40,4 @@
+-		auto territoryIdx = string.indexOf('_');
+-		auto codesetIdx = string.indexOf('.');
+-		auto modifierIdx = string.indexOf('@');
+-
+-		auto parseEnd = string.length();
+-
+-		if (modifierIdx != -1) {
+-			this->modifier = string.sliced(modifierIdx + 1, parseEnd - modifierIdx - 1);
+-			parseEnd = modifierIdx;
+-		}
+-
+-		if (codesetIdx != -1) {
+-			parseEnd = codesetIdx;
+-		}
+-
+-		if (territoryIdx != -1) {
+-			this->territory = string.sliced(territoryIdx + 1, parseEnd - territoryIdx - 1);
+-			parseEnd = territoryIdx;
+-		}
+-
+-		this->language = string.sliced(0, parseEnd);
++		const auto base = string.section(u'@', 0, 0).section(u'.', 0, 0).replace(u'-', u'_');
++		this->language = base.section(u'_', 0, 0);
++		this->territory = base.section(u'_', 1);
++		this->modifier = string.section(u'@', 1);
+@@ -77,10 +62,38 @@
+-	static const Locale& system() {
+-		static Locale* locale = nullptr; // NOLINT
+-
+-		if (locale == nullptr) {
+-			auto lstr = qEnvironmentVariable("LC_MESSAGES");
+-			if (lstr.isEmpty()) lstr = qEnvironmentVariable("LANG");
+-			locale = new Locale(lstr);
+-		}
+-
+-		return *locale;
++	[[nodiscard]] bool untranslated() const {
++		return this->language == "C" || this->language == "POSIX";
++	}
++
++	static const QList<Locale>& preferences() {
++		static const auto locales = [] {
++			// Follow the shell's language order without changing what applications inherit.
++			auto names = qEnvironmentVariable("LIMMA_LANGUAGE");
++			if (names.isEmpty()) {
++				auto current = qEnvironmentVariable("LC_ALL");
++				if (current.isEmpty()) current = qEnvironmentVariable("LC_MESSAGES");
++				if (current.isEmpty()) current = qEnvironmentVariable("LANG", "C");
++				if (!Locale(current).untranslated()) {
++					names = qEnvironmentVariable("LANGUAGE") + u':' + current;
++				}
++			}
++
++			QList<Locale> result;
++			for (const auto& name: names.split(u':', Qt::SkipEmptyParts)) {
++				Locale locale(name);
++				if (locale.untranslated()) break;
++				if (locale.isValid()) result.append(locale);
++			}
++			return result;
++		}();
++		return locales;
++	}
++
++	[[nodiscard]] QPair<qsizetype, int> priority() const {
++		// Prefer an earlier language over a closer regional match in a later one.
++		const auto& locales = preferences();
++		auto order = locales.size();
++		for (const auto& locale: locales) {
++			if (auto score = locale.matchScore(*this)) return {order, score};
++			--order;
++		}
++
++		return {0, this->isValid() ? 0 : 1};
+@@ -160 +172,0 @@
+-	const auto& system = Locale::system();
+@@ -247,4 +259 @@
+-			auto oldScore = system.matchScore(old.first);
+-			auto newScore = system.matchScore(locale);
+-
+-			if (newScore > oldScore || (oldScore == 0 && !locale.isValid())) {
++			if (locale.priority() > old.first.priority()) {

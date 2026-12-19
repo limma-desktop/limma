@@ -12,7 +12,8 @@ check fails first, names each missing patch and says how to get the right qs.
 Probed offscreen: 0005 (no WAYLAND_SOCKET in children), 0006 (OnlyShowIn/NotShowIn),
 0007 (the desktop-entry watcher), 0008 (Quickshell.iconThemeRevision), 0009
 (Quickshell.queryKeyboardModifiers), 0010 (completed-frame damage API), 0012 (desktop command availability),
-0013 (local file imports), 0014 (explicit configuration selection). Not observable here:
+0013 (local file imports), 0014 (explicit configuration selection),
+0017 (desktop entry language preferences). Not observable here:
 0001 (needs a compositor's screencopy), 0002 (needs NetworkManager), 0003 (a build fix),
 0004 (needs polkitd), 0011 (needs controlled wall time; tested separately),
 0015 (needs a compositor without DMA-BUF feedback),
@@ -29,7 +30,7 @@ import time
 
 ROOT = Path(__file__).resolve().parent.parent
 ENTRY = '[Desktop Entry]\nType=Application\nName={}\nExec=true\n'
-PROBED = {'0005', '0006', '0007', '0008', '0009', '0010', '0012', '0013', '0014'}
+PROBED = {'0005', '0006', '0007', '0008', '0009', '0010', '0012', '0013', '0014', '0017'}
 # The patches this check was reviewed against: what the recipe applies, in order, with the
 # sha256 the PKGBUILD pins. Any change (a patch added, removed, renamed, reordered, applied
 # twice or edited) fails here, so that someone decides whether the probe can observe it and
@@ -67,6 +68,8 @@ REVIEWED = (
      '3d25e401aac6f6626adafdc6952dbc4ad46017c3fc871e5cde07c73d946e0abf'),
     ('0016-wayland-match-screencopy-buffer-stride.patch',
      'cfe27c9a5af0c63a0869d28e57870c0c9256d1bd8f46439d664b0197bc7835e9'),
+    ('0017-core-match-desktop-entry-language-to-shell.patch',
+     'a0db5286fc71ae401d289c491cec2600055c9ec31b80bed4cd74616c3a60ddf4'),
 )
 # tests/build-quickshell-fork.sh installs qs into <directory>/bin.
 REMEDY = 'tests/build-quickshell-fork.sh <directory>, then PATH=<directory>/bin:$PATH'
@@ -114,7 +117,8 @@ def main():
         home = base / 'home'
         system = base / 'usr/share'
         (system / 'applications').mkdir(parents=True)
-        (system / 'applications/present.desktop').write_text(ENTRY.format('Present'))
+        (system / 'applications/present.desktop').write_text(
+            ENTRY.format('Present') + 'Name[fr_FR]=Regional\nName[de]=Preferred\n')
         (system / 'applications/inside.desktop').write_text(ENTRY.format('Inside') + 'OnlyShowIn=limma;\n')
         (system / 'applications/elsewhere.desktop').write_text(ENTRY.format('Elsewhere') + 'OnlyShowIn=other;\n')
         (system / 'applications/excluded.desktop').write_text(ENTRY.format('Excluded') + 'NotShowIn=limma;\n')
@@ -138,6 +142,8 @@ def main():
                    XDG_DATA_DIRS=str(system), XDG_CACHE_HOME=str(base / 'cache'),
                    XDG_STATE_HOME=str(base / 'state'), XDG_RUNTIME_DIR=str(runtime_path(base)),
                    XDG_CURRENT_DESKTOP='limma', WAYLAND_SOCKET='198',
+                   LANG='C.UTF-8', LC_MESSAGES='C.UTF-8', LC_ALL='C.UTF-8',
+                   LIMMA_LANGUAGE='xx:de_AT:fr_FR',
                    QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
@@ -181,6 +187,10 @@ def main():
                 missing.append(('0013', 'the QML scanner could not resolve an existing file URL'))
             # Both the launcher and the IPC subcommand parse configuration options.
             path = str(base / 'shell/shell.qml')
+            label = subprocess.run([qs, '-p', path, 'ipc', 'call', 'selection', 'label'], env=env,
+                                   capture_output=True, text=True, timeout=5)
+            if label.returncode or label.stdout.strip() != 'Preferred':
+                missing.append(('0017', f'desktop entry language order: expected Preferred, got {label.stdout.strip()!r}'))
             launch = subprocess.run([qs, '-p', path, '--version'], env=dict(env, **personal),
                                     capture_output=True, text=True, timeout=5)
             if launch.returncode:

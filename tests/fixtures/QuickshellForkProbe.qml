@@ -12,6 +12,9 @@ ShellRoot {
     property int scans: 0
     IpcHandler {
         target: "selection"
+        function label(): string {
+            return DesktopEntries.byId("present")?.name ?? "";
+        }
         function probe(): string {
             return "selected";
         }

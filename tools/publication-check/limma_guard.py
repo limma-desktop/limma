@@ -21,6 +21,8 @@ VERB = re.compile(r'\b(?:wrote|written|generated|created|reviewed)\b', re.I)
 MEDIA = {'png', 'jpg', 'jpeg', 'webp', 'gif', 'ico', 'ttf', 'otf', 'woff', 'woff2', 'mp4', 'webm', 'ogg', 'oga', 'wav'}
 MEDIA_LIMIT = 25 * 1024 * 1024
 COMMENT = re.compile(r'^[\s#/*;<!\-]*')
+# systemd unit instances such as getty@tty1.service look like mail addresses to the address rule
+UNIT = re.compile(r'^[\w.-]+@[\w.-]*\.(?:service|socket|target|timer|mount|automount|path|slice|scope|device|swap)$', re.I)
 
 
 def norm(line):
@@ -90,7 +92,8 @@ class Check:
         if self.core.search(line):
             hits.append('core')
         for i, guard in enumerate(self.guards):
-            if any(not self.rx['ambiguous'].fullmatch(m.group()) for m in guard.finditer(line)):
+            if any(not self.rx['ambiguous'].fullmatch(m.group()) and not UNIT.match(m.group())
+                   for m in guard.finditer(line)):
                 hits.append('guard%d' % i)
         shown = (': ' + line.strip()[:200]) if self.show else ''
         if hits:

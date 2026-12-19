@@ -10,7 +10,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPONENTS = ('session', 'shell')
+COMPONENTS = ('session', 'shell', 'store', 'notes')
 
 
 class StageTests(unittest.TestCase):
@@ -73,6 +73,23 @@ class StageTests(unittest.TestCase):
         for name in ('limma-welcome', 'limma-report'):
             self.installed('shell', f'/usr/share/applications/{name}.desktop')
             self.installed('shell', f'/usr/share/icons/hicolor/scalable/apps/{name}.svg')
+
+    def test_apps(self):
+        for component in ('store', 'notes'):
+            name = 'limma-' + component
+            path = self.installed(component, f'/usr/share/applications/{name}.desktop')
+            desktop = configparser.ConfigParser(interpolation=None)
+            desktop.read(path)
+            fields = desktop['Desktop Entry']
+            self.assertEqual(fields['Name'], 'LIMMA ' + component.title())
+            self.assertEqual(fields['Exec'], name)
+            self.assertEqual(fields['Icon'], name)
+            self.installed(component, '/usr/bin/' + name)
+            self.installed(component, f'/usr/share/{name}/ui/shell.qml')
+            self.installed(component, f'/usr/share/icons/hicolor/scalable/apps/{name}.svg')
+        self.installed('store', '/usr/libexec/limma/update-manager-backend')
+        self.installed('notes', '/usr/libexec/limma/notes-backend')
+        self.installed('notes', '/usr/lib/systemd/user/lili.service.d/notes.conf')
 
     def test_only_desktop_files(self):
         for name, owner in self.owners.items():

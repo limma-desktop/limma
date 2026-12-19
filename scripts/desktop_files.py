@@ -5,7 +5,7 @@ import os
 import re
 
 ROOT = Path(__file__).resolve().parent.parent
-COMPONENTS = ('session', 'shell')
+COMPONENTS = ('session', 'shell', 'store', 'notes')
 
 
 class Payload:
@@ -110,6 +110,48 @@ class Payload:
         plugin = self.data / 'shell/LIMMA/Sudo'
         self.copy(self.args.sudo_build / 'qml/LIMMA/Sudo', 'liblimmasudoplugin.so', plugin)
         self.copy('sudo', 'qmldir plugins.qmltypes', plugin)
+
+    def notes(self):
+        self.copy('notes', 'limma-notes', self.bin, 0o755)
+        self.add('notes/backend.py', self.lib / 'notes-backend', 0o755)
+        self.copy('notes', 'limma-notes.desktop', self.apps)
+        self.copy('notes', 'limma-notes.svg', self.icons)
+        self.copy('notes/ui', 'shell.qml', self.share / 'limma-notes/ui')
+        self.copy('notes', 'limma-calendar-reminders.service limma-calendar-reminders.timer',
+                  self.units / 'user')
+        self.add(b'[Unit]\nWants=limma-calendar-reminders.timer\n',
+                 self.units / 'user/lili.service.d/notes.conf')
+
+    def store(self):
+        self.scripts('limma-update')
+        self.copy('update-manager', 'limma-store', self.bin, 0o755)
+        self.copy('update-manager', 'limma-store.desktop', self.apps)
+        self.copy('update-manager', 'limma-store.svg', self.icons)
+        self.copy('update-manager', 'limma-shelf.json development-kits.json', self.share / 'limma-store')
+        for page in sorted((ROOT / 'update-manager/ui').iterdir()):
+            if page.suffix in ('.qml', '.js'):
+                self.add(page, self.share / 'limma-store/ui' / page.name)
+        self.copy('update-manager', 'limma-update.service limma-restore-index.service '
+                  'limma-restore-index.timer', self.units / 'system')
+        self.copy('packaging/limma-config', 'zzz-limma-restore-index.hook', self.hooks)
+        self.copy('update-manager', '00-limma-programs.rules', self.share / 'polkit-1/rules.d')
+        for policy in sorted((ROOT / 'update-manager').glob('org.limma.*.policy')):
+            self.add(policy, self.actions / policy.name)
+        self.add('update-manager/programs.py', self.bin / 'limma-programs', 0o755)
+        for source, installed in (
+                ('backend', 'update-manager-backend'), ('apply', 'limma-update-apply'),
+                ('restore', 'limma-update-restore'), ('programs_remove', 'limma-programs-remove'),
+                ('programs_flatpak_apply', 'limma-programs-flatpak'),
+                ('programs_install', 'limma-programs-install'),
+                ('programs_aur_build', 'limma-programs-aur'), ('programs_undo', 'limma-programs-undo')):
+            self.add(f'update-manager/{source}.py', self.lib / installed, 0o755)
+        for module in ('catalog', 'flatpaks', 'reminder'):
+            self.add(f'update-manager/{module}.py', self.lib / f'update_{module}.py')
+        self.copy('update-manager', 'limma_update_root.py limma_update_errors.py limma_update_space.py '
+                  'limma_update_inhibit.py restore.py programs_catalog.py programs_appstream.py '
+                  'programs_arch.py programs_engine.py programs_flatpak.py programs_aur.py '
+                  'programs_receipts.py programs_reviews.py programs_kits.py programs_webapps.py',
+                  self.lib)
 
     def stage(self, root, substitute):
         for absolute, (source, mode) in self.files.items():

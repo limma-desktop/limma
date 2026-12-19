@@ -493,13 +493,18 @@ class Installation(unittest.TestCase):
         self.assertEqual(action.findtext('defaults/allow_any'), 'no')
         path = action.find("annotate[@key='org.freedesktop.policykit.exec.path']").text
         self.assertEqual(path, '@LIMMA_LIBEXECDIR@/limma-programs-remove')
-        makefile = (ROOT / 'Makefile').read_text()
-        self.assertIn('update-manager/programs_remove.py $(DESTDIR)$(LIBEXECDIR)/limma-programs-remove', makefile)
-        self.assertIn('update-manager/programs.py $(BIN)/limma-programs', makefile)
-        inventory = (ROOT / 'packaging/limma-config/expected-files.list').read_text().splitlines()
-        for path in ('/usr/bin/limma-programs', '/usr/libexec/limma/limma-programs-remove',
-                     '/usr/libexec/limma/programs_catalog.py', '/usr/share/polkit-1/actions/org.limma.programs.policy'):
-            self.assertIn(path, inventory)
+        with tempfile.TemporaryDirectory(prefix='store-package-') as directory:
+            stage = Path(directory)
+            subprocess.run(['make', '-j1', 'install-store', f'DESTDIR={stage}'],
+                           cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+            for relative in ('usr/bin/limma-programs', 'usr/libexec/limma/limma-programs-remove',
+                             'usr/libexec/limma/programs_catalog.py',
+                             'usr/share/polkit-1/actions/org.limma.programs.policy'):
+                self.assertTrue((stage / relative).is_file(), relative)
+            installed = ET.parse(stage / 'usr/share/polkit-1/actions/org.limma.programs.policy')
+            helper = installed.find(".//annotate[@key='org.freedesktop.policykit.exec.path']").text
+            self.assertEqual(helper, '/usr/libexec/limma/limma-programs-remove')
+            self.assertTrue(os.access(stage / helper.lstrip('/'), os.X_OK))
 
 
 class Popularity(unittest.TestCase):

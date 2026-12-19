@@ -11,4 +11,4 @@ Target = *
 [Action]
 Description = Refreshing the system restore point inventory
 When = PostTransaction
-Exec = @LIMMA_SYSTEMCTL@ --no-block start limma-restore-index.service
+Exec = /usr/bin/systemctl --no-block start limma-restore-index.service

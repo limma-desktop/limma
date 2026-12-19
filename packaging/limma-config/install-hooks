@@ -1,0 +1,27 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Add only the package manager integration owned by this split package.
+set -euo pipefail
+if [[ $# != 2 || $2 != /* || $2 == / ]]; then
+    echo 'Usage: install-hooks PACKAGE ABSOLUTE_PACKAGE_DIRECTORY' >&2
+    exit 2
+fi
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+hooks=$2/usr/share/libalpm/hooks
+case $1 in
+    limma-shell)
+        install -Dm644 -t "$hooks" "$here/00-limma-transaction-inhibit.hook" \
+            "$here/99-limma-qt-check.hook" "$here/zzz-limma-session-update.hook"
+        install -Dm755 "$here/limma-transaction-inhibit" "$2/usr/bin/limma-transaction-inhibit"
+        install -Dm644 -t "$2/usr/libexec/limma" \
+            "$here/limma_qt_backend.py" "$here/limma_session_backend.py"
+        ;;
+    limma-store)
+        install -Dm644 -t "$hooks" "$here/zzz-limma-restore-index.hook"
+        ;;
+    limma-sudo-key)
+        install -Dm644 -t "$hooks" "$here/../limma-sudo-key/00-limma-sudo-remove.hook"
+        ;;
+    limma-session|limma-login|limma-notes) ;;
+    *) printf 'Unknown component: %s\n' "$1" >&2; exit 2 ;;
+esac

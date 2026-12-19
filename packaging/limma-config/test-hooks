@@ -1,0 +1,21 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+root=$(mktemp -d)
+trap 'rm -rf -- "$root"' EXIT
+for package in limma-shell limma-store limma-sudo-key limma-session limma-login limma-notes; do
+    "$here/install-hooks" "$package" "$root/$package"
+done
+if "$here/install-hooks" unknown "$root/unknown" 2>/dev/null; then exit 1; fi
+if "$here/install-hooks" limma-shell / 2>/dev/null; then exit 1; fi
+test -x "$root/limma-shell/usr/bin/limma-transaction-inhibit"
+for backend in limma_qt_backend.py limma_session_backend.py; do
+    cmp "$here/$backend" "$root/limma-shell/usr/libexec/limma/$backend"
+done
+test -f "$root/limma-store/usr/share/libalpm/hooks/zzz-limma-restore-index.hook"
+test -f "$root/limma-sudo-key/usr/share/libalpm/hooks/00-limma-sudo-remove.hook"
+test "$(find "$root/limma-shell" -name '*.hook' | wc -l)" -eq 3
+test "$(find "$root" -type f | wc -l)" -eq 8
+if grep -r '@LIMMA_' "$root"; then exit 1; fi
+echo 'PASS: five hooks and three helpers in their owning packages'

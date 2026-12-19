@@ -1,0 +1,15 @@
+# Copyright (C) 2026 Artur Yakymenko
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Keep the public system restore point inventory current
+# Restore points exist only on btrfs installs with /.snapshots; elsewhere (ext4, the live stick)
+# the timer stays off instead of failing its service on every inventory refresh.
+ConditionPathIsDirectory=/.snapshots
+
+[Timer]
+OnBootSec=1s
+OnUnitInactiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

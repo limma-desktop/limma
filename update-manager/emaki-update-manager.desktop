@@ -1,0 +1,27 @@
+# Copyright (C) 2026 Artur Yakymenko
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Desktop Entry]
+Type=Application
+Name=Programs & Updates
+Name[es]=Programas y actualizaciones
+Name[pt_BR]=Programas e atualizações
+Name[de]=Programme & Aktualisierungen
+Name[fr]=Programmes et mises à jour
+Name[ru]=Программы и обновления
+Comment=Install programs and keep your system up to date
+Comment[es]=Instala programas y mantén tu sistema al día
+Comment[pt_BR]=Instale programas e mantenha seu sistema atualizado
+Comment[de]=Programme installieren und das System aktuell halten
+Comment[fr]=Installez des programmes et gardez votre système à jour
+Comment[ru]=Установка программ и обновление системы
+Exec=emaki-update-manager
+Icon=emaki-programs-updates
+Terminal=false
+Categories=System;Settings;
+Keywords=programs;applications;install;update;upgrade;packages;
+Keywords[es]=programas;aplicaciones;instalar;actualizar;paquetes;
+Keywords[pt_BR]=programas;aplicativos;instalar;atualizar;pacotes;
+Keywords[de]=Programme;Anwendungen;Installieren;Aktualisieren;Pakete;
+Keywords[fr]=programmes;applications;installer;mettre à jour;paquets;
+Keywords[ru]=программы;приложения;установка;обновление;пакеты;
+StartupWMClass=emaki-update-manager

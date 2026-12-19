@@ -50,6 +50,7 @@ elif os.environ.get('FAKE_IGNORE') != '1':
         fake.chmod(0o700)
         self.env = dict(os.environ, PATH=str(self.root), FAKE_STATE=str(self.state),
                         XDG_CONFIG_HOME=str(self.root / 'config'))
+        self.env.pop('NIRI_SOCKET', None)
 
     def run_helper(self, *args, **env):
         return subprocess.run([str(HELPER), *args], env=dict(self.env, **env),

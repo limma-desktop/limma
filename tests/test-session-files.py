@@ -145,6 +145,42 @@ class SessionFiles(unittest.TestCase):
         self.assertTrue(self.marker.is_symlink())
         self.assertTrue(destination.is_file())
 
+    def test_update_notification_reaches_only_accounts_running_limma(self):
+        sessions = [
+            dict(User=1001, Desktop='limma'),
+            dict(User=1001, Desktop='limma', State='online'),
+            dict(User=1002, Desktop='lili'),
+            dict(User=1003, Desktop='', Service='limma-greetd'),
+            dict(User=1004, Desktop='other'),
+            dict(User=1005, Desktop='', Type='x11'),
+            dict(User=1006, Desktop='limma', Remote='yes'),
+            dict(User=1007, Desktop='limma', State='closing'),
+            dict(User=1008, Desktop='limma', Class='greeter'),
+            dict(User=1009, Desktop='other'),
+            dict(User=1009, Desktop='limma', State='online'),
+            dict(User=1010, Desktop=''),
+        ]
+
+        def loginctl(command, **kwargs):
+            if command[1] == 'list-sessions':
+                result = ''.join(f'{i} {entry["User"]}\n' for i, entry in enumerate(sessions))
+            else:
+                self.assertEqual(command[1], 'show-session')
+                values = dict(Class='user', Type='wayland', State='active', Remote='no', Service='login')
+                values.update(sessions[int(command[2])])
+                result = ''.join(f'{key}={value}\n' for key, value in values.items() if key in command)
+            return subprocess.CompletedProcess(command, 0, result)
+
+        token = self.update.mark_update(self.marker)
+        sent = []
+        with (patch.object(self.update, 'MARKER', self.marker),
+              patch.object(self.update.state, 'foreign_root', return_value=False),
+              patch.object(self.update.backend, 'transaction_running', return_value=False),
+              patch.object(self.update.subprocess, 'run', side_effect=loginctl),
+              patch.object(self.update, 'notify_user', side_effect=sent.append)):
+            self.assertEqual(self.update.deliver(token), 0)
+        self.assertEqual(sent, [1001, 1002, 1003])
+
     def test_desktop_state_without_a_package_manager(self):
         programs = [self.base / name for name in ('lili', 'limma', 'qs')]
         files = self.update.InstalledFiles

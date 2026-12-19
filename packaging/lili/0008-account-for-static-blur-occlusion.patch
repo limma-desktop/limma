@@ -1,6 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Emaki contributors <emaki@localhost>
-Date: Wed, 7 Oct 2026 12:00:00 +0000
 Subject: [PATCH 8/8] Account for static blur in wallpaper visibility
 
 Copyright (C) 2026 Artur Yakymenko
@@ -16,13 +13,13 @@ diff --git a/src/niri.rs b/src/niri.rs
 index 9682565..3051ffa 100644
 --- a/src/niri.rs
 +++ b/src/niri.rs
-@@ -7220,4 +7220,143 @@ mod emaki_wallpaper_xray_tests {
+@@ -7220,4 +7220,143 @@ mod limma_wallpaper_xray_tests {
              .elements()
              .is_empty());
      }
 +
 +    #[test]
-+    fn emaki_wallpaper_blurred_translucent_window_visibility_matches_pixels() {
++    fn limma_wallpaper_blurred_translucent_window_visibility_matches_pixels() {
 +        use crate::render_helpers::background_effect::{BackgroundEffect, RenderParams};
 +        use crate::render_helpers::render_to_vec;
 +        use smithay::backend::allocator::Fourcc;
@@ -50,7 +47,7 @@ index 9682565..3051ffa 100644
 +            backend.headless().add_output(&mut niri, 1, (900, 1200));
 +            let output = niri.layout.outputs().next().unwrap().clone();
 +            let mut renderer = renderer();
-+            *niri.emaki_wallpaper.borrow_mut() = engine(art(&mut renderer));
++            *niri.limma_wallpaper.borrow_mut() = engine(art(&mut renderer));
 +            niri.update_xray_render_elements(Some(&output));
 +            let mon = niri.layout.monitors().next().unwrap();
 +            let view = niri.wallpaper_view(
@@ -71,7 +68,7 @@ index 9682565..3051ffa 100644
 +            );
 +            let mut frames = Vec::new();
 +            for now in [0., 61., 62., 63.] {
-+                let mut wallpaper = niri.emaki_wallpaper.borrow_mut();
++                let mut wallpaper = niri.limma_wallpaper.borrow_mut();
 +                wallpaper.clock(Duration::from_secs_f64(now), false);
 +                wallpaper.update_output(output.name(), view.clone(), vec![view.clone()]);
 +                let wallpaper_elements = wallpaper.render(&mut renderer, &output.name(), &view);
@@ -136,9 +133,9 @@ index 9682565..3051ffa 100644
 +                    )
 +                    .unwrap(),
 +                );
-+                niri.update_emaki_wallpaper_occlusion(&output, &elements);
++                niri.update_limma_wallpaper_occlusion(&output, &elements);
 +                if now >= 62. {
-+                    let wallpaper = niri.emaki_wallpaper.borrow();
++                    let wallpaper = niri.limma_wallpaper.borrow();
 +                    assert_eq!(
 +                        wallpaper.output_status(&output.name()).is_empty(),
 +                        hidden,
@@ -264,10 +261,10 @@ index f4b4f86..2b74fd0 100644
 +    use std::sync::Arc;
 +
 +    use super::*;
-+    use crate::render_helpers::emaki_wallpaper::tests::renderer;
++    use crate::render_helpers::limma_wallpaper::tests::renderer;
 +
 +    #[test]
-+    fn emaki_wallpaper_xray_opaque_regions_respect_clip_corners_and_subregion() {
++    fn limma_wallpaper_xray_opaque_regions_respect_clip_corners_and_subregion() {
 +        let mut renderer = renderer();
 +        let program = Shaders::get(&mut renderer).postprocess_and_clip.clone();
 +        assert!(program.is_some());

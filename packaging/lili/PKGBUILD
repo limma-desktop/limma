@@ -1,0 +1,166 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The patched compositor uses its own executable and session entry.
+pkgname=lili
+_pkgname=niri
+pkgver=26.04
+pkgrel=31
+pkgdesc="Wayland compositor for LIMMA"
+arch=(x86_64)
+url="https://github.com/niri-wm/niri"
+license=(GPL-3.0-or-later)
+depends=(
+  cairo
+  glib2
+  glibc
+  libdisplay-info
+  libgcc
+  libinput
+  libpipewire
+  libxkbcommon
+  mesa
+  pango
+  pixman
+  seatd
+  systemd-libs
+  xdg-desktop-portal-impl
+  'niri>=26.04'  # The stock package supplies niri-shutdown.target and portal configuration.
+  'libdisplay-info.so=3-64'
+  'libinput.so=10-64'
+  'libseat.so=1-64'
+  # libgbm comes from mesa (listed above); Arch's mesa has no libgbm.so provides entry.
+  'libxkbcommon.so=0-64'
+  'libpipewire-0.3.so=0-64'
+)
+makedepends=(
+  clang
+  git
+  python
+  rust
+)
+source=("$_pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
+        0001-layer-Add-hide-from-own-screencopy-layer-rule.patch
+        0002-keep-greeter-frame-and-cover-session-startup.patch
+        0003-limma-overview-backdrop.patch
+        0004-crisp-xcursor-at-fractional-scale.patch
+        0005-limma-wallpaper.patch
+        0006-exit-without-primary-renderer.patch
+        0007-protect-session-pixels-while-locked.patch
+        0008-account-for-static-blur-occlusion.patch
+        0009-preserve-mapped-layer-keyboard-focus.patch
+        0010-trusted-authentication-prompt.patch
+        0011-freeze-session-safety-bindings.patch
+        0012-report-trusted-shell-cast-pid.patch
+        0013-fullscreen-panel-reservation.patch
+        0014-report-tiled-window-positions.patch
+        rust_notices.py
+        check-assumptions.py)
+sha512sums=('ae30446fbf529155907726cf2cba7402bcfc5be2032370d66f9f980efb257f29353b47d495f1218b81ac32c643f15bbb74834dc35882849a4479021b4b9fa97f'
+        'bfd2d412d4009603c899a79e848fa48a1c8f4332ec0a7b27b44c48848a68625cea389a8a0377c81c0fd9cbfe23d3bb07982d4cc441fb7524cb73ed2db66fcc10'
+        '0b372c157868618d0ef64176c77f026583620625d07a9e84b33e00a5a93d9d43146476d5db29e5c939ddde32ce4b1fd4666c2948adc22cb2fbb1a69f79e07be8'
+        'df3fb58438f0ce5dae72fdd3ecff32d6b80de17f9446603982098799720cf038d39d4edee6c43480119f18dbc81405a58d76ef858259b284b235cb4f6643a716'
+        'b46e29c944fc0ef72e99ee3a8b080f37af0834872a56521c20161633f5a2de0a97d83370feb9fab0091515203f1fe3551913d2c27849ea9536106ae026bf7adb'
+        '8b1a40d1e9beb7ccd84601a33841a3123446fa1629e0db9ceddbbceee6b327d9fc80b429dac75ec98aeeeebbcfe7fe0159cc4539ee004b01a8665df17608d1ac'
+        '4e05f6cacd0d7c1d31cefe74de058cbae393fc4baebb36fd862e755578e6bc07873c283feec00201790d868f6b0cb37500d9675bd5890bcbc4860b06f5ef7e0d'
+        '9292ddc4bf0011dc290e1bf346b5b6645f8898e2e9148f973abdcfc14e85226b65e915c135b3033077e9390fe1f3ba376a76b6a065eab3cf88e7ba24fa8b0809'
+        '81638b3e866953055558b47c47b07b4e28676f62daa4c7c7edecc3e7da11fb84bde7840c3d2bc5e93a296e63ff61e59ca40e8cbdeeacd156c62e40451564c960'
+        '3609ac9de781fc03593e398afe1c3ecb57fb46e2b0455e7224b5e16bb0406d2aaa259526123ab962a208502e372f28337e30f06c609e161f39f1c6b8851f25b7'
+        '5515550eb4a65f34eddf99d2d13cb2ad91fb72205665d25f4d7d57baa632b0f155985529223c01c552a7c0eb034a18a81cde635cdfe5ce32bd95ed54aea204d7'
+        'e9fb49fa0c5a0b851928cf00ac5eaf48a889021e61cdc72bd6ca2b7cf5bbc9d2e121c215f295d28139c9b5c018a5306ef2a519451cb5291d4b2485fe8329a7e8'
+        'd9b00d3d4df5f02346f9aedc9da468bcd742892553b5940366e50956ea6b12c4d53ae29d854ea0728754339779ab7304fa06988d972249520e42d687bdb535cf'
+        'eeb89d244ca593aa6b03128c2cbeecfe22e8c5b9a30583fc778a41b6f0e405fb8133766b92062e3affe7a3913d8a977299611f23087882d262e76e310e11fe4d'
+        'a5357d326210c61cf40bab16ed0b78b8b32c6981ca8fe864f21c8ccad63fa1be74024d03f5e00c21f1bddb774f3b0a74eb65d28907eac19c3679166ce584a565'
+        'aae0f02e02ba1ca6292574f321843796387ec3c4cd3e51d4d0f2d0c6345e2e34317af944e3cb1a5fd4d47410296e15d47a4441179b8e7ee6cd603df2158156c5'
+        'c88ce501d3f7cffd692f2b6dab755ca7729f3c85c007eb18a2312998e4aaa8e2749c35449bd1626caa3c14065b2efe4c73055f2ace0aa1b2350e5dafe6e7a44f')
+b2sums=('65fc4df85ab40c1a7a82900a9812c542a8a00467a0f1742f2dede50c0e323bd8957149e91b181a6c71ad077735f6a4db53451bbad0deb768f7d4840ebe798a20'
+        '5c6063fbe726f296f60685c325c420554f173d4b1baef5b93b76c29ce91c696217e7e3893a15f68e624f33bcdd4d5b6487e28dd065a01c433bdd29e6cf43209f'
+        '9518cf99a59708986ed186bda5d03405be56dfa068ea014678e45c5b7e87ef1192e0314ff9175e850e39d71d013af83bab39a77c9d7ca92b74f7af781c0cf087'
+        'd6af10fe91b49f869f84e8d2942f89f6f49ac52b116bb2d9ec0a723327ce707d74df0e6ae6f70f8fbf3ccb146c7582e675bb71ca16916148b2ddbd1107cf57a7'
+        '7cb1a6990ecac597acd866a8747a28bc524cf0494a00c6bd8702007c85a354f457e4271c2c72494b9286eecd80f122172e8cf35125c611407483ccbf72ef216e'
+        '89e623d3496bb5ad05b0f1da3f4d1559222c97d6298095dd1c97e0779222dd80ae171eb867012f4f9198eb3da14dde7942268762c319e058692b05b67238f407'
+        'd7dc9d55d0d34011a3a3824aabe6dbb85d6487c0c9db948abfe269f4d6602ec7fec850a225203c1b78dd22ba31eb2f3c757c67d823e6adbb4eb1f88cd49aac96'
+        'd3cecbae986dad2ee6945af98793dc0a0b0772db221c17f3d363e1e2db6b2cf0932ce5773adb391b5708b2efaced46c120e8599a39ab6c0466697be2a9964fd2'
+        'cac899feee5993fc30093fb4b2fcdadf62ef1fac6cb4e1b5eb0c03fe4ed07dc5cee1c1f5b7a456a651393f3e105e35329af0e92150a2f4368188e53fd2062d2a'
+        'a175b7acb7ed49432b1cfbf8991196048940a4fe50ee6ebbbc64e06c589aad7795baf62ab39ee39542d7bff02209deb1f290a441073538ef9c72dd1c42ebb9dc'
+        'a77627a2d272d96f93c8bf1a0256cc03345fd4d7f254adeda2db0b6155b0748c74ccd8de7b059c3516a18ae160d77223acfb0effd44926c93d18e426b7f33c12'
+        '7f182603919cf2d19fbb5a5c591ddbd022230b6ffce35bde0f3c1b2c5021105c1ac43b608a72ffa46fc3bc450957a593dda8c90204a40e073f9758108c701930'
+        'ad63429f4ccf9b2bbb878d5ae608af043536cb647abed1cc491dc6cbc37f0f16324c2ae5984eddbff30c58634d38cc7cf4b61e253f514c912e10761023059628'
+        'bfa81a159fe4f3bd0213bdbaf3d620c076a82c1c68245c58ff9ad22c3628c45af7681ace06fc392fd321b0ad69480e137b6639095c4dc6f9d79ff99c211846cd'
+        'a05d910a24d48b2f28bba364a44f318bb8cd231e829b9a88883dd201bd67d89b6a893879b7371ad17882901ff94a2fa8ff6248971dcb3c17b56d6143fa9a7d68'
+        '41bf58404f34d93113cee83acf4222c4a47183c4dbd9817a8d95a3824a7f8bc9beffa279d4f68e90e14065013025edba53f1125f5762a1c9def2e2459cf1d5f8'
+        '4d68d1b6b48c1421287943f8572ca8aa096c23ecf347fb3cab1519229d25b820f1e0e438ed1e1d2fd8bd611964be30888f76d38e7f43c08084f9606edec723c2')
+
+# Keep fetched sources inside the build directory for path remapping.
+_cargo_home() {
+  export CARGO_HOME="$srcdir/cargo-home"
+  # Compile installed package identities into the safety route; another platform
+  # supplies its own immutable program and config paths at build time.
+  export NIRI_LIMMA_QS_PROGRAM="${NIRI_LIMMA_QS_PROGRAM:-/usr/lib/limma/qs}"
+  export NIRI_LIMMA_SUDO_PROGRAM="${NIRI_LIMMA_SUDO_PROGRAM:-/usr/bin/limma-sudo}"
+  export NIRI_LIMMA_SAFETY_CONFIG="${NIRI_LIMMA_SAFETY_CONFIG:-/usr/share/limma/niri/fork-rules.kdl}"
+}
+
+prepare() {
+  _cargo_home
+  cd $_pkgname-$pkgver
+  patch -Np1 -i ../0001-layer-Add-hide-from-own-screencopy-layer-rule.patch
+  patch -Np1 -i ../0002-keep-greeter-frame-and-cover-session-startup.patch
+  patch -Np1 -i ../0003-limma-overview-backdrop.patch
+  patch -Np1 -i ../0004-crisp-xcursor-at-fractional-scale.patch
+  patch -Np1 -i ../0005-limma-wallpaper.patch
+  patch -Np1 -i ../0006-exit-without-primary-renderer.patch
+  patch -Np1 -i ../0007-protect-session-pixels-while-locked.patch
+  patch -Np1 -i ../0008-account-for-static-blur-occlusion.patch
+  patch -Np1 -i ../0009-preserve-mapped-layer-keyboard-focus.patch
+  patch -Np1 -i ../0010-trusted-authentication-prompt.patch
+  patch -Np1 -i ../0011-freeze-session-safety-bindings.patch
+  patch -Np1 -i ../0012-report-trusted-shell-cast-pid.patch
+  patch -Np1 -i ../0013-fullscreen-panel-reservation.patch
+  patch -Np1 -i ../0014-report-tiled-window-positions.patch
+  python "$srcdir/check-assumptions.py" . || return 1
+  cargo fetch --locked --target "$(rustc --print host-tuple)" || return 1
+  # Cargo's vendor command cannot filter by target. Read the verified fetched
+  # sources through the host graph for notices; source archives vendor separately.
+  cargo metadata --locked --offline --filter-platform "$(rustc --print host-tuple)" \
+    --format-version 1 > "$srcdir/rust-metadata.json" || return 1
+  python "$srcdir/rust_notices.py" --lock Cargo.lock --metadata "$srcdir/rust-metadata.json" \
+    --project "$PWD" --output "$srcdir/THIRD-PARTY-NOTICES" || return 1
+  rm -f -- "$srcdir/rust-metadata.json"
+}
+
+build() {
+  _cargo_home
+  cd $_pkgname-$pkgver
+  export NIRI_BUILD_COMMIT="v$pkgver+limma.$pkgrel"
+  CFLAGS+=(' -ffat-lto-objects')
+  cargo build --frozen --release --features default
+}
+
+check() {
+  _cargo_home
+  cd $_pkgname-$pkgver
+  export XDG_RUNTIME_DIR="$(mktemp -d)"
+  export RAYON_NUM_THREADS=1
+  # Only test the patch: the official package runs the full niri suite.
+  cargo test --frozen --release --lib trusted_binds
+  cargo test --frozen --release --lib trusted_prompt
+  cargo test --frozen --release --lib trusted_client
+  cargo test --frozen --release -p niri-config trusted
+  cargo test --frozen --release -p niri-ipc trusted_shell
+  cargo test --frozen --release --lib tests::layer_shell
+  cargo test --frozen --release --lib screencopy
+  cargo test --frozen --release --lib startup_cover
+  cargo test --frozen --release --lib keep_frame
+  LIBGL_ALWAYS_SOFTWARE=1 cargo test --frozen --release --lib lock_capture
+  # Includes wallpaper GL/asset/scheduler and workspace camera regressions.
+  LIBGL_ALWAYS_SOFTWARE=1 cargo test --frozen --release --lib limma_
+  LIBGL_ALWAYS_SOFTWARE=1 cargo test --frozen --release --lib cursor::
+  cargo test --frozen --release -p niri-config limma_backdrop
+  cargo test --frozen --release -p niri-config limma_wallpaper
+  cargo test --frozen --release -p niri-ipc limma_wallpaper
+}
+
+package() {
+  cd $_pkgname-$pkgver
+  install -vDm 755 target/release/$_pkgname "$pkgdir/usr/bin/lili"
+  install -Dm644 "$srcdir/THIRD-PARTY-NOTICES" "$pkgdir/usr/share/licenses/$pkgname/THIRD-PARTY-NOTICES"
+}

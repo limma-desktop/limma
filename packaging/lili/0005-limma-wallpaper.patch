@@ -1,6 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Emaki contributors <emaki@localhost>
-Date: Fri, 2 Oct 2026 17:00:00 +0000
 Subject: [PATCH 5/5] Add per-workspace indexed ring wallpaper and living trains
 
 Keep lifetime workspace starts and physical camera motion through rebases.
@@ -21,7 +18,7 @@ index 2fe02bfa..ee88987d 100644
      pub blur: Blur,
      pub gestures: Gestures,
      pub overview: Overview,
-+    pub emaki_wallpaper: EmakiWallpaper,
++    pub limma_wallpaper: LimmaWallpaper,
      pub environment: Environment,
      pub xwayland_satellite: XwaylandSatellite,
      pub window_rules: Vec<WindowRule>,
@@ -29,7 +26,7 @@ index 2fe02bfa..ee88987d 100644
                  "blur" => m_merge!(blur),
                  "gestures" => m_merge!(gestures),
                  "overview" => m_merge!(overview),
-+                "emaki-wallpaper" => m_merge!(emaki_wallpaper),
++                "limma-wallpaper" => m_merge!(limma_wallpaper),
                  "xwayland-satellite" => m_merge!(xwayland_satellite),
                  "switch-events" => m_merge!(switch_events),
                  "debug" => m_merge!(debug),
@@ -37,12 +34,12 @@ index 2fe02bfa..ee88987d 100644
                      adense: 14.0,
                  },
              },
-+            emaki_wallpaper: EmakiWallpaper {
++            limma_wallpaper: LimmaWallpaper {
 +                mode: Image,
-+                ring: "/usr/share/emaki/wallpaper/ring.png",
-+                front: "/usr/share/emaki/wallpaper/ring-front.png",
-+                train_frames: "/usr/share/emaki/wallpaper/train-frames.png",
-+                train: "/usr/share/emaki/wallpaper/train.json",
++                ring: "/usr/share/limma/wallpaper/ring.png",
++                front: "/usr/share/limma/wallpaper/ring-front.png",
++                train_frames: "/usr/share/limma/wallpaper/train-frames.png",
++                train: "/usr/share/limma/wallpaper/train.json",
 +                trains: true,
 +                train_gap: [
 +                    20.0,
@@ -56,13 +53,13 @@ diff --git a/niri-config/src/misc.rs b/niri-config/src/misc.rs
 index a550637c..cd0838ab 100644
 --- a/niri-config/src/misc.rs
 +++ b/niri-config/src/misc.rs
-@@ -231,6 +231,146 @@ impl MergeWith<EmakiBackdropPart> for EmakiBackdrop {
+@@ -231,6 +231,146 @@ impl MergeWith<LimmaBackdropPart> for LimmaBackdrop {
      }
  }
  
 +/// The wallpaper engine is opt-in, so greeters and stock configurations keep their image.
 +#[derive(knuffel::DecodeScalar, Debug, Default, Clone, Copy, PartialEq, Eq)]
-+pub enum EmakiWallpaperMode {
++pub enum LimmaWallpaperMode {
 +    #[default]
 +    Image,
 +    Ring,
@@ -70,8 +67,8 @@ index a550637c..cd0838ab 100644
 +}
 +
 +#[derive(Debug, Clone, PartialEq)]
-+pub struct EmakiWallpaper {
-+    pub mode: EmakiWallpaperMode,
++pub struct LimmaWallpaper {
++    pub mode: LimmaWallpaperMode,
 +    pub ring: String,
 +    pub front: String,
 +    pub train_frames: String,
@@ -81,14 +78,14 @@ index a550637c..cd0838ab 100644
 +    pub train_gap: [f64; 2],
 +}
 +
-+impl Default for EmakiWallpaper {
++impl Default for LimmaWallpaper {
 +    fn default() -> Self {
 +        Self {
-+            mode: EmakiWallpaperMode::Image,
-+            ring: "/usr/share/emaki/wallpaper/ring.png".into(),
-+            front: "/usr/share/emaki/wallpaper/ring-front.png".into(),
-+            train_frames: "/usr/share/emaki/wallpaper/train-frames.png".into(),
-+            train: "/usr/share/emaki/wallpaper/train.json".into(),
++            mode: LimmaWallpaperMode::Image,
++            ring: "/usr/share/limma/wallpaper/ring.png".into(),
++            front: "/usr/share/limma/wallpaper/ring-front.png".into(),
++            train_frames: "/usr/share/limma/wallpaper/train-frames.png".into(),
++            train: "/usr/share/limma/wallpaper/train.json".into(),
 +            trains: true,
 +            train_gap: [20.0, 60.0],
 +        }
@@ -96,9 +93,9 @@ index a550637c..cd0838ab 100644
 +}
 +
 +#[derive(knuffel::Decode, Debug, Clone, PartialEq)]
-+pub struct EmakiWallpaperPart {
++pub struct LimmaWallpaperPart {
 +    #[knuffel(child, unwrap(argument))]
-+    pub mode: Option<EmakiWallpaperMode>,
++    pub mode: Option<LimmaWallpaperMode>,
 +    #[knuffel(child, unwrap(argument))]
 +    pub ring: Option<String>,
 +    #[knuffel(child, unwrap(argument))]
@@ -108,23 +105,23 @@ index a550637c..cd0838ab 100644
 +    #[knuffel(child, unwrap(argument))]
 +    pub train: Option<String>,
 +    #[knuffel(child, unwrap(argument))]
-+    pub trains: Option<EmakiWallpaperTrains>,
++    pub trains: Option<LimmaWallpaperTrains>,
 +    #[knuffel(child)]
-+    pub train_gap: Option<EmakiWallpaperTrainGap>,
++    pub train_gap: Option<LimmaWallpaperTrainGap>,
 +}
 +
 +#[derive(knuffel::DecodeScalar, Debug, Clone, Copy, PartialEq, Eq)]
-+pub enum EmakiWallpaperTrains {
++pub enum LimmaWallpaperTrains {
 +    On,
 +    Off,
 +}
 +
 +#[derive(Debug, Clone, Copy, PartialEq)]
-+pub struct EmakiWallpaperTrainGap(pub [f64; 2]);
++pub struct LimmaWallpaperTrainGap(pub [f64; 2]);
 +
-+struct EmakiWallpaperSeconds(f64);
++struct LimmaWallpaperSeconds(f64);
 +
-+impl<S: knuffel::traits::ErrorSpan> knuffel::DecodeScalar<S> for EmakiWallpaperSeconds {
++impl<S: knuffel::traits::ErrorSpan> knuffel::DecodeScalar<S> for LimmaWallpaperSeconds {
 +    fn type_check(
 +        type_name: &Option<knuffel::span::Spanned<knuffel::ast::TypeName, S>>,
 +        ctx: &mut knuffel::decode::Context<S>,
@@ -154,7 +151,7 @@ index a550637c..cd0838ab 100644
 +    }
 +}
 +
-+impl<S: knuffel::traits::ErrorSpan> knuffel::Decode<S> for EmakiWallpaperTrainGap {
++impl<S: knuffel::traits::ErrorSpan> knuffel::Decode<S> for LimmaWallpaperTrainGap {
 +    fn decode_node(
 +        node: &knuffel::ast::SpannedNode<S>,
 +        ctx: &mut knuffel::decode::Context<S>,
@@ -162,9 +159,9 @@ index a550637c..cd0838ab 100644
 +        #[derive(knuffel::Decode)]
 +        struct Gap {
 +            #[knuffel(argument)]
-+            min: EmakiWallpaperSeconds,
++            min: LimmaWallpaperSeconds,
 +            #[knuffel(argument)]
-+            max: EmakiWallpaperSeconds,
++            max: LimmaWallpaperSeconds,
 +        }
 +
 +        let Gap { min, max } = Gap::decode_node(node, ctx)?;
@@ -179,12 +176,12 @@ index a550637c..cd0838ab 100644
 +    }
 +}
 +
-+impl MergeWith<EmakiWallpaperPart> for EmakiWallpaper {
-+    fn merge_with(&mut self, part: &EmakiWallpaperPart) {
++impl MergeWith<LimmaWallpaperPart> for LimmaWallpaper {
++    fn merge_with(&mut self, part: &LimmaWallpaperPart) {
 +        // The indexed default belongs only to ring mode. A strip needs an
 +        // explicit path, including when the mode is supplied by an include.
-+        if part.mode == Some(EmakiWallpaperMode::Strip)
-+            && self.mode != EmakiWallpaperMode::Strip
++        if part.mode == Some(LimmaWallpaperMode::Strip)
++            && self.mode != LimmaWallpaperMode::Strip
 +            && part.ring.is_none()
 +            && self.ring == Self::default().ring
 +        {
@@ -192,7 +189,7 @@ index a550637c..cd0838ab 100644
 +        }
 +        merge_clone!((self, part), mode, ring, front, train_frames, train);
 +        if let Some(trains) = part.trains {
-+            self.trains = trains == EmakiWallpaperTrains::On;
++            self.trains = trains == LimmaWallpaperTrains::On;
 +        }
 +        if let Some(gap) = part.train_gap {
 +            self.train_gap = gap.0;
@@ -208,35 +205,35 @@ index a550637c..cd0838ab 100644
      use crate::Config;
  
 +    #[test]
-+    fn emaki_wallpaper_strip_without_path_has_no_indexed_fallback() {
-+        let config = Config::parse_mem(r#"emaki-wallpaper { mode "strip"; }"#).unwrap();
-+        assert!(config.emaki_wallpaper.ring.is_empty());
++    fn limma_wallpaper_strip_without_path_has_no_indexed_fallback() {
++        let config = Config::parse_mem(r#"limma-wallpaper { mode "strip"; }"#).unwrap();
++        assert!(config.limma_wallpaper.ring.is_empty());
 +    }
 +
 +    #[test]
-+    fn emaki_wallpaper_strip_parse() {
++    fn limma_wallpaper_strip_parse() {
 +        let config = Config::parse_mem(
-+            r#"emaki-wallpaper { mode "strip"; ring "/tmp/panorama.png"; trains "off"; }"#,
++            r#"limma-wallpaper { mode "strip"; ring "/tmp/panorama.png"; trains "off"; }"#,
 +        ).unwrap();
-+        assert_eq!(config.emaki_wallpaper.mode, EmakiWallpaperMode::Strip);
-+        assert_eq!(config.emaki_wallpaper.ring, "/tmp/panorama.png");
-+        assert!(!config.emaki_wallpaper.trains);
++        assert_eq!(config.limma_wallpaper.mode, LimmaWallpaperMode::Strip);
++        assert_eq!(config.limma_wallpaper.ring, "/tmp/panorama.png");
++        assert!(!config.limma_wallpaper.trains);
 +    }
 +
 +    #[test]
-+    fn emaki_wallpaper_defaults() {
-+        for text in ["", "emaki-wallpaper {}"] {
++    fn limma_wallpaper_defaults() {
++        for text in ["", "limma-wallpaper {}"] {
 +            let config = Config::parse_mem(text).unwrap();
-+            assert_eq!(config.emaki_wallpaper, EmakiWallpaper::default());
-+            assert_eq!(config.emaki_wallpaper.mode, EmakiWallpaperMode::Image);
++            assert_eq!(config.limma_wallpaper, LimmaWallpaper::default());
++            assert_eq!(config.limma_wallpaper.mode, LimmaWallpaperMode::Image);
 +        }
 +    }
 +
 +    #[test]
-+    fn emaki_wallpaper_parse() {
++    fn limma_wallpaper_parse() {
 +        let config = Config::parse_mem(
 +            r#"
-+            emaki-wallpaper {
++            limma-wallpaper {
 +                mode "ring"
 +                ring "/art/ring.png"
 +                front "/art/front.png"
@@ -248,8 +245,8 @@ index a550637c..cd0838ab 100644
 +            "#,
 +        )
 +        .unwrap();
-+        insta::assert_debug_snapshot!(config.emaki_wallpaper, @r#"
-+        EmakiWallpaper {
++        insta::assert_debug_snapshot!(config.limma_wallpaper, @r#"
++        LimmaWallpaper {
 +            mode: Ring,
 +            ring: "/art/ring.png",
 +            front: "/art/front.png",
@@ -265,32 +262,32 @@ index a550637c..cd0838ab 100644
 +    }
 +
 +    #[test]
-+    fn emaki_wallpaper_parts_preserve_omitted_settings() {
-+        let mut wallpaper = EmakiWallpaper::default();
-+        let parts: Vec<EmakiWallpaperPart> = knuffel::parse(
++    fn limma_wallpaper_parts_preserve_omitted_settings() {
++        let mut wallpaper = LimmaWallpaper::default();
++        let parts: Vec<LimmaWallpaperPart> = knuffel::parse(
 +            "test.kdl",
 +            r#"
-+            emaki-wallpaper { mode "ring"; trains "off"; train-gap 2.5 5; }
-+            emaki-wallpaper { ring "/other.png"; }
-+            emaki-wallpaper { trains "on"; }
++            limma-wallpaper { mode "ring"; trains "off"; train-gap 2.5 5; }
++            limma-wallpaper { ring "/other.png"; }
++            limma-wallpaper { trains "on"; }
 +            "#,
 +        )
 +        .unwrap();
 +        wallpaper.merge_with(&parts[0]);
 +        wallpaper.merge_with(&parts[1]);
-+        assert_eq!(wallpaper.mode, EmakiWallpaperMode::Ring);
++        assert_eq!(wallpaper.mode, LimmaWallpaperMode::Ring);
 +        assert_eq!(wallpaper.ring, "/other.png");
 +        assert_eq!(wallpaper.train_gap, [2.5, 5.0]);
 +        assert!(!wallpaper.trains);
-+        assert_eq!(wallpaper.front, EmakiWallpaper::default().front);
++        assert_eq!(wallpaper.front, LimmaWallpaper::default().front);
 +        wallpaper.merge_with(&parts[2]);
 +        assert!(wallpaper.trains);
 +    }
 +
 +    #[test]
-+    fn emaki_wallpaper_include_merges_in_order() {
++    fn limma_wallpaper_include_merges_in_order() {
 +        let dir = std::env::temp_dir().join(format!(
-+            "niri-emaki-wallpaper-config-{}-{}",
++            "lili-wallpaper-config-{}-{}",
 +            std::process::id(),
 +            std::time::SystemTime::now()
 +                .duration_since(std::time::UNIX_EPOCH)
@@ -300,23 +297,23 @@ index a550637c..cd0838ab 100644
 +        std::fs::create_dir(&dir).unwrap();
 +        std::fs::write(
 +            dir.join("wallpaper.kdl"),
-+            r#"emaki-wallpaper { mode "ring"; trains "off"; train-gap 3 9; }"#,
++            r#"limma-wallpaper { mode "ring"; trains "off"; train-gap 3 9; }"#,
 +        )
 +        .unwrap();
 +        let parsed = Config::parse(
 +            &dir.join("config.kdl"),
-+            "include \"wallpaper.kdl\"\nemaki-wallpaper { trains \"on\"; }",
++            "include \"wallpaper.kdl\"\nlimma-wallpaper { trains \"on\"; }",
 +        );
 +        std::fs::remove_dir_all(dir).unwrap();
 +        assert_eq!(parsed.includes.len(), 1);
-+        let wallpaper = parsed.config.unwrap().emaki_wallpaper;
-+        assert_eq!(wallpaper.mode, EmakiWallpaperMode::Ring);
++        let wallpaper = parsed.config.unwrap().limma_wallpaper;
++        assert_eq!(wallpaper.mode, LimmaWallpaperMode::Ring);
 +        assert_eq!(wallpaper.train_gap, [3.0, 9.0]);
 +        assert!(wallpaper.trains);
 +    }
 +
 +    #[test]
-+    fn emaki_wallpaper_rejects_invalid_values() {
++    fn limma_wallpaper_rejects_invalid_values() {
 +        for setting in [
 +            "mode \"other\"",
 +            "trains true",
@@ -330,37 +327,37 @@ index a550637c..cd0838ab 100644
 +            "train-gap 20",
 +            "train-gap 20 60 90",
 +        ] {
-+            let text = format!("emaki-wallpaper {{ {setting}; }}");
++            let text = format!("limma-wallpaper {{ {setting}; }}");
 +            assert!(Config::parse_mem(&text).is_err(), "accepted {text}");
 +        }
 +        for gap in ["20 60", "0.01 0.01", "2.5 10"] {
-+            let text = format!("emaki-wallpaper {{ train-gap {gap}; }}");
++            let text = format!("limma-wallpaper {{ train-gap {gap}; }}");
 +            assert!(Config::parse_mem(&text).is_ok(), "rejected {text}");
 +        }
 +    }
 +
      #[test]
-     fn emaki_backdrop_defaults() {
-         let expected = EmakiBackdrop {
+     fn limma_backdrop_defaults() {
+         let expected = LimmaBackdrop {
 diff --git a/niri-ipc/src/lib.rs b/niri-ipc/src/lib.rs
 index 32e31bfd..1e087cdd 100644
 --- a/niri-ipc/src/lib.rs
 +++ b/niri-ipc/src/lib.rs
 @@ -77,6 +77,8 @@ pub enum Request {
      Layers,
-     /// Request the remaining lifetime and matching outputs of Emaki's startup cover.
-     EmakiStartupCover,
-+    /// Request Emaki wallpaper configuration, loading state, trains and workspace offsets.
-+    EmakiWallpaper,
+     /// Request the remaining lifetime and matching outputs of LIMMA's startup cover.
+     LimmaStartupCover,
++    /// Request LIMMA wallpaper configuration, loading state, trains and workspace offsets.
++    LimmaWallpaper,
      /// Request information about the configured keyboard layouts.
      KeyboardLayouts,
      /// Request information about the focused output.
 @@ -153,6 +155,8 @@ pub enum Response {
      Layers(Vec<LayerSurface>),
-     /// Information about Emaki's startup cover.
-     EmakiStartupCover(StartupCoverStatus),
-+    /// Information about Emaki's wallpaper engine.
-+    EmakiWallpaper(EmakiWallpaperStatus),
+     /// Information about LIMMA's startup cover.
+     LimmaStartupCover(StartupCoverStatus),
++    /// Information about LIMMA's wallpaper engine.
++    LimmaWallpaper(LimmaWallpaperStatus),
      /// Information about the keyboard layout.
      KeyboardLayouts(KeyboardLayouts),
      /// Information about the focused output.
@@ -368,14 +365,14 @@ index 32e31bfd..1e087cdd 100644
      pub outputs: Vec<String>,
  }
  
-+/// Current configuration and runtime state of Emaki's wallpaper engine.
++/// Current configuration and runtime state of LIMMA's wallpaper engine.
 +#[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
 +#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
-+pub struct EmakiWallpaperStatus {
++pub struct LimmaWallpaperStatus {
 +    /// Configured mode: `image` or `ring`.
 +    pub mode: String,
 +    /// Configured asset paths.
-+    pub files: EmakiWallpaperFiles,
++    pub files: LimmaWallpaperFiles,
 +    /// Asset state: `image`, `loading`, `ready` or `failed`.
 +    pub load_state: String,
 +    /// Last asset loading error, if any.
@@ -385,15 +382,15 @@ index 32e31bfd..1e087cdd 100644
 +    /// Minimum and maximum time between visible trains, in seconds.
 +    pub train_gap: [f64; 2],
 +    /// Current art scale and visible trains for each output.
-+    pub outputs: Vec<EmakiWallpaperOutput>,
++    pub outputs: Vec<LimmaWallpaperOutput>,
 +    /// Stable starts and camera rebase compensation for every workspace.
-+    pub workspaces: Vec<EmakiWallpaperWorkspace>,
++    pub workspaces: Vec<LimmaWallpaperWorkspace>,
 +}
 +
 +/// Asset paths used by the wallpaper engine.
 +#[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq, Eq)]
 +#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
-+pub struct EmakiWallpaperFiles {
++pub struct LimmaWallpaperFiles {
 +    /// Indexed ring image.
 +    pub ring: String,
 +    /// Indexed foreground image.
@@ -407,19 +404,19 @@ index 32e31bfd..1e087cdd 100644
 +/// Wallpaper state on one output.
 +#[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
 +#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
-+pub struct EmakiWallpaperOutput {
++pub struct LimmaWallpaperOutput {
 +    /// Output name, matching [`Output::name`].
 +    pub name: String,
 +    /// Physical output pixels per ring texel; at least one.
 +    pub art_scale: f64,
 +    /// Trains intersecting a visible workspace on this output.
-+    pub visible_trains: Vec<EmakiWallpaperTrain>,
++    pub visible_trains: Vec<LimmaWallpaperTrain>,
 +}
 +
 +/// A train currently visible on an output.
 +#[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
 +#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
-+pub struct EmakiWallpaperTrain {
++pub struct LimmaWallpaperTrain {
 +    /// Horizontal position in ring texels.
 +    pub x: f64,
 +    /// Distance travelled since spawn, in ring texels.
@@ -433,7 +430,7 @@ index 32e31bfd..1e087cdd 100644
 +/// Wallpaper coordinates associated with the lifetime of a workspace.
 +#[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
 +#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
-+pub struct EmakiWallpaperWorkspace {
++pub struct LimmaWallpaperWorkspace {
 +    /// Workspace ID, matching [`Workspace::id`].
 +    pub id: u64,
 +    /// Current output, or `None` when no output is connected.
@@ -452,27 +449,27 @@ index 32e31bfd..1e087cdd 100644
      use super::*;
  
 +    #[test]
-+    fn emaki_wallpaper_json_contract() {
++    fn limma_wallpaper_json_contract() {
 +        assert_eq!(
-+            serde_json::to_string(&Request::EmakiWallpaper).unwrap(),
-+            r#""EmakiWallpaper""#
++            serde_json::to_string(&Request::LimmaWallpaper).unwrap(),
++            r#""LimmaWallpaper""#
 +        );
-+        let status = EmakiWallpaperStatus {
++        let status = LimmaWallpaperStatus {
 +            mode: "ring".into(),
 +            load_state: "ready".into(),
 +            trains_enabled: true,
 +            train_gap: [20.0, 60.0],
-+            outputs: vec![EmakiWallpaperOutput {
++            outputs: vec![LimmaWallpaperOutput {
 +                name: "test-output".into(),
 +                art_scale: 1.0,
-+                visible_trains: vec![EmakiWallpaperTrain {
++                visible_trains: vec![LimmaWallpaperTrain {
 +                    x: 123.5,
 +                    travelled: 80.0,
 +                    carriages: 2,
 +                    frame: 1,
 +                }],
 +            }],
-+            workspaces: vec![EmakiWallpaperWorkspace {
++            workspaces: vec![LimmaWallpaperWorkspace {
 +                id: 42,
 +                output: Some("test-output".into()),
 +                start: 500.0,
@@ -480,17 +477,17 @@ index 32e31bfd..1e087cdd 100644
 +            }],
 +            ..Default::default()
 +        };
-+        let reply: Reply = Ok(Response::EmakiWallpaper(status.clone()));
++        let reply: Reply = Ok(Response::LimmaWallpaper(status.clone()));
 +        let encoded = serde_json::to_string(&reply).unwrap();
 +        let decoded: Reply = serde_json::from_str(&encoded).unwrap();
-+        let Ok(Response::EmakiWallpaper(decoded)) = decoded else {
++        let Ok(Response::LimmaWallpaper(decoded)) = decoded else {
 +            panic!("wrong wallpaper response");
 +        };
 +        assert_eq!(decoded, status);
 +        let json: serde_json::Value = serde_json::from_str(&encoded).unwrap();
-+        assert_eq!(json["Ok"]["EmakiWallpaper"]["workspaces"][0]["id"], 42);
++        assert_eq!(json["Ok"]["LimmaWallpaper"]["workspaces"][0]["id"], 42);
 +        assert_eq!(
-+            json["Ok"]["EmakiWallpaper"]["outputs"][0]["visible_trains"][0]["carriages"],
++            json["Ok"]["LimmaWallpaper"]["outputs"][0]["visible_trains"][0]["carriages"],
 +            2
 +        );
 +    }
@@ -506,7 +503,7 @@ index 2172fb9d..54a415b2 100644
              capture_client: None,
          };
          let mut elements = niri.render_to_vec(ctx, output, true);
-+        niri.update_emaki_wallpaper_occlusion(output, &elements);
++        niri.update_limma_wallpaper_occlusion(output, &elements);
  
          // Visualize the damage, if enabled.
          if niri.debug_draw_damage {
@@ -518,7 +515,7 @@ index b287da62..e28f8ba8 100644
              capture_client: None,
          };
          let mut elements = niri.render_to_vec(ctx, output, true);
-+        niri.update_emaki_wallpaper_occlusion(output, &elements);
++        niri.update_limma_wallpaper_occlusion(output, &elements);
  
          // Visualize the damage, if enabled.
          if niri.debug_draw_damage {
@@ -528,10 +525,10 @@ index 85c2d4b6..70a151bf 100644
 +++ b/src/cli.rs
 @@ -71,6 +71,8 @@ pub enum Msg {
      Layers,
-     /// Show Emaki's compositor startup cover and its remaining deadline.
-     EmakiStartupCover,
-+    /// Show Emaki's wallpaper mode, loading state, trains and workspace offsets.
-+    EmakiWallpaper,
+     /// Show LIMMA's compositor startup cover and its remaining deadline.
+     LimmaStartupCover,
++    /// Show LIMMA's wallpaper mode, loading state, trains and workspace offsets.
++    LimmaWallpaper,
      /// Get the configured keyboard layouts.
      KeyboardLayouts,
      /// Print information about the focused output.
@@ -542,8 +539,8 @@ index d2f86b10..aae92883 100644
 @@ -45,6 +45,7 @@ pub fn handle_msg(mut msg: Msg, json: bool) -> anyhow::Result<()> {
          Msg::Windows => Request::Windows,
          Msg::Layers => Request::Layers,
-         Msg::EmakiStartupCover => Request::EmakiStartupCover,
-+        Msg::EmakiWallpaper => Request::EmakiWallpaper,
+         Msg::LimmaStartupCover => Request::LimmaStartupCover,
++        Msg::LimmaWallpaper => Request::LimmaWallpaper,
          Msg::KeyboardLayouts => Request::KeyboardLayouts,
          Msg::EventStream => Request::EventStream,
          Msg::RequestError => Request::ReturnError,
@@ -551,9 +548,9 @@ index d2f86b10..aae92883 100644
                  println!("Outputs: {}", status.outputs.join(", "));
              }
          }
-+        Msg::EmakiWallpaper => {
-+            let Response::EmakiWallpaper(status) = response else {
-+                bail!("unexpected response: expected EmakiWallpaper, got {response:?}");
++        Msg::LimmaWallpaper => {
++            let Response::LimmaWallpaper(status) = response else {
++                bail!("unexpected response: expected LimmaWallpaper, got {response:?}");
 +            };
 +            if json {
 +                println!("{}", serde_json::to_string(&status)?);
@@ -605,18 +602,18 @@ index 486f8f0e..f6680daf 100644
 +++ b/src/ipc/server.rs
 @@ -389,6 +389,17 @@ async fn process(ctx: &ClientCtx, request: Request) -> Reply {
                  .map_err(|_| String::from("error querying startup cover"))?;
-             Response::EmakiStartupCover(status)
+             Response::LimmaStartupCover(status)
          }
-+        Request::EmakiWallpaper => {
++        Request::LimmaWallpaper => {
 +            let (tx, rx) = async_channel::bounded(1);
 +            ctx.event_loop.insert_idle(move |state| {
-+                let _ = tx.send_blocking(state.niri.emaki_wallpaper_status());
++                let _ = tx.send_blocking(state.niri.limma_wallpaper_status());
 +            });
 +            let status = rx
 +                .recv()
 +                .await
 +                .map_err(|_| String::from("error querying wallpaper state"))?;
-+            Response::EmakiWallpaper(status)
++            Response::LimmaWallpaper(status)
 +        }
          Request::Action(action) => {
              validate_action(&action)?;
@@ -1069,16 +1066,16 @@ index 11a24a41..b4c08441 100644
 @@ -15,6 +15,7 @@ use super::*;
  
  mod animations;
- mod emaki_backdrop;
-+mod emaki_wallpaper;
+ mod limma_backdrop;
++mod limma_wallpaper;
  mod fullscreen;
  
  impl<W: LayoutElement> Default for Layout<W> {
-diff --git a/src/layout/tests/emaki_wallpaper.rs b/src/layout/tests/emaki_wallpaper.rs
+diff --git a/src/layout/tests/limma_wallpaper.rs b/src/layout/tests/limma_wallpaper.rs
 new file mode 100644
 index 00000000..d7a5f96d
 --- /dev/null
-+++ b/src/layout/tests/emaki_wallpaper.rs
++++ b/src/layout/tests/limma_wallpaper.rs
 @@ -0,0 +1,530 @@
 +use approx::assert_abs_diff_eq;
 +
@@ -1560,7 +1557,7 @@ index 00000000..d7a5f96d
 +}
 +
 +#[test]
-+fn emaki_wallpaper_fractional_swipe_release_and_column_move_keep_camera() {
++fn limma_wallpaper_fractional_swipe_release_and_column_move_keep_camera() {
 +    for scale in [1.25, 1.5, 1.75] {
 +        let mut layout = setup(scale, 3);
 +        for id in 1..=3 {
@@ -1697,7 +1694,7 @@ index 26f8659a..fd2dc4ee 100644
      config
  }
 +
-+/// Fixed ring dimensions installed with the Emaki wallpaper assets.
++/// Fixed ring dimensions installed with the LIMMA wallpaper assets.
 +pub const WALLPAPER_RING_WIDTH: f64 = 19396.;
 +pub const WALLPAPER_RING_HEIGHT: f64 = 1200.;
 +
@@ -1755,20 +1752,20 @@ diff --git a/src/niri.rs b/src/niri.rs
      pub lock_state: LockState,
  
      startup_cover: Option<StartupCover>,
-+    emaki_wallpaper: RefCell<crate::render_helpers::emaki_wallpaper::Wallpaper>,
++    limma_wallpaper: RefCell<crate::render_helpers::limma_wallpaper::Wallpaper>,
 +    wallpaper_timer: Option<(RegistrationToken, Instant)>,
 +    wallpaper_power_timer: Option<(RegistrationToken, Instant)>,
 +    wallpaper_decoder: Option<
-+        crate::render_helpers::emaki_wallpaper::assets::Decoder<(
-+            niri_config::EmakiWallpaper,
++        crate::render_helpers::limma_wallpaper::assets::Decoder<(
++            niri_config::LimmaWallpaper,
 +            usize,
 +        )>,
 +    >,
-+    /// Work done by `refresh_emaki_wallpaper`, counted for tests: config clones and views built.
++    /// Work done by `refresh_limma_wallpaper`, counted for tests: config clones and views built.
 +    #[cfg(test)]
-+    pub(crate) emaki_wallpaper_config_clones: usize,
++    pub(crate) limma_wallpaper_config_clones: usize,
 +    #[cfg(test)]
-+    pub(crate) emaki_wallpaper_views_built: usize,
++    pub(crate) limma_wallpaper_views_built: usize,
      // Survives texture release: a frozen shell replacement must also stop covering windows.
      startup_cover_deadline: Option<Instant>,
  
@@ -1776,7 +1773,7 @@ diff --git a/src/niri.rs b/src/niri.rs
  
          // Needs to be called after updating the keyboard focus.
          self.niri.refresh_layout();
-+        self.niri.refresh_emaki_wallpaper(None);
++        self.niri.refresh_limma_wallpaper(None);
  
          self.niri.cursor_manager.check_cursor_image_surface_alive();
          self.niri.refresh_pointer_outputs();
@@ -1784,7 +1781,7 @@ diff --git a/src/niri.rs b/src/niri.rs
          };
  
          self.niri.config_error_notification.hide();
-+        self.niri.emaki_wallpaper.borrow_mut().retry_failed();
++        self.niri.limma_wallpaper.borrow_mut().retry_failed();
  
          // Find & orphan removed named workspaces.
          let mut removed_workspaces: Vec<String> = vec![];
@@ -1792,14 +1789,14 @@ diff --git a/src/niri.rs b/src/niri.rs
  
              lock_state: LockState::Unlocked,
              startup_cover: None,
-+            emaki_wallpaper: RefCell::default(),
++            limma_wallpaper: RefCell::default(),
 +            wallpaper_timer: None,
 +            wallpaper_power_timer: None,
 +            wallpaper_decoder: None,
 +            #[cfg(test)]
-+            emaki_wallpaper_config_clones: 0,
++            limma_wallpaper_config_clones: 0,
 +            #[cfg(test)]
-+            emaki_wallpaper_views_built: 0,
++            limma_wallpaper_views_built: 0,
              startup_cover_deadline: None,
              locked_hint: None,
  
@@ -1807,7 +1804,7 @@ diff --git a/src/niri.rs b/src/niri.rs
      pub fn update_render_elements(&mut self, output: Option<&Output>) {
          self.update_xray_render_elements(output);
          self.layout.update_render_elements(output);
-+        self.refresh_emaki_wallpaper(output);
++        self.refresh_limma_wallpaper(output);
  
          for (out, state) in self.output_state.iter_mut() {
              if output.is_none_or(|output| out == output) {
@@ -1817,12 +1814,12 @@ diff --git a/src/niri.rs b/src/niri.rs
          elements
 +    }
 +
-+    pub(crate) fn update_emaki_wallpaper_occlusion<R: NiriRenderer>(
++    pub(crate) fn update_limma_wallpaper_occlusion<R: NiriRenderer>(
 +        &mut self,
 +        output: &Output,
 +        elements: &[OutputRenderElements<R>],
 +    ) {
-+        self.emaki_wallpaper.borrow_mut().record_occlusion(
++        self.limma_wallpaper.borrow_mut().record_occlusion(
 +            &output.name(),
 +            output.current_scale().fractional_scale(),
 +            elements,
@@ -1833,7 +1830,7 @@ diff --git a/src/niri.rs b/src/niri.rs
 +        self.output_state
 +            .get_mut(output)
 +            .unwrap()
-+            .unfinished_animations_remain |= self.emaki_wallpaper.borrow().animated(&output.name());
++            .unfinished_animations_remain |= self.limma_wallpaper.borrow().animated(&output.name());
      }
 
      /// Interactive captures keep output privacy semantics but omit the login decoration.
@@ -1843,7 +1840,7 @@ diff --git a/src/niri.rs b/src/niri.rs
              push_normal_from_layer!(Layer::Bottom);
 +            for (ws, geo) in mon.workspaces_with_render_geo() {
 +                let view = self.wallpaper_view(ws, mon, geo);
-+                for elem in self.emaki_wallpaper.borrow_mut().render(
++                for elem in self.limma_wallpaper.borrow_mut().render(
 +                    ctx.renderer.as_gles_renderer(),
 +                    &output.name(),
 +                    &view,
@@ -1861,7 +1858,7 @@ diff --git a/src/niri.rs b/src/niri.rs
                  let xray_pos = XrayPos::new(geo.loc, zoom);
                  push_normal_from_layer!(Layer::Bottom, ns, xray_pos, process!(geo));
 +                let view = self.wallpaper_view(ws, mon, geo);
-+                for elem in self.emaki_wallpaper.borrow_mut().render(
++                for elem in self.limma_wallpaper.borrow_mut().render(
 +                    ctx.renderer.as_gles_renderer(),
 +                    &output.name(),
 +                    &view,
@@ -1884,7 +1881,7 @@ diff --git a/src/niri.rs b/src/niri.rs
 +                    Rectangle::from_size(mon.view_size()),
 +                );
 +                for element in self
-+                    .emaki_wallpaper
++                    .limma_wallpaper
 +                    .borrow_mut()
 +                    .render_static(ctx.renderer, &view)
 +                {
@@ -1898,17 +1895,17 @@ diff --git a/src/niri.rs b/src/niri.rs
  
              // Render.
              res = backend.render(self, output, target_presentation_time);
-+            self.refresh_emaki_wallpaper(Some(output));
++            self.refresh_limma_wallpaper(Some(output));
 +            self.output_state
 +                .get_mut(output)
 +                .unwrap()
 +                .unfinished_animations_remain |=
-+                self.emaki_wallpaper.borrow().animated(&output.name());
++                self.limma_wallpaper.borrow().animated(&output.name());
          }
  
          let is_locked = self.is_locked();
 @@ -6364,6 +6450,260 @@
-         self.startup_cover.is_none() && self.startup_cover_layer_expired("emaki-session-cover")
+         self.startup_cover.is_none() && self.startup_cover_layer_expired("limma-session-cover")
      }
  
 +    fn wallpaper_view(
@@ -1916,8 +1913,8 @@ diff --git a/src/niri.rs b/src/niri.rs
 +        ws: &crate::layout::workspace::Workspace<Mapped>,
 +        mon: &crate::layout::monitor::Monitor<Mapped>,
 +        geo: Rectangle<f64, Logical>,
-+    ) -> crate::render_helpers::emaki_wallpaper::View {
-+        crate::render_helpers::emaki_wallpaper::View {
++    ) -> crate::render_helpers::limma_wallpaper::View {
++        crate::render_helpers::limma_wallpaper::View {
 +            id: ws.id().get(),
 +            origin: ws.wallpaper_origin(),
 +            size: ws.view_size(),
@@ -1931,24 +1928,24 @@ diff --git a/src/niri.rs b/src/niri.rs
 +    /// Worker completion and train deadlines are calloop sources. Battery checks have
 +    /// their own timer only while unlocked outputs could show moving trains or smoke.
 +    /// Polling never requests a frame; an actual resumed animation queues its output.
-+    fn refresh_emaki_wallpaper(&mut self, output: Option<&Output>) {
-+        use crate::render_helpers::emaki_wallpaper::assets;
++    fn refresh_limma_wallpaper(&mut self, output: Option<&Output>) {
++        use crate::render_helpers::limma_wallpaper::assets;
 +        // Runs on every event loop turn: only a new decoder needs its own copy of the config.
 +        let (generation, image) = {
 +            let config = self.config.borrow();
-+            let config = &config.emaki_wallpaper;
++            let config = &config.limma_wallpaper;
 +            (
-+                self.emaki_wallpaper.borrow_mut().configure(config),
-+                config.mode == niri_config::EmakiWallpaperMode::Image,
++                self.limma_wallpaper.borrow_mut().configure(config),
++                config.mode == niri_config::LimmaWallpaperMode::Image,
 +            )
 +        };
 +        if let Some(generation) = generation {
-+            let config = self.config.borrow().emaki_wallpaper.clone();
++            let config = self.config.borrow().limma_wallpaper.clone();
 +            #[cfg(test)]
 +            {
-+                self.emaki_wallpaper_config_clones += 1;
++                self.limma_wallpaper_config_clones += 1;
 +            }
-+            let limit = self.emaki_wallpaper.borrow().upload_limit.unwrap_or(16384);
++            let limit = self.limma_wallpaper.borrow().upload_limit.unwrap_or(16384);
 +            let decoder = self.wallpaper_decoder.get_or_insert_with(|| {
 +                let (tx, rx) = calloop::channel::channel();
 +                self.event_loop
@@ -1956,7 +1953,7 @@ diff --git a/src/niri.rs b/src/niri.rs
 +                        if let calloop::channel::Event::Msg((generation, decoded)) = event {
 +                            state
 +                                .niri
-+                                .emaki_wallpaper
++                                .limma_wallpaper
 +                                .borrow_mut()
 +                                .loaded(generation, decoded);
 +                            state.niri.queue_redraw_all();
@@ -1978,20 +1975,20 @@ diff --git a/src/niri.rs b/src/niri.rs
 +                })
 +            });
 +            if let Err(err) = decoder.submit(generation, (config, limit)) {
-+                self.emaki_wallpaper
++                self.limma_wallpaper
 +                    .borrow_mut()
 +                    .loaded(generation, Err(err.into()));
 +            }
 +        } else if let Some(decoder) = &mut self.wallpaper_decoder {
 +            // A job waiting behind a stuck read (a hung network mount) gets its own thread.
 +            if let Err(err) = decoder.unstick() {
-+                let mut wallpaper = self.emaki_wallpaper.borrow_mut();
++                let mut wallpaper = self.limma_wallpaper.borrow_mut();
 +                let generation = wallpaper.generation;
 +                wallpaper.loaded(generation, Err(err.into()));
 +            }
 +        }
 +        let paused = self.is_locked() || self.screenshot_ui.is_open() || !self.monitors_active;
-+        let mut wallpaper = self.emaki_wallpaper.borrow_mut();
++        let mut wallpaper = self.limma_wallpaper.borrow_mut();
 +        // Only the power timer reads sysfs. Rendering uses its cached battery state.
 +        wallpaper.clock(self.clock.now_unadjusted(), paused);
 +        let outputs = self.layout.outputs().map(|o| o.name()).collect();
@@ -2019,7 +2016,7 @@ diff --git a/src/niri.rs b/src/niri.rs
 +                .collect();
 +            #[cfg(test)]
 +            {
-+                self.emaki_wallpaper_views_built += 1 + views.len();
++                self.limma_wallpaper_views_built += 1 + views.len();
 +            }
 +            wallpaper.update_output(mon.output().name(), active, views);
 +            if !was_animated && wallpaper.animated(&mon.output().name()) {
@@ -2070,13 +2067,13 @@ diff --git a/src/niri.rs b/src/niri.rs
 +            && self
 +                .layout
 +                .outputs()
-+                .any(|output| self.emaki_wallpaper.borrow().trains_visible(&output.name()))
++                .any(|output| self.limma_wallpaper.borrow().trains_visible(&output.name()))
 +    }
 +
 +    fn refresh_wallpaper_power_timer(&mut self) {
 +        let eligible = self.wallpaper_power_eligible();
 +        let deadline = self
-+            .emaki_wallpaper
++            .limma_wallpaper
 +            .borrow_mut()
 +            .power
 +            .deadline(Instant::now(), eligible);
@@ -2095,7 +2092,7 @@ diff --git a/src/niri.rs b/src/niri.rs
 +                    if state.niri.wallpaper_power_eligible() {
 +                        state
 +                            .niri
-+                            .emaki_wallpaper
++                            .limma_wallpaper
 +                            .borrow_mut()
 +                            .power
 +                            .refresh(Instant::now());
@@ -2110,30 +2107,30 @@ diff --git a/src/niri.rs b/src/niri.rs
 +    }
 +
 +    #[cfg(test)]
-+    pub(crate) fn emaki_wallpaper_decoder_threads(&self) -> usize {
++    pub(crate) fn limma_wallpaper_decoder_threads(&self) -> usize {
 +        self.wallpaper_decoder
 +            .as_ref()
 +            .map_or(0, |decoder| decoder.threads_started())
 +    }
 +
-+    pub fn emaki_wallpaper_status(&self) -> niri_ipc::EmakiWallpaperStatus {
++    pub fn limma_wallpaper_status(&self) -> niri_ipc::LimmaWallpaperStatus {
 +        use niri_ipc::{
-+            EmakiWallpaperFiles, EmakiWallpaperOutput, EmakiWallpaperStatus,
-+            EmakiWallpaperWorkspace,
++            LimmaWallpaperFiles, LimmaWallpaperOutput, LimmaWallpaperStatus,
++            LimmaWallpaperWorkspace,
 +        };
 +        let config = self.config.borrow();
-+        let config = &config.emaki_wallpaper;
-+        let wallpaper = self.emaki_wallpaper.borrow();
-+        EmakiWallpaperStatus {
-+            mode: if config.mode == niri_config::EmakiWallpaperMode::Ring {
++        let config = &config.limma_wallpaper;
++        let wallpaper = self.limma_wallpaper.borrow();
++        LimmaWallpaperStatus {
++            mode: if config.mode == niri_config::LimmaWallpaperMode::Ring {
 +                "ring"
-+            } else if config.mode == niri_config::EmakiWallpaperMode::Strip {
++            } else if config.mode == niri_config::LimmaWallpaperMode::Strip {
 +                "strip"
 +            } else {
 +                "image"
 +            }
 +            .into(),
-+            files: EmakiWallpaperFiles {
++            files: LimmaWallpaperFiles {
 +                ring: config.ring.clone(),
 +                front: config.front.clone(),
 +                train_frames: config.train_frames.clone(),
@@ -2146,7 +2143,7 @@ diff --git a/src/niri.rs b/src/niri.rs
 +            outputs: self
 +                .layout
 +                .monitors()
-+                .map(|mon| EmakiWallpaperOutput {
++                .map(|mon| LimmaWallpaperOutput {
 +                    name: mon.output().name(),
 +                    art_scale: mon.active_workspace_ref().wallpaper_art_scale(),
 +                    visible_trains: wallpaper.output_status(&mon.output().name()),
@@ -2155,7 +2152,7 @@ diff --git a/src/niri.rs b/src/niri.rs
 +            workspaces: self
 +                .layout
 +                .workspaces()
-+                .map(|(mon, _, ws)| EmakiWallpaperWorkspace {
++                .map(|(mon, _, ws)| LimmaWallpaperWorkspace {
 +                    id: ws.id().get(),
 +                    output: mon.map(|m| m.output().name()),
 +                    start: ws.wallpaper_start(),
@@ -2188,7 +2185,7 @@ diff --git a/src/niri.rs b/src/niri.rs
 @@ -6718,6 +7066,9 @@
      OutputRenderElements<R> => {
          Monitor = MonitorRenderElement<R>,
-         EmakiBackdrop = crate::render_helpers::shader_element::ShaderRenderElement,
+         LimmaBackdrop = crate::render_helpers::shader_element::ShaderRenderElement,
 +        Wallpaper = CropRenderElement<RelocateRenderElement<RescaleRenderElement<
 +            crate::render_helpers::shader_element::ShaderRenderElement
 +        >>>,
@@ -2201,12 +2198,12 @@ diff --git a/src/niri.rs b/src/niri.rs
  }
 +
 +#[cfg(test)]
-+mod emaki_wallpaper_xray_tests {
++mod limma_wallpaper_xray_tests {
 +    use super::*;
-+    use crate::render_helpers::emaki_wallpaper::tests::{art, engine, renderer};
++    use crate::render_helpers::limma_wallpaper::tests::{art, engine, renderer};
 +
 +    #[test]
-+    fn emaki_wallpaper_xray_uses_active_static_layers_across_train_frames() {
++    fn limma_wallpaper_xray_uses_active_static_layers_across_train_frames() {
 +        // Direct compositor construction: no client fixture dispatch/roundtrips.
 +        let event_loop = calloop::EventLoop::<State>::try_new().unwrap();
 +        let mut backend = Backend::Headless(Headless::new());
@@ -2222,7 +2219,7 @@ diff --git a/src/niri.rs b/src/niri.rs
 +        backend.headless().add_output(&mut niri, 1, (900, 1200));
 +        let output = niri.layout.outputs().next().unwrap().clone();
 +        let mut renderer = renderer();
-+        *niri.emaki_wallpaper.borrow_mut() = engine(art(&mut renderer));
++        *niri.limma_wallpaper.borrow_mut() = engine(art(&mut renderer));
 +        let mon = niri.layout.monitors_mut().next().unwrap();
 +        mon.add_workspace_at(0);
 +        mon.activate_workspace(1);
@@ -2234,7 +2231,7 @@ diff --git a/src/niri.rs b/src/niri.rs
 +            Rectangle::from_size(mon.view_size()),
 +        );
 +        let expected = niri
-+            .emaki_wallpaper
++            .limma_wallpaper
 +            .borrow_mut()
 +            .render_static(&mut renderer, &view);
 +        assert!(expected.len() >= 2);
@@ -2244,7 +2241,7 @@ diff --git a/src/niri.rs b/src/niri.rs
 +            .collect::<Vec<_>>();
 +        let mut dynamic_frames = Vec::new();
 +        for now in [0., 61., 62., 63.] {
-+            let mut wallpaper = niri.emaki_wallpaper.borrow_mut();
++            let mut wallpaper = niri.limma_wallpaper.borrow_mut();
 +            wallpaper.clock(Duration::from_secs_f64(now), false);
 +            wallpaper.update_output(output.name(), view.clone(), vec![view.clone()]);
 +            dynamic_frames.push(
@@ -2286,11 +2283,11 @@ diff --git a/src/niri.rs b/src/niri.rs
 +            .is_empty());
 +    }
 +}
-diff --git a/src/render_helpers/emaki_wallpaper/assets.rs b/src/render_helpers/emaki_wallpaper/assets.rs
+diff --git a/src/render_helpers/limma_wallpaper/assets.rs b/src/render_helpers/limma_wallpaper/assets.rs
 new file mode 100644
 index 00000000..5d114a4f
 --- /dev/null
-+++ b/src/render_helpers/emaki_wallpaper/assets.rs
++++ b/src/render_helpers/limma_wallpaper/assets.rs
 @@ -0,0 +1,1088 @@
 +//! Bounded indexed PNG decoding on a worker, and single-channel tiled GPU storage.
 +use std::any::Any;
@@ -2306,7 +2303,7 @@ index 00000000..5d114a4f
 +use std::time::{Duration, Instant};
 +
 +use anyhow::{ensure, Context};
-+use niri_config::EmakiWallpaper;
++use niri_config::LimmaWallpaper;
 +use serde::Deserialize;
 +use smithay::backend::renderer::gles::{ffi, GlesRenderer, GlesTexture};
 +
@@ -2489,10 +2486,10 @@ index 00000000..5d114a4f
 +
 +/// The train path for which [`decode`] panics in tests.
 +#[cfg(test)]
-+pub(crate) const PANICKING_TRAIN: &str = "/nonexistent/emaki-wallpaper-test/panic/train.json";
++pub(crate) const PANICKING_TRAIN: &str = "/nonexistent/limma-wallpaper-test/panic/train.json";
 +
 +/// `current` is asked before each image stage; a stale job stops there with [`Superseded`].
-+pub fn decode(config: &EmakiWallpaper, current: &dyn Fn() -> bool) -> anyhow::Result<Decoded> {
++pub fn decode(config: &LimmaWallpaper, current: &dyn Fn() -> bool) -> anyhow::Result<Decoded> {
 +    #[cfg(test)]
 +    if config.train == PANICKING_TRAIN {
 +        panic!("wallpaper decoder panic (expected by a test)");
@@ -2504,7 +2501,7 @@ index 00000000..5d114a4f
 +            Err(anyhow::Error::new(Superseded))
 +        }
 +    };
-+    if config.mode == niri_config::EmakiWallpaperMode::Strip {
++    if config.mode == niri_config::LimmaWallpaperMode::Strip {
 +        stage()?;
 +        ensure!(!config.ring.is_empty(), "strip mode requires an explicit ring path");
 +        let decoded = super::strip::decode(&config.ring)?;
@@ -2669,7 +2666,7 @@ index 00000000..5d114a4f
 +        let panicked = self.panicked.clone();
 +        self.thread = Some(
 +            std::thread::Builder::new()
-+                .name("emaki-wallpaper".into())
++                .name("limma-wallpaper".into())
 +                .spawn(move || work(&mailbox, &run, &panicked))?,
 +        );
 +        #[cfg(test)]
@@ -3113,9 +3110,9 @@ index 00000000..5d114a4f
 +    }
 +
 +    #[test]
-+    fn emaki_wallpaper_assets_decode_preserves_indices_and_checks_shared_palette() {
++    fn limma_wallpaper_assets_decode_preserves_indices_and_checks_shared_palette() {
 +        let dir = TestDir::new();
-+        let config = EmakiWallpaper {
++        let config = LimmaWallpaper {
 +            ring: dir.path("ring.png").to_str().unwrap().into(),
 +            front: dir.path("front.png").to_str().unwrap().into(),
 +            train_frames: dir.path("frames.png").to_str().unwrap().into(),
@@ -3180,9 +3177,9 @@ index 00000000..5d114a4f
 +    }
 +
 +    #[test]
-+    fn emaki_wallpaper_assets_decode_stops_at_a_stage_boundary_when_superseded() {
++    fn limma_wallpaper_assets_decode_stops_at_a_stage_boundary_when_superseded() {
 +        let dir = TestDir::new();
-+        let config = EmakiWallpaper {
++        let config = LimmaWallpaper {
 +            ring: dir.path("ring.png").to_str().unwrap().into(),
 +            front: dir.path("front.png").to_str().unwrap().into(),
 +            train_frames: dir.path("missing-frames.png").to_str().unwrap().into(),
@@ -3223,7 +3220,7 @@ index 00000000..5d114a4f
 +    }
 +
 +    #[test]
-+    fn emaki_wallpaper_assets_reject_invalid_pngs() {
++    fn limma_wallpaper_assets_reject_invalid_pngs() {
 +        let dir = TestDir::new();
 +        let path = dir.path("image.png");
 +        let dimensions = (2, 2);
@@ -3291,7 +3288,7 @@ index 00000000..5d114a4f
 +    }
 +
 +    #[test]
-+    fn emaki_wallpaper_assets_reject_unbounded_or_nonregular_files() {
++    fn limma_wallpaper_assets_reject_unbounded_or_nonregular_files() {
 +        let dir = TestDir::new();
 +        assert!(open(dir.0.to_str().unwrap(), LIMIT).is_err());
 +        let path = dir.path("too-large.png");
@@ -3304,7 +3301,7 @@ index 00000000..5d114a4f
 +    }
 +
 +    #[test]
-+    fn emaki_wallpaper_assets_validate_train_metadata() {
++    fn limma_wallpaper_assets_validate_train_metadata() {
 +        let complete: TrainArt = serde_json::from_value(metadata()).unwrap();
 +        complete.validate().unwrap();
 +        assert_eq!(complete.wheel_bottom_row, RAIL_Y);
@@ -3342,7 +3339,7 @@ index 00000000..5d114a4f
 +        }
 +        let dir = TestDir::new();
 +        let path = dir.path("train.json");
-+        let config = EmakiWallpaper {
++        let config = LimmaWallpaper {
 +            train: path.to_str().unwrap().into(),
 +            ring: dir.path("missing-ring.png").to_str().unwrap().into(),
 +            front: dir.path("missing-front.png").to_str().unwrap().into(),
@@ -3356,15 +3353,15 @@ index 00000000..5d114a4f
 +        assert!(decode(&config, &|| true).is_err());
 +    }
 +    #[test]
-+    fn emaki_wallpaper_home_paths_use_niri_expansion() {
-+        if std::env::var_os("EMAKI_HOME_TEST_CHILD").is_none() {
++    fn limma_wallpaper_home_paths_use_niri_expansion() {
++        if std::env::var_os("LIMMA_HOME_TEST_CHILD").is_none() {
 +            let dir = TestDir::new();
 +            let home = dir.path("deep/temporary/home/for/makepkg");
 +            std::fs::create_dir_all(&home).unwrap();
 +            std::fs::write(home.join("asset"), b"indexed asset").unwrap();
 +            let status = std::process::Command::new(std::env::current_exe().unwrap())
-+                .args(["--exact", "render_helpers::emaki_wallpaper::assets::tests::emaki_wallpaper_home_paths_use_niri_expansion"])
-+                .env("HOME", home).env("EMAKI_HOME_TEST_CHILD", "1")
++                .args(["--exact", "render_helpers::limma_wallpaper::assets::tests::limma_wallpaper_home_paths_use_niri_expansion"])
++                .env("HOME", home).env("LIMMA_HOME_TEST_CHILD", "1")
 +                .status().unwrap();
 +            assert!(status.success());
 +            return;
@@ -3380,10 +3377,10 @@ index 00000000..5d114a4f
 +            .is_none());
 +    }
 +}
-diff --git a/src/render_helpers/emaki_wallpaper/mod.rs b/src/render_helpers/emaki_wallpaper/mod.rs
+diff --git a/src/render_helpers/limma_wallpaper/mod.rs b/src/render_helpers/limma_wallpaper/mod.rs
 new file mode 100644
 --- /dev/null
-+++ b/src/render_helpers/emaki_wallpaper/mod.rs
++++ b/src/render_helpers/limma_wallpaper/mod.rs
 @@ -0,0 +1,869 @@
 +//! Per-workspace indexed ring wallpaper. The compositor owns timing and geometry;
 +//! wpaperd remains underneath whenever this engine has no complete valid scene.
@@ -3396,7 +3393,7 @@ new file mode 100644
 +use std::rc::Rc;
 +use std::time::Duration;
 +
-+use niri_config::{EmakiWallpaper, EmakiWallpaperMode};
++use niri_config::{LimmaWallpaper, LimmaWallpaperMode};
 +use smithay::backend::renderer::element::{Element, Kind};
 +use smithay::backend::renderer::gles::{GlesRenderer, GlesTexture, Uniform};
 +use smithay::backend::renderer::Texture;
@@ -3519,7 +3516,7 @@ new file mode 100644
 +
 +#[derive(Default)]
 +pub struct Wallpaper {
-+    pub settings: Option<EmakiWallpaper>,
++    pub settings: Option<LimmaWallpaper>,
 +    pub generation: u64,
 +    pub load_state: &'static str,
 +    pub error: Option<String>,
@@ -3546,8 +3543,8 @@ new file mode 100644
 +        }
 +    }
 +    /// Returns a new worker generation only when asset configuration changes.
-+    pub fn configure(&mut self, settings: &EmakiWallpaper) -> Option<u64> {
-+        if self.reload_requested && settings.mode != EmakiWallpaperMode::Image {
++    pub fn configure(&mut self, settings: &LimmaWallpaper) -> Option<u64> {
++        if self.reload_requested && settings.mode != LimmaWallpaperMode::Image {
 +            self.reload_requested = false;
 +            self.generation = self.generation.wrapping_add(1);
 +            self.load_state = "loading";
@@ -3559,7 +3556,7 @@ new file mode 100644
 +        let reload = self.settings.as_ref().is_none_or(|old| {
 +            old.mode != settings.mode
 +                || old.ring != settings.ring
-+                || (settings.mode != EmakiWallpaperMode::Strip
++                || (settings.mode != LimmaWallpaperMode::Strip
 +                    && (old.front != settings.front
 +                        || old.train_frames != settings.train_frames
 +                        || old.train != settings.train))
@@ -3576,7 +3573,7 @@ new file mode 100644
 +        self.art = None;
 +        self.scenes.clear();
 +        self.error = None;
-+        if settings.mode == EmakiWallpaperMode::Image {
++        if settings.mode == LimmaWallpaperMode::Image {
 +            self.load_state = "image";
 +            None
 +        } else {
@@ -3597,7 +3594,7 @@ new file mode 100644
 +        }
 +    }
 +    fn fail(&mut self, err: anyhow::Error) {
-+        warn!("Emaki wallpaper unavailable; showing background layer: {err:#}");
++        warn!("LIMMA wallpaper unavailable; showing background layer: {err:#}");
 +        self.load_state = "failed";
 +        self.error = Some(format!("{err:#}"));
 +        self.decoded = None;
@@ -3725,7 +3722,7 @@ new file mode 100644
 +    pub fn trains_visible(&self, output: &str) -> bool {
 +        self.gpu.is_some()
 +            && self.settings.as_ref().is_some_and(|settings| {
-+                settings.mode == EmakiWallpaperMode::Ring && settings.trains
++                settings.mode == LimmaWallpaperMode::Ring && settings.trains
 +            })
 +            && self.outputs.get(output).is_some_and(|scene| {
 +                scene
@@ -3747,7 +3744,7 @@ new file mode 100644
 +            .min_by(f64::total_cmp)
 +            .and_then(|t| Duration::try_from_secs_f64((t - self.now).max(0.001)).ok())
 +    }
-+    pub fn output_status(&self, name: &str) -> Vec<niri_ipc::EmakiWallpaperTrain> {
++    pub fn output_status(&self, name: &str) -> Vec<niri_ipc::LimmaWallpaperTrain> {
 +        if self.paused {
 +            return vec![];
 +        }
@@ -3768,7 +3765,7 @@ new file mode 100644
 +                    ))
 +                })
 +            })
-+            .map(|t| niri_ipc::EmakiWallpaperTrain {
++            .map(|t| niri_ipc::LimmaWallpaperTrain {
 +                x: t.x(scene.now).rem_euclid(RING_WIDTH as f64),
 +                travelled: t.travelled(scene.now),
 +                carriages: t.carriages,
@@ -3820,8 +3817,8 @@ new file mode 100644
 +                    self.reload_requested = true;
 +                    return vec![];
 +                }
-+                if Shaders::get(renderer).emaki_wallpaper.is_none()
-+                    || Shaders::get(renderer).emaki_puff.is_none()
++                if Shaders::get(renderer).limma_wallpaper.is_none()
++                    || Shaders::get(renderer).limma_puff.is_none()
 +                {
 +                    self.fail(anyhow::anyhow!("wallpaper shader unavailable"));
 +                    return vec![];
@@ -3894,7 +3891,7 @@ new file mode 100644
 +                    let elem = cache
 +                        .dynamic
 +                        .entry(key)
-+                        .or_insert_with(|| Dynamic::new(ProgramType::EmakiPuff));
++                        .or_insert_with(|| Dynamic::new(ProgramType::LimmaPuff));
 +                    elem.update(rect.size, view.scale as f32, uniforms, || {
 +                        HashMap::from([("palette_tex".into(), gpu.palette.clone())])
 +                    });
@@ -3923,7 +3920,7 @@ new file mode 100644
 +                    let elem = cache
 +                        .dynamic
 +                        .entry(key)
-+                        .or_insert_with(|| Dynamic::new(ProgramType::EmakiWallpaper));
++                        .or_insert_with(|| Dynamic::new(ProgramType::LimmaWallpaper));
 +                    let source = [
 +                        a as f64,
 +                        (frame as usize * art.height) as f64,
@@ -4183,7 +4180,7 @@ new file mode 100644
 +        elements.truncate(1);
 +        if elements.is_empty() {
 +            elements.push(
-+                ShaderRenderElement::empty(ProgramType::EmakiWallpaper, Kind::Unspecified)
++                ShaderRenderElement::empty(ProgramType::LimmaWallpaper, Kind::Unspecified)
 +                    .with_nearest_sampling(),
 +            );
 +        }
@@ -4226,7 +4223,7 @@ new file mode 100644
 +        );
 +        if index == elements.len() {
 +            elements.push(
-+                ShaderRenderElement::empty(ProgramType::EmakiWallpaper, Kind::Unspecified)
++                ShaderRenderElement::empty(ProgramType::LimmaWallpaper, Kind::Unspecified)
 +                    .with_nearest_sampling(),
 +            );
 +        }
@@ -4254,16 +4251,16 @@ new file mode 100644
 +
 +#[cfg(test)]
 +pub(crate) mod tests;
-diff --git a/src/render_helpers/emaki_wallpaper/tests.rs b/src/render_helpers/emaki_wallpaper/tests.rs
+diff --git a/src/render_helpers/limma_wallpaper/tests.rs b/src/render_helpers/limma_wallpaper/tests.rs
 new file mode 100644
 --- /dev/null
-+++ b/src/render_helpers/emaki_wallpaper/tests.rs
++++ b/src/render_helpers/limma_wallpaper/tests.rs
 @@ -0,0 +1,1281 @@
 +#[test]
-+fn emaki_wallpaper_strip_ignores_unrelated_asset_changes() {
++fn limma_wallpaper_strip_ignores_unrelated_asset_changes() {
 +    let mut wallpaper = Wallpaper::default();
-+    let mut settings = EmakiWallpaper::default();
-+    settings.mode = EmakiWallpaperMode::Strip;
++    let mut settings = LimmaWallpaper::default();
++    settings.mode = LimmaWallpaperMode::Strip;
 +    settings.ring = "/tmp/panorama.png".into();
 +    assert!(wallpaper.configure(&settings).is_some());
 +    let generation = wallpaper.generation;
@@ -4275,7 +4272,7 @@ new file mode 100644
 +    assert_eq!(wallpaper.generation, generation);
 +    settings.ring = "/tmp/other-panorama.png".into();
 +    assert!(wallpaper.configure(&settings).is_some());
-+    settings.mode = EmakiWallpaperMode::Ring;
++    settings.mode = LimmaWallpaperMode::Ring;
 +    assert!(wallpaper.configure(&settings).is_some());
 +    settings.front = "/tmp/another-front.png".into();
 +    assert!(wallpaper.configure(&settings).is_some());
@@ -4300,8 +4297,8 @@ new file mode 100644
 +    };
 +    resources::init(&mut renderer);
 +    shaders::init(&mut renderer);
-+    assert!(Shaders::get(&mut renderer).emaki_wallpaper.is_some());
-+    assert!(Shaders::get(&mut renderer).emaki_puff.is_some());
++    assert!(Shaders::get(&mut renderer).limma_wallpaper.is_some());
++    assert!(Shaders::get(&mut renderer).limma_puff.is_some());
 +    renderer
 +}
 +fn colour(index: usize) -> [u8; 4] {
@@ -4408,8 +4405,8 @@ new file mode 100644
 +}
 +pub(crate) fn engine(gpu: GpuArt) -> Wallpaper {
 +    Wallpaper {
-+        settings: Some(EmakiWallpaper {
-+            mode: EmakiWallpaperMode::Ring,
++        settings: Some(LimmaWallpaper {
++            mode: LimmaWallpaperMode::Ring,
 +            ..Default::default()
 +        }),
 +        art: Some(gpu.train.clone()),
@@ -4419,7 +4416,7 @@ new file mode 100644
 +    }
 +}
 +#[test]
-+fn emaki_wallpaper_gl_palette_sampling_seams_wrap_bottom_anchor_and_damage() {
++fn limma_wallpaper_gl_palette_sampling_seams_wrap_bottom_anchor_and_damage() {
 +    let mut renderer = renderer();
 +    let gpu = art(&mut renderer);
 +    let mut wallpaper = engine(gpu);
@@ -4470,7 +4467,7 @@ new file mode 100644
 +    }
 +}
 +#[test]
-+fn emaki_wallpaper_gl_front_over_train_frames_smoke_and_small_damage() {
++fn limma_wallpaper_gl_front_over_train_frames_smoke_and_small_damage() {
 +    let mut renderer = renderer();
 +    let gpu = art(&mut renderer);
 +    let mut wallpaper = engine(gpu);
@@ -4547,15 +4544,15 @@ new file mode 100644
 +    );
 +}
 +#[test]
-+fn emaki_wallpaper_idle_locked_screenshot_and_reload_gate() {
++fn limma_wallpaper_idle_locked_screenshot_and_reload_gate() {
 +    let mut wallpaper = Wallpaper::default();
-+    let config = EmakiWallpaper::default();
++    let config = LimmaWallpaper::default();
 +    assert_eq!(wallpaper.configure(&config), None);
 +    assert_eq!(wallpaper.load_state, "image");
 +    assert!(wallpaper.wake_after().is_none());
 +    assert!(!wallpaper.animated("test"));
-+    let ring = EmakiWallpaper {
-+        mode: EmakiWallpaperMode::Ring,
++    let ring = LimmaWallpaper {
++        mode: LimmaWallpaperMode::Ring,
 +        ..config.clone()
 +    };
 +    let generation = wallpaper.configure(&ring).unwrap();
@@ -4583,7 +4580,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_wallpaper_scheduler_visible_gate_and_overview_smoke_entry() {
++fn limma_wallpaper_scheduler_visible_gate_and_overview_smoke_entry() {
 +    let art = TrainArt {
 +        width: 372,
 +        height: 36,
@@ -4598,8 +4595,8 @@ new file mode 100644
 +        palette: vec![[0; 3]; 64],
 +    };
 +    let mut wallpaper = Wallpaper {
-+        settings: Some(EmakiWallpaper {
-+            mode: EmakiWallpaperMode::Ring,
++        settings: Some(LimmaWallpaper {
++            mode: LimmaWallpaperMode::Ring,
 +            ..Default::default()
 +        }),
 +        art: Some(art),
@@ -4657,7 +4654,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_wallpaper_occlusion_sleeps_and_predicts_uncover() {
++fn limma_wallpaper_occlusion_sleeps_and_predicts_uncover() {
 +    let mut renderer = renderer();
 +    let gpu = art(&mut renderer);
 +    let mut wallpaper = engine(gpu);
@@ -4686,7 +4683,7 @@ new file mode 100644
 +        .into_iter()
 +        .filter(|element| element.geometry(1.0.into()).size.w > 0)
 +        .collect::<Vec<_>>();
-+    let mut cover = ShaderRenderElement::empty(ProgramType::EmakiWallpaper, Kind::Unspecified);
++    let mut cover = ShaderRenderElement::empty(ProgramType::LimmaWallpaper, Kind::Unspecified);
 +    cover.update(
 +        view.size,
 +        Some(vec![Rectangle::from_size(view.size)]),
@@ -4737,7 +4734,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_wallpaper_mixed_refresh_samples_each_presentation_timestamp() {
++fn limma_wallpaper_mixed_refresh_samples_each_presentation_timestamp() {
 +    let mut wallpaper = Wallpaper::default();
 +    wallpaper.clock(Duration::from_secs(10), false);
 +    wallpaper.clock(Duration::from_secs_f64(10.033), false); // slow output
@@ -4753,10 +4750,10 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_wallpaper_failed_reload_retries_only_on_reload() {
++fn limma_wallpaper_failed_reload_retries_only_on_reload() {
 +    let mut wallpaper = Wallpaper::default();
-+    let settings = EmakiWallpaper {
-+        mode: EmakiWallpaperMode::Ring,
++    let settings = LimmaWallpaper {
++        mode: LimmaWallpaperMode::Ring,
 +        ..Default::default()
 +    };
 +    let first = wallpaper.configure(&settings).unwrap();
@@ -4769,7 +4766,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_wallpaper_wrap_roundoff_and_half_texel_origins() {
++fn limma_wallpaper_wrap_roundoff_and_half_texel_origins() {
 +    assert_eq!(ring_origin(-f64::MIN_POSITIVE, 1.2), 0.);
 +    let mut renderer = renderer();
 +    let mut wallpaper = engine(art(&mut renderer));
@@ -4793,7 +4790,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_wallpaper_vehicle_and_fallback_tile_edges_after_zoom() {
++fn limma_wallpaper_vehicle_and_fallback_tile_edges_after_zoom() {
 +    let mut renderer = renderer();
 +    let mut wallpaper = engine(art(&mut renderer));
 +    for height in [1440, 1800] {
@@ -4881,7 +4878,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_wallpaper_smoke_front_to_back_is_oldest_first() {
++fn limma_wallpaper_smoke_front_to_back_is_oldest_first() {
 +    let mut renderer = renderer();
 +    let mut wallpaper = engine(art(&mut renderer));
 +    let view = view(900, 1200, 1., 0.);
@@ -4954,7 +4951,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_wallpaper_unchanged_train_frame_keeps_commits_on_fast_outputs() {
++fn limma_wallpaper_unchanged_train_frame_keeps_commits_on_fast_outputs() {
 +    let mut renderer = renderer();
 +    let mut wallpaper = engine(art(&mut renderer));
 +    let view = view(900, 1200, 1., 0.);
@@ -5028,7 +5025,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_wallpaper_future_smoke_birth_enters_narrow_band_after_four_seconds() {
++fn limma_wallpaper_future_smoke_birth_enters_narrow_band_after_four_seconds() {
 +    let mut renderer = renderer();
 +    let gpu = art(&mut renderer);
 +    let mut view = view(1000, 1200, 1., 0.);
@@ -5067,7 +5064,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_wallpaper_atlas_zoom_area_average_and_context_reupload() {
++fn limma_wallpaper_atlas_zoom_area_average_and_context_reupload() {
 +    let mut renderer = renderer();
 +    let mut gpu = art(&mut renderer);
 +    let ring = assets::IndexedImage {
@@ -5186,7 +5183,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_wallpaper_ring_reload_at_an_8192_texture_limit_draws_the_same_ring() {
++fn limma_wallpaper_ring_reload_at_an_8192_texture_limit_draws_the_same_ring() {
 +    let decoded = |train: &TrainArt| assets::Decoded {
 +        ring: assets::IndexedImage {
 +            width: RING_WIDTH,
@@ -5267,7 +5264,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_wallpaper_hidden_prediction_is_bounded_and_cached() {
++fn limma_wallpaper_hidden_prediction_is_bounded_and_cached() {
 +    let mut renderer = renderer();
 +    let gpu = art(&mut renderer);
 +    let mut v = view(1920, 1200, 1., 0.);
@@ -5310,8 +5307,8 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_wallpaper_shader_extreme_zoom_has_bounded_taps() {
-+    let source = include_str!("../shaders/emaki_wallpaper.frag");
++fn limma_wallpaper_shader_extreme_zoom_has_bounded_taps() {
++    let source = include_str!("../shaders/limma_wallpaper.frag");
 +    assert!(source.contains("iy < 4") && source.contains("ix < 4"));
 +    let mut renderer = renderer();
 +    let mut wallpaper = engine(art(&mut renderer));
@@ -5325,7 +5322,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_wallpaper_decoder_runs_only_the_latest_waiting_job() {
++fn limma_wallpaper_decoder_runs_only_the_latest_waiting_job() {
 +    use std::sync::mpsc;
 +    use std::sync::{Arc, Barrier};
 +
@@ -5357,7 +5354,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_wallpaper_decoder_thread_survives_a_panic_and_runs_the_next_job() {
++fn limma_wallpaper_decoder_thread_survives_a_panic_and_runs_the_next_job() {
 +    use std::sync::mpsc;
 +
 +    let wait = Duration::from_secs(10);
@@ -5382,7 +5379,7 @@ new file mode 100644
 +/// A job submitted while a panicking job still unwinds: the thread is not finished, so
 +/// `submit` starts no new one, and the job must still run.
 +#[test]
-+fn emaki_wallpaper_decoder_runs_a_job_submitted_while_a_panic_unwinds() {
++fn limma_wallpaper_decoder_runs_a_job_submitted_while_a_panic_unwinds() {
 +    use std::sync::mpsc;
 +
 +    struct SlowUnwind;
@@ -5418,7 +5415,7 @@ new file mode 100644
 +/// A job that never returns (a read from a file on a hung network mount): a newer job must not
 +/// wait behind it for good.
 +#[test]
-+fn emaki_wallpaper_decoder_leaves_a_stuck_job_to_its_thread() {
++fn limma_wallpaper_decoder_leaves_a_stuck_job_to_its_thread() {
 +    use std::sync::mpsc;
 +    use std::sync::{Arc, Barrier};
 +
@@ -5471,7 +5468,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_wallpaper_power_visibility_survives_frozen_scenes() {
++fn limma_wallpaper_power_visibility_survives_frozen_scenes() {
 +    let mut renderer = renderer();
 +    let mut wallpaper = engine(art(&mut renderer));
 +    let view = view(500, 1200, 1., 1023.8);
@@ -5483,7 +5480,7 @@ new file mode 100644
 +    let elements = wallpaper.render(&mut renderer, "test", &view);
 +    assert!(!elements.is_empty(), "battery pause keeps static art");
 +    assert!(wallpaper.trains_visible("test"), "AC must be detectable while frozen");
-+    let mut cover = ShaderRenderElement::empty(ProgramType::EmakiWallpaper, Kind::Unspecified);
++    let mut cover = ShaderRenderElement::empty(ProgramType::LimmaWallpaper, Kind::Unspecified);
 +    cover.update(view.size, Some(vec![Rectangle::from_size(view.size)]),
 +                 1., 1., Rc::new([]), HashMap::new());
 +    let mut covered = vec![cover];
@@ -5495,13 +5492,13 @@ new file mode 100644
 +    wallpaper.settings.as_mut().unwrap().trains = false;
 +    assert!(!wallpaper.trains_visible("test"));
 +    wallpaper.settings.as_mut().unwrap().trains = true;
-+    wallpaper.settings.as_mut().unwrap().mode = EmakiWallpaperMode::Image;
++    wallpaper.settings.as_mut().unwrap().mode = LimmaWallpaperMode::Image;
 +    assert!(!wallpaper.trains_visible("test"));
 +}
 +
 +#[test]
-+fn emaki_wallpaper_strip_gl_tiles_wrap_and_retain_damage() {
-+    let path = std::env::temp_dir().join(format!("emaki-strip-gl-{}.png", std::process::id()));
++fn limma_wallpaper_strip_gl_tiles_wrap_and_retain_damage() {
++    let path = std::env::temp_dir().join(format!("limma-strip-gl-{}.png", std::process::id()));
 +    let mut encoder = png::Encoder::new(std::fs::File::create(&path).unwrap(), 7, 2);
 +    encoder.set_color(png::ColorType::Rgb);
 +    encoder.set_depth(png::BitDepth::Eight);
@@ -5526,8 +5523,8 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_wallpaper_strip_refuses_oversized_texture_before_upload() {
-+    let path = std::env::temp_dir().join(format!("emaki-strip-limit-{}.png", std::process::id()));
++fn limma_wallpaper_strip_refuses_oversized_texture_before_upload() {
++    let path = std::env::temp_dir().join(format!("limma-strip-limit-{}.png", std::process::id()));
 +    let mut encoder = png::Encoder::new(std::fs::File::create(&path).unwrap(), 1, 1201);
 +    encoder.set_color(png::ColorType::Rgb);
 +    encoder.set_depth(png::BitDepth::Eight);
@@ -5540,11 +5537,11 @@ new file mode 100644
 +    assets::TEXTURE_LIMIT.with(|limit| limit.set(None));
 +    assert!(result.err().unwrap().to_string().contains("panorama height exceeds GPU texture limit"));
 +}
-diff --git a/src/render_helpers/emaki_wallpaper/train.rs b/src/render_helpers/emaki_wallpaper/train.rs
+diff --git a/src/render_helpers/limma_wallpaper/train.rs b/src/render_helpers/limma_wallpaper/train.rs
 new file mode 100644
 index 00000000..f71212db
 --- /dev/null
-+++ b/src/render_helpers/emaki_wallpaper/train.rs
++++ b/src/render_helpers/limma_wallpaper/train.rs
 @@ -0,0 +1,479 @@
 +//! Analytic trains and puffs. Hidden trains need deadlines, not simulation ticks.
 +use super::assets::{TrainArt, RAIL_Y, RING_WIDTH};
@@ -5812,7 +5809,7 @@ index 00000000..f71212db
 +        }
 +    }
 +    #[test]
-+    fn emaki_wallpaper_scheduler_gaps_spawn_carriages_and_removal() {
++    fn limma_wallpaper_scheduler_gaps_spawn_carriages_and_removal() {
 +        let art = art();
 +        let mut kinds = [false; 3];
 +        for seed in 0..256 {
@@ -5887,7 +5884,7 @@ index 00000000..f71212db
 +        assert!(kinds.into_iter().all(|v| v));
 +    }
 +    #[test]
-+    fn emaki_wallpaper_frames_puffs_and_joint_dips() {
++    fn limma_wallpaper_frames_puffs_and_joint_dips() {
 +        let art = art();
 +        let turn = std::f64::consts::TAU * 6.;
 +        for frame in 0..64 {
@@ -5913,7 +5910,7 @@ index 00000000..f71212db
 +        assert_eq!(train.dip(56. / SPEED, 0, 0, 87), 0.);
 +    }
 +    #[test]
-+    fn emaki_wallpaper_off_left_train_blocks_spawn_and_survives_other_view() {
++    fn limma_wallpaper_off_left_train_blocks_spawn_and_survives_other_view() {
 +        let art = art();
 +        let mut rng = fastrand::Rng::with_seed(42);
 +        for gap in 19..=26 {
@@ -5968,7 +5965,7 @@ index 00000000..f71212db
 +    }
 +
 +    #[test]
-+    fn emaki_wallpaper_train_removal_all_views_and_one_ring_bound() {
++    fn limma_wallpaper_train_removal_all_views_and_one_ring_bound() {
 +        let art = art();
 +        let mut rng = fastrand::Rng::with_seed(1);
 +        for views in [vec![(0., 1920.), (8000., 1920.)], vec![(0., 6000.)]] {
@@ -6032,8 +6029,8 @@ index 25b82086..a61f3ad3 100644
 @@ -35,6 +35,7 @@ pub mod damage;
  pub mod debug;
  pub mod effect_buffer;
- pub mod emaki_backdrop;
-+pub mod emaki_wallpaper;
+ pub mod limma_backdrop;
++pub mod limma_wallpaper;
  pub mod framebuffer_effect;
  pub mod gradient_fade_texture;
  pub mod memory;
@@ -6124,11 +6121,11 @@ index a7ab6016..16b0bf36 100644
                  }
  
                  gl.UseProgram(program.program);
-diff --git a/src/render_helpers/shaders/emaki_puff.frag b/src/render_helpers/shaders/emaki_puff.frag
+diff --git a/src/render_helpers/shaders/limma_puff.frag b/src/render_helpers/shaders/limma_puff.frag
 new file mode 100644
 index 00000000..8086226d
 --- /dev/null
-+++ b/src/render_helpers/shaders/emaki_puff.frag
++++ b/src/render_helpers/shaders/limma_puff.frag
 @@ -0,0 +1,34 @@
 +precision highp float;
 +uniform float niri_alpha;
@@ -6164,11 +6161,11 @@ index 00000000..8086226d
 +    gl_FragColor = mix(gl_FragColor, vec4(0.0, 0.2, 0.0, 0.2), niri_tint);
 +#endif
 +}
-diff --git a/src/render_helpers/shaders/emaki_wallpaper.frag b/src/render_helpers/shaders/emaki_wallpaper.frag
+diff --git a/src/render_helpers/shaders/limma_wallpaper.frag b/src/render_helpers/shaders/limma_wallpaper.frag
 new file mode 100644
 index 00000000..3b9d803b
 --- /dev/null
-+++ b/src/render_helpers/shaders/emaki_wallpaper.frag
++++ b/src/render_helpers/shaders/limma_wallpaper.frag
 @@ -0,0 +1,51 @@
 +precision highp float;
 +uniform float niri_alpha;
@@ -6229,17 +6226,17 @@ index 7d4c9629..f5aa35bc 100644
  use crate::render_helpers::blur::BlurProgram;
  
  pub struct Shaders {
-+    pub emaki_wallpaper: Option<ShaderProgram>,
-+    pub emaki_puff: Option<ShaderProgram>,
-     pub emaki_backdrop: Option<ShaderProgram>,
++    pub limma_wallpaper: Option<ShaderProgram>,
++    pub limma_puff: Option<ShaderProgram>,
+     pub limma_backdrop: Option<ShaderProgram>,
      pub border: Option<ShaderProgram>,
      pub shadow: Option<ShaderProgram>,
 @@ -27,6 +29,8 @@ pub struct Shaders {
  #[derive(Debug, Clone, Copy)]
  pub enum ProgramType {
-     EmakiBackdrop,
-+    EmakiWallpaper,
-+    EmakiPuff,
+     LimmaBackdrop,
++    LimmaWallpaper,
++    LimmaPuff,
      Border,
      Shadow,
      Resize,
@@ -6247,9 +6244,9 @@ index 7d4c9629..f5aa35bc 100644
      fn compile(renderer: &mut GlesRenderer) -> Self {
          let _span = tracy_client::span!("Shaders::compile");
  
-+        let emaki_wallpaper = ShaderProgram::compile(
++        let limma_wallpaper = ShaderProgram::compile(
 +            renderer,
-+            include_str!("emaki_wallpaper.frag"),
++            include_str!("limma_wallpaper.frag"),
 +            &[
 +                UniformName::new("tex_size", UniformType::_2f),
 +                UniformName::new("source_rect", UniformType::_4f),
@@ -6258,11 +6255,11 @@ index 7d4c9629..f5aa35bc 100644
 +            ],
 +            &["indices", "palette_tex"],
 +        )
-+        .map_err(|err| warn!("error compiling Emaki wallpaper shader: {err:?}"))
++        .map_err(|err| warn!("error compiling LIMMA wallpaper shader: {err:?}"))
 +        .ok();
-+        let emaki_puff = ShaderProgram::compile(
++        let limma_puff = ShaderProgram::compile(
 +            renderer,
-+            include_str!("emaki_puff.frag"),
++            include_str!("limma_puff.frag"),
 +            &[
 +                UniformName::new("puff", UniformType::_4f),
 +                UniformName::new("lobes", UniformType::_4f),
@@ -6270,48 +6267,48 @@ index 7d4c9629..f5aa35bc 100644
 +            ],
 +            &["palette_tex"],
 +        )
-+        .map_err(|err| warn!("error compiling Emaki puff shader: {err:?}"))
++        .map_err(|err| warn!("error compiling LIMMA puff shader: {err:?}"))
 +        .ok();
-         let emaki_backdrop = ShaderProgram::compile(
+         let limma_backdrop = ShaderProgram::compile(
              renderer,
-             include_str!("emaki_backdrop.frag"),
+             include_str!("limma_backdrop.frag"),
 @@ -168,6 +197,8 @@ impl Shaders {
              .ok();
  
          Self {
-+            emaki_wallpaper,
-+            emaki_puff,
-             emaki_backdrop,
++            limma_wallpaper,
++            limma_puff,
+             limma_backdrop,
              border,
              shadow,
 @@ -218,6 +249,8 @@ impl Shaders {
  
      pub fn program(&self, program: ProgramType) -> Option<ShaderProgram> {
          match program {
-+            ProgramType::EmakiWallpaper => self.emaki_wallpaper.clone(),
-+            ProgramType::EmakiPuff => self.emaki_puff.clone(),
-             ProgramType::EmakiBackdrop => self.emaki_backdrop.clone(),
++            ProgramType::LimmaWallpaper => self.limma_wallpaper.clone(),
++            ProgramType::LimmaPuff => self.limma_puff.clone(),
+             ProgramType::LimmaBackdrop => self.limma_backdrop.clone(),
              ProgramType::Border => self.border.clone(),
              ProgramType::Shadow => self.shadow.clone(),
-diff --git a/src/tests/emaki_wallpaper.rs b/src/tests/emaki_wallpaper.rs
+diff --git a/src/tests/limma_wallpaper.rs b/src/tests/limma_wallpaper.rs
 new file mode 100644
 index 00000000..d396a8ce
 --- /dev/null
-+++ b/src/tests/emaki_wallpaper.rs
++++ b/src/tests/limma_wallpaper.rs
 @@ -0,0 +1,149 @@
 +//! The wallpaper refresh that runs on every event loop turn, and its decoder.
 +
 +use std::time::{Duration, Instant};
 +
-+use niri_config::{Config, EmakiWallpaper, EmakiWallpaperMode};
++use niri_config::{Config, LimmaWallpaper, LimmaWallpaperMode};
 +
 +use super::Fixture;
 +
 +/// The living mode with missing files: every decode fails at its first file.
-+fn missing(dir: &str) -> EmakiWallpaper {
-+    let path = |name: &str| format!("/nonexistent/emaki-wallpaper-test/{dir}/{name}");
-+    EmakiWallpaper {
-+        mode: EmakiWallpaperMode::Ring,
++fn missing(dir: &str) -> LimmaWallpaper {
++    let path = |name: &str| format!("/nonexistent/limma-wallpaper-test/{dir}/{name}");
++    LimmaWallpaper {
++        mode: LimmaWallpaperMode::Ring,
 +        ring: path("ring.png"),
 +        front: path("front.png"),
 +        train_frames: path("frames.png"),
@@ -6335,25 +6332,25 @@ index 00000000..d396a8ce
 +    f.state.server.dispatch();
 +    let niri = f.niri();
 +    let first = Work {
-+        clones: niri.emaki_wallpaper_config_clones,
-+        views: niri.emaki_wallpaper_views_built,
++        clones: niri.limma_wallpaper_config_clones,
++        views: niri.limma_wallpaper_views_built,
 +    };
 +    for _ in 0..turns {
 +        f.state.server.dispatch();
 +    }
 +    let niri = f.niri();
 +    let later = Work {
-+        clones: niri.emaki_wallpaper_config_clones - first.clones,
-+        views: niri.emaki_wallpaper_views_built - first.views,
++        clones: niri.limma_wallpaper_config_clones - first.clones,
++        views: niri.limma_wallpaper_views_built - first.views,
 +    };
 +    (first, later)
 +}
 +
 +#[test]
-+fn emaki_wallpaper_refresh_clones_no_config_while_it_is_unchanged() {
++fn limma_wallpaper_refresh_clones_no_config_while_it_is_unchanged() {
 +    // The decoder fails once and nothing reloads until the config changes.
 +    let config = Config {
-+        emaki_wallpaper: missing("a"),
++        limma_wallpaper: missing("a"),
 +        ..Default::default()
 +    };
 +    let (first, later) = refresh_work(config, 10);
@@ -6373,31 +6370,31 @@ index 00000000..d396a8ce
 +}
 +
 +#[test]
-+fn emaki_wallpaper_refresh_in_image_mode_builds_no_views() {
++fn limma_wallpaper_refresh_in_image_mode_builds_no_views() {
 +    let config = Config::default();
-+    assert_eq!(config.emaki_wallpaper.mode, EmakiWallpaperMode::Image);
++    assert_eq!(config.limma_wallpaper.mode, LimmaWallpaperMode::Image);
 +    let (first, later) = refresh_work(config, 10);
 +    assert_eq!(first, Work::default());
 +    assert_eq!(later, Work::default());
 +}
 +
 +#[test]
-+fn emaki_wallpaper_quick_path_changes_share_one_decoder_thread() {
++fn limma_wallpaper_quick_path_changes_share_one_decoder_thread() {
 +    let mut f = Fixture::with_config(Config {
-+        emaki_wallpaper: missing("a"),
++        limma_wallpaper: missing("a"),
 +        ..Default::default()
 +    });
 +    f.add_output(1, (64, 48));
 +    f.state.server.dispatch();
 +    for dir in ["b", "c"] {
-+        f.niri().config.borrow_mut().emaki_wallpaper = missing(dir);
++        f.niri().config.borrow_mut().limma_wallpaper = missing(dir);
 +        f.state.server.dispatch();
 +    }
 +    // Only the newest generation's result is shown, and it arrives through the event loop.
 +    let deadline = Instant::now() + Duration::from_secs(10);
 +    loop {
 +        f.state.server.dispatch();
-+        let status = f.niri().emaki_wallpaper_status();
++        let status = f.niri().limma_wallpaper_status();
 +        if status.load_state == "failed" {
 +            let error = status.error.unwrap();
 +            assert!(error.contains("/c/train.json"), "{error}");
@@ -6406,7 +6403,7 @@ index 00000000..d396a8ce
 +        assert!(Instant::now() < deadline, "no decoder result");
 +        std::thread::sleep(Duration::from_millis(5));
 +    }
-+    assert_eq!(f.niri().emaki_wallpaper_decoder_threads(), 1);
++    assert_eq!(f.niri().limma_wallpaper_decoder_threads(), 1);
 +}
 +
 +/// Turns the event loop until the wallpaper status is "failed"; returns its error.
@@ -6414,7 +6411,7 @@ index 00000000..d396a8ce
 +    let deadline = Instant::now() + Duration::from_secs(10);
 +    loop {
 +        f.state.server.dispatch();
-+        let status = f.niri().emaki_wallpaper_status();
++        let status = f.niri().limma_wallpaper_status();
 +        if status.load_state == "failed" {
 +            return status.error.unwrap();
 +        }
@@ -6428,11 +6425,11 @@ index 00000000..d396a8ce
 +}
 +
 +#[test]
-+fn emaki_wallpaper_decoder_panic_fails_its_job_and_the_next_change_loads() {
-+    use crate::render_helpers::emaki_wallpaper::assets::PANICKING_TRAIN;
++fn limma_wallpaper_decoder_panic_fails_its_job_and_the_next_change_loads() {
++    use crate::render_helpers::limma_wallpaper::assets::PANICKING_TRAIN;
 +
 +    let mut f = Fixture::with_config(Config {
-+        emaki_wallpaper: EmakiWallpaper {
++        limma_wallpaper: LimmaWallpaper {
 +            train: PANICKING_TRAIN.to_owned(),
 +            ..missing("a")
 +        },
@@ -6443,10 +6440,10 @@ index 00000000..d396a8ce
 +    let error = failed_status(&mut f);
 +    assert!(error.contains("panicked"), "{error}");
 +    // The same thread decodes the next change.
-+    f.niri().config.borrow_mut().emaki_wallpaper = missing("b");
++    f.niri().config.borrow_mut().limma_wallpaper = missing("b");
 +    let error = failed_status(&mut f);
 +    assert!(error.contains("/b/train.json"), "{error}");
-+    assert_eq!(f.niri().emaki_wallpaper_decoder_threads(), 1);
++    assert_eq!(f.niri().limma_wallpaper_decoder_threads(), 1);
 +}
 diff --git a/src/tests/mod.rs b/src/tests/mod.rs
 index d7b28d8a..a8c7013d 100644
@@ -6456,14 +6453,14 @@ index d7b28d8a..a8c7013d 100644
  mod server;
  
  mod animations;
-+mod emaki_wallpaper;
++mod limma_wallpaper;
  mod floating;
  mod fullscreen;
  mod layer_shell;
-diff --git a/src/render_helpers/emaki_wallpaper/power.rs b/src/render_helpers/emaki_wallpaper/power.rs
+diff --git a/src/render_helpers/limma_wallpaper/power.rs b/src/render_helpers/limma_wallpaper/power.rs
 new file mode 100644
 --- /dev/null
-+++ b/src/render_helpers/emaki_wallpaper/power.rs
++++ b/src/render_helpers/limma_wallpaper/power.rs
 @@ -0,0 +1,68 @@
 +// Copyright (C) 2026 Artur Yakymenko
 +// SPDX-License-Identifier: GPL-3.0-or-later
@@ -6533,10 +6530,10 @@ new file mode 100644
 +    // adapter status, a present battery is conservatively treated as unplugged.
 +    discharging || (battery && !external)
 +}
-diff --git a/src/render_helpers/emaki_wallpaper/strip.rs b/src/render_helpers/emaki_wallpaper/strip.rs
+diff --git a/src/render_helpers/limma_wallpaper/strip.rs b/src/render_helpers/limma_wallpaper/strip.rs
 new file mode 100644
 --- /dev/null
-+++ b/src/render_helpers/emaki_wallpaper/strip.rs
++++ b/src/render_helpers/limma_wallpaper/strip.rs
 @@ -0,0 +1,419 @@
 +// Copyright (C) 2026 Artur Yakymenko
 +// SPDX-License-Identifier: GPL-3.0-or-later
@@ -6738,7 +6735,7 @@ new file mode 100644
 +        );
 +        if index == elements.len() {
 +            elements.push(
-+                ShaderRenderElement::empty(ProgramType::EmakiWallpaper, Kind::Unspecified)
++                ShaderRenderElement::empty(ProgramType::LimmaWallpaper, Kind::Unspecified)
 +                    .with_nearest_sampling(),
 +            );
 +        }
@@ -6793,7 +6790,7 @@ new file mode 100644
 +    }
 +
 +    #[test]
-+    fn emaki_wallpaper_strip_mips_remove_overview_shimmer() {
++    fn limma_wallpaper_strip_mips_remove_overview_shimmer() {
 +        for height in [2160, 4320] {
 +            let tiles = prepare(IndexedImage {
 +                width: 128, height,
@@ -6831,7 +6828,7 @@ new file mode 100644
 +    }
 +
 +    #[test]
-+    fn emaki_wallpaper_strip_mips_preserve_odd_edges_and_average_details() {
++    fn limma_wallpaper_strip_mips_preserve_odd_edges_and_average_details() {
 +        let image = IndexedImage {
 +            width: 3, height: 1,
 +            bytes: vec![0, 0, 0, 255, 90, 90, 90, 255, 180, 180, 180, 255],
@@ -6857,7 +6854,7 @@ new file mode 100644
 +    }
 +
 +    #[test]
-+    fn emaki_wallpaper_strip_mip_guards_match_each_level() {
++    fn limma_wallpaper_strip_mip_guards_match_each_level() {
 +        let mut image = IndexedImage {
 +            width: 97, height: 19,
 +            bytes: (0..97 * 19).flat_map(|i| [(i % 251) as u8, (i % 239) as u8, 17, 255]).collect(),
@@ -6886,7 +6883,7 @@ new file mode 100644
 +    }
 +
 +    #[test]
-+    fn emaki_wallpaper_strip_tiles_preserve_pixels_and_wrap_guards() {
++    fn limma_wallpaper_strip_tiles_preserve_pixels_and_wrap_guards() {
 +        for width in [7, 13502, 15002, 27000] {
 +            let height = 2;
 +            let bytes: Vec<u8> = (0..width * height)
@@ -6921,8 +6918,8 @@ new file mode 100644
 +    }
 +
 +    #[test]
-+    fn emaki_wallpaper_strip_decodes_rgb_and_rejects_alpha_and_truncation() {
-+        let path = std::env::temp_dir().join(format!("emaki-strip-{}.png", std::process::id()));
++    fn limma_wallpaper_strip_decodes_rgb_and_rejects_alpha_and_truncation() {
++        let path = std::env::temp_dir().join(format!("limma-strip-{}.png", std::process::id()));
 +        let write = |rgba: bool, alpha: u8| {
 +            let mut encoder = png::Encoder::new(std::fs::File::create(&path).unwrap(), 3, 2);
 +            encoder.set_color(if rgba {

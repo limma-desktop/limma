@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-CHECKER = ROOT / 'packaging/niri-emaki/check-assumptions.py'
+CHECKER = ROOT / 'packaging/lili/check-assumptions.py'
 spec = importlib.util.spec_from_file_location('fork_assumptions', CHECKER)
 guard = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(guard)
@@ -171,7 +171,7 @@ class RebaseGuardTests(unittest.TestCase):
         self.assertIn('do not refresh hashes without review', result.stderr)
 
     def test_package_runs_guard_before_fetch_and_build(self):
-        recipe = (ROOT / 'packaging/niri-emaki/PKGBUILD').read_text()
+        recipe = (ROOT / 'packaging/lili/PKGBUILD').read_text()
         invocation = 'python "$srcdir/check-assumptions.py" . || return 1'
         self.assertIn(invocation, recipe)
         self.assertLess(recipe.index('patch -Np1 -i ../0011'), recipe.index(invocation))

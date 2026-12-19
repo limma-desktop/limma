@@ -1,6 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Emaki contributors <emaki@localhost>
-Date: Thu, 1 Oct 2026 20:00:00 +0000
 Subject: [PATCH 2/2] Retain greeter scanout and cover fresh session startup
 
 Consume a final-frame PNG before the first output render, exclude it from
@@ -19,7 +16,7 @@ index 0be7596f..9bc401d4 100644
      Spawn(#[knuffel(arguments)] Vec<String>),
      SpawnSh(#[knuffel(argument)] String),
      DoScreenTransition(#[knuffel(property(name = "delay-ms"))] Option<u16>),
-+    EmakiStartupCoverRelease(#[knuffel(property(name = "fade-ms"))] Option<u16>),
++    LimmaStartupCoverRelease(#[knuffel(property(name = "fade-ms"))] Option<u16>),
      #[knuffel(skip)]
      ConfirmScreenshot {
          write_to_disk: bool,
@@ -27,8 +24,8 @@ index 0be7596f..9bc401d4 100644
              niri_ipc::Action::Spawn { command } => Self::Spawn(command),
              niri_ipc::Action::SpawnSh { command } => Self::SpawnSh(command),
              niri_ipc::Action::DoScreenTransition { delay_ms } => Self::DoScreenTransition(delay_ms),
-+            niri_ipc::Action::EmakiStartupCoverRelease { fade_ms } => {
-+                Self::EmakiStartupCoverRelease(fade_ms)
++            niri_ipc::Action::LimmaStartupCoverRelease { fade_ms } => {
++                Self::LimmaStartupCoverRelease(fade_ms)
 +            }
              niri_ipc::Action::Screenshot { show_pointer, path } => {
                  Self::Screenshot(show_pointer, path)
@@ -41,8 +38,8 @@ index 0aa3cb4f..32e31bfd 100644
      Windows,
      /// Request information about layer-shell surfaces.
      Layers,
-+    /// Request the remaining lifetime and matching outputs of Emaki's startup cover.
-+    EmakiStartupCover,
++    /// Request the remaining lifetime and matching outputs of LIMMA's startup cover.
++    LimmaStartupCover,
      /// Request information about the configured keyboard layouts.
      KeyboardLayouts,
      /// Request information about the focused output.
@@ -50,8 +47,8 @@ index 0aa3cb4f..32e31bfd 100644
      Windows(Vec<Window>),
      /// Information about layer-shell surfaces.
      Layers(Vec<LayerSurface>),
-+    /// Information about Emaki's startup cover.
-+    EmakiStartupCover(StartupCoverStatus),
++    /// Information about LIMMA's startup cover.
++    LimmaStartupCover(StartupCoverStatus),
      /// Information about the keyboard layout.
      KeyboardLayouts(KeyboardLayouts),
      /// Information about the focused output.
@@ -78,8 +75,8 @@ index 0aa3cb4f..32e31bfd 100644
          #[cfg_attr(feature = "clap", arg(short, long))]
          delay_ms: Option<u16>,
      },
-+    /// Release Emaki's compositor startup cover. Repeated calls do nothing.
-+    EmakiStartupCoverRelease {
++    /// Release LIMMA's compositor startup cover. Repeated calls do nothing.
++    LimmaStartupCoverRelease {
 +        /// Fade duration in milliseconds. Omitted means immediate release.
 +        #[cfg_attr(feature = "clap", arg(long))]
 +        fade_ms: Option<u16>,
@@ -104,7 +101,7 @@ index be4a0c41..2172fb9d 100644
      // Whether the debug tinting is enabled.
      debug_tint: bool,
      ipc_outputs: Arc<Mutex<IpcOutputMap>>,
-+    // Only the dedicated Emaki greeter opts into retaining its final KMS frame.
++    // Only the dedicated LIMMA greeter opts into retaining its final KMS frame.
 +    keep_frame_on_exit: bool,
 +    discard_previous_drm_state: bool,
  }
@@ -123,16 +120,16 @@ index be4a0c41..2172fb9d 100644
          let _span = tracy_client::span!("Tty::new");
  
 +        let keep_frame_on_exit =
-+            std::env::var_os("EMAKI_GREETER_KEEP_FRAME").is_some_and(|value| value == "1");
++            std::env::var_os("LIMMA_GREETER_KEEP_FRAME").is_some_and(|value| value == "1");
 +        // Never pass the greeter-only shutdown mode to clients or another compositor.
-+        std::env::remove_var("EMAKI_GREETER_KEEP_FRAME");
++        std::env::remove_var("LIMMA_GREETER_KEEP_FRAME");
 +
-+        let discard_previous_drm_state = std::env::var_os("EMAKI_SESSION_TAKEOVER")
++        let discard_previous_drm_state = std::env::var_os("LIMMA_SESSION_TAKEOVER")
 +            .is_some_and(|value| value == "1")
-+            || std::env::var_os("EMAKI_LOGIN_HANDOFF").is_some();
-+        std::env::remove_var("EMAKI_SESSION_TAKEOVER");
++            || std::env::var_os("LIMMA_LOGIN_HANDOFF").is_some();
++        std::env::remove_var("LIMMA_SESSION_TAKEOVER");
 +        // The private login handoff was captured at entry; never expose it to clients.
-+        std::env::remove_var("EMAKI_LOGIN_HANDOFF");
++        std::env::remove_var("LIMMA_LOGIN_HANDOFF");
 +
          let (session, notifier) = LibSeatSession::new().context(
              "Error creating a session. This might mean that you're trying to run niri on a TTY \
@@ -326,8 +323,8 @@ index 308b3127..85c2d4b6 100644
      Windows,
      /// List open layer-shell surfaces.
      Layers,
-+    /// Show Emaki's compositor startup cover and its remaining deadline.
-+    EmakiStartupCover,
++    /// Show LIMMA's compositor startup cover and its remaining deadline.
++    LimmaStartupCover,
      /// Get the configured keyboard layouts.
      KeyboardLayouts,
      /// Print information about the focused output.
@@ -339,7 +336,7 @@ index f1ad4932..6ddae4dd 100644
                      self.niri.do_screen_transition(renderer, delay_ms);
                  });
              }
-+            Action::EmakiStartupCoverRelease(fade_ms) => {
++            Action::LimmaStartupCoverRelease(fade_ms) => {
 +                self.niri.release_startup_cover(fade_ms);
 +            }
              Action::ScreenshotScreen(write_to_disk, show_pointer, path) => {
@@ -349,7 +346,7 @@ index f1ad4932..6ddae4dd 100644
      matches!(
          action,
          Action::Quit(_)
-+            | Action::EmakiStartupCoverRelease(_)
++            | Action::LimmaStartupCoverRelease(_)
              | Action::ChangeVt(_)
              | Action::Suspend
              | Action::PowerOffMonitors
@@ -357,7 +354,7 @@ index f1ad4932..6ddae4dd 100644
      matches!(
          action,
          Action::Quit(_)
-+            | Action::EmakiStartupCoverRelease(_)
++            | Action::LimmaStartupCoverRelease(_)
              | Action::ChangeVt(_)
              | Action::Suspend
              | Action::PowerOffMonitors
@@ -394,7 +391,7 @@ index 40a58efa..d2f86b10 100644
          Msg::Workspaces => Request::Workspaces,
          Msg::Windows => Request::Windows,
          Msg::Layers => Request::Layers,
-+        Msg::EmakiStartupCover => Request::EmakiStartupCover,
++        Msg::LimmaStartupCover => Request::LimmaStartupCover,
          Msg::KeyboardLayouts => Request::KeyboardLayouts,
          Msg::EventStream => Request::EventStream,
          Msg::RequestError => Request::ReturnError,
@@ -402,9 +399,9 @@ index 40a58efa..d2f86b10 100644
                  }
              }
          }
-+        Msg::EmakiStartupCover => {
-+            let Response::EmakiStartupCover(status) = response else {
-+                bail!("unexpected response: expected EmakiStartupCover, got {response:?}");
++        Msg::LimmaStartupCover => {
++            let Response::LimmaStartupCover(status) = response else {
++                bail!("unexpected response: expected LimmaStartupCover, got {response:?}");
 +            };
 +            if json {
 +                println!("{}", serde_json::to_string(&status)?);
@@ -425,7 +422,7 @@ index db71da6d..486f8f0e 100644
              let color = result.map_err(|_| String::from("error getting picked color"))?;
              Response::PickedColor(color)
          }
-+        Request::EmakiStartupCover => {
++        Request::LimmaStartupCover => {
 +            let (tx, rx) = async_channel::bounded(1);
 +            ctx.event_loop.insert_idle(move |state| {
 +                let _ = tx.send_blocking(state.niri.startup_cover_status());
@@ -434,7 +431,7 @@ index db71da6d..486f8f0e 100644
 +                .recv()
 +                .await
 +                .map_err(|_| String::from("error querying startup cover"))?;
-+            Response::EmakiStartupCover(status)
++            Response::LimmaStartupCover(status)
 +        }
          Request::Action(action) => {
              validate_action(&action)?;
@@ -464,8 +461,8 @@ index e80992ee..aac65fa2 100644
  
  fn main() -> Result<(), Box<dyn std::error::Error>> {
 +    let started_at = Instant::now();
-+    let startup_cover_path = env::var_os("EMAKI_STARTUP_COVER");
-+    env::remove_var("EMAKI_STARTUP_COVER");
++    let startup_cover_path = env::var_os("LIMMA_STARTUP_COVER");
++    env::remove_var("LIMMA_STARTUP_COVER");
 +
      // Set backtrace defaults if not set.
      if env::var_os("RUST_BACKTRACE").is_none() {
@@ -809,7 +806,7 @@ index 1d5574ea..58367496 100644
  
 +    #[cfg(test)]
 +    pub(crate) fn startup_cover_timer_finished(&self) -> bool {
-+        self.startup_cover.is_none() && self.startup_cover_layer_expired("emaki-session-cover")
++        self.startup_cover.is_none() && self.startup_cover_layer_expired("limma-session-cover")
 +    }
 +
 +    pub fn install_startup_cover(&mut self, cover: StartupCover) {
@@ -1037,15 +1034,15 @@ index 00000000..a7da9c0d
 +        .with_primary_renderer(|renderer| state.niri.do_screen_transition(renderer, Some(0)));
 +    fixture
 +        .niri_state()
-+        .do_action(Action::EmakiStartupCoverRelease(None), false);
++        .do_action(Action::LimmaStartupCoverRelease(None), false);
 +    fixture
 +        .niri_state()
-+        .do_action(Action::EmakiStartupCoverRelease(Some(1000)), false);
++        .do_action(Action::LimmaStartupCoverRelease(Some(1000)), false);
 +    assert!(!fixture.niri().startup_cover_status().active);
 +    // Releasing the compositor texture does not disable the client-layer deadline.
 +    assert!(!fixture
 +        .niri()
-+        .startup_cover_layer_expired("emaki-session-cover"));
++        .startup_cover_layer_expired("limma-session-cover"));
 +    assert_eq!(
 +        pixels(&mut fixture, 1, RenderTarget::Output),
 +        BACKGROUND_PIXEL.repeat(32 * 24)
@@ -1056,28 +1053,28 @@ index 00000000..a7da9c0d
 +fn startup_cover_action_parses_from_config_and_ipc() {
 +    let config = Config::parse_mem(
 +        r#"binds {
-+            Mod+A { emaki-startup-cover-release; }
-+            Mod+B { emaki-startup-cover-release fade-ms=150; }
++            Mod+A { limma-startup-cover-release; }
++            Mod+B { limma-startup-cover-release fade-ms=150; }
 +        }"#,
 +    )
 +    .unwrap();
 +    assert_eq!(
 +        config.binds.0[0].action,
-+        Action::EmakiStartupCoverRelease(None)
++        Action::LimmaStartupCoverRelease(None)
 +    );
 +    assert_eq!(
 +        config.binds.0[1].action,
-+        Action::EmakiStartupCoverRelease(Some(150))
++        Action::LimmaStartupCoverRelease(Some(150))
 +    );
 +    let action: niri_ipc::Action =
-+        serde_json::from_str(r#"{"EmakiStartupCoverRelease":{"fade_ms":150}}"#).unwrap();
++        serde_json::from_str(r#"{"LimmaStartupCoverRelease":{"fade_ms":150}}"#).unwrap();
 +    assert_eq!(
 +        Action::from(action),
-+        Action::EmakiStartupCoverRelease(Some(150))
++        Action::LimmaStartupCoverRelease(Some(150))
 +    );
 +    let action: niri_ipc::Action =
-+        serde_json::from_str(r#"{"EmakiStartupCoverRelease":{}}"#).unwrap();
-+    assert_eq!(Action::from(action), Action::EmakiStartupCoverRelease(None));
++        serde_json::from_str(r#"{"LimmaStartupCoverRelease":{}}"#).unwrap();
++    assert_eq!(Action::from(action), Action::LimmaStartupCoverRelease(None));
 +}
 +
 +#[test]
@@ -1183,7 +1180,7 @@ index 00000000..a7da9c0d
 +        }
 +        assert!(fixture
 +            .niri()
-+            .startup_cover_layer_expired("emaki-session-cover"));
++            .startup_cover_layer_expired("limma-session-cover"));
 +        assert!(!fixture.niri().startup_cover_status().active);
 +        assert!(fixture
 +            .niri()
@@ -1287,7 +1284,7 @@ index 00000000..a7da9c0d
 +    }
 +    assert!(fixture
 +        .niri()
-+        .startup_cover_layer_expired("emaki-session-cover"));
++        .startup_cover_layer_expired("limma-session-cover"));
 +    assert!(fixture.niri().startup_cover_timer_finished());
 +    assert_eq!(
 +        pixels(&mut fixture, 1, RenderTarget::Output),
@@ -1349,7 +1346,7 @@ index 00000000..c512ec8e
 +    now: Instant,
 +    include_startup_cover: bool,
 +) -> bool {
-+    namespace == "emaki-session-cover"
++    namespace == "limma-session-cover"
 +        && (!include_startup_cover || deadline.is_some_and(|deadline| now >= deadline))
 +}
 +
@@ -1572,19 +1569,19 @@ index 00000000..c512ec8e
 +    fn frozen_client_cover_expires_without_affecting_normal_layers() {
 +        let now = Instant::now();
 +        let deadline = now + DEADLINE;
-+        assert!(!client_cover_expired("emaki-session-cover", None, deadline));
++        assert!(!client_cover_expired("limma-session-cover", None, deadline));
 +        assert!(!client_cover_expired(
-+            "emaki-session-cover",
++            "limma-session-cover",
 +            Some(deadline),
 +            now
 +        ));
 +        assert!(client_cover_expired(
-+            "emaki-session-cover",
++            "limma-session-cover",
 +            Some(deadline),
 +            deadline
 +        ));
 +        assert!(!client_cover_expired(
-+            "emaki-test-bar",
++            "limma-test-bar",
 +            Some(deadline),
 +            deadline
 +        ));
@@ -1597,21 +1594,21 @@ index 00000000..c512ec8e
 +        // texture presence, capture-client identity or hide-from-own-screencopy.
 +        for deadline in [None, Some(now + DEADLINE), Some(now)] {
 +            assert!(client_cover_hidden(
-+                "emaki-session-cover",
++                "limma-session-cover",
 +                deadline,
 +                now,
 +                false
 +            ));
-+            assert!(!client_cover_hidden("emaki-bar", deadline, now, false));
++            assert!(!client_cover_hidden("limma-bar", deadline, now, false));
 +        }
 +        assert!(!client_cover_hidden(
-+            "emaki-session-cover",
++            "limma-session-cover",
 +            Some(now + DEADLINE),
 +            now,
 +            true
 +        ));
 +        assert!(client_cover_hidden(
-+            "emaki-session-cover",
++            "limma-session-cover",
 +            Some(now),
 +            now,
 +            true
@@ -1657,7 +1654,7 @@ index 00000000..c512ec8e
 +
 +    #[test]
 +    fn missing_or_invalid_png_is_ignored() {
-+        assert!(decode(Path::new("/nonexistent-emaki-startup-cover.png")).is_err());
++        assert!(decode(Path::new("/nonexistent-limma-startup-cover.png")).is_err());
 +        assert!(decode(Path::new("/dev/null")).is_err());
 +    }
 +}

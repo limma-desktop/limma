@@ -118,11 +118,11 @@ index ee88987d..5185ee7d 100644
 +            .spawn_trusted_shell_at_startup
 +            .is_none());
 +        let config =
-+            Config::parse_mem(r#"spawn-trusted-shell-at-startup "emaki-shell" "run-trusted""#)
++            Config::parse_mem(r#"spawn-trusted-shell-at-startup "limma-shell" "run-trusted""#)
 +                .unwrap();
 +        assert_eq!(
 +            config.spawn_trusted_shell_at_startup.unwrap().command,
-+            ["emaki-shell", "run-trusted"]
++            ["limma-shell", "run-trusted"]
 +        );
 +        assert!(Config::parse_mem("spawn-trusted-shell-at-startup").is_err());
 +        assert!(Config::parse_mem(
@@ -147,9 +147,9 @@ index 1e087cdd..9fda5772 100644
 --- a/niri-ipc/src/lib.rs
 +++ b/niri-ipc/src/lib.rs
 @@ -79,6 +79,15 @@ pub enum Request {
-     EmakiStartupCover,
-     /// Request Emaki wallpaper configuration, loading state, trains and workspace offsets.
-     EmakiWallpaper,
+     LimmaStartupCover,
+     /// Request LIMMA wallpaper configuration, loading state, trains and workspace offsets.
+     LimmaWallpaper,
 +    /// Request whether a fixed trusted shell command is configured and running.
 +    TrustedShell,
 +    /// Request the live child owning the compositor-created private shell connection.
@@ -163,9 +163,9 @@ index 1e087cdd..9fda5772 100644
      KeyboardLayouts,
      /// Request information about the focused output.
 @@ -157,6 +166,10 @@ pub enum Response {
-     EmakiStartupCover(StartupCoverStatus),
-     /// Information about Emaki's wallpaper engine.
-     EmakiWallpaper(EmakiWallpaperStatus),
+     LimmaStartupCover(StartupCoverStatus),
+     /// Information about LIMMA's wallpaper engine.
+     LimmaWallpaper(LimmaWallpaperStatus),
 +    /// Information about the compositor-owned shell supervisor.
 +    TrustedShell(TrustedShell),
 +    /// Live identity bound to the private shell connection, absent during restart.
@@ -258,16 +258,16 @@ index 1e087cdd..9fda5772 100644
 +    }
 +
      #[test]
-     fn emaki_wallpaper_json_contract() {
+     fn limma_wallpaper_json_contract() {
          assert_eq!(
 diff --git a/src/cli.rs b/src/cli.rs
 index 70a151bf..2d54f87d 100644
 --- a/src/cli.rs
 +++ b/src/cli.rs
 @@ -73,6 +73,14 @@ pub enum Msg {
-     EmakiStartupCover,
-     /// Show Emaki's wallpaper mode, loading state, trains and workspace offsets.
-     EmakiWallpaper,
+     LimmaStartupCover,
+     /// Show LIMMA's wallpaper mode, loading state, trains and workspace offsets.
+     LimmaWallpaper,
 +    /// Show whether a trusted shell is configured and running.
 +    TrustedShell,
 +    /// Show the process identity bound to the private trusted shell connection.
@@ -338,7 +338,7 @@ index d9a1b9f4..1c564d0f 100644
 +    let Some(state) = client.get_data::<crate::niri::ClientState>() else { return; };
 +    if !state.trusted_prompt_denial_logged.swap(true, Ordering::Relaxed) {
 +        let kind = if duplicate { "duplicate" } else { "untrusted" };
-+        warn!("denied {kind} emaki-auth-prompt layer surface");
++        warn!("denied {kind} limma-auth-prompt layer surface");
 +    }
 +}
 diff --git a/src/handlers/mod.rs b/src/handlers/mod.rs
@@ -615,7 +615,7 @@ index c524c530..214f5e54 100644
 +                    self.niri.suppressed_keys.clear();
 +                }
                  for mon in self.niri.layout.monitors_mut() {
-                     mon.emaki_clear_keys();
+                     mon.limma_clear_keys();
                  }
              }
              Action::Suspend => {
@@ -628,7 +628,7 @@ index c524c530..214f5e54 100644
 +                    self.niri.suppressed_keys.clear();
 +                }
                  for mon in self.niri.layout.monitors_mut() {
-                     mon.emaki_clear_keys();
+                     mon.limma_clear_keys();
                  }
 @@ -2932,6 +3025,21 @@ impl State {
              return;
@@ -1070,7 +1070,7 @@ index c524c530..214f5e54 100644
 +    }
 +
      #[test]
-     fn emaki_non_repeating_binds_only_get_a_tail() {
+     fn limma_non_repeating_binds_only_get_a_tail() {
          let mut bind = hardcoded_overview_bind(Keysym::Right, ModifiersState::default()).unwrap();
 diff --git a/src/ipc/client.rs b/src/ipc/client.rs
 index aae92883..9b9bee00 100644
@@ -1078,8 +1078,8 @@ index aae92883..9b9bee00 100644
 +++ b/src/ipc/client.rs
 @@ -46,6 +46,10 @@ pub fn handle_msg(mut msg: Msg, json: bool) -> anyhow::Result<()> {
          Msg::Layers => Request::Layers,
-         Msg::EmakiStartupCover => Request::EmakiStartupCover,
-         Msg::EmakiWallpaper => Request::EmakiWallpaper,
+         Msg::LimmaStartupCover => Request::LimmaStartupCover,
+         Msg::LimmaWallpaper => Request::LimmaWallpaper,
 +        Msg::TrustedShell => Request::TrustedShell,
 +        Msg::TrustedShellIdentity => Request::TrustedShellIdentity,
 +        Msg::RestartTrustedShell => Request::RestartTrustedShell,
@@ -1125,9 +1125,9 @@ index aae92883..9b9bee00 100644
 +                );
 +            }
 +        }
-         Msg::EmakiStartupCover => {
-             let Response::EmakiStartupCover(status) = response else {
-                 bail!("unexpected response: expected EmakiStartupCover, got {response:?}");
+         Msg::LimmaStartupCover => {
+             let Response::LimmaStartupCover(status) = response else {
+                 bail!("unexpected response: expected LimmaStartupCover, got {response:?}");
 diff --git a/src/ipc/server.rs b/src/ipc/server.rs
 index f6680daf..4c0e8da9 100644
 --- a/src/ipc/server.rs
@@ -1245,8 +1245,8 @@ diff --git a/src/main.rs b/src/main.rs
  fn main() -> Result<(), Box<dyn std::error::Error>> {
      let started_at = Instant::now();
 +    let login_handoff = niri::trusted_client::take_login_handoff();
-     let startup_cover_path = env::var_os("EMAKI_STARTUP_COVER");
-     env::remove_var("EMAKI_STARTUP_COVER");
+     let startup_cover_path = env::var_os("LIMMA_STARTUP_COVER");
+     env::remove_var("LIMMA_STARTUP_COVER");
 
 @@ -167,6 +168,7 @@
      let config_includes = config_load_result.includes;
@@ -1286,7 +1286,7 @@ index 3051ffa7..41ebc581 100644
 +    pub trusted_prompt_mark_ids: [Id; 3],
  
      startup_cover: Option<StartupCover>,
-     emaki_wallpaper: RefCell<crate::render_helpers::emaki_wallpaper::Wallpaper>,
+     limma_wallpaper: RefCell<crate::render_helpers::limma_wallpaper::Wallpaper>,
 @@ -430,6 +439,7 @@ pub struct Niri {
      pub ipc_outputs_changed: bool,
  
@@ -1379,7 +1379,7 @@ index 3051ffa7..41ebc581 100644
 +            trusted_prompt_backdrop_id: Id::new(),
 +            trusted_prompt_mark_ids: std::array::from_fn(|_| Id::new()),
              startup_cover: None,
-             emaki_wallpaper: RefCell::default(),
+             limma_wallpaper: RefCell::default(),
              wallpaper_timer: None,
 @@ -2654,6 +2694,7 @@ impl Niri {
              ipc_outputs_changed: false,
@@ -1505,7 +1505,7 @@ index 3051ffa7..41ebc581 100644
 +        self.trusted_prompt_proof_deadline = None;
 +        self.trusted_prompt_proof_surface = None;
          for mon in self.layout.monitors_mut() {
-             mon.emaki_clear_keys();
+             mon.limma_clear_keys();
          }
 @@ -6302,6 +6384,9 @@ impl Niri {
      ///
@@ -1680,7 +1680,7 @@ index 00000000..a91f4e4e
 +use super::Fixture;
 +use crate::niri::LockState;
 +
-+const NAMESPACE: &str = "emaki-auth-prompt";
++const NAMESPACE: &str = "limma-auth-prompt";
 +
 +fn fixture() -> Fixture {
 +    let mut f =
@@ -2532,7 +2532,7 @@ index 00000000..a91f4e4e
 +            r#"
 +        hotkey-overlay { skip-at-startup; }
 +        layer-rule {
-+            match namespace="^emaki-auth-prompt$"
++            match namespace="^limma-auth-prompt$"
 +            hide-from-own-screencopy true
 +        }
 +    "#,
@@ -2566,7 +2566,7 @@ index 00000000..a91f4e4e
 +            r#"
 +        hotkey-overlay { skip-at-startup; }
 +        layer-rule {
-+            match namespace="^emaki-auth-prompt$"
++            match namespace="^limma-auth-prompt$"
 +            block-out-from "screen-capture"
 +        }
 +    "#,
@@ -2739,8 +2739,8 @@ index 00000000..a91f4e4e
 +        assert!(f.client(shell).layer(&surface).close_requested);
 +    }
 +    let text = String::from_utf8(log.0.lock().unwrap().clone()).unwrap();
-+    assert_eq!(text.matches("denied untrusted emaki-auth-prompt layer surface").count(), 2);
-+    assert_eq!(text.matches("denied duplicate emaki-auth-prompt layer surface").count(), 1);
++    assert_eq!(text.matches("denied untrusted limma-auth-prompt layer surface").count(), 2);
++    assert_eq!(text.matches("denied duplicate limma-auth-prompt layer surface").count(), 1);
 +}
 diff --git a/src/trusted_client.rs b/src/trusted_client.rs
 new file mode 100644
@@ -2808,20 +2808,20 @@ new file mode 100644
 +/// Capture login decoration before threads, backend setup or any client starts.
 +/// It must never enter the shared environment or the restart snapshot.
 +pub fn take_login_handoff() -> Option<OsString> {
-+    let marker = std::env::var_os("EMAKI_LOGIN_HANDOFF");
-+    std::env::remove_var("EMAKI_LOGIN_HANDOFF");
++    let marker = std::env::var_os("LIMMA_LOGIN_HANDOFF");
++    std::env::remove_var("LIMMA_LOGIN_HANDOFF");
 +    // Preserve TTY cleanup even when the login image could not be prepared.
 +    if marker.is_some() {
-+        std::env::set_var("EMAKI_SESSION_TAKEOVER", "1");
++        std::env::set_var("LIMMA_SESSION_TAKEOVER", "1");
 +    }
 +    marker
 +}
 +
 +/// Only the first successful private shell launch receives this login's marker.
 +fn configure_login_handoff(process: &mut Command, handoff: &Option<OsString>) {
-+    process.env_remove("EMAKI_LOGIN_HANDOFF");
++    process.env_remove("LIMMA_LOGIN_HANDOFF");
 +    if let Some(marker) = handoff {
-+        process.env("EMAKI_LOGIN_HANDOFF", marker);
++        process.env("LIMMA_LOGIN_HANDOFF", marker);
 +    }
 +}
 +
@@ -3644,7 +3644,7 @@ new file mode 100644
 +        .spawn(move || {
 +            let mut command = Command::new("systemctl");
 +            command
-+                .args(["--user", "--no-block", "start", "emaki-shell-heal.service"])
++                .args(["--user", "--no-block", "start", "limma-shell-heal.service"])
 +                .env_clear()
 +                .envs(environment)
 +                .env_remove("WAYLAND_SOCKET")
@@ -4042,20 +4042,20 @@ new file mode 100644
 +    fn login_handoff_survives_failed_spawn_and_is_consumed_on_success() {
 +        let mut marker = Some(OsString::from("login-marker"));
 +        let mut failed = Command::new("");
-+        failed.env("EMAKI_LOGIN_HANDOFF", "configured-override");
++        failed.env("LIMMA_LOGIN_HANDOFF", "configured-override");
 +        assert!(spawn_with_login_handoff(&mut failed, &mut marker).is_err());
 +        assert_eq!(marker.as_deref(), Some(std::ffi::OsStr::new("login-marker")));
 +
 +        let mut first = Command::new("sh");
-+        first.args(["-c", "test \"$EMAKI_LOGIN_HANDOFF\" = login-marker"]);
-+        first.env("EMAKI_LOGIN_HANDOFF", "configured-override");
++        first.args(["-c", "test \"$LIMMA_LOGIN_HANDOFF\" = login-marker"]);
++        first.env("LIMMA_LOGIN_HANDOFF", "configured-override");
 +        let mut child = spawn_with_login_handoff(&mut first, &mut marker).unwrap();
 +        assert!(marker.is_none());
 +        assert!(child.wait().unwrap().success());
 +
 +        let mut restart = Command::new("sh");
-+        restart.args(["-c", "test \"${EMAKI_LOGIN_HANDOFF+x}\" != x"]);
-+        restart.env("EMAKI_LOGIN_HANDOFF", "configured-override");
++        restart.args(["-c", "test \"${LIMMA_LOGIN_HANDOFF+x}\" != x"]);
++        restart.env("LIMMA_LOGIN_HANDOFF", "configured-override");
 +        let mut child = spawn_with_login_handoff(&mut restart, &mut marker).unwrap();
 +        assert!(child.wait().unwrap().success());
 +    }
@@ -4298,7 +4298,7 @@ new file mode 100644
 +        let deadline = Instant::now() + Duration::from_secs(5);
 +        loop {
 +            if std::fs::read_to_string(&result)
-+                .is_ok_and(|value| value.ends_with("emaki-shell-heal.service\n"))
++                .is_ok_and(|value| value.ends_with("limma-shell-heal.service\n"))
 +            {
 +                break;
 +            }
@@ -4307,7 +4307,7 @@ new file mode 100644
 +        }
 +        assert_eq!(
 +            std::fs::read_to_string(result).unwrap(),
-+            "--user\n--no-block\nstart\nemaki-shell-heal.service\n"
++            "--user\n--no-block\nstart\nlimma-shell-heal.service\n"
 +        );
 +    }
 +
@@ -4387,7 +4387,7 @@ index 00000000..4b5afc7f
 +use crate::render_helpers::RenderCtx;
 +use crate::utils::{get_monotonic_time, output_size};
 +
-+pub const NAMESPACE: &str = "emaki-auth-prompt";
++pub const NAMESPACE: &str = "limma-auth-prompt";
 +pub const PROOF_BAND_HEIGHT: f64 = 48.;
 +
 +pub fn client_is_trusted(surface: &WlSurface) -> bool {

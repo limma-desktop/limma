@@ -1,6 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Emaki contributors <emaki@localhost>
-Date: Fri, 2 Oct 2026 02:00:00 +0000
 Subject: [PATCH 4/4] Render named xcursor images at native physical resolution
 
 Choose the nearest theme image to round(logical cursor size * output scale).
@@ -13,7 +10,6 @@ redraw selection in sync with the fractional size used for rendering.
 Add size/cache tests and software-GLES pixel checks, including fractional
 scales, clipping, non-nominal image dimensions and legacy fallback equivalence.
 
-Generated with git diff b2aa8253; no commit or index mutation.
 ---
 diff --git a/src/cursor.rs b/src/cursor.rs
 index a856de94..c0c4eef6 100644

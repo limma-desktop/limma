@@ -7,13 +7,13 @@ Apply after patches 0001 through 0013 on niri v26.04. Upstream IPC reports
 tile_pos_in_workspace_view for floating windows only (patch 0013 adds an inset
 fullscreen tile), so a shell cannot tell where a tiled window is on screen and
 cannot cut its picture out of a screen capture (the Alt+Tab window switcher).
-WindowLayout gains emaki_tile_pos_in_view: the tile's position in the view of
+WindowLayout gains limma_tile_pos_in_view: the tile's position in the view of
 its workspace for every scrolling tile, at the view's target scroll position
 and rounded to physical pixels as rendered, so it equals the drawn position
 once the view rests and a scroll animation changes it once, not every frame.
 tile_pos_in_workspace_view keeps its meaning. The field is optional and
 omitted when absent, so upstream clients read the JSON unchanged. The additive
-emaki_capture_safe field tells crop consumers whether settled coordinates are
+limma_capture_safe field tells crop consumers whether settled coordinates are
 usable: false during output transitions (including gestures), overview or an
 interactive move. Consumers must treat an absent flag as unsafe. Safety changes
 use the existing layout event channel, without per-frame coordinate events.
@@ -31,19 +31,19 @@ diff --git a/niri-ipc/src/lib.rs b/niri-ipc/src/lib.rs
      /// the distance from the corner of the black backdrop to the corner of the (centered) window
      /// contents.
      pub window_offset_in_tile: (f64, f64),
-+    /// Emaki: tile position within the view of its workspace, for tiled (scrolling) windows too.
++    /// LIMMA: tile position within the view of its workspace, for tiled (scrolling) windows too.
 +    ///
 +    /// The same coordinates as [`Self::tile_pos_in_workspace_view`], which stays as upstream
 +    /// reports it. Taken at the view's target scroll position, so a scroll animation changes it
 +    /// once, not on every frame. Absent for floating windows (use
 +    /// [`Self::tile_pos_in_workspace_view`]) and for an interactively moved window.
 +    #[serde(default, skip_serializing_if = "Option::is_none")]
-+    pub emaki_tile_pos_in_view: Option<(f64, f64)>,
-+    /// Emaki: whether settled layout coordinates can be used for a screen crop.
++    pub limma_tile_pos_in_view: Option<(f64, f64)>,
++    /// LIMMA: whether settled layout coordinates can be used for a screen crop.
 +    /// False during output transitions, gestures, overview and interactive moves.
 +    /// Absent on older compositors; consumers must treat absence as unsafe.
 +    #[serde(default, skip_serializing_if = "Option::is_none")]
-+    pub emaki_capture_safe: Option<bool>,
++    pub limma_capture_safe: Option<bool>,
  }
 
  /// Output configuration change result.
@@ -74,7 +74,7 @@ diff --git a/src/layout/mod.rs b/src/layout/mod.rs
                      for ws in &mon.workspaces {
 -                        for (tile, layout) in ws.tiles_with_ipc_layouts() {
 +                        for (tile, mut layout) in ws.tiles_with_ipc_layouts() {
-+                            layout.emaki_capture_safe = Some(capture_safe);
++                            layout.limma_capture_safe = Some(capture_safe);
                              f(tile.window(), Some(&mon.output), Some(ws.id()), layout);
                          }
                      }
@@ -94,7 +94,7 @@ diff --git a/src/layout/scrolling.rs b/src/layout/scrolling.rs
                  col.tiles()
                      .enumerate()
                      .map(move |(tile_idx, (tile, tile_pos))| {
-+                        // Emaki: where the tile settles in the view, rounded to physical pixels
++                        // LIMMA: where the tile settles in the view, rounded to physical pixels
 +                        // as rendered; the target scroll position keeps animations out of IPC.
 +                        let settled = Point::<f64, Logical>::from((
 +                            self.column_x(col_idx) - target_view_pos + tile_pos.x,
@@ -109,7 +109,7 @@ diff --git a/src/layout/scrolling.rs b/src/layout/scrolling.rs
                                          tile_pos.y,
                                      )
                                  }),
-+                            emaki_tile_pos_in_view: Some(settled.into()),
++                            limma_tile_pos_in_view: Some(settled.into()),
                              ..tile.ipc_layout_template()
                          };
                          (tile, layout)
@@ -120,8 +120,8 @@ diff --git a/src/layout/tile.rs b/src/layout/tile.rs
              window_size: self.window().size().into(),
              tile_pos_in_workspace_view: None,
              window_offset_in_tile: self.window_loc().into(),
-+            emaki_tile_pos_in_view: None,
-+            emaki_capture_safe: None,
++            limma_tile_pos_in_view: None,
++            limma_capture_safe: None,
          }
      }
 
@@ -130,16 +130,16 @@ diff --git a/src/layout/tests.rs b/src/layout/tests.rs
 +++ b/src/layout/tests.rs
 @@ -16,6 +16,7 @@
  mod animations;
- mod emaki_backdrop;
- mod emaki_fullscreen_panel;
-+mod emaki_tile_positions;
- mod emaki_wallpaper;
+ mod limma_backdrop;
+ mod limma_fullscreen_panel;
++mod limma_tile_positions;
+ mod limma_wallpaper;
  mod fullscreen;
 
-diff --git a/src/layout/tests/emaki_tile_positions.rs b/src/layout/tests/emaki_tile_positions.rs
+diff --git a/src/layout/tests/limma_tile_positions.rs b/src/layout/tests/limma_tile_positions.rs
 new file mode 100644
 --- /dev/null
-+++ b/src/layout/tests/emaki_tile_positions.rs
++++ b/src/layout/tests/limma_tile_positions.rs
 @@ -0,0 +1,182 @@
 +// Copyright (C) 2026 Artur Yakymenko
 +// SPDX-License-Identifier: GPL-3.0-or-later
@@ -195,13 +195,13 @@ new file mode 100644
 +            .iter()
 +            .find(|(id, _)| id == tile.window().id())
 +            .unwrap();
-+        assert_eq!(layout.emaki_tile_pos_in_view, Some((pos.x, pos.y)));
++        assert_eq!(layout.limma_tile_pos_in_view, Some((pos.x, pos.y)));
 +        assert_eq!(layout.tile_pos_in_workspace_view, None);
 +    }
 +}
 +
 +#[test]
-+fn emaki_tile_positions_follow_the_view() {
++fn limma_tile_positions_follow_the_view() {
 +    for scale in [1., 1.25, 2.] {
 +        let (mut space, windows, _clock) = setup(scale);
 +        assert_positions_match_render(&space);
@@ -214,17 +214,17 @@ new file mode 100644
 +        assert_positions_match_render(&space);
 +        // The bar zone is below the view's top: tiled windows start under it.
 +        for (_, layout) in space.tiles_with_ipc_layouts() {
-+            assert!(layout.emaki_tile_pos_in_view.unwrap().1 >= 52.);
++            assert!(layout.limma_tile_pos_in_view.unwrap().1 >= 52.);
 +        }
 +    }
 +}
 +
 +#[test]
-+fn emaki_tile_positions_ignore_the_scroll_animation() {
++fn limma_tile_positions_ignore_the_scroll_animation() {
 +    let (mut space, windows, mut clock) = setup(1.);
 +    let before: Vec<_> = space
 +        .tiles_with_ipc_layouts()
-+        .map(|(_, layout)| layout.emaki_tile_pos_in_view)
++        .map(|(_, layout)| layout.limma_tile_pos_in_view)
 +        .collect();
 +    clock.set_complete_instantly(false);
 +    space.focus_left();
@@ -232,33 +232,33 @@ new file mode 100644
 +    // Mid-animation: the target, not the frame being drawn.
 +    let moving: Vec<_> = space
 +        .tiles_with_ipc_layouts()
-+        .map(|(_, layout)| layout.emaki_tile_pos_in_view)
++        .map(|(_, layout)| layout.limma_tile_pos_in_view)
 +        .collect();
 +    assert_ne!(before, moving);
 +    clock.set_complete_instantly(true);
 +    settle(&mut space, &windows);
 +    let settled: Vec<_> = space
 +        .tiles_with_ipc_layouts()
-+        .map(|(_, layout)| layout.emaki_tile_pos_in_view)
++        .map(|(_, layout)| layout.limma_tile_pos_in_view)
 +        .collect();
 +    assert_eq!(moving, settled);
 +}
 +
 +#[test]
-+fn emaki_tile_position_round_trips_and_stays_optional() {
++fn limma_tile_position_round_trips_and_stays_optional() {
 +    let (space, _windows, _clock) = setup(1.);
 +    let (_, layout) = space.tiles_with_ipc_layouts().next().unwrap();
 +    let json = serde_json::to_string(&layout).unwrap();
-+    assert!(json.contains("\"emaki_tile_pos_in_view\":["));
++    assert!(json.contains("\"limma_tile_pos_in_view\":["));
 +    assert_eq!(
 +        serde_json::from_str::<niri_ipc::WindowLayout>(&json).unwrap(),
 +        layout
 +    );
 +    // Upstream's JSON (no field) still reads; an absent position is not written.
 +    let mut upstream = layout.clone();
-+    upstream.emaki_tile_pos_in_view = None;
++    upstream.limma_tile_pos_in_view = None;
 +    let plain = serde_json::to_string(&upstream).unwrap();
-+    assert!(!plain.contains("emaki_tile_pos_in_view"));
++    assert!(!plain.contains("limma_tile_pos_in_view"));
 +    assert_eq!(
 +        serde_json::from_str::<niri_ipc::WindowLayout>(&plain).unwrap(),
 +        upstream
@@ -268,7 +268,7 @@ new file mode 100644
 +// The public layout enumeration must veto crops throughout both camera transitions.
 +// Inspect JSON so this regression also compiles against the older additive IPC layout.
 +#[test]
-+fn emaki_capture_safety_tracks_scroll_and_workspace_transitions() {
++fn limma_capture_safety_tracks_scroll_and_workspace_transitions() {
 +    let mut layout = check_ops([
 +        Op::AddOutput(1),
 +        Op::AddWindow {
@@ -303,7 +303,7 @@ new file mode 100644
 +            count += 1;
 +            let value = serde_json::to_value(ipc).unwrap();
 +            assert_eq!(
-+                value.get("emaki_capture_safe"),
++                value.get("limma_capture_safe"),
 +                Some(&serde_json::json!(expected))
 +            );
 +        });
@@ -444,10 +444,10 @@ diff --git a/src/tests/mod.rs b/src/tests/mod.rs
  mod trusted_prompt;
  mod trusted_binds;
 +
-+mod emaki_switcher_handover;
-diff --git a/src/tests/emaki_switcher_handover.rs b/src/tests/emaki_switcher_handover.rs
++mod limma_switcher_handover;
+diff --git a/src/tests/limma_switcher_handover.rs b/src/tests/limma_switcher_handover.rs
 --- /dev/null
-+++ b/src/tests/emaki_switcher_handover.rs
++++ b/src/tests/limma_switcher_handover.rs
 @@ -0,0 +1,180 @@
 +// Copyright (C) 2026 Artur Yakymenko
 +// SPDX-License-Identifier: GPL-3.0-or-later
@@ -556,7 +556,7 @@ diff --git a/src/tests/emaki_switcher_handover.rs b/src/tests/emaki_switcher_han
 +
 +    let layer = f
 +        .client(shell)
-+        .create_layer(None, Layer::Overlay, "emaki-switcher");
++        .create_layer(None, Layer::Overlay, "limma-switcher");
 +    let surface = layer.surface.clone();
 +    layer.set_configure_props(LayerConfigureProps {
 +        anchor: Some(Anchor::Top | Anchor::Bottom | Anchor::Left | Anchor::Right),

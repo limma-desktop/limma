@@ -1,17 +1,13 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Emaki contributors <emaki@localhost>
-Date: Fri, 2 Oct 2026 01:00:00 +0000
-Subject: [PATCH 3/3] Add the Emaki animated overview backdrop
+Subject: [PATCH 3/3] Add the LIMMA animated overview backdrop
 
 Draw smooth eight-piece chaos rings behind workspace backgrounds, replacing
 rings with pixel chevrons during held navigation and for 140 ms after input.
 Count camera-moving actions and boundary attempts; keep rings at the fixed
 resting slot through zoom. Use monotonic effect time, stable ring colours,
 portable GLES selectors, retained uniforms, and no effect redraws when closed.
-Compile the Emaki defaults; allow overrides/off only in fork configurations.
+Compile the LIMMA defaults; allow overrides/off only in fork configurations.
 Keep lock, capture exclusion, screenshot UI and startup-cover ordering.
 
-Generated with git diff d7d6fac6; no commit or index mutation.
 ---
 diff --git a/niri-config/src/lib.rs b/niri-config/src/lib.rs
 index 9bd21800..2fe02bfa 100644
@@ -21,7 +17,7 @@ index 9bd21800..2fe02bfa 100644
                          a: 0.3137255,
                      },
                  },
-+                emaki_backdrop: EmakiBackdrop {
++                limma_backdrop: LimmaBackdrop {
 +                    off: false,
 +                    px: 8.0,
 +                    speed: 4.0,
@@ -44,7 +40,7 @@ index 66a200ca..a550637c 100644
      pub zoom: f64,
      pub backdrop_color: Color,
      pub workspace_shadow: WorkspaceShadow,
-+    pub emaki_backdrop: EmakiBackdrop,
++    pub limma_backdrop: LimmaBackdrop,
  }
  
  impl Default for Overview {
@@ -52,7 +48,7 @@ index 66a200ca..a550637c 100644
              zoom: 0.5,
              backdrop_color: DEFAULT_BACKDROP_COLOR,
              workspace_shadow: WorkspaceShadow::default(),
-+            emaki_backdrop: EmakiBackdrop::default(),
++            limma_backdrop: LimmaBackdrop::default(),
          }
      }
  }
@@ -61,20 +57,20 @@ index 66a200ca..a550637c 100644
      #[knuffel(child)]
      pub workspace_shadow: Option<WorkspaceShadowPart>,
 +    #[knuffel(child)]
-+    pub emaki_backdrop: Option<EmakiBackdropPart>,
++    pub limma_backdrop: Option<LimmaBackdropPart>,
  }
  
  impl MergeWith<OverviewPart> for Overview {
      fn merge_with(&mut self, part: &OverviewPart) {
 -        merge!((self, part), zoom, workspace_shadow);
-+        merge!((self, part), zoom, workspace_shadow, emaki_backdrop);
++        merge!((self, part), zoom, workspace_shadow, limma_backdrop);
          merge_clone!((self, part), backdrop_color);
      }
  }
  
-+/// Emaki's overview animation settings, in the reference mockup's grid units.
++/// LIMMA's overview animation settings, in the reference mockup's grid units.
 +#[derive(Debug, Clone, Copy, PartialEq)]
-+pub struct EmakiBackdrop {
++pub struct LimmaBackdrop {
 +    pub off: bool,
 +    pub px: f64,
 +    pub speed: f64,
@@ -87,7 +83,7 @@ index 66a200ca..a550637c 100644
 +    pub adense: f64,
 +}
 +
-+impl Default for EmakiBackdrop {
++impl Default for LimmaBackdrop {
 +    fn default() -> Self {
 +        Self {
 +            off: false,
@@ -106,7 +102,7 @@ index 66a200ca..a550637c 100644
 +
 +/// Bounds match the mockup controls and keep shader work bounded.
 +#[derive(knuffel::Decode, Debug, Clone, Copy, PartialEq)]
-+pub struct EmakiBackdropPart {
++pub struct LimmaBackdropPart {
 +    #[knuffel(child)]
 +    pub off: Option<Flag>,
 +    #[knuffel(child, unwrap(argument))]
@@ -129,8 +125,8 @@ index 66a200ca..a550637c 100644
 +    pub adense: Option<FloatOrInt<10, 40>>,
 +}
 +
-+impl MergeWith<EmakiBackdropPart> for EmakiBackdrop {
-+    fn merge_with(&mut self, part: &EmakiBackdropPart) {
++impl MergeWith<LimmaBackdropPart> for LimmaBackdrop {
++    fn merge_with(&mut self, part: &LimmaBackdropPart) {
 +        merge!(
 +            (self, part),
 +            off,
@@ -161,8 +157,8 @@ index 66a200ca..a550637c 100644
 +    use crate::Config;
 +
 +    #[test]
-+    fn emaki_backdrop_defaults() {
-+        let expected = EmakiBackdrop {
++    fn limma_backdrop_defaults() {
++        let expected = LimmaBackdrop {
 +            off: false,
 +            px: 8.0,
 +            speed: 4.0,
@@ -174,21 +170,21 @@ index 66a200ca..a550637c 100644
 +            aspeed: 120.0,
 +            adense: 14.0,
 +        };
-+        for text in ["", "overview {}", "overview { emaki-backdrop {}; }"] {
++        for text in ["", "overview {}", "overview { limma-backdrop {}; }"] {
 +            assert_eq!(
-+                Config::parse_mem(text).unwrap().overview.emaki_backdrop,
++                Config::parse_mem(text).unwrap().overview.limma_backdrop,
 +                expected
 +            );
 +        }
 +    }
 +
 +    #[test]
-+    fn emaki_backdrop_overrides_and_off() {
++    fn limma_backdrop_overrides_and_off() {
 +        let config = Config::parse_mem(
 +            r##"
 +            overview {
 +                backdrop-color "#123456"
-+                emaki-backdrop {
++                limma-backdrop {
 +                    off
 +                    px 4
 +                    speed 5.5
@@ -205,8 +201,8 @@ index 66a200ca..a550637c 100644
 +        )
 +        .unwrap();
 +        assert_eq!(
-+            config.overview.emaki_backdrop,
-+            EmakiBackdrop {
++            config.overview.limma_backdrop,
++            LimmaBackdrop {
 +                off: true,
 +                px: 4.0,
 +                speed: 5.5,
@@ -224,29 +220,29 @@ index 66a200ca..a550637c 100644
 +    }
 +
 +    #[test]
-+    fn emaki_backdrop_parts_preserve_omitted_settings() {
++    fn limma_backdrop_parts_preserve_omitted_settings() {
 +        let mut overview = Overview::default();
 +        let parts: Vec<OverviewPart> = knuffel::parse(
 +            "test.kdl",
 +            r#"
-+            overview { emaki-backdrop { off; speed 12; }; }
-+            overview { emaki-backdrop { px 4; }; }
-+            overview { emaki-backdrop { off false; }; }
++            overview { limma-backdrop { off; speed 12; }; }
++            overview { limma-backdrop { px 4; }; }
++            overview { limma-backdrop { off false; }; }
 +        "#,
 +        )
 +        .unwrap();
 +        overview.merge_with(&parts[0]);
 +        overview.merge_with(&parts[1]);
-+        assert!(overview.emaki_backdrop.off);
-+        assert_eq!(overview.emaki_backdrop.speed, 12.0);
-+        assert_eq!(overview.emaki_backdrop.px, 4.0);
-+        assert_eq!(overview.emaki_backdrop.fade, 54.0);
++        assert!(overview.limma_backdrop.off);
++        assert_eq!(overview.limma_backdrop.speed, 12.0);
++        assert_eq!(overview.limma_backdrop.px, 4.0);
++        assert_eq!(overview.limma_backdrop.fade, 54.0);
 +        overview.merge_with(&parts[2]);
-+        assert!(!overview.emaki_backdrop.off);
++        assert!(!overview.limma_backdrop.off);
 +    }
 +
 +    #[test]
-+    fn emaki_backdrop_rejects_invalid_values() {
++    fn limma_backdrop_rejects_invalid_values() {
 +        for (name, min, max) in [
 +            ("px", 2, 8),
 +            ("speed", 2, 40),
@@ -265,11 +261,11 @@ index 66a200ca..a550637c 100644
 +                "NaN".into(),
 +                "\"8\"".into(),
 +            ] {
-+                let text = format!("overview {{ emaki-backdrop {{ {name} {value}; }}; }}");
++                let text = format!("overview {{ limma-backdrop {{ {name} {value}; }}; }}");
 +                assert!(Config::parse_mem(&text).is_err(), "accepted {text}");
 +            }
 +            for value in [min, max] {
-+                let text = format!("overview {{ emaki-backdrop {{ {name} {value}; }}; }}");
++                let text = format!("overview {{ limma-backdrop {{ {name} {value}; }}; }}");
 +                assert!(Config::parse_mem(&text).is_ok(), "rejected {text}");
 +            }
 +        }
@@ -285,10 +281,10 @@ index 6ddae4dd..c524c530 100644
  
 +/// Count explicit camera navigation. A direction also records attempts at a boundary;
 +/// target-based actions use their actual camera delta instead.
-+fn emaki_navigation(
++fn limma_navigation(
 +    action: &Action,
-+) -> Option<Option<crate::render_helpers::emaki_backdrop::Direction>> {
-+    use crate::render_helpers::emaki_backdrop::Direction::*;
++) -> Option<Option<crate::render_helpers::limma_backdrop::Direction>> {
++    use crate::render_helpers::limma_backdrop::Direction::*;
 +    use Action::*;
 +    let direction = match action {
 +        FocusColumnLeft
@@ -387,7 +383,7 @@ index 6ddae4dd..c524c530 100644
 +}
 +
 +// Only a binding that can actually repeat may outlive the ordinary input tail.
-+fn emaki_repeat_key(bind: &Bind, repeat_rate: u8, key: Option<Keycode>) -> Option<Keycode> {
++fn limma_repeat_key(bind: &Bind, repeat_rate: u8, key: Option<Keycode>) -> Option<Keycode> {
 +    key.filter(|_| bind.repeat && repeat_rate != 0)
 +}
 +
@@ -400,7 +396,7 @@ index 6ddae4dd..c524c530 100644
      fn on_device_removed(&mut self, device: impl Device) {
 +        if device.has_capability(DeviceCapability::Keyboard) {
 +            for mon in self.niri.layout.monitors_mut() {
-+                mon.emaki_clear_keys();
++                mon.limma_clear_keys();
 +            }
 +        }
          if device.has_capability(DeviceCapability::TabletTool) {
@@ -442,7 +438,7 @@ index 6ddae4dd..c524c530 100644
 +        }
 +        // Repeat ends on any release, including a modifier or an unrelated key.
 +        for mon in self.niri.layout.monitors_mut() {
-+            mon.emaki_stop_key_repeat();
++            mon.limma_stop_key_repeat();
 +        }
      }
  
@@ -477,7 +473,7 @@ index 6ddae4dd..c524c530 100644
 +    }
 +
 +    fn handle_bind_with_key(&mut self, bind: Bind, key: Option<Keycode>) {
-+        let key = emaki_repeat_key(
++        let key = limma_repeat_key(
 +            &bind,
 +            self.niri.config.borrow().input.keyboard.repeat_rate,
 +            key,
@@ -519,7 +515,7 @@ index 6ddae4dd..c524c530 100644
 +            .niri
 +            .layout
 +            .is_overview_open()
-+            .then(|| emaki_navigation(&action))
++            .then(|| limma_navigation(&action))
 +            .flatten();
 +        // Only under-mouse actions need a pointer hit-test. Other actions use the
 +        // active output after dispatch, since navigation may cross a monitor edge.
@@ -538,8 +534,8 @@ index 6ddae4dd..c524c530 100644
 +            self.niri
 +                .layout
 +                .monitors()
-+                .filter(|mon| mon.emaki_backdrop_active())
-+                .map(|mon| (mon.output().clone(), mon.emaki_camera_snapshot()))
++                .filter(|mon| mon.limma_backdrop_active())
++                .map(|mon| (mon.output().clone(), mon.limma_camera_snapshot()))
 +                .collect::<Vec<_>>()
 +        } else {
 +            Vec::new()
@@ -553,7 +549,7 @@ index 6ddae4dd..c524c530 100644
                  // Changing VT may not deliver the key releases, so clear the state.
                  self.niri.suppressed_keys.clear();
 +                for mon in self.niri.layout.monitors_mut() {
-+                    mon.emaki_clear_keys();
++                    mon.limma_clear_keys();
 +                }
              }
              Action::Suspend => {
@@ -561,7 +557,7 @@ index 6ddae4dd..c524c530 100644
                  // Suspend may not deliver the key releases, so clear the state.
                  self.niri.suppressed_keys.clear();
 +                for mon in self.niri.layout.monitors_mut() {
-+                    mon.emaki_clear_keys();
++                    mon.limma_clear_keys();
 +                }
              }
              Action::PowerOffMonitors => {
@@ -570,7 +566,7 @@ index 6ddae4dd..c524c530 100644
                  }
              }
          }
-+        self.niri.layout.emaki_note_navigation(
++        self.niri.layout.limma_note_navigation(
 +            camera_before,
 +            input_output.as_ref().map(Option::as_ref),
 +            navigation.flatten(),
@@ -584,18 +580,18 @@ index 6ddae4dd..c524c530 100644
      use crate::animation::Clock;
  
 +    #[test]
-+    fn emaki_non_repeating_binds_only_get_a_tail() {
++    fn limma_non_repeating_binds_only_get_a_tail() {
 +        let mut bind = hardcoded_overview_bind(Keysym::Right, ModifiersState::default()).unwrap();
 +        let key = Some(42u32.into());
-+        assert_eq!(emaki_repeat_key(&bind, 25, key), key);
-+        assert_eq!(emaki_repeat_key(&bind, 0, key), None);
++        assert_eq!(limma_repeat_key(&bind, 25, key), key);
++        assert_eq!(limma_repeat_key(&bind, 0, key), None);
 +        bind.repeat = false;
-+        assert_eq!(emaki_repeat_key(&bind, 25, key), None);
++        assert_eq!(limma_repeat_key(&bind, 25, key), None);
 +    }
 +
 +    #[test]
-+    fn emaki_counted_navigation_actions() {
-+        use crate::render_helpers::emaki_backdrop::Direction::*;
++    fn limma_counted_navigation_actions() {
++        use crate::render_helpers::limma_backdrop::Direction::*;
 +        use Action::*;
 +        for (actions, direction) in [
 +            (
@@ -667,7 +663,7 @@ index 6ddae4dd..c524c530 100644
 +        ] {
 +            for action in actions {
 +                assert_eq!(
-+                    emaki_navigation(&action),
++                    limma_navigation(&action),
 +                    Some(Some(direction)),
 +                    "{action:?}"
 +                );
@@ -693,7 +689,7 @@ index 6ddae4dd..c524c530 100644
 +            MoveWindowUp,
 +            MoveWindowToTiling,
 +        ] {
-+            assert_eq!(emaki_navigation(&action), Some(None));
++            assert_eq!(limma_navigation(&action), Some(None));
 +        }
 +        for action in [
 +            CloseWindow,
@@ -702,7 +698,7 @@ index 6ddae4dd..c524c530 100644
 +            FocusWindowUp,
 +            ToggleWindowFloating,
 +        ] {
-+            assert_eq!(emaki_navigation(&action), None);
++            assert_eq!(limma_navigation(&action), None);
 +        }
 +    }
 +
@@ -718,11 +714,11 @@ index 5c4dd639..596feb8f 100644
      }
  
 +    /// Finish explicit navigation using camera targets and the destination output.
-+    pub fn emaki_note_navigation(
++    pub fn limma_note_navigation(
 +        &mut self,
-+        before: Vec<(Output, monitor::EmakiCameraSnapshot)>,
++        before: Vec<(Output, monitor::LimmaCameraSnapshot)>,
 +        input_output: Option<Option<&Output>>,
-+        direction: Option<crate::render_helpers::emaki_backdrop::Direction>,
++        direction: Option<crate::render_helpers::limma_backdrop::Direction>,
 +        key: Option<smithay::backend::input::Keycode>,
 +    ) {
 +        if before.is_empty() {
@@ -737,12 +733,12 @@ index 5c4dd639..596feb8f 100644
 +            if let Some(mon) = self.monitor_for_output_mut(&output) {
 +                // A repeating action may have left this monitor since its last tick.
 +                if let Some(key) = key {
-+                    mon.emaki_key_release(key);
++                    mon.limma_key_release(key);
 +                }
 +                let fallback = (input_output.as_ref() == Some(&output))
 +                    .then_some(direction)
 +                    .flatten();
-+                mon.emaki_note_camera_change(before, fallback, key);
++                mon.limma_note_camera_change(before, fallback, key);
 +            }
 +        }
 +    }
@@ -754,7 +750,7 @@ index 5c4dd639..596feb8f 100644
              if let Some(refresh) =
                  monitor.workspace_switch_gesture_update(delta_y, timestamp, is_touchpad)
              {
-+                monitor.emaki_scroll_input(0., delta_y);
++                monitor.limma_scroll_input(0., delta_y);
                  if refresh {
                      return Some(Some(monitor.output.clone()));
                  } else {
@@ -762,7 +758,7 @@ index 5c4dd639..596feb8f 100644
                  if let Some(refresh) =
                      ws.view_offset_gesture_update(delta_x, timestamp, is_touchpad)
                  {
-+                    monitor.emaki_scroll_input(delta_x, 0.);
++                    monitor.limma_scroll_input(delta_x, 0.);
                      if refresh {
                          return Some(Some(monitor.output.clone()));
                      } else {
@@ -771,7 +767,7 @@ index 5c4dd639..596feb8f 100644
  
          for mon in monitors {
 +            if !self.overview_open {
-+                mon.emaki_clear_keys();
++                mon.limma_clear_keys();
 +            }
              mon.overview_open = self.overview_open;
              mon.set_overview_progress(self.overview_progress.as_ref());
@@ -792,7 +788,7 @@ index 53c06069..c66c6c7b 100644
  use crate::animation::{Animation, Clock};
  use crate::input::swipe_tracker::SwipeTracker;
  use crate::niri_render_elements;
-+use crate::render_helpers::emaki_backdrop::{self, Backdrop, Direction, ScrollActivity};
++use crate::render_helpers::limma_backdrop::{self, Backdrop, Direction, ScrollActivity};
  use crate::render_helpers::renderer::NiriRenderer;
 +use crate::render_helpers::shader_element::ShaderRenderElement;
  use crate::render_helpers::shadow::ShadowRenderElement;
@@ -802,7 +798,7 @@ index 53c06069..c66c6c7b 100644
  /// This constant is tied to the default dnd-edge-workspace-switch max-speed setting.
  const WORKSPACE_DND_EDGE_SCROLL_MOVEMENT: f64 = 1500.;
  
-+pub type EmakiCameraSnapshot = (usize, Vec<(WorkspaceId, f64)>);
++pub type LimmaCameraSnapshot = (usize, Vec<(WorkspaceId, f64)>);
 +
  #[derive(Debug)]
  pub struct Monitor<W: LayoutElement> {
@@ -811,8 +807,8 @@ index 53c06069..c66c6c7b 100644
      pub(super) overview_open: bool,
      /// Progress of the overview zoom animation, 1 is fully in overview.
      overview_progress: Option<OverviewProgress>,
-+    emaki_backdrop: Backdrop,
-+    emaki_scroll: ScrollActivity,
++    limma_backdrop: Backdrop,
++    limma_scroll: ScrollActivity,
      /// Clock for driving animations.
      pub(super) clock: Clock,
      /// Configurable properties of the layout as received from the parent layout.
@@ -820,8 +816,8 @@ index 53c06069..c66c6c7b 100644
              insert_hint_render_loc: None,
              overview_open: false,
              overview_progress: None,
-+            emaki_backdrop: Backdrop::default(),
-+            emaki_scroll: ScrollActivity::default(),
++            limma_backdrop: Backdrop::default(),
++            limma_scroll: ScrollActivity::default(),
              workspace_switch: None,
              clock,
              base_options,
@@ -829,22 +825,22 @@ index 53c06069..c66c6c7b 100644
      }
  
      pub fn update_render_elements(&mut self, is_active: bool) {
-+        if self.emaki_backdrop_active() {
-+            let table = self.emaki_center_slot();
++        if self.limma_backdrop_active() {
++            let table = self.limma_center_slot();
 +            let now = self
-+                .emaki_backdrop
++                .limma_backdrop
 +                .advance_time(self.clock.now_unadjusted());
-+            self.emaki_backdrop.update(
-+                self.options.overview.emaki_backdrop,
++            self.limma_backdrop.update(
++                self.options.overview.limma_backdrop,
 +                now,
 +                table,
 +                self.view_size,
 +                self.scale.fractional_scale(),
-+                self.emaki_scroll.direction(now),
++                self.limma_scroll.direction(now),
 +            );
 +        } else {
-+            self.emaki_backdrop.clear();
-+            self.emaki_scroll = ScrollActivity::default();
++            self.limma_backdrop.clear();
++            self.limma_scroll = ScrollActivity::default();
 +        }
 +
          let mut insert_hint_ws_geo = None;
@@ -855,7 +851,7 @@ index 53c06069..c66c6c7b 100644
      }
  
 +    /// The resting workspace slot, following only the overview zoom.
-+    pub(super) fn emaki_center_slot(&self) -> Rectangle<f64, Logical> {
++    pub(super) fn limma_center_slot(&self) -> Rectangle<f64, Logical> {
 +        let size = self.workspace_size(self.overview_zoom());
 +        let scale = self.scale.fractional_scale();
 +        let loc = (self.view_size.to_point() - size.to_point())
@@ -865,46 +861,46 @@ index 53c06069..c66c6c7b 100644
 +        Rectangle::new(loc, size)
 +    }
 +
-+    pub fn emaki_key_release(&mut self, key: Keycode) {
-+        self.emaki_scroll.release(self.clock.now_unadjusted(), key);
++    pub fn limma_key_release(&mut self, key: Keycode) {
++        self.limma_scroll.release(self.clock.now_unadjusted(), key);
 +    }
 +
-+    pub fn emaki_stop_key_repeat(&mut self) {
-+        self.emaki_scroll.stop_repeat(self.clock.now_unadjusted());
++    pub fn limma_stop_key_repeat(&mut self) {
++        self.limma_scroll.stop_repeat(self.clock.now_unadjusted());
 +    }
 +
-+    pub fn emaki_clear_keys(&mut self) {
-+        self.emaki_scroll = ScrollActivity::default();
++    pub fn limma_clear_keys(&mut self) {
++        self.limma_scroll = ScrollActivity::default();
 +    }
 +
-+    pub fn emaki_backdrop_active(&self) -> bool {
-+        emaki_backdrop::needs_redraw(
-+            self.options.overview.emaki_backdrop.off,
++    pub fn limma_backdrop_active(&self) -> bool {
++        limma_backdrop::needs_redraw(
++            self.options.overview.limma_backdrop.off,
 +            self.overview_open,
 +            self.overview_progress.is_some(),
 +        )
 +    }
 +
-+    pub fn emaki_backdrop_element(&self) -> Option<ShaderRenderElement> {
-+        self.emaki_backdrop_active()
-+            .then(|| self.emaki_backdrop.element())
++    pub fn limma_backdrop_element(&self) -> Option<ShaderRenderElement> {
++        self.limma_backdrop_active()
++            .then(|| self.limma_backdrop.element())
 +            .flatten()
 +    }
 +
 +    #[cfg(test)]
-+    pub(super) fn emaki_scroll_direction(&self) -> Option<emaki_backdrop::Direction> {
-+        self.emaki_scroll.direction(self.clock.now_unadjusted())
++    pub(super) fn limma_scroll_direction(&self) -> Option<limma_backdrop::Direction> {
++        self.limma_scroll.direction(self.clock.now_unadjusted())
 +    }
 +
-+    pub fn emaki_scroll_input(&mut self, dx: f64, dy: f64) {
-+        if self.overview_open && !self.options.overview.emaki_backdrop.off {
-+            self.emaki_scroll.input(self.clock.now_unadjusted(), dx, dy);
++    pub fn limma_scroll_input(&mut self, dx: f64, dy: f64) {
++        if self.overview_open && !self.options.overview.limma_backdrop.off {
++            self.limma_scroll.input(self.clock.now_unadjusted(), dx, dy);
 +        }
 +    }
 +
 +    /// Snapshot targets around input dispatch, not interpolated animation positions.
 +    /// Include all workspaces because wheel navigation can target one under the pointer.
-+    pub fn emaki_camera_snapshot(&self) -> EmakiCameraSnapshot {
++    pub fn limma_camera_snapshot(&self) -> LimmaCameraSnapshot {
 +        (
 +            self.active_workspace_idx,
 +            self.workspaces
@@ -914,13 +910,13 @@ index 53c06069..c66c6c7b 100644
 +        )
 +    }
 +
-+    pub fn emaki_note_camera_change(
++    pub fn limma_note_camera_change(
 +        &mut self,
-+        before: EmakiCameraSnapshot,
++        before: LimmaCameraSnapshot,
 +        fallback: Option<Direction>,
 +        key: Option<Keycode>,
 +    ) {
-+        if !self.overview_open || self.options.overview.emaki_backdrop.off {
++        if !self.overview_open || self.options.overview.limma_backdrop.off {
 +            return;
 +        }
 +        let dy = self.active_workspace_idx as f64 - before.0 as f64;
@@ -947,7 +943,7 @@ index 53c06069..c66c6c7b 100644
 +        } else {
 +            (dx, dy)
 +        };
-+        self.emaki_scroll_input(dx, dy);
++        self.limma_scroll_input(dx, dy);
 +        if let Some(key) = key {
 +            let direction = if dy > 0. {
 +                Direction::Down
@@ -958,7 +954,7 @@ index 53c06069..c66c6c7b 100644
 +            } else {
 +                Direction::Left
 +            };
-+            self.emaki_scroll.press(key, direction);
++            self.limma_scroll.press(key, direction);
 +        }
 +    }
 +
@@ -973,18 +969,18 @@ index 31265dd9..11a24a41 100644
  use super::*;
  
  mod animations;
-+mod emaki_backdrop;
++mod limma_backdrop;
  mod fullscreen;
  
  impl<W: LayoutElement> Default for Layout<W> {
-diff --git a/src/layout/tests/emaki_backdrop.rs b/src/layout/tests/emaki_backdrop.rs
+diff --git a/src/layout/tests/limma_backdrop.rs b/src/layout/tests/limma_backdrop.rs
 new file mode 100644
 index 00000000..d2ac0376
 --- /dev/null
-+++ b/src/layout/tests/emaki_backdrop.rs
++++ b/src/layout/tests/limma_backdrop.rs
 @@ -0,0 +1,406 @@
 +use super::*;
-+use crate::render_helpers::emaki_backdrop::Direction;
++use crate::render_helpers::limma_backdrop::Direction;
 +
 +fn setup() -> Layout<TestWindow> {
 +    check_ops_with_options(
@@ -1004,40 +1000,40 @@ index 00000000..d2ac0376
 +}
 +
 +#[test]
-+fn emaki_lifecycle_redraw_and_element_gate() {
++fn limma_lifecycle_redraw_and_element_gate() {
 +    let mut layout = setup();
-+    assert!(layout.monitors().all(|m| !m.emaki_backdrop_active()));
++    assert!(layout.monitors().all(|m| !m.limma_backdrop_active()));
 +    layout.update_render_elements(None);
 +    assert!(layout
 +        .monitors()
-+        .all(|m| m.emaki_backdrop_element().is_none()));
++        .all(|m| m.limma_backdrop_element().is_none()));
 +    layout.open_overview();
-+    assert!(layout.monitors().all(|m| m.emaki_backdrop_active()));
++    assert!(layout.monitors().all(|m| m.limma_backdrop_active()));
 +    Op::CompleteAnimations.apply(&mut layout);
 +    layout.update_render_elements(None);
 +    assert!(layout
 +        .monitors()
-+        .all(|m| m.emaki_backdrop_element().is_some()));
++        .all(|m| m.limma_backdrop_element().is_some()));
 +    layout.close_overview();
 +    // Keep animating through the closing zoom, then drop the effect completely.
-+    assert!(layout.monitors().all(|m| m.emaki_backdrop_active()));
++    assert!(layout.monitors().all(|m| m.limma_backdrop_active()));
 +    Op::CompleteAnimations.apply(&mut layout);
 +    layout.update_render_elements(None);
 +    assert!(layout
 +        .monitors()
-+        .all(|m| !m.emaki_backdrop_active() && m.emaki_backdrop_element().is_none()));
++        .all(|m| !m.limma_backdrop_active() && m.limma_backdrop_element().is_none()));
 +    let mut config = niri_config::Config::default();
-+    config.overview.emaki_backdrop.off = true;
++    config.overview.limma_backdrop.off = true;
 +    layout.update_config(&config);
 +    layout.open_overview();
 +    layout.update_render_elements(None);
 +    assert!(layout
 +        .monitors()
-+        .all(|m| !m.emaki_backdrop_active() && m.emaki_backdrop_element().is_none()));
++        .all(|m| !m.limma_backdrop_active() && m.limma_backdrop_element().is_none()));
 +}
 +
 +#[test]
-+fn emaki_gestures_only_update_the_affected_output_and_expire_during_settle() {
++fn limma_gestures_only_update_the_affected_output_and_expire_during_settle() {
 +    let mut layout = setup();
 +    layout.open_overview();
 +    Op::CompleteAnimations.apply(&mut layout);
@@ -1048,19 +1044,19 @@ index 00000000..d2ac0376
 +        layout
 +            .monitor_for_output(&output)
 +            .unwrap()
-+            .emaki_scroll_direction(),
++            .limma_scroll_direction(),
 +        Some(Direction::Down)
 +    );
 +    assert!(layout
 +        .monitors()
 +        .filter(|m| m.output() != &output)
-+        .all(|m| m.emaki_scroll_direction().is_none()));
++        .all(|m| m.limma_scroll_direction().is_none()));
 +    layout.workspace_switch_gesture_update(-10., Duration::from_millis(1), true);
 +    assert_eq!(
 +        layout
 +            .monitor_for_output(&output)
 +            .unwrap()
-+            .emaki_scroll_direction(),
++            .limma_scroll_direction(),
 +        Some(Direction::Up)
 +    );
 +    layout.workspace_switch_gesture_end(Some(true));
@@ -1069,7 +1065,7 @@ index 00000000..d2ac0376
 +        layout
 +            .monitor_for_output(&output)
 +            .unwrap()
-+            .emaki_scroll_direction(),
++            .limma_scroll_direction(),
 +        None
 +    );
 +    layout.view_offset_gesture_begin(&output, Some(0), true);
@@ -1078,7 +1074,7 @@ index 00000000..d2ac0376
 +        layout
 +            .monitor_for_output(&output)
 +            .unwrap()
-+            .emaki_scroll_direction(),
++            .limma_scroll_direction(),
 +        Some(Direction::Right)
 +    );
 +    layout.view_offset_gesture_update(-10., Duration::from_millis(142), true);
@@ -1086,7 +1082,7 @@ index 00000000..d2ac0376
 +        layout
 +            .monitor_for_output(&output)
 +            .unwrap()
-+            .emaki_scroll_direction(),
++            .limma_scroll_direction(),
 +        Some(Direction::Left)
 +    );
 +    layout.view_offset_gesture_end(Some(true));
@@ -1095,13 +1091,13 @@ index 00000000..d2ac0376
 +        layout
 +            .monitor_for_output(&output)
 +            .unwrap()
-+            .emaki_scroll_direction(),
++            .limma_scroll_direction(),
 +        None
 +    );
 +}
 +
 +#[test]
-+fn emaki_navigation_targets_not_automatic_workspace_switches() {
++fn limma_navigation_targets_not_automatic_workspace_switches() {
 +    let mut layout = setup();
 +    layout.open_overview();
 +    Op::CompleteAnimations.apply(&mut layout);
@@ -1112,23 +1108,23 @@ index 00000000..d2ac0376
 +        layout
 +            .monitor_for_output(&output)
 +            .unwrap()
-+            .emaki_scroll_direction(),
++            .limma_scroll_direction(),
 +        None
 +    );
 +    let before = layout
 +        .monitor_for_output(&output)
 +        .unwrap()
-+        .emaki_camera_snapshot();
++        .limma_camera_snapshot();
 +    layout.switch_workspace_up();
 +    layout
 +        .monitor_for_output_mut(&output)
 +        .unwrap()
-+        .emaki_note_camera_change(before, None, None);
++        .limma_note_camera_change(before, None, None);
 +    assert_eq!(
 +        layout
 +            .monitor_for_output(&output)
 +            .unwrap()
-+            .emaki_scroll_direction(),
++            .limma_scroll_direction(),
 +        Some(Direction::Up)
 +    );
 +    Op::AdvanceAnimations { msec_delta: 140 }.apply(&mut layout);
@@ -1136,22 +1132,22 @@ index 00000000..d2ac0376
 +    let before = layout
 +        .monitor_for_output(&output)
 +        .unwrap()
-+        .emaki_camera_snapshot();
++        .limma_camera_snapshot();
 +    layout
 +        .monitor_for_output_mut(&output)
 +        .unwrap()
-+        .emaki_note_camera_change(before, None, None);
++        .limma_note_camera_change(before, None, None);
 +    assert_eq!(
 +        layout
 +            .monitor_for_output(&output)
 +            .unwrap()
-+            .emaki_scroll_direction(),
++            .limma_scroll_direction(),
 +        None
 +    );
 +}
 +
 +#[test]
-+fn emaki_held_boundary_input_and_release() {
++fn limma_held_boundary_input_and_release() {
 +    let mut layout = setup();
 +    layout.open_overview();
 +    Op::CompleteAnimations.apply(&mut layout);
@@ -1164,8 +1160,8 @@ index 00000000..d2ac0376
 +        Direction::Right,
 +    ] {
 +        let mon = layout.monitor_for_output_mut(&output).unwrap();
-+        mon.emaki_note_camera_change(
-+            mon.emaki_camera_snapshot(),
++        mon.limma_note_camera_change(
++            mon.limma_camera_snapshot(),
 +            Some(direction),
 +            Some(42u32.into()),
 +        );
@@ -1175,20 +1171,20 @@ index 00000000..d2ac0376
 +                layout
 +                    .monitor_for_output(&output)
 +                    .unwrap()
-+                    .emaki_scroll_direction(),
++                    .limma_scroll_direction(),
 +                Some(direction)
 +            );
 +        }
 +        layout
 +            .monitor_for_output_mut(&output)
 +            .unwrap()
-+            .emaki_key_release(42u32.into());
++            .limma_key_release(42u32.into());
 +        Op::AdvanceAnimations { msec_delta: 139 }.apply(&mut layout);
 +        assert_eq!(
 +            layout
 +                .monitor_for_output(&output)
 +                .unwrap()
-+                .emaki_scroll_direction(),
++                .limma_scroll_direction(),
 +            Some(direction)
 +        );
 +        Op::AdvanceAnimations { msec_delta: 1 }.apply(&mut layout);
@@ -1196,13 +1192,13 @@ index 00000000..d2ac0376
 +            layout
 +                .monitor_for_output(&output)
 +                .unwrap()
-+                .emaki_scroll_direction(),
++                .limma_scroll_direction(),
 +            None
 +        );
 +    }
 +    let mon = layout.monitor_for_output_mut(&output).unwrap();
-+    mon.emaki_note_camera_change(
-+        mon.emaki_camera_snapshot(),
++    mon.limma_note_camera_change(
++        mon.limma_camera_snapshot(),
 +        Some(Direction::Left),
 +        Some(42u32.into()),
 +    );
@@ -1212,19 +1208,19 @@ index 00000000..d2ac0376
 +        layout
 +            .monitor_for_output(&output)
 +            .unwrap()
-+            .emaki_scroll_direction(),
++            .limma_scroll_direction(),
 +        None
 +    );
 +}
 +
 +#[test]
-+fn emaki_fixed_slot_during_gesture_pause_switch_and_zoom() {
++fn limma_fixed_slot_during_gesture_pause_switch_and_zoom() {
 +    let mut layout = setup();
 +    layout.open_overview();
 +    Op::CompleteAnimations.apply(&mut layout);
 +    let output = layout.active_output().unwrap().clone();
 +    let mon = layout.monitor_for_output(&output).unwrap();
-+    let slot = mon.emaki_center_slot();
++    let slot = mon.limma_center_slot();
 +    assert_eq!(
 +        slot,
 +        mon.workspaces_render_geo()
@@ -1240,14 +1236,14 @@ index 00000000..d2ac0376
 +            .nth(mon.active_workspace_idx)
 +            .unwrap()
 +    );
-+    assert_eq!(slot, mon.emaki_center_slot());
++    assert_eq!(slot, mon.limma_center_slot());
 +    Op::AdvanceAnimations { msec_delta: 200 }.apply(&mut layout);
 +    assert_eq!(
 +        slot,
 +        layout
 +            .monitor_for_output(&output)
 +            .unwrap()
-+            .emaki_center_slot()
++            .limma_center_slot()
 +    );
 +    layout.workspace_switch_gesture_end(Some(true));
 +    layout.switch_workspace_down();
@@ -1256,7 +1252,7 @@ index 00000000..d2ac0376
 +        layout
 +            .monitor_for_output(&output)
 +            .unwrap()
-+            .emaki_center_slot()
++            .limma_center_slot()
 +    );
 +    Op::CompleteAnimations.apply(&mut layout);
 +    assert_eq!(
@@ -1264,12 +1260,12 @@ index 00000000..d2ac0376
 +        layout
 +            .monitor_for_output(&output)
 +            .unwrap()
-+            .emaki_center_slot()
++            .limma_center_slot()
 +    );
 +    layout.close_overview();
 +    Op::AdvanceAnimations { msec_delta: 100 }.apply(&mut layout);
 +    let mon = layout.monitor_for_output(&output).unwrap();
-+    let zoomed = mon.emaki_center_slot();
++    let zoomed = mon.limma_center_slot();
 +    assert!(zoomed.size.w > slot.size.w);
 +    assert_eq!(
 +        zoomed.size,
@@ -1278,7 +1274,7 @@ index 00000000..d2ac0376
 +}
 +
 +#[test]
-+fn emaki_repeat_cancellation_and_monitor_crossing() {
++fn limma_repeat_cancellation_and_monitor_crossing() {
 +    let mut layout = setup();
 +    layout.open_overview();
 +    Op::CompleteAnimations.apply(&mut layout);
@@ -1292,59 +1288,59 @@ index 00000000..d2ac0376
 +    let snapshot = |layout: &Layout<TestWindow>| {
 +        layout
 +            .monitors()
-+            .map(|m| (m.output().clone(), m.emaki_camera_snapshot()))
++            .map(|m| (m.output().clone(), m.limma_camera_snapshot()))
 +            .collect()
 +    };
 +    let key = Some(42u32.into());
-+    layout.emaki_note_navigation(snapshot(&layout), None, Some(Direction::Right), key);
++    layout.limma_note_navigation(snapshot(&layout), None, Some(Direction::Right), key);
 +    Op::AdvanceAnimations { msec_delta: 700 }.apply(&mut layout);
 +    assert_eq!(
 +        layout
 +            .monitor_for_output(&source)
 +            .unwrap()
-+            .emaki_scroll_direction(),
++            .limma_scroll_direction(),
 +        Some(Direction::Right)
 +    );
 +
 +    let before = snapshot(&layout);
 +    layout.focus_output(&destination);
-+    layout.emaki_note_navigation(before, None, Some(Direction::Right), key);
++    layout.limma_note_navigation(before, None, Some(Direction::Right), key);
 +    Op::AdvanceAnimations { msec_delta: 140 }.apply(&mut layout);
 +    assert_eq!(
 +        layout
 +            .monitor_for_output(&source)
 +            .unwrap()
-+            .emaki_scroll_direction(),
++            .limma_scroll_direction(),
 +        None
 +    );
 +    assert_eq!(
 +        layout
 +            .monitor_for_output(&destination)
 +            .unwrap()
-+            .emaki_scroll_direction(),
++            .limma_scroll_direction(),
 +        Some(Direction::Right)
 +    );
 +
 +    // This is the cancellation path for modifier-first and unrelated-key release,
 +    // and for replacing the bind repeat timer. It needs no matching keycode.
 +    for mon in layout.monitors_mut() {
-+        mon.emaki_stop_key_repeat();
++        mon.limma_stop_key_repeat();
 +    }
 +    Op::AdvanceAnimations { msec_delta: 139 }.apply(&mut layout);
 +    assert_eq!(
 +        layout
 +            .monitor_for_output(&destination)
 +            .unwrap()
-+            .emaki_scroll_direction(),
++            .limma_scroll_direction(),
 +        Some(Direction::Right)
 +    );
 +    Op::AdvanceAnimations { msec_delta: 1 }.apply(&mut layout);
 +    assert!(layout
 +        .monitors()
-+        .all(|m| m.emaki_scroll_direction().is_none()));
++        .all(|m| m.limma_scroll_direction().is_none()));
 +
 +    // Under-mouse bindings retain their explicit target instead of the active one.
-+    layout.emaki_note_navigation(
++    layout.limma_note_navigation(
 +        snapshot(&layout),
 +        Some(Some(&source)),
 +        Some(Direction::Left),
@@ -1354,32 +1350,32 @@ index 00000000..d2ac0376
 +        layout
 +            .monitor_for_output(&source)
 +            .unwrap()
-+            .emaki_scroll_direction(),
++            .limma_scroll_direction(),
 +        Some(Direction::Left)
 +    );
 +    assert_eq!(
 +        layout
 +            .monitor_for_output(&destination)
 +            .unwrap()
-+            .emaki_scroll_direction(),
++            .limma_scroll_direction(),
 +        None
 +    );
 +    Op::AdvanceAnimations { msec_delta: 140 }.apply(&mut layout);
 +    assert!(layout
 +        .monitors()
-+        .all(|m| m.emaki_scroll_direction().is_none()));
++        .all(|m| m.limma_scroll_direction().is_none()));
 +}
 +
 +#[test]
-+fn emaki_under_mouse_without_a_target_does_not_use_active_output() {
++fn limma_under_mouse_without_a_target_does_not_use_active_output() {
 +    let mut layout = setup();
 +    layout.open_overview();
 +    Op::CompleteAnimations.apply(&mut layout);
 +    let before = layout
 +        .monitors()
-+        .map(|m| (m.output().clone(), m.emaki_camera_snapshot()))
++        .map(|m| (m.output().clone(), m.limma_camera_snapshot()))
 +        .collect();
-+    layout.emaki_note_navigation(
++    layout.limma_note_navigation(
 +        before,
 +        Some(None),
 +        Some(Direction::Right),
@@ -1387,7 +1383,7 @@ index 00000000..d2ac0376
 +    );
 +    assert!(layout
 +        .monitors()
-+        .all(|m| m.emaki_scroll_direction().is_none()));
++        .all(|m| m.limma_scroll_direction().is_none()));
 +}
 diff --git a/src/layout/workspace.rs b/src/layout/workspace.rs
 index 49548a83..26f8659a 100644
@@ -1414,7 +1410,7 @@ index 58367496..8860232e 100644
  
 +        // Front-to-back render order: the effect is below every workspace background
 +        // and shadow. Lock and screenshot UI have already returned above this point.
-+        if let Some(element) = mon.emaki_backdrop_element() {
++        if let Some(element) = mon.limma_backdrop_element() {
 +            push(element.into());
 +        }
 +
@@ -1425,19 +1421,19 @@ index 58367496..8860232e 100644
  
          self.update_render_elements(Some(output));
  
-+        let emaki_redraw = emaki_redraw_requested(
++        let limma_redraw = limma_redraw_requested(
 +            self.is_locked(),
 +            self.screenshot_ui.is_open(),
 +            self.layout
 +                .monitor_for_output(output)
-+                .is_some_and(|mon| mon.emaki_backdrop_active()),
++                .is_some_and(|mon| mon.limma_backdrop_active()),
 +        );
          let mut res = RenderResult::Skipped;
          if self.monitors_active {
              let state = self.output_state.get_mut(output).unwrap();
 -            state.unfinished_animations_remain = self.layout.are_animations_ongoing(Some(output));
 +            state.unfinished_animations_remain =
-+                emaki_redraw || self.layout.are_animations_ongoing(Some(output));
++                limma_redraw || self.layout.are_animations_ongoing(Some(output));
              state.unfinished_animations_remain |=
                  self.config_error_notification.are_animations_ongoing();
              state.unfinished_animations_remain |= self.exit_confirm_dialog.are_animations_ongoing();
@@ -1446,7 +1442,7 @@ index 58367496..8860232e 100644
  
      pub fn lock(&mut self, confirmation: SessionLocker) {
 +        for mon in self.layout.monitors_mut() {
-+            mon.emaki_clear_keys();
++            mon.limma_clear_keys();
 +        }
          if self.startup_cover_deadline.is_some() {
              self.startup_cover_deadline = Some(Instant::now());
@@ -1455,7 +1451,7 @@ index 58367496..8860232e 100644
  niri_render_elements! {
      OutputRenderElements<R> => {
          Monitor = MonitorRenderElement<R>,
-+        EmakiBackdrop = crate::render_helpers::shader_element::ShaderRenderElement,
++        LimmaBackdrop = crate::render_helpers::shader_element::ShaderRenderElement,
          RescaledTile = RescaleRenderElement<TileRenderElement<R>>,
          LayerSurface = LayerSurfaceRenderElement<R>,
          RelocatedLayerSurface = CropRenderElement<RelocateRenderElement<RescaleRenderElement<
@@ -1465,19 +1461,19 @@ index 58367496..8860232e 100644
  }
 +
 +/// The backdrop contribution to the real output redraw gate.
-+fn emaki_redraw_requested(locked: bool, screenshot_open: bool, backdrop_active: bool) -> bool {
++fn limma_redraw_requested(locked: bool, screenshot_open: bool, backdrop_active: bool) -> bool {
 +    !locked && !screenshot_open && backdrop_active
 +}
 +
 +#[cfg(test)]
-+mod emaki_redraw_tests {
++mod limma_redraw_tests {
 +    #[test]
-+    fn emaki_real_redraw_gate() {
++    fn limma_real_redraw_gate() {
 +        for locked in [false, true] {
 +            for screenshot in [false, true] {
 +                for active in [false, true] {
 +                    assert_eq!(
-+                        super::emaki_redraw_requested(locked, screenshot, active),
++                        super::limma_redraw_requested(locked, screenshot, active),
 +                        active && !locked && !screenshot
 +                    );
 +                }
@@ -1485,18 +1481,18 @@ index 58367496..8860232e 100644
 +        }
 +    }
 +}
-diff --git a/src/render_helpers/emaki_backdrop.rs b/src/render_helpers/emaki_backdrop.rs
+diff --git a/src/render_helpers/limma_backdrop.rs b/src/render_helpers/limma_backdrop.rs
 new file mode 100644
 index 00000000..0622a456
 --- /dev/null
-+++ b/src/render_helpers/emaki_backdrop.rs
++++ b/src/render_helpers/limma_backdrop.rs
 @@ -0,0 +1,759 @@
-+//! Emaki overview: one output-sized shader, with bounded, persistent ring colours.
++//! LIMMA overview: one output-sized shader, with bounded, persistent ring colours.
 +use std::collections::{HashMap, VecDeque};
 +use std::rc::Rc;
 +use std::time::Duration;
 +
-+use niri_config::EmakiBackdrop;
++use niri_config::LimmaBackdrop;
 +use smithay::backend::input::Keycode;
 +use smithay::backend::renderer::element::Kind;
 +use smithay::backend::renderer::gles::{Uniform, UniformValue};
@@ -1583,7 +1579,7 @@ index 00000000..0622a456
 +}
 +
 +impl RingStyle {
-+    fn new(table: Size<f64, Logical>, s: EmakiBackdrop) -> Self {
++    fn new(table: Size<f64, Logical>, s: LimmaBackdrop) -> Self {
 +        // Match the mockup. Only degenerate tables need a geometry guard.
 +        let short = table.w.min(table.h).max(0.);
 +        let (thick, gap, arm) = if short > 2. * s.thick {
@@ -1649,7 +1645,7 @@ index 00000000..0622a456
 +
 +#[derive(Debug, Default)]
 +pub struct Backdrop {
-+    settings: Option<EmakiBackdrop>,
++    settings: Option<LimmaBackdrop>,
 +    epoch: Option<Duration>,
 +    latest: Duration,
 +    colors: VecDeque<(i64, [u8; 8])>,
@@ -1706,7 +1702,7 @@ index 00000000..0622a456
 +
 +    pub fn update(
 +        &mut self,
-+        settings: EmakiBackdrop,
++        settings: LimmaBackdrop,
 +        now: Duration,
 +        table: Rectangle<f64, Logical>,
 +        output: Size<f64, Logical>,
@@ -1730,7 +1726,7 @@ index 00000000..0622a456
 +        let colors = self.colors(first);
 +        let element = self.element.get_or_insert_with(|| {
 +            let mut element =
-+                ShaderRenderElement::empty(ProgramType::EmakiBackdrop, Kind::Unspecified);
++                ShaderRenderElement::empty(ProgramType::LimmaBackdrop, Kind::Unspecified);
 +            element.update(
 +                output,
 +                None,
@@ -1837,9 +1833,9 @@ index 00000000..0622a456
 +    }
 +
 +    #[test]
-+    fn emaki_monotonic_time_and_persistent_colors() {
++    fn limma_monotonic_time_and_persistent_colors() {
 +        let mut backdrop = Backdrop::default();
-+        let settings = EmakiBackdrop::default();
++        let settings = LimmaBackdrop::default();
 +        let table = Rectangle::new((320., 200.).into(), (640., 400.).into());
 +        let output = (1280., 800.).into();
 +        let ms = Duration::from_millis;
@@ -1861,8 +1857,8 @@ index 00000000..0622a456
 +    }
 +
 +    #[test]
-+    fn emaki_mockup_gap_on_small_outputs() {
-+        let settings = EmakiBackdrop::default();
++    fn limma_mockup_gap_on_small_outputs() {
++        let settings = LimmaBackdrop::default();
 +        for (w, h) in [(1280., 800.), (1366., 768.)] {
 +            let size = Size::from((w * 0.5 / settings.px, h * 0.5 / settings.px));
 +            let style = RingStyle::new(size, settings);
@@ -1876,10 +1872,10 @@ index 00000000..0622a456
 +    }
 +
 +    #[test]
-+    fn emaki_large_gap_is_not_clamped_on_nondegenerate_tables() {
-+        let settings = EmakiBackdrop {
++    fn limma_large_gap_is_not_clamped_on_nondegenerate_tables() {
++        let settings = LimmaBackdrop {
 +            gap: 40.,
-+            ..EmakiBackdrop::default()
++            ..LimmaBackdrop::default()
 +        };
 +        let style = RingStyle::new((80., 50.).into(), settings);
 +        assert_eq!(style.thick, 2.);
@@ -1888,7 +1884,7 @@ index 00000000..0622a456
 +    }
 +
 +    #[test]
-+    fn emaki_held_keys_ignore_unrelated_release_and_resume_previous() {
++    fn limma_held_keys_ignore_unrelated_release_and_resume_previous() {
 +        let mut activity = ScrollActivity::default();
 +        activity.press(42u32.into(), Direction::Right);
 +        activity.press(43u32.into(), Direction::Down);
@@ -1911,8 +1907,8 @@ index 00000000..0622a456
 +    }
 +
 +    #[test]
-+    fn emaki_geometry_eight_pieces_fixed_equal_arms_and_middles() {
-+        let settings = EmakiBackdrop::default();
++    fn limma_geometry_eight_pieces_fixed_equal_arms_and_middles() {
++        let settings = LimmaBackdrop::default();
 +        for size in [(120., 67.5), (40., 80.), (2., 1.)] {
 +            let style = RingStyle::new(size.into(), settings);
 +            for d in [-style.thick, 0., 14., 54.] {
@@ -1938,7 +1934,7 @@ index 00000000..0622a456
 +    }
 +
 +    #[test]
-+    fn emaki_colors_neighbours_previous_ring_and_lifetime() {
++    fn limma_colors_neighbours_previous_ring_and_lifetime() {
 +        let mut prev = None;
 +        for i in -64..10000 {
 +            let colors = ring_colors(i, prev);
@@ -1963,7 +1959,7 @@ index 00000000..0622a456
 +    }
 +
 +    #[test]
-+    fn emaki_slide_birth_continuity_and_fade() {
++    fn limma_slide_birth_continuity_and_fade() {
 +        assert_eq!(distance(0, 0., 7., 2.), -2.);
 +        assert_eq!(distance(0, 0.25, 7., 2.), -1.75);
 +        assert!((distance(0, 7. - 1e-8, 7., 2.) - distance(1, 0., 7., 2.)).abs() < 1e-7);
@@ -1974,7 +1970,7 @@ index 00000000..0622a456
 +    }
 +
 +    #[test]
-+    fn emaki_scroll_input_timeout_flip_and_noop() {
++    fn limma_scroll_input_timeout_flip_and_noop() {
 +        let mut activity = ScrollActivity::default();
 +        let ms = Duration::from_millis;
 +        assert_eq!(activity.direction(ms(0)), None);
@@ -1991,14 +1987,14 @@ index 00000000..0622a456
 +    }
 +
 +    #[test]
-+    fn emaki_closed_and_off_never_request_redraws() {
++    fn limma_closed_and_off_never_request_redraws() {
 +        assert!(!needs_redraw(false, false, false));
 +        assert!(!needs_redraw(true, true, true));
 +        assert!(needs_redraw(false, true, false));
 +        assert!(needs_redraw(false, false, true));
 +    }
 +    #[test]
-+    fn emaki_shader_pixels_match_reference_chevrons() {
++    fn limma_shader_pixels_match_reference_chevrons() {
 +        use crate::render_helpers::{render_to_vec, resources, shaders};
 +        use smithay::backend::allocator::Fourcc;
 +        use smithay::backend::egl::native::EGLSurfacelessDisplay;
@@ -2014,12 +2010,12 @@ index 00000000..0622a456
 +        resources::init(&mut renderer);
 +        shaders::init(&mut renderer);
 +        assert!(shaders::Shaders::get(&mut renderer)
-+            .emaki_backdrop
++            .limma_backdrop
 +            .is_some());
 +        let mut backdrop = Backdrop::default();
-+        let settings = EmakiBackdrop {
++        let settings = LimmaBackdrop {
 +            px: 2.,
-+            ..EmakiBackdrop::default()
++            ..LimmaBackdrop::default()
 +        };
 +        let table = Rectangle::new((64., 48.).into(), (128., 96.).into());
 +        let output = (256., 192.).into();
@@ -2196,7 +2192,7 @@ index 00000000..0622a456
 +
 +        // Exercise every constant matrix selector and every base-four digit on GLES.
 +        backdrop.clear();
-+        let settings = EmakiBackdrop {
++        let settings = LimmaBackdrop {
 +            px: 1.,
 +            spacing: 4.,
 +            thick: 1.,
@@ -2258,7 +2254,7 @@ index 05639a30..25b82086 100644
  pub mod damage;
  pub mod debug;
  pub mod effect_buffer;
-+pub mod emaki_backdrop;
++pub mod limma_backdrop;
  pub mod framebuffer_effect;
  pub mod gradient_fade_texture;
  pub mod memory;
@@ -2286,11 +2282,11 @@ index f1bf978b..a7ab6016 100644
      pub fn with_location(mut self, location: Point<f64, Logical>) -> Self {
          self.area.loc = location;
          self
-diff --git a/src/render_helpers/shaders/emaki_backdrop.frag b/src/render_helpers/shaders/emaki_backdrop.frag
+diff --git a/src/render_helpers/shaders/limma_backdrop.frag b/src/render_helpers/shaders/limma_backdrop.frag
 new file mode 100644
 index 00000000..3a831fd0
 --- /dev/null
-+++ b/src/render_helpers/shaders/emaki_backdrop.frag
++++ b/src/render_helpers/shaders/limma_backdrop.frag
 @@ -0,0 +1,126 @@
 +precision highp float;
 +uniform float niri_alpha;
@@ -2426,7 +2422,7 @@ index 7be9b159..7d4c9629 100644
  use crate::render_helpers::blur::BlurProgram;
  
  pub struct Shaders {
-+    pub emaki_backdrop: Option<ShaderProgram>,
++    pub limma_backdrop: Option<ShaderProgram>,
      pub border: Option<ShaderProgram>,
      pub shadow: Option<ShaderProgram>,
      pub clipped_surface: Option<GlesTexProgram>,
@@ -2434,7 +2430,7 @@ index 7be9b159..7d4c9629 100644
  
  #[derive(Debug, Clone, Copy)]
  pub enum ProgramType {
-+    EmakiBackdrop,
++    LimmaBackdrop,
      Border,
      Shadow,
      Resize,
@@ -2442,9 +2438,9 @@ index 7be9b159..7d4c9629 100644
      fn compile(renderer: &mut GlesRenderer) -> Self {
          let _span = tracy_client::span!("Shaders::compile");
  
-+        let emaki_backdrop = ShaderProgram::compile(
++        let limma_backdrop = ShaderProgram::compile(
 +            renderer,
-+            include_str!("emaki_backdrop.frag"),
++            include_str!("limma_backdrop.frag"),
 +            &[
 +                UniformName::new("canvas_size", UniformType::_2f),
 +                UniformName::new("table", UniformType::_4f),
@@ -2456,7 +2452,7 @@ index 7be9b159..7d4c9629 100644
 +            ],
 +            &[],
 +        )
-+        .map_err(|err| warn!("error compiling Emaki backdrop shader: {err:?}"))
++        .map_err(|err| warn!("error compiling LIMMA backdrop shader: {err:?}"))
 +        .ok();
 +
          let border = ShaderProgram::compile(
@@ -2466,7 +2462,7 @@ index 7be9b159..7d4c9629 100644
              .ok();
  
          Self {
-+            emaki_backdrop,
++            limma_backdrop,
              border,
              shadow,
              clipped_surface,
@@ -2474,7 +2470,7 @@ index 7be9b159..7d4c9629 100644
  
      pub fn program(&self, program: ProgramType) -> Option<ShaderProgram> {
          match program {
-+            ProgramType::EmakiBackdrop => self.emaki_backdrop.clone(),
++            ProgramType::LimmaBackdrop => self.limma_backdrop.clone(),
              ProgramType::Border => self.border.clone(),
              ProgramType::Shadow => self.shadow.clone(),
              ProgramType::Resize => self

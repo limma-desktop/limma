@@ -4,7 +4,7 @@ Copyright (C) 2026 Artur Yakymenko
 SPDX-License-Identifier: GPL-3.0-or-later
 
 Apply after patches 0001 through 0012 on niri v26.04. A mapped layer surface
-with the namespace emaki-fullscreen-inset from the trusted shell connection
+with the namespace limma-fullscreen-inset from the trusted shell connection
 (patch 0010), anchored to the top edge and not to the bottom, sets a top inset
 for fullscreen tiles on its output: its requested height plus its top margin.
 The same namespace from any other client is ignored. Fullscreen tiles start
@@ -423,7 +423,7 @@ diff --git a/src/layout/workspace.rs b/src/layout/workspace.rs
 +    mapped: bool,
 +    state: &LayerSurfaceCachedState,
 +) -> f64 {
-+    if namespace != "emaki-fullscreen-inset"
++    if namespace != "limma-fullscreen-inset"
 +        || !trusted
 +        || !mapped
 +        || !state.anchor.contains(Anchor::TOP)
@@ -462,9 +462,9 @@ diff --git a/src/layout/tests.rs b/src/layout/tests.rs
 @@ -15,6 +15,7 @@
  
  mod animations;
- mod emaki_backdrop;
-+mod emaki_fullscreen_panel;
- mod emaki_wallpaper;
+ mod limma_backdrop;
++mod limma_fullscreen_panel;
+ mod limma_wallpaper;
  mod fullscreen;
  
 diff --git a/src/tests/layer_shell.rs b/src/tests/layer_shell.rs
@@ -482,12 +482,12 @@ diff --git a/src/tests/layer_shell.rs b/src/tests/layer_shell.rs
 +
 +use crate::tests::client::ClientId;
 +
-+const EMAKI_INSET_MARKER: &str = "emaki-fullscreen-inset";
++const LIMMA_INSET_MARKER: &str = "limma-fullscreen-inset";
 +
-+fn emaki_map_inset_marker(f: &mut Fixture, id: ClientId, height: i32) -> WlSurface {
++fn limma_map_inset_marker(f: &mut Fixture, id: ClientId, height: i32) -> WlSurface {
 +    let layer = f
 +        .client(id)
-+        .create_layer(None, Layer::Overlay, EMAKI_INSET_MARKER);
++        .create_layer(None, Layer::Overlay, LIMMA_INSET_MARKER);
 +    let marker = layer.surface.clone();
 +    layer.set_configure_props(LayerConfigureProps {
 +        anchor: Some(Anchor::Top | Anchor::Left),
@@ -505,7 +505,7 @@ diff --git a/src/tests/layer_shell.rs b/src/tests/layer_shell.rs
 +    marker
 +}
 +
-+fn emaki_assert_fullscreen_inset(f: &mut Fixture, app: ClientId, surface: &WlSurface, inset: i32) {
++fn limma_assert_fullscreen_inset(f: &mut Fixture, app: ClientId, surface: &WlSurface, inset: i32) {
 +    let window = f.client(app).window(surface);
 +    assert_eq!(
 +        window.configures_received.last().unwrap().1.size,
@@ -530,10 +530,10 @@ diff --git a/src/tests/layer_shell.rs b/src/tests/layer_shell.rs
 +}
 +
 +#[test]
-+fn emaki_fullscreen_panel_layer_selection() {
++fn limma_fullscreen_panel_layer_selection() {
 +    let marker = Anchor::Top | Anchor::Left;
 +    let bar = Anchor::Top | Anchor::Left | Anchor::Right;
-+    let name = EMAKI_INSET_MARKER;
++    let name = LIMMA_INSET_MARKER;
 +    let cases = [
 +        (Layer::Overlay, name, marker, 52, -1, 0, true, 52),
 +        (Layer::Background, name, marker, 52, -1, 0, true, 52),
@@ -552,8 +552,8 @@ diff --git a/src/tests/layer_shell.rs b/src/tests/layer_shell.rs
 +        ),
 +        (Layer::Overlay, "other-marker", marker, 52, -1, 0, true, 0),
 +        // The panel's exclusive zone keeps upstream fullscreen behavior on every layer.
-+        (Layer::Overlay, "emaki-test-bar", bar, 84, 52, 0, true, 0),
-+        (Layer::Top, "emaki-test-bar", bar, 84, 52, 0, true, 0),
++        (Layer::Overlay, "limma-test-bar", bar, 84, 52, 0, true, 0),
++        (Layer::Top, "limma-test-bar", bar, 84, 52, 0, true, 0),
 +    ];
 +    for (level, namespace, anchor, height, zone, margin, mapped, inset) in cases {
 +        let mut f = Fixture::new();
@@ -621,7 +621,7 @@ diff --git a/src/tests/layer_shell.rs b/src/tests/layer_shell.rs
 +}
 +
 +#[test]
-+fn emaki_fullscreen_panel_untrusted_marker_is_ignored() {
++fn limma_fullscreen_panel_untrusted_marker_is_ignored() {
 +    // Any client can name a layer surface like the shell's marker. Only the trusted shell
 +    // connection may shrink fullscreen windows: an ordinary client's marker, even one nearly
 +    // as tall as the output, neither creates an inset nor raises the shell's.
@@ -633,9 +633,9 @@ diff --git a/src/tests/layer_shell.rs b/src/tests/layer_shell.rs
 +            let shell = f.add_trusted_shell();
 +            let other = f.add_client();
 +            if let Some(height) = shell_marker {
-+                emaki_map_inset_marker(&mut f, shell, height);
++                limma_map_inset_marker(&mut f, shell, height);
 +            }
-+            emaki_map_inset_marker(&mut f, other, 1079);
++            limma_map_inset_marker(&mut f, other, 1079);
 +
 +            let app = if window_from_marker_client {
 +                other
@@ -655,18 +655,18 @@ diff --git a/src/tests/layer_shell.rs b/src/tests/layer_shell.rs
 +                 window from marker client {window_from_marker_client}"
 +            );
 +            window.attach_new_buffer();
-+            emaki_assert_fullscreen_inset(&mut f, app, &surface, inset);
++            limma_assert_fullscreen_inset(&mut f, app, &surface, inset);
 +        }
 +    }
 +}
 +
 +#[test]
-+fn emaki_fullscreen_panel_zone_change_and_unmap() {
++fn limma_fullscreen_panel_zone_change_and_unmap() {
 +    let mut f = Fixture::new();
 +    f.add_output(1, (1920, 1080));
 +    let shell = f.add_trusted_shell();
 +    let app = f.add_client();
-+    let panel = emaki_map_inset_marker(&mut f, shell, 40);
++    let panel = limma_map_inset_marker(&mut f, shell, 40);
 +
 +    let window = f.client(app).create_window();
 +    let surface = window.surface.clone();
@@ -675,7 +675,7 @@ diff --git a/src/tests/layer_shell.rs b/src/tests/layer_shell.rs
 +    f.double_roundtrip(app);
 +    let window = f.client(app).window(&surface);
 +    window.attach_new_buffer();
-+    emaki_assert_fullscreen_inset(&mut f, app, &surface, 40);
++    limma_assert_fullscreen_inset(&mut f, app, &surface, 40);
 +
 +    for zone in [56, 24, 40] {
 +        let layer = f.client(shell).layer(&panel);
@@ -686,7 +686,7 @@ diff --git a/src/tests/layer_shell.rs b/src/tests/layer_shell.rs
 +        layer.commit();
 +        f.double_roundtrip(shell);
 +        f.double_roundtrip(app);
-+        emaki_assert_fullscreen_inset(&mut f, app, &surface, zone);
++        limma_assert_fullscreen_inset(&mut f, app, &surface, zone);
 +    }
 +
 +    // A panel reserves space only on its own output, including after a column move.
@@ -695,7 +695,7 @@ diff --git a/src/tests/layer_shell.rs b/src/tests/layer_shell.rs
 +        let output = f.niri_output(output_number);
 +        f.niri().layout.move_column_to_output(&output, None, true);
 +        f.double_roundtrip(app);
-+        emaki_assert_fullscreen_inset(&mut f, app, &surface, inset);
++        limma_assert_fullscreen_inset(&mut f, app, &surface, inset);
 +    }
 +
 +    let layer = f.client(shell).layer(&panel);
@@ -703,12 +703,12 @@ diff --git a/src/tests/layer_shell.rs b/src/tests/layer_shell.rs
 +    layer.commit();
 +    f.double_roundtrip(shell);
 +    f.double_roundtrip(app);
-+    emaki_assert_fullscreen_inset(&mut f, app, &surface, 0);
++    limma_assert_fullscreen_inset(&mut f, app, &surface, 0);
 +}
-diff --git a/src/layout/tests/emaki_fullscreen_panel.rs b/src/layout/tests/emaki_fullscreen_panel.rs
+diff --git a/src/layout/tests/limma_fullscreen_panel.rs b/src/layout/tests/limma_fullscreen_panel.rs
 new file mode 100644
 --- /dev/null
-+++ b/src/layout/tests/emaki_fullscreen_panel.rs
++++ b/src/layout/tests/limma_fullscreen_panel.rs
 @@ -0,0 +1,250 @@
 +// Copyright (C) 2026 Artur Yakymenko
 +// SPDX-License-Identifier: GPL-3.0-or-later
@@ -767,7 +767,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_fullscreen_panel_geometry_and_hit_testing() {
++fn limma_fullscreen_panel_geometry_and_hit_testing() {
 +    for scale in [1., 1.25, 2.] {
 +        for inset in [0., 40., 56.] {
 +            let (mut space, window, _clock) = setup(inset, scale);
@@ -779,7 +779,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_fullscreen_panel_zone_updates_and_removal() {
++fn limma_fullscreen_panel_zone_updates_and_removal() {
 +    let (mut space, window, _clock) = setup(40., 1.);
 +    space.set_fullscreen(window.id(), true);
 +    settle(&mut space, &window);
@@ -798,7 +798,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_fullscreen_panel_preserves_normal_and_maximized_geometry() {
++fn limma_fullscreen_panel_preserves_normal_and_maximized_geometry() {
 +    for maximized in [false, true] {
 +        let (mut baseline, baseline_window, _clock) = setup(0., 1.);
 +        let (mut inset, inset_window, _inset_clock) = setup(40., 1.);
@@ -830,7 +830,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_fullscreen_panel_marker_predicate() {
++fn limma_fullscreen_panel_marker_predicate() {
 +    use crate::layout::workspace::fullscreen_inset_marker;
 +    use smithay::wayland::shell::wlr_layer::{
 +        Anchor, ExclusiveZone, Layer, LayerSurfaceCachedState,
@@ -844,7 +844,7 @@ new file mode 100644
 +        ..Default::default()
 +    };
 +    let inset = |state: &LayerSurfaceCachedState| {
-+        fullscreen_inset_marker("emaki-fullscreen-inset", true, true, state)
++        fullscreen_inset_marker("limma-fullscreen-inset", true, true, state)
 +    };
 +    assert_eq!(inset(&marker), 52.);
 +    // Only the trusted shell connection reserves fullscreen space: any other client could
@@ -857,7 +857,7 @@ new file mode 100644
 +        },
 +    ] {
 +        assert_eq!(
-+            fullscreen_inset_marker("emaki-fullscreen-inset", false, true, &state),
++            fullscreen_inset_marker("limma-fullscreen-inset", false, true, &state),
 +            0.
 +        );
 +    }
@@ -870,11 +870,11 @@ new file mode 100644
 +        ..marker
 +    };
 +    assert_eq!(
-+        fullscreen_inset_marker("emaki-test-bar", true, true, &panel),
++        fullscreen_inset_marker("limma-test-bar", true, true, &panel),
 +        0.
 +    );
 +    assert_eq!(
-+        fullscreen_inset_marker("emaki-test-dock", true, true, &marker),
++        fullscreen_inset_marker("limma-test-dock", true, true, &marker),
 +        0.
 +    );
 +    assert_eq!(
@@ -882,7 +882,7 @@ new file mode 100644
 +        0.
 +    );
 +    assert_eq!(
-+        fullscreen_inset_marker("emaki-fullscreen-inset", true, false, &marker),
++        fullscreen_inset_marker("limma-fullscreen-inset", true, false, &marker),
 +        0.
 +    );
 +    for layer in [Layer::Background, Layer::Bottom, Layer::Top] {
@@ -928,7 +928,7 @@ new file mode 100644
 +}
 +
 +#[test]
-+fn emaki_fullscreen_panel_output_resize_and_column_transfer() {
++fn limma_fullscreen_panel_output_resize_and_column_transfer() {
 +    let (mut panel_space, window, clock) = setup(40., 1.);
 +    panel_space.set_fullscreen(window.id(), true);
 +    settle(&mut panel_space, &window);

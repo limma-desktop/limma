@@ -1,6 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Emaki contributors <emaki@localhost>
-Date: Mon, 5 Oct 2026 04:00:00 +0000
 Subject: [PATCH 6/6] tty: exit with status 3 when the primary renderer is missing
 
 On a TTY, niri draws every output with the primary GPU's renderer. When that
@@ -19,11 +16,10 @@ drops the event loop and exits with status 3. The seat session lives in the
 loop's session notifier, so dropping the loop closes the seat: logind and
 seatd put the VT back in text mode before they answer, and the text failure
 screen printed after the exit is visible. A working secondary GPU does not change this: nothing can be drawn without
-the primary renderer. Exit status 3 is the contract emaki-greeter-compositor
+the primary renderer. Exit status 3 is the contract limma-greeter-compositor
 relies on to show its text failure screen; other errors keep their behaviour.
 Starting on an inactive session is unchanged.
 
-Generated with git diff against the emaki-wallpaper branch; no commit or index mutation.
 ---
 diff --git a/src/backend/mod.rs b/src/backend/mod.rs
 index 49fbc6b0..c2442cb1 100644
@@ -107,7 +103,7 @@ index 49fbc6b0..c2442cb1 100644
 +    /// only dropping that source closes the seat. A source stands in for the notifier here, and
 +    /// the compositor state is built as in main(), on the headless backend.
 +    #[test]
-+    fn emaki_no_primary_renderer_exit_drops_the_session_notifier_with_the_event_loop() {
++    fn limma_no_primary_renderer_exit_drops_the_session_notifier_with_the_event_loop() {
 +        let event_loop = EventLoop::<State>::try_new().unwrap();
 +        let dropped = Rc::new(Cell::new(false));
 +        let notifier = DropFlag(dropped.clone());
@@ -227,7 +223,7 @@ index 54a415b2..ded986a3 100644
 +    };
 +
 +    #[test]
-+    fn emaki_no_primary_renderer_only_when_the_primary_gpu_was_listed_at_start() {
++    fn limma_no_primary_renderer_only_when_the_primary_gpu_was_listed_at_start() {
 +        // Listed and its renderer created: niri runs.
 +        assert!(!primary_renderer_missing(true, true));
 +        // Listed, but adding it created no renderer (software EGL, failed driver): exit status 3.

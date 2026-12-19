@@ -1,6 +1,3 @@
-From 132ab9013c31d45926a37cefc26b43d05c8e3875 Mon Sep 17 00:00:00 2001
-From: Yakyman <246958375+Yakyman@users.noreply.github.com>
-Date: Fri, 25 Sep 2026 22:59:05 +0000
 Subject: [PATCH] layer: Add hide-from-own-screencopy layer rule
 
 Add a boolean layer rule property that omits matching layer surfaces
@@ -61,7 +58,7 @@ index 0b2ccf34..414b6ab7 100644
  
 +#### `hide-from-own-screencopy`
 +
-+<sup>Emaki fork</sup>
++<sup>LIMMA fork</sup>
 +
 +Set to `true` to omit the surface from wlr-screencopy captures requested by the same Wayland client that owns the surface.
 +
@@ -71,9 +68,9 @@ index 0b2ccf34..414b6ab7 100644
 +This is useful for desktop shells that capture the screen to draw a refracting or blurred backdrop behind their own panels, and must not see those panels in the capture.
 +
 +```kdl
-+// Let the Emaki shell capture what is underneath its own panels.
++// Let the LIMMA shell capture what is underneath its own panels.
 +layer-rule {
-+    match namespace="^emaki-"
++    match namespace="^limma-"
 +
 +    hide-from-own-screencopy true
 +}
@@ -537,7 +534,7 @@ index 00000000..573410bd
 +}
 +
 +layer-rule {
-+    match namespace="^emaki-"
++    match namespace="^limma-"
 +    hide-from-own-screencopy true
 +}
 +"#,
@@ -553,7 +550,7 @@ index 00000000..573410bd
 +    let hidden = create_layer(
 +        &mut f,
 +        shell,
-+        "emaki-panel",
++        "limma-panel",
 +        Anchor::Top | Anchor::Left,
 +        100,
 +        RED,

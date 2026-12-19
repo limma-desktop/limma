@@ -1,6 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Emaki contributors <emaki@localhost>
-Date: Wed, 7 Oct 2026 12:00:00 +0000
 Subject: [PATCH 7/7] Protect session pixels while locked
 
 Copyright (C) 2026 Artur Yakymenko

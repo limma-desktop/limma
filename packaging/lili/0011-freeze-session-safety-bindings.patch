@@ -206,15 +206,15 @@ index 214f5e54..abd599d0 100644
 +        .unwrap();
 +        assert!(captured.revoke_command(&bind.action).is_some());
 +        for command in [
-+            vec!["emaki-sudo", "revoke-all", "--json"],
++            vec!["limma-sudo", "revoke-all", "--json"],
 +            vec![
-+                "/opt/emaki/bin/emaki-shell",
++                "/opt/limma/bin/limma-shell",
 +                "call",
 +                "sudoKeys",
 +                "revokeAll",
 +            ],
-+            vec!["/opt/emaki/bin/emaki-sudo", "status", "--json"],
-+            vec!["/opt/emaki/bin/emaki-sudo", "revoke-all", "--json", "extra"],
++            vec!["/opt/limma/bin/limma-sudo", "status", "--json"],
++            vec!["/opt/limma/bin/limma-sudo", "revoke-all", "--json", "extra"],
 +        ] {
 +            let action = Action::Spawn(command.into_iter().map(String::from).collect());
 +            assert!(captured.revoke_command(&action).is_none());
@@ -287,7 +287,7 @@ index 41ebc581..e283ec4b 100644
 +        self.niri.trusted_binds.restore(&mut config.binds, mod_key);
 +
          self.niri.config_error_notification.hide();
-         self.niri.emaki_wallpaper.borrow_mut().retry_failed();
+         self.niri.limma_wallpaper.borrow_mut().retry_failed();
  
 @@ -2284,6 +2302,13 @@ impl Niri {
          event_loop.insert_source(executor, |_, _, _| ()).unwrap();
@@ -355,7 +355,7 @@ index 00000000..a004b2fd
 +        Ctrl+Alt+Delete repeat=false { show-trusted-prompt-mark; }
 +        Mod+Ctrl+Escape repeat=false allow-inhibiting=false {
 +            spawn ""#,
-+    env!("NIRI_EMAKI_SUDO_PROGRAM"),
++    env!("NIRI_LIMMA_SUDO_PROGRAM"),
 +    r#"" "revoke-all" "--json";
 +        }
 +        Mod+T { spawn "old-terminal"; }
@@ -558,14 +558,14 @@ index 00000000..a004b2fd
 +        r#"
 +        binds {
 +            Ctrl+Alt+Delete { spawn "hostile"; }
-+            Mod+Ctrl+Escape { spawn "/different/bin/emaki-sudo" "revoke-all" "--json"; }
++            Mod+Ctrl+Escape { spawn "/different/bin/limma-sudo" "revoke-all" "--json"; }
 +            Mod+T { spawn "new-terminal"; }
 +        }
 +        "#,
 +        r#"
 +        binds {
 +            Ctrl+Alt+F12 { show-trusted-prompt-mark; }
-+            Super+Ctrl+F9 { spawn "/different/bin/emaki-sudo" "revoke-all" "--json"; }
++            Super+Ctrl+F9 { spawn "/different/bin/limma-sudo" "revoke-all" "--json"; }
 +            Mod+T { spawn "new-terminal"; }
 +        }
 +        "#,
@@ -1056,7 +1056,7 @@ index 00000000..a004b2fd
 +    let main = dir.path().join("config.kdl");
 +    let rules = dir.path().join("fork-rules.kdl");
 +    let package = dir.path().join("sudo-key.kdl");
-+    let attacker = dir.path().join("niri-emaki.kdl");
++    let attacker = dir.path().join("lili.kdl");
 +    fs::write(
 +        &rules,
 +        "binds { Ctrl+Alt+Delete repeat=false { show-trusted-prompt-mark; }; }",
@@ -1064,7 +1064,7 @@ index 00000000..a004b2fd
 +    .unwrap();
 +    fs::write(
 +        &main,
-+        "hotkey-overlay { skip-at-startup; }\ninclude \"fork-rules.kdl\"\ninclude optional=true \"sudo-key.kdl\"\ninclude optional=true \"niri-emaki.kdl\"\n",
++        "hotkey-overlay { skip-at-startup; }\ninclude \"fork-rules.kdl\"\ninclude optional=true \"sudo-key.kdl\"\ninclude optional=true \"lili.kdl\"\n",
 +    )
 +    .unwrap();
 +    // The package does not exist yet, but the personal include already claims
@@ -1361,9 +1361,9 @@ new file mode 100644
 +use niri_config::{Action, Bind, Binds, Config, Key, ModKey, Modifiers, Trigger};
 +use tracing::warn;
 +
-+pub const REVOKE_PROGRAM: &str = env!("NIRI_EMAKI_SUDO_PROGRAM");
++pub const REVOKE_PROGRAM: &str = env!("NIRI_LIMMA_SUDO_PROGRAM");
 +#[cfg(not(test))]
-+const SAFETY_CONFIG: &str = env!("NIRI_EMAKI_SAFETY_CONFIG");
++const SAFETY_CONFIG: &str = env!("NIRI_LIMMA_SAFETY_CONFIG");
 +
 +#[derive(Debug)]
 +pub struct TrustedBinds {
@@ -1408,7 +1408,7 @@ new file mode 100644
 +    };
 +    matches!(command.as_slice(), [program, operation, format]
 +        if Path::new(program).is_absolute()
-+            && Path::new(program).file_name().is_some_and(|name| name == "emaki-sudo")
++            && Path::new(program).file_name().is_some_and(|name| name == "limma-sudo")
 +            && operation == "revoke-all"
 +            && format == "--json")
 +}
@@ -1806,7 +1806,7 @@ new file mode 100644
 +            let dir = sh.create_temp_dir().unwrap();
 +            let path = dir.path().join("fork.kdl");
 +            fs::write(dir.path().join("personal.kdl"),
-+                "binds { Super+Ctrl+Escape { spawn \"/untrusted/emaki-sudo\" \"revoke-all\" \"--json\"; }; }").unwrap();
++                "binds { Super+Ctrl+Escape { spawn \"/untrusted/limma-sudo\" \"revoke-all\" \"--json\"; }; }").unwrap();
 +            fs::write(dir.path().join("sudo-key.kdl"), packaged()).unwrap();
 +            let order = if personal_first {
 +                "include \"personal.kdl\"\ninclude optional=true \"sudo-key.kdl\"\n"
@@ -1830,7 +1830,7 @@ new file mode 100644
 +                REVOKE_PROGRAM
 +            );
 +            let hostile = Action::Spawn(vec![
-+                "/untrusted/emaki-sudo".into(),
++                "/untrusted/limma-sudo".into(),
 +                "revoke-all".into(),
 +                "--json".into(),
 +            ]);
@@ -1912,7 +1912,7 @@ new file mode 100644
 +        let mut captured = capture("");
 +        captured.use_fixture_source(path.clone());
 +        let initial_environment = captured.environment.clone();
-+        let mut personal = Config::parse_mem(&format!("binds {{ Ctrl+Alt+F1 {{ show-trusted-prompt-mark; }}; Ctrl+Alt+F2 {{ spawn {REVOKE_PROGRAM:?} \"revoke-all\" \"--json\"; }}; Ctrl+Alt+F3 {{ spawn \"/untrusted/emaki-sudo\" \"revoke-all\" \"--json\"; }}; }}")).unwrap();
++        let mut personal = Config::parse_mem(&format!("binds {{ Ctrl+Alt+F1 {{ show-trusted-prompt-mark; }}; Ctrl+Alt+F2 {{ spawn {REVOKE_PROGRAM:?} \"revoke-all\" \"--json\"; }}; Ctrl+Alt+F3 {{ spawn \"/untrusted/limma-sudo\" \"revoke-all\" \"--json\"; }}; }}")).unwrap();
 +        captured.restore(&mut personal.binds, ModKey::Alt);
 +        assert!(captured.binds.is_empty());
 +        assert!(personal.binds.0.is_empty());

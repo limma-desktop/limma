@@ -276,10 +276,18 @@ finish_removal() {
 }
 
 check_sessions() {
-    local sessions id properties
+    local sessions id properties group
+    local sign_out='Sign out of LIMMA before removing it. Retry from a text console or another desktop.'
     login_session=
     login_tty=
     [[ -d $root/run/systemd/system ]] || return 0
+    # A session started from a text console retains an empty desktop name.
+    # Its compositor still runs in the same user service as a graphical login.
+    for group in "$root"/sys/fs/cgroup/user.slice/user-*.slice/user@*.service/session.slice/lili.service; do
+        if grep -qsFx 'populated 1' "$group/cgroup.events"; then
+            fail "$sign_out"
+        fi
+    done
     sessions=$(loginctl list-sessions --no-pager --no-legend) ||
         fail 'Cannot check active sessions. Retry removal when the login service is available.'
     while read -r id _; do
@@ -298,7 +306,7 @@ check_sessions() {
         elif ! grep -Eq '^Desktop=(limma|lili)$' <<< "$properties"; then
             continue
         fi
-        fail 'Sign out of LIMMA before removing it. Retry from a text console or another desktop.'
+        fail "$sign_out"
     done <<< "$sessions"
 }
 

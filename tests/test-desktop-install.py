@@ -359,6 +359,27 @@ class DesktopInstall(unittest.TestCase):
         self.run_command('remove', answer='y\n')
         self.assertEqual(self.alias.readlink(), Path('existing.service'))
 
+    def test_direct_session_from_a_console_has_no_desktop_name(self):
+        self.alias.symlink_to('existing.service')
+        self.run_command('install', self.local)
+        before = self.packages()
+        self.sessions('Name=account\nClass=user\nService=login\nDesktop=\nType=wayland\n')
+        services = self.root / 'sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/session.slice'
+        events = services / 'lili.service/cgroup.events'
+        events.parent.mkdir(parents=True)
+        events.write_text('populated 1\nfrozen 0\n')
+        result = self.run_command('remove', answer='y\n', success=False)
+        self.assertIn('Sign out', result.stderr)
+        self.assertNotIn('[y/N]', result.stderr)
+        self.assertEqual(before, self.packages())
+        events.write_text('populated 0\nfrozen 0\n')
+        other = services / 'other.service/cgroup.events'
+        other.parent.mkdir()
+        other.write_text('populated 1\nfrozen 0\n')
+        self.run_command('remove', answer='y\n')
+        self.assertEqual(self.alias.readlink(), Path('existing.service'))
+        self.assertEqual(other.read_text(), 'populated 1\nfrozen 0\n')
+
     def test_removal_rechecks_for_logins_during_the_prompt(self):
         self.run_command('install', self.local)
         before = self.packages()

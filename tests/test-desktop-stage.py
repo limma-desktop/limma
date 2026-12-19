@@ -261,6 +261,25 @@ esac
         self.assertEqual(requested_builds('/usr/lib/limma/qs'), [])
         self.assertEqual(requested_builds('/opt/tools/limma/qs'), ['build-sudo'])
 
+    def test_reinstall_replaces_read_only_files_without_changing_linked_copies(self):
+        stage = self.work / 'repeat'
+        selector = stage / 'etc/sudoers.d/20-limma-pam'
+        selector.parent.mkdir(parents=True)
+        original = stage / 'previous'
+        original.write_bytes(b'previous contents')
+        original.chmod(0o440)
+        selector.hardlink_to(original)
+        expected = self.installed('sudo-key', '/etc/sudoers.d/20-limma-pam')
+        for _ in range(2):
+            subprocess.run(['make', '-j1', '--no-print-directory', 'install-sudo-key',
+                            f'DESTDIR={stage}', 'PREFIX=/usr'], cwd=ROOT, check=True,
+                           stdout=subprocess.DEVNULL)
+            self.assertEqual(selector.read_bytes(), expected.read_bytes())
+            self.assertEqual(selector.stat().st_mode & 0o777, 0o440)
+            self.assertEqual(original.read_bytes(), b'previous contents')
+            self.assertEqual(original.stat().st_mode & 0o777, 0o440)
+            self.assertEqual(list(selector.parent.iterdir()), [selector])
+
     def test_optional_sudo_service(self):
         self.installed('sudo-key', '/usr/libexec/limma/limma-sudo-broker')
         self.installed('sudo-key', '/usr/lib/security/pam_limma_sudo.so')

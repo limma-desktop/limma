@@ -3,6 +3,7 @@
 from pathlib import Path
 import os
 import re
+import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 COMPONENTS = ('session', 'shell', 'store', 'notes', 'login', 'sudo-key')
@@ -192,8 +193,17 @@ class Payload:
             destination.parent.mkdir(parents=True, exist_ok=True)
             if destination.is_symlink():
                 raise ValueError(f'Unexpected symlink in package root: {destination}')
-            destination.write_bytes(data)
-            destination.chmod(mode)
+            # Replace read-only files and running executables without changing linked copies.
+            staged = tempfile.NamedTemporaryFile(dir=destination.parent, prefix='.', delete=False)
+            try:
+                with staged:
+                    staged.write(data)
+                    staged.flush()
+                    os.fchmod(staged.fileno(), mode)
+                os.replace(staged.name, destination)
+            except BaseException:
+                Path(staged.name).unlink(missing_ok=True)
+                raise
 
 
 def install(args, values, substitute, modules):

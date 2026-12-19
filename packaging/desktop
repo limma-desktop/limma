@@ -271,6 +271,7 @@ finish_removal() {
 
 check_sessions() {
     local sessions id properties
+    login_session=
     [[ -d $root/run/systemd/system ]] || return 0
     sessions=$(loginctl list-sessions --no-pager --no-legend) ||
         fail 'Cannot check active sessions. Retry removal when the login service is available.'
@@ -280,6 +281,7 @@ check_sessions() {
             fail 'Cannot check all sessions. Retry removal when the session list is stable.'
         if grep -Fxq Service=limma-greetd <<< "$properties"; then
             if grep -Fxq Class=greeter <<< "$properties" && grep -Fxq Name=greeter <<< "$properties"; then
+                login_session=$id
                 continue
             fi
         elif ! grep -Eq '^Desktop=(limma|lili)$' <<< "$properties"; then
@@ -289,8 +291,23 @@ check_sessions() {
     done <<< "$sessions"
 }
 
+stop_login() {
+    local unit
+    [[ -d $root/run/systemd/system ]] && installed limma-login || return 0
+    unit=$(systemctl show limma-login.service -p ActiveState -p FragmentPath) ||
+        fail 'Cannot check LIMMA Login. Retry removal when the service is available.'
+    grep -Fxq FragmentPath=/usr/lib/systemd/system/limma-login.service <<< "$unit" || return 0
+    if grep -Eq '^ActiveState=(inactive|failed)$' <<< "$unit"; then return 0; fi
+    if [[ -z $login_session ]] || ! grep -Fxq ActiveState=active <<< "$unit"; then
+        fail 'Wait for LIMMA Login to finish starting or stopping, then retry removal.'
+    fi
+    # ExecStopPost needs the installed helper to wait for the greeter's session.
+    systemctl stop limma-login.service || fail 'Could not stop LIMMA Login. No packages were removed.'
+    login_stopped=true
+}
+
 remove_desktop() {
-    local name answer
+    local name answer login_session login_stopped=false status=0
     local -a packages=() apps=() candidates=() keep=() plan=()
     for name in "${components[@]}" limma-login limma-sudo-key; do
         if installed "$name"; then
@@ -352,7 +369,15 @@ remove_desktop() {
     # or remove the login alias. Keep the original answer for a retry.
     printf '%s\n' "${packages[@]}" "${keep[@]}" > "$state/removing.new"
     mv -f "$state/removing.new" "$state/removing"
-    pacman -R --noconfirm -- "${plan[@]}"
+    stop_login
+    pacman -R --noconfirm -- "${plan[@]}" || status=$?
+    if (( status )); then
+        if "$login_stopped" && selects_login "$root/etc/systemd/system/display-manager.service" &&
+            pacman -Qq -- limma-login >/dev/null 2>&1; then
+            systemctl start limma-login.service || printf 'Could not restart LIMMA Login.\n' >&2
+        fi
+        return "$status"
+    fi
     finish_removal
 }
 

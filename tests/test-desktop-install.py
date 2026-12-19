@@ -22,6 +22,7 @@ pacman() {
     if [[ $1 == -U && -f $root/stop-before-install ]]; then exit 130; fi
     if [[ $1 == -Qqd && -f $root/query-error ]]; then return 1; fi
     if [[ $1 == -D && -f $root/reason-error ]]; then return 1; fi
+    if [[ $1 == -R && -f $root/remove-error ]]; then return 1; fi
     command pacman --config "$root/pacman.conf" --root "$root" --dbpath "$root/db" \
         --hookdir "$root/hooks" "${confirm[@]}" "$@" || return $?
     if [[ $1 == -Ru && -e $root/new-session ]]; then
@@ -50,6 +51,14 @@ loginctl() {
 systemctl() {
     case "$*" in
         'is-active --quiet display-manager.service') test -e "$root/active" ;;
+        'show limma-login.service '*)
+            if [[ -f $root/unit ]]; then cat "$root/unit"; else echo ActiveState=inactive; fi ;;
+        'stop limma-login.service')
+            if [[ -e $root/stop-error ]]; then return 1; fi
+            test -L "$root/etc/systemd/system/display-manager.service" || return 1
+            echo stop >> "$root/operations"
+            rm -f "$root/unit" "$root/sessions/1" ;;
+        'start limma-login.service') echo start >> "$root/operations" ;;
         'enable limma-login.service')
             if [[ -e $root/enable-error ]]; then return 1; fi
             ln -s /usr/lib/systemd/system/limma-login.service "$root/etc/systemd/system/display-manager.service" ;;
@@ -135,6 +144,12 @@ class DesktopInstall(unittest.TestCase):
         directory.mkdir(exist_ok=True)
         for index, entry in enumerate(entries, 1):
             (directory / str(index)).write_text(entry)
+
+    def active_login(self):
+        self.run_command('install', self.local)
+        self.sessions('Name=greeter\nClass=greeter\nService=limma-greetd\n',
+                      'Name=account\nClass=user\nService=login\n')
+        (self.root / 'unit').write_text(f'ActiveState=active\nFragmentPath={LOGIN_UNIT}\n')
 
     def test_help_before_privileged_operations(self):
         result = subprocess.run([INSTALLER, '--help'], cwd=self.root, text=True,
@@ -327,6 +342,51 @@ class DesktopInstall(unittest.TestCase):
         result = self.run_command('remove', success=False)
         self.assertIn('sessions', result.stderr)
         self.assertEqual(self.packages(), before)
+
+    def test_stop_the_packaged_greeter_before_removing_its_files(self):
+        before = self.packages()
+        self.active_login()
+        self.run_command('remove', answer='y\n')
+        self.assertEqual((self.root / 'operations').read_text(), 'stop\n')
+        self.assertEqual(self.packages(), before)
+        self.assertFalse(self.alias.is_symlink())
+
+    def test_failed_stop_preserves_the_installation(self):
+        self.active_login()
+        before = self.packages()
+        (self.root / 'stop-error').touch()
+        result = self.run_command('remove', answer='y\n', success=False)
+        self.assertIn('stop LIMMA Login', result.stderr)
+        self.assertEqual(self.packages(), before)
+        self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
+
+    def test_restart_login_when_package_removal_fails(self):
+        self.active_login()
+        before = self.packages()
+        (self.root / 'remove-error').touch()
+        self.run_command('remove', answer='y\n', success=False)
+        self.assertEqual((self.root / 'operations').read_text(), 'stop\nstart\n')
+        self.assertEqual(self.packages(), before)
+        self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
+
+    def test_active_login_without_a_verified_greeter_is_left_running(self):
+        self.active_login()
+        before = self.packages()
+        (self.root / 'sessions/1').unlink()
+        self.run_command('remove', answer='y\n', success=False)
+        self.assertFalse((self.root / 'operations').exists())
+        self.assertEqual(self.packages(), before)
+
+    def test_replacement_service_with_the_same_name_is_never_stopped(self):
+        self.active_login()
+        replacement = Path('/etc/systemd/system/limma-login.service')
+        self.alias.unlink()
+        self.alias.symlink_to(replacement)
+        (self.root / 'unit').write_text(f'ActiveState=active\nFragmentPath={replacement}\n')
+        self.sessions('Name=greeter\nClass=greeter\nService=existing\n')
+        self.run_command('remove', answer='y\n')
+        self.assertFalse((self.root / 'operations').exists())
+        self.assertEqual(self.alias.readlink(), replacement)
 
     def stop_after_install(self):
         flag = self.root / 'stop-after-install'

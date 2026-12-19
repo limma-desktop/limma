@@ -192,95 +192,29 @@ class PipelineTests(unittest.TestCase):
         except (RECORDER.CaptureError, OSError, subprocess.SubprocessError) as error:
             raise unittest.SkipTest('Recorder runtime unavailable (no SDK required): ' + str(error)) from error
 
-    def test_initial_format_failure_can_recover_into_one_playable_recording(self):
-        self.check_negotiation(failures=2)
-
-    def test_initial_format_failure_has_a_retry_limit(self):
-        self.check_negotiation(failures=4)
-
-    def test_stop_while_waiting_for_a_format_prevents_a_restart(self):
-        self.check_negotiation(failures=1, cancel=True)
-
-    def check_negotiation(self, failures, cancel=False):
-        from gi.repository import GLib
-        Gst = self.Gst
-        with tempfile.TemporaryDirectory(prefix='capture-start-') as directory:
-            path = Path(directory) / '.recording.part'
-            path.touch(mode=0o600)
-            fd = RECORDER.open_reserved_output(path)
-            self.addCleanup(os.close, fd)
-            options = RECORDER.parse_options(['--output', str(path), '--mode', 'screen', '--node', '1'])
-            source = Gst.ElementFactory.make('appsrc')
-            source.set_property('caps', Gst.Caps.from_string('video/x-raw,format=RGB,width=64,height=48,framerate=0/1'))
-            source.set_property('format', Gst.Format.TIME)
-            source.set_property('is-live', True)
-            recorder = RECORDER.Recorder(options, fd, source=source, clock=lambda: 1000000000)
-            events, attempts = [], []
-            read_fd = None
-            if cancel:
-                read_fd, write_fd = os.pipe()
-                self.addCleanup(os.close, read_fd)
-
-            def create_source():
-                bus = Gst.Bus.new()
-                recorder.capture_source = origin = Gst.ElementFactory.make('pipewiresrc')
-
-                def set_state(state):
-                    if state == Gst.State.PLAYING:
-                        attempts.append(origin)
-                        if len(attempts) <= failures:
-                            error = GLib.Error.new_literal(Gst.StreamError.quark(), 'No formats', Gst.StreamError.FORMAT)
-                            bus.post(Gst.Message.new_error(origin, error, 'negotiation'))
-                        else:
-                            source.emit('push-buffer', Gst.Buffer.new_wrapped(bytes(64 * 48 * 3)))
-                    elif cancel and recorder.boundary.cutoff is None:
-                        os.write(write_fd, b'{"stop_at_ns":900000000}\n')
-                        os.close(write_fd)
-
-                recorder.capture_pipeline = SimpleNamespace(set_state=set_state, get_bus=lambda: bus)
-
-            def emit(event):
-                events.append(event['event'])
-                if event['event'] == 'recording':
-                    recorder.request_stop(1200000000)
-
-            recorder.create_capture_pipeline = create_source
-            create_source()
-            if cancel:
-                with self.assertRaisesRegex(RECORDER.CaptureError, 'source_unavailable'):
-                    recorder.run(emit, control_fd=read_fd, startup_timeout=3, stop_timeout=3)
-                self.assertEqual(events, ['stopping'])
-                self.assertEqual(recorder.boundary.cutoff, 900000000)
-                self.assertEqual(len(attempts), 1)
-            elif failures > 2:
-                with self.assertRaisesRegex(RECORDER.CaptureError, 'source_unavailable'):
-                    recorder.run(emit, startup_timeout=3)
-                self.assertEqual(events, [])
-                self.assertEqual(len(attempts), 3)
-            else:
-                recorder.run(emit, startup_timeout=3, stop_timeout=3)
-                self.assertEqual(events, ['recording', 'stopping', 'saved'])
-                self.assertEqual(len(attempts), failures + 1)
-                self.assertEqual(RECORDER.media_info(fd)[0], 1)
-
-    def test_format_retry_excludes_other_errors_and_a_racing_first_sample(self):
-        from gi.repository import GLib
+    def test_negotiated_structure_accepts_implicit_and_explicit_modifiers(self):
         Gst = self.Gst
         recorder = object.__new__(RECORDER.Recorder)
         recorder.Gst = Gst
-        recorder.received_sample = False
-        recorder.failure = None
-        recorder.boundary = RECORDER.FrameBoundary()
-        recorder.capture_source = Gst.ElementFactory.make('pipewiresrc')
-        message = SimpleNamespace(src=recorder.capture_source)
-        error = GLib.Error.new_literal(Gst.StreamError.quark(), 'No formats', Gst.StreamError.FORMAT)
-        failed = GLib.Error.new_literal(Gst.StreamError.quark(), 'Failed', Gst.StreamError.FAILED)
-        self.assertFalse(recorder.retry_negotiation(message, failed, 0))
-        self.assertFalse(recorder.retry_negotiation(SimpleNamespace(src=None), error, 0))
-        recorder.capture_pipeline = SimpleNamespace(set_state=lambda _: setattr(recorder, 'received_sample', True))
-        self.assertFalse(recorder.retry_negotiation(message, error, 0))
-        recorder.capture_pipeline = None
-        self.assertFalse(recorder.retry_negotiation(message, error, 0))
+        recorder.options = SimpleNamespace(node=1)
+        recorder.build_capture_source()
+        self.addCleanup(recorder.importer.close)
+        iterator = recorder.capture_pipeline.iterate_sources()
+        status, source = iterator.next()
+        self.assertEqual(status, Gst.IteratorResult.OK)
+        offered = source.get_static_pad('src').peer_query_caps(None)
+        # The source can retain only the first structure while its peer
+        # switches from a legacy format to an explicit DRM format.
+        selected = offered.copy_nth(0)
+        for fmt in ('BGRx', 'BGRA', 'DMA_DRM,drm-format=(string)XR24',
+                    'DMA_DRM,drm-format=(string)AR24:0x0100000000000002'):
+            with self.subTest(fmt=fmt):
+                peer = Gst.Caps.from_string(
+                    'video/x-raw(memory:DMABuf),width=1366,height=768,framerate=0/1,format=' + fmt)
+                result = peer.intersect(selected)
+                self.assertTrue(result.is_fixed(), result.to_string())
+                self.assertTrue(result.is_equal(peer))
+        self.assertFalse(offered.can_intersect(Gst.Caps.from_string('video/x-raw,format=BGRx')))
 
     def test_source_probe_returns_the_writable_buffer_before_forwarding(self):
         recorder = object.__new__(RECORDER.Recorder)

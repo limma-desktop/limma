@@ -217,8 +217,6 @@ class Recorder:
         self.ready = threading.Event()
         self.pipeline = Gst.Pipeline.new('capture')
         self.capture_pipeline = None
-        self.capture_source = None
-        self.received_sample = False
         self.importer = None
         self.source = source or Gst.ElementFactory.make('appsrc', 'capture-source')
         if source is None:
@@ -253,6 +251,7 @@ class Recorder:
         encoder.get_static_pad('src').add_probe(Gst.PadProbeType.BUFFER, self.encoded_probe)
 
     def build_capture_source(self):
+        Gst = self.Gst
         import gi
         gi.require_version('GstVideo', '1.0')
         gi.require_version('GstAllocators', '1.0')
@@ -262,22 +261,17 @@ class Recorder:
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         self.importer = module.Importer()
-        self.create_capture_pipeline()
-
-    def create_capture_pipeline(self):
-        Gst = self.Gst
         self.capture_pipeline = Gst.Pipeline.new('capture-import')
-        self.capture_source = source = Gst.ElementFactory.make('pipewiresrc')
+        source = Gst.ElementFactory.make('pipewiresrc')
         source.set_property('path', str(self.options.node))
         source.set_property('do-timestamp', True)
         source.set_property('keepalive-time', 0)
         source.set_property('resend-last', False)
         caps = Gst.ElementFactory.make('capsfilter')
-        # Legacy caps preserve an implicit modifier. Explicit DMA_DRM remains an
-        # alternative; neither path substitutes a linear layout for an unknown one.
+        # PipeWire can switch to DMA_DRM after selecting the legacy format.
+        # Keep both in the same structure so either can match the next offer.
         caps.set_property('caps', Gst.Caps.from_string(
-            'video/x-raw(memory:DMABuf),format=(string){ BGRx, BGRA };'
-            'video/x-raw(memory:DMABuf),format=DMA_DRM'))
+            'video/x-raw(memory:DMABuf),format=(string){ BGRx, BGRA, DMA_DRM }'))
         sink = Gst.ElementFactory.make('appsink')
         sink.set_property('emit-signals', True)
         sink.set_property('sync', False)
@@ -294,7 +288,6 @@ class Recorder:
         sample = sink.emit('pull-sample')
         if sample is None:
             return Gst.FlowReturn.EOS
-        self.received_sample = True
         if self.boundary.cutoff is not None:
             return Gst.FlowReturn.OK
         try:
@@ -389,22 +382,6 @@ class Recorder:
     def request_stop(self, stamp=None):
         self.boundary.stop(self.clock() if stamp is None else stamp)
 
-    def retry_negotiation(self, message, error, retries):
-        Gst = self.Gst
-        if (message.src != self.capture_source or self.received_sample or self.failure or
-                self.boundary.cutoff is not None or
-                not error.matches(Gst.StreamError.quark(), Gst.StreamError.FORMAT)):
-            return False
-        # A node can briefly advertise no usable formats. Join the old streaming
-        # thread before deciding that no sample crossed into the encoder.
-        if self.capture_pipeline.set_state(Gst.State.NULL) == Gst.StateChangeReturn.FAILURE:
-            return False
-        if self.received_sample or self.failure or self.boundary.cutoff is not None:
-            return False
-        if retries >= 2:
-            raise CaptureError('source_unavailable')
-        return True
-
     def run(self, emit, control_fd=None, startup_timeout=15, stop_timeout=30):
         Gst = self.Gst
         self.pipeline.set_state(Gst.State.PLAYING)
@@ -413,8 +390,6 @@ class Recorder:
         bus = self.pipeline.get_bus()
         deadline = time.monotonic() + startup_timeout
         stop_deadline = None
-        retries = 0
-        retry_at = None
         announced = False
         incoming = b''
         source_ended = None
@@ -451,8 +426,6 @@ class Recorder:
                     announced = True
                 if self.boundary.cutoff is not None and stop_deadline is None:
                     emit(dict(event='stopping'))
-                    if retry_at is not None:
-                        raise CaptureError('source_unavailable')
                     # Deliver EOS downstream after every buffer already accepted by the source.
                     if self.capture_pipeline is not None:
                         self.capture_pipeline.set_state(Gst.State.NULL)
@@ -469,24 +442,13 @@ class Recorder:
                         raise CaptureError('finalization_failed')
                     time.sleep(.01)
                     continue
-                if retry_at is not None and stop_deadline is None:
-                    # Keep checking control messages and the original startup deadline.
-                    if time.monotonic() >= retry_at:
-                        self.create_capture_pipeline()
-                        if self.boundary.cutoff is None:
-                            self.capture_pipeline.set_state(Gst.State.PLAYING)
-                        retry_at = None
-                elif self.capture_pipeline is not None and stop_deadline is None:
+                if self.capture_pipeline is not None and stop_deadline is None:
                     capture_message = self.capture_pipeline.get_bus().pop_filtered(
                         Gst.MessageType.ERROR | Gst.MessageType.EOS)
                     if capture_message is not None:
                         if capture_message.type == Gst.MessageType.ERROR:
                             error, debug = capture_message.parse_error()
                             print(f'{error}: {debug}', file=sys.stderr)
-                            if self.retry_negotiation(capture_message, error, retries):
-                                retries += 1
-                                retry_at = time.monotonic() + .1 * retries
-                                continue
                         self.request_stop()
                 message = bus.timed_pop_filtered(20 * Gst.MSECOND, Gst.MessageType.ERROR | Gst.MessageType.EOS)
                 if message is not None:

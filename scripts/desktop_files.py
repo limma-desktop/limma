@@ -22,7 +22,6 @@ class Payload:
         self.apps = self.share / 'applications'
         self.icons = self.share / 'icons/hicolor/scalable/apps'
         self.actions = self.share / 'polkit-1/actions'
-        self.hooks = self.share / 'libalpm/hooks'
 
     def add(self, source, destination, mode=0o644):
         destination = Path(destination)
@@ -82,7 +81,6 @@ class Payload:
                   'limma-sleep-guard.service limma-idle.service', self.units / 'user')
         self.copy('systemd', 'limma-charge-limit.service', self.units / 'system')
         self.copy('systemd', '90-limma-charge-limit.rules', self.prefix / 'lib/udev/rules.d')
-        self.copy('packaging/limma-config', 'zzz-limma-session-update.hook 99-limma-qt-check.hook', self.hooks)
         self.add('packaging/limma-desktop/limma-lock.pam', '/etc/pam.d/limma-lock')
         self.copy('shell', 'limma-welcome.desktop limma-report.desktop', self.apps)
         self.copy('art/icons', 'limma-welcome.svg limma-report.svg', self.icons)
@@ -134,7 +132,6 @@ class Payload:
                 self.add(page, self.share / 'limma-store/ui' / page.name)
         self.copy('update-manager', 'limma-update.service limma-restore-index.service '
                   'limma-restore-index.timer', self.units / 'system')
-        self.copy('packaging/limma-config', 'zzz-limma-restore-index.hook', self.hooks)
         self.copy('update-manager', '00-limma-programs.rules', self.share / 'polkit-1/rules.d')
         for policy in sorted((ROOT / 'update-manager').glob('org.limma.*.policy')):
             self.add(policy, self.actions / policy.name)
@@ -174,7 +171,6 @@ class Payload:
                   self.units / 'system')
         self.copy('sudo', 'limma-sudo-cleanup.timer', self.units / 'system')
         self.copy('packaging/limma-sudo-key', 'sudo-key.installed', self.data)
-        self.copy('packaging/limma-sudo-key', '00-limma-sudo-remove.hook', self.hooks)
         # The selector and both fallback service paths belong to this package.
         self.add(self.args.sudo_build / 'limma-sudo-pam', '/usr/lib/pam.d/limma-sudo')
         self.add(self.args.sudo_build / 'limma-sudo-pam', '/etc/pam.d/limma-sudo')

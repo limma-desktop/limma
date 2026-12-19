@@ -90,7 +90,6 @@ def replacements(values):
         '/usr/bin/limma': values['BINDIR'] + '/limma',
         '/usr/bin/lili-session': values['BINDIR'] + '/lili-session',
         '/usr/share/doc/limma': values['PREFIX'] + '/share/doc/limma',
-        '/usr/share/libalpm/scripts/limma': values['PREFIX'] + '/share/libalpm/scripts/limma',
     }
 
 

@@ -60,7 +60,7 @@ CORE_ENV = CARGO_HOME="$(CARGO_HOME)" CARGO_TARGET_DIR="$(CARGO_TARGET_DIR)" \
 .PHONY: prepare-core build-core check-core
 
 # Fetch only in the preparation phase; compilation and installation stay offline.
-# Use the same cache for standalone checks and makepkg's prepare/build functions.
+# Preparation and offline builds must use the same cache.
 prepare-core:
 	env $(CORE_ENV) cargo fetch --locked --target "$$(rustc --print host-tuple)"
 

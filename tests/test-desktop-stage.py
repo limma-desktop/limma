@@ -127,8 +127,10 @@ class StageTests(unittest.TestCase):
         self.assertEqual(service.read_bytes(),
                          self.installed('sudo-key', '/usr/lib/pam.d/limma-sudo').read_bytes())
         self.assertIn('auth include sudo', service.read_text())
-        hook = self.installed('sudo-key', '/usr/share/libalpm/hooks/00-limma-sudo-remove.hook')
-        self.assertIn('Target = limma-sudo-key', hook.read_text())
+
+    def test_no_package_manager_hooks(self):
+        for name in self.owners:
+            self.assertFalse(name.endswith('.hook'), name)
 
     def test_only_desktop_files(self):
         for name, owner in self.owners.items():

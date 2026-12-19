@@ -90,7 +90,7 @@ echo "$LIMMA_PREFIX" >> "$CARGO_TARGET_DIR/builds"
                         command.append('LIMMA_PYTHON=' + override)
                     subprocess.run(command, cwd=ROOT, env=environment, check=True, stdout=subprocess.DEVNULL)
                     interpreter = override or '/usr/bin/python3'
-                    for executable, flags in (('limma-session-wallpaper', ' -I'),
+                    for executable, flags in (('limma-session-wallpaper', ' -IB'),
                                               ('limma-programs', ' -IB'), ('limma-update', '')):
                         script = prefix / 'bin' / executable
                         self.assertEqual(script.read_text().splitlines()[0], '#!' + interpreter + flags)
@@ -152,6 +152,14 @@ class StageTests(unittest.TestCase):
         self.installed('session', '/usr/bin/lili-session')
         self.installed('session', '/usr/share/limma/xdg/mimeapps.list')
         self.installed('session', '/usr/share/limma/niri/sudo-key.kdl')
+
+    def test_isolated_helpers_disable_bytecode_in_package_directories(self):
+        for path in ('/usr/bin/limma-shell', '/usr/bin/limma-shell-health',
+                     '/usr/bin/limma-settings-wallpaper', '/usr/libexec/limma/limma-wifi-password',
+                     '/usr/lib/limma/limma-wifi-recover'):
+            with self.subTest(path=path):
+                script = self.installed('shell', path)
+                self.assertEqual(script.read_text().splitlines()[0], '#!/usr/bin/python3 -IB')
 
     def test_only_direct_installs_publish_the_shell(self):
         manager = self.installed('shell', '/usr/bin/limma-shell-generations')

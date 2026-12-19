@@ -158,6 +158,37 @@ ShellRoot {
                 compare(entry[1].volume, 1);
             }
             compare(backend.calls.filter(c => c.kind === "stream-volume")[0].value.id, 30);
+            const track = backend.streams[0];
+            const slider = row("stream-30").controlItem;
+            slider.forceActiveFocus();
+            keyClick(Qt.Key_Left);
+            backend.streams = [Object.assign({}, track, {
+                    detail: "Next track"
+                })];
+            wait(30);
+            verify(row("stream-30").explanation.includes("Next track"));
+            verify(row("stream-30").controlItem.activeFocus, "A new title keeps the volume slider focused");
+            tryCompare(streamAudio, "volume", 0.99);
+            const point = slider.mapToItem(capture, slider.leftPadding + slider.availableWidth / 2, slider.height / 2);
+            mousePress(capture, point.x, point.y);
+            backend.streams = [track];
+            wait(30);
+            mouseRelease(capture, point.x, point.y);
+            tryCompare(streamAudio, "volume", 0.5);
+            row("stream-30").requestReset();
+            compare(streamAudio.volume, 1);
+            mousePress(capture, point.x, point.y);
+            backend.streams = [Object.assign({}, track, {
+                    id: 31
+                })];
+            wait(30);
+            mouseRelease(capture, point.x, point.y);
+            compare(streamAudio.volume, 1);
+            row("stream-31").requestValue(45);
+            compare(backend.calls[backend.calls.length - 1].value.id, 31);
+            compare(streamAudio.volume, 0.45);
+            row("stream-31").requestReset();
+            backend.streams = [track];
             row("mute").requestValue(true);
             verify(outputAudio.muted);
             row("mute").requestReset();

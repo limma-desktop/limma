@@ -154,18 +154,22 @@ Column {
             wrapMode: Text.WordWrap
         }
         Repeater {
-            model: sound.streams
+            // Metadata changes must not destroy a slider with a pending volume adjustment.
+            readonly property string streamIds: JSON.stringify(sound.streams.map(stream => stream.id))
+            model: JSON.parse(streamIds)
             delegate: SettingsSliderRow {
+                required property int index
                 required property var modelData
-                objectName: "settings-sound-stream-" + modelData.id
+                readonly property var stream: sound.streams[index]
+                objectName: "settings-sound-stream-" + modelData
                 width: parent.width
-                title: modelData.name || qsTranslate("SoundSettingsPage", "Application audio")
-                explanation: (modelData.detail ? modelData.detail + " · " : "") + qsTranslate("SoundSettingsPage", "%1% of the app level.").arg(Number(value).toFixed(0))
-                value: Math.round((modelData.audio?.volume ?? 0) * 100)
+                title: stream?.name || qsTranslate("SoundSettingsPage", "Application audio")
+                explanation: (stream?.detail ? stream.detail + " · " : "") + qsTranslate("SoundSettingsPage", "%1% of the app level.").arg(Number(value).toFixed(0))
+                value: Math.round((stream?.audio?.volume ?? 0) * 100)
                 defaultValue: 100
-                unavailable: !modelData.audio
-                onValueRequested: value => sound.setStreamVolume(modelData.id, value)
-                onResetRequested: sound.setStreamVolume(modelData.id, 100)
+                unavailable: !stream?.audio
+                onValueRequested: value => sound.setStreamVolume(modelData, value)
+                onResetRequested: sound.setStreamVolume(modelData, 100)
             }
         }
     }

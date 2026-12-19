@@ -152,10 +152,13 @@ exit 0
 ''')
         stub.chmod(0o700)
     calls = base / 'calls'
-    for code, original in ((0, None), (7, '/custom:/etc/xdg')):
+    for code, original, cursor in ((0, None, None), (7, '/custom:/etc/xdg', 'Profile Cursor'),
+                                   (0, '/etc/xdg', '')):
         env = dict(HOME=tmp, PATH=tmp, SHELL='', CALLS=str(calls), RESULT=str(code))
         if original:
             env['XDG_CONFIG_DIRS'] = original
+        if cursor is not None:
+            env['XCURSOR_THEME'] = cursor
         calls.write_text('')
         result = subprocess.run(['/bin/bash', str(wrapper)], env=env, timeout=5)
         assert result.returncode == code, result.returncode
@@ -173,4 +176,11 @@ exit 0
         assert any('unset-environment' in line and 'LIMMA_SOFTWARE_RENDERING' in line for line in events[stop:])
         assert any(line.startswith('dbus-update-activation-environment ') and
                    'LIMMA_SOFTWARE_RENDERING=' in line.split() for line in events[stop:])
+        assert any(line.startswith('dbus-update-activation-environment ') and
+                   line.endswith('XCURSOR_THEME=' + (cursor or '')) for line in events[stop:]), events
+        cursor_events = [line for line in events[stop:] if line.startswith('systemctl ') and 'XCURSOR_THEME' in line]
+        if cursor is None:
+            assert len(cursor_events) == 1 and 'unset-environment' in cursor_events[0], cursor_events
+        else:
+            assert cursor_events == ['systemctl --user set-environment XCURSOR_THEME=' + cursor], cursor_events
 print('PASS session closure preserves the startup status and unrelated service failures')

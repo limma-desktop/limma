@@ -554,8 +554,18 @@ Item {
                         text: root.draft.split("\n")[0]
                         onTextChanged: if (activeFocus) {
                             const lines = root.draft.split("\n");
-                            lines[0] = text.replace(/\n/g, " ");
-                            root.draft = lines.join("\n");
+                            const newline = text.indexOf("\n");
+                            if (newline < 0) {
+                                lines[0] = text;
+                                root.draft = lines.join("\n");
+                                return;
+                            }
+                            // A paste can span both fields. Keep the title suffix and the existing body.
+                            const caret = cursorPosition - newline - 1;
+                            const previous = lines.slice(1).join("\n");
+                            root.draft = text + (previous ? "\n" + previous : "");
+                            editor.forceActiveFocus();
+                            editor.cursorPosition = Math.max(0, caret);
                         }
                         Keys.onReturnPressed: editor.forceActiveFocus()
                         wrapMode: TextEdit.Wrap

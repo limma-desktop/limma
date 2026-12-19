@@ -10,6 +10,7 @@ ShellRoot {
         color: ShellPalette.managerBackground
         Rectangle { anchors.fill: parent; color: ShellPalette.managerBackground }
         NotesView { id: view; anchors.fill: parent }
+        TextEdit { id: pasteSource; visible: false; textFormat: TextEdit.PlainText }
         NotesIsland { id: island; x: 570; y: 10; width: implicitWidth; height: implicitHeight }
         TestCase {
             name: "Notes"
@@ -52,6 +53,31 @@ ShellRoot {
                     keyClick(key);
                 compare(title.text, "weekend");
                 compare(view.draft, "weekend\n");
+                // Pasting a list over the selected title keeps its lines and moves the caret into the body.
+                const editor = findChild(view, "notesBody");
+                function paste(text) {
+                    pasteSource.text = text;
+                    pasteSource.selectAll();
+                    pasteSource.copy();
+                    keyClick(Qt.Key_V, Qt.ControlModifier);
+                }
+                title.selectAll();
+                const list = "Checklist\n- [ ] First\n- [x] Second\n\nEnd";
+                paste(list);
+                compare(view.draft, list);
+                compare(title.text, "Checklist");
+                verify(editor.activeFocus);
+                compare(editor.cursorPosition, editor.length);
+                tryVerify(() => !view.dirty && !view.pendingId, 5000);
+                compare(NotesService.find(id).body, list);
+                title.forceActiveFocus();
+                title.cursorPosition = 5;
+                paste(" one\nNew ");
+                compare(view.draft, "Check one\nNew list\n- [ ] First\n- [x] Second\n\nEnd");
+                compare(editor.cursorPosition, 4);
+                keyClick("!");
+                compare(editor.text.split("\n")[0], "New !list");
+                title.forceActiveFocus();
                 view.draft = "Weekend\n- [ ] Read a book\n- [x] Walk outside";
                 view.save(false);
                 tryCompare(view, "pendingId", "", 5000);

@@ -7,4 +7,4 @@ PartOf=graphical-session.target
 
 [Service]
 Type=oneshot
-ExecStart=@LIMMA_PYTHON@ -I @LIMMA_LIBEXECDIR@/notes-backend remind
+ExecStart=@LIMMA_PYTHON@ -IB @LIMMA_LIBEXECDIR@/notes-backend remind

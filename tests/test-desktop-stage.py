@@ -94,8 +94,10 @@ echo "$LIMMA_PREFIX" >> "$CARGO_TARGET_DIR/builds"
                                               ('limma-programs', ' -IB'), ('limma-update', ' -IB')):
                         script = prefix / 'bin' / executable
                         self.assertEqual(script.read_text().splitlines()[0], '#!' + interpreter + flags)
+                    notes = prefix / 'libexec/limma/notes-backend'
+                    self.assertEqual(notes.read_text().splitlines()[0], '#!' + interpreter + ' -B')
                     units = prefix / 'lib/systemd/user'
-                    self.assertIn(interpreter + ' -I /opt/limma/libexec/limma/notes-backend remind',
+                    self.assertIn(interpreter + ' -IB /opt/limma/libexec/limma/notes-backend remind',
                                   (units / 'limma-calendar-reminders.service').read_text())
                     self.assertIn(interpreter + ' -IB /opt/limma/libexec/limma/session-cursor.py restore',
                                   (units / 'lili.service').read_text())
@@ -191,6 +193,9 @@ class StageTests(unittest.TestCase):
                               commands.splitlines()[-1])
 
     def test_runtime(self):
+        for name in ('limma-lock', 'limma-report', 'limma-settings-about', 'limma-settings-apps'):
+            command = self.installed('shell', '/usr/bin/' + name)
+            self.assertEqual(command.read_text().splitlines()[0], '#!/usr/bin/python3 -B')
         autostart = self.installed('shell', '/usr/bin/limma-autostart')
         self.assertTrue(os.access(autostart, os.X_OK))
         binary = self.installed('shell', '/usr/bin/limma')

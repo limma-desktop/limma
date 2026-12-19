@@ -80,6 +80,8 @@ def modules(values):
 def replacements(values):
     # Longest first: the update window is a sibling of LIMMA's data directory.
     return {
+        # Use the configured interpreter and keep writable installs free of bytecode.
+        '#!/usr/bin/env python3\n': '#!' + values['PYTHON'] + ' -B\n',
         '#!/usr/bin/python3': '#!' + values['PYTHON'],
         '/usr/share/limma-store': values['PREFIX'] + '/share/limma-store',
         '/usr/share/limma-notes': values['PREFIX'] + '/share/limma-notes',

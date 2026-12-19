@@ -102,7 +102,9 @@ build() {
 	cd "$_pkgname-$pkgver" || return 1
 	# Quickshell embeds CMAKE_CXX_FLAGS in its diagnostic report. Keep the
 	# build path out of that string as well as the compiler's file names.
-	local release="-O3 -DNDEBUG -ffile-prefix-map=$srcdir=."
+	local release
+	# Ninja passes the release flags through a shell, including paths with spaces.
+	printf -v release -- '-O3 -DNDEBUG %q' "-ffile-prefix-map=$srcdir=."
 	export CXXFLAGS="$CXXFLAGS -fno-strict-aliasing"
 	cmake -G Ninja -B build -Wno-dev \
 		-DCMAKE_BUILD_TYPE=Release -DDISTRIBUTOR=LIMMA -DCRASH_HANDLER=OFF \

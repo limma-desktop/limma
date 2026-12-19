@@ -3,6 +3,7 @@
 """Check the package build entry point without installing build dependencies."""
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -94,6 +95,38 @@ if [[ ${FAIL_RECIPE:-} == "${PWD##*/}" ]]; then exit 9; fi
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('git clone', result.stderr)
         self.assertFalse(self.log.exists())
+
+
+@unittest.skipUnless(all(shutil.which(tool) for tool in ('cc', 'c++', 'cmake', 'ninja')),
+                     'C and C++ compilers, CMake and Ninja required')
+class RuntimeBuild(unittest.TestCase):
+    def test_source_path_with_spaces(self):
+        # Exercise the real recipe flags on two small translation units.
+        with tempfile.TemporaryDirectory(prefix='desktop build ') as work:
+            source = Path(work) / 'runtime-source'
+            source.mkdir()
+            (source / 'CMakeLists.txt').write_text(
+                'cmake_minimum_required(VERSION 3.16)\nproject(probe C CXX)\n'
+                'add_executable(probe main.cpp path.c)\n')
+            (source / 'path.c').write_text('const char *source(void) { return __FILE__; }\n')
+            (source / 'main.cpp').write_text(
+                '#include <stdio.h>\nextern "C" const char *source(void);\n'
+                'int main() { puts(source()); puts(__FILE__); }\n')
+            script = '''
+source "$1"
+_qt_build_version() { echo test; }
+srcdir=$PWD
+_pkgname=runtime
+pkgver=source
+CXXFLAGS=
+CMAKE_BUILD_PARALLEL_LEVEL=1
+build
+build/probe
+'''
+            result = subprocess.run(['bash', '-ec', script, 'probe', ROOT / 'packaging/limma-quickshell/PKGBUILD'],
+                                    cwd=work, text=True, capture_output=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(result.stdout.splitlines()[-2:], ['./runtime-source/path.c', './runtime-source/main.cpp'])
 
 
 if __name__ == '__main__':

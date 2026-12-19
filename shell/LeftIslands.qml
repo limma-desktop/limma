@@ -4,14 +4,11 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "Liquid.js" as Liquid
 
-// The two left islands of the bar on liquid glass (docs/mockups/liquid-glass/launcher.html,
-// BAR): the launcher button, a 36 px Regular island with the Arch arrow (the one colour in
-// the bar), and the workspaces island, whose active workspace is a Clear drop that flows
-// to the next digit. Hovering the button turns it into a Clear bubble. Both draw through
-// the shared GlassShape (shaders/dock.frag) like the dock; the digits and the arrow lie
-// under the glass (uIcons), the arrow is drawn again on the glass while the bubble is up.
-// Without a GPU (software Qt, headless tests) a flat stand-in is drawn instead.
-// Coordinates: the bar's, which are screen coordinates offset by `screenOrigin`.
+// The launcher grid and workspace numbers share the dock's glass shader.
+// On hover the grid fades out under the glass and reappears on the surface
+// so the edge of the bubble does not distort it. The active workspace
+// indicator moves between numbers. Software rendering draws flat controls.
+// Positions are relative to the bar's screenOrigin.
 Item {
     id: leftObject
     property bool skipIntro: false
@@ -213,7 +210,7 @@ Item {
         }
     }
 
-    // ---- Content under the glass: the arrow (fading while the bubble is up) and the digits ----
+    // Draw the launcher grid and workspace numbers under the glass.
     Item {
         id: ink
         width: leftObject.workspaceRect.x + leftObject.workspaceRect.width + 16
@@ -283,8 +280,7 @@ Item {
         uThickness: 1.5
         uOpacity: leftObject.workspaceOpacity
     }
-    // The arrow on the glass while the button is a bubble (drawn on the material, not
-    // bent by the bubble's own edge).
+    // Draw the grid on the bubble while the pointer is over the button.
     Icon {
         id: arrowOnGlass
         x: leftObject.logoRect.x + 9

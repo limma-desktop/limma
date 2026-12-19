@@ -4052,6 +4052,10 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Lixeira</translation>
         </message>
         <message>
+            <source>Unavailable</source>
+            <translation>Indisponível</translation>
+        </message>
+        <message>
             <source>Unknown</source>
             <translation>Desconhecido</translation>
         </message>

@@ -50,8 +50,12 @@ Column {
     function refresh(authenticated): void {
         run("status", "", "", authenticated === true);
     }
+    function canPreview(kind): bool {
+        const category = inventory.categories[kind];
+        return ["cache", "logs", "trash"].includes(kind) && !!category && category.supported !== false;
+    }
     function requestPreview(kind): void {
-        if (["cache", "logs", "trash"].includes(kind))
+        if (canPreview(kind))
             run("preview", kind, "", kind !== "trash");
     }
     function confirmPreview(): void {
@@ -225,10 +229,11 @@ Column {
                 objectName: "settings-storage-" + modelData
                 width: parent.width
                 title: root.labels[modelData]
-                explanation: root.bytes(details.bytes) + (details.reason ? "\n" + details.reason : "") + (modelData === "snapshots" ? qsTranslate("SettingsStoragePage", "\nRead only. Cleanup never deletes snapshots.") : "")
+                explanation: details.supported === false ? qsTranslate("SettingsStoragePage", "Unavailable") : root.bytes(details.bytes) + (details.reason ? "\n" + details.reason : "") + (modelData === "snapshots" ? qsTranslate("SettingsStoragePage", "\nRead only. Cleanup never deletes snapshots.") : "")
                 busy: root.pending
-                controlWidth: modelData === "snapshots" ? 0 : 180
-                control: modelData === "snapshots" ? null : previewButton
+                readonly property bool previewable: root.canPreview(modelData)
+                controlWidth: previewable ? 180 : 0
+                control: previewable ? previewButton : null
                 Component {
                     id: previewButton
                     SettingsButton {

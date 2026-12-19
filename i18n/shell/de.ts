@@ -3649,6 +3649,10 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Papierkorb</translation>
         </message>
         <message>
+            <source>Unavailable</source>
+            <translation>Nicht verfügbar</translation>
+        </message>
+        <message>
             <source>Unknown</source>
             <translation>Unbekannt</translation>
         </message>

@@ -316,11 +316,17 @@ def allocated_tree(root, owner, privileged):
 
 def status():
     categories = {}
-    try:
-        categories['snapshots'] = storage_backend().snapshot_usage()
-    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
-        categories['snapshots'] = dict(bytes=None, reason=UNAVAILABLE)
+    if backend is None:
+        for kind in ('snapshots', 'cache'):
+            categories[kind] = dict(bytes=None, reason='', supported=False)
+    else:
+        try:
+            categories['snapshots'] = backend.snapshot_usage()
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+            categories['snapshots'] = dict(bytes=None, reason=UNAVAILABLE)
     for kind in ('cache', 'logs', 'trash'):
+        if kind in categories:
+            continue
         try:
             if kind == 'trash':
                 count = sum(item['bytes'] for item in trash_inventory().entries)

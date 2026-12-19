@@ -4052,6 +4052,10 @@
       <translation>Papelera</translation>
     </message>
     <message>
+      <source>Unavailable</source>
+      <translation>No disponible</translation>
+    </message>
+    <message>
       <source>Unknown</source>
       <translation>Desconocido</translation>
     </message>

@@ -4149,6 +4149,10 @@ Shared pool with: %1</source>
             <translation>[Šþàçé ƀÿ çàţéĝöŕÿ····]</translation>
         </message>
         <message>
+            <source>Unavailable</source>
+            <translation>[Ûñàṽàîļàƀļé··]</translation>
+        </message>
+        <message>
             <source>
 Read only. Cleanup never deletes snapshots.</source>
             <translation>

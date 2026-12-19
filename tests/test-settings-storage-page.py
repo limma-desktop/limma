@@ -38,7 +38,12 @@ def reply(status, code=0, **kwargs):
     sys.exit(code)
 if args == ['status', '--json']:
     cleaned = len(list(base.glob('cleaned-*')))
-    reply('ready', filesystems=[dict(path=path,filesystem='btrfs',pool='fixture',total_bytes=1000,used_bytes=500,available_bytes=500,shared_with=shared) for path,shared in [('/',None),('/home','/')]], categories={kind:dict(bytes=(None if kind == 'trash' else 200) if name == 'pkexec' else 100-cleaned,reason='') for kind in ['snapshots','cache','logs','trash']})
+    categories = {kind: dict(bytes=(None if kind == 'trash' else 200) if name == 'pkexec' else 100-cleaned, reason='')
+                  for kind in ['snapshots', 'cache', 'logs', 'trash']}
+    if os.environ.get('STORAGE_FIXTURE_MODE') == 'generic':
+        for kind in ('snapshots', 'cache'):
+            categories[kind] = dict(bytes=None, reason='', supported=False)
+    reply('ready', filesystems=[dict(path=path,filesystem='btrfs',pool='fixture',total_bytes=1000,used_bytes=500,available_bytes=500,shared_with=shared) for path,shared in [('/',None),('/home','/')]], categories=categories)
 action, kind = args[:2]
 if action == 'preview':
     marker=base / ('seen-'+kind)
@@ -83,7 +88,7 @@ raise AssertionError(args)
     for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'QT_QPA_PLATFORMTHEME'):
         env.pop(key, None)
     executable = shutil.which('qs')
-    for mode in ('normal', 'missing'):
+    for mode in ('normal', 'generic', 'missing'):
         run_env = dict(env, STORAGE_FIXTURE_MODE=mode)
         if mode == 'missing':
             (base / 'bin/limma-settings-storage').rename(base / 'bin/disabled')
@@ -106,5 +111,5 @@ raise AssertionError(args)
         ['preview','logs','--json']]], calls
     assert [call[1:] for call in calls if call[0] == 'limma-settings-storage'] == [
         ['status','--json'], ['preview','trash','--json'], ['status','--json'], ['status','--json'], ['preview','trash','--json'],
-        ['preview','trash','--json'], ['cleanup','trash','a'*64,'--json'], ['status','--json']], calls
+        ['preview','trash','--json'], ['cleanup','trash','a'*64,'--json'], ['status','--json'], ['status','--json']], calls
 print('PASS: Storage preview, exact entries, cancel, confirm, privilege routing, stale replies, malformed JSON, auth cancellation and missing helper')

@@ -24,6 +24,17 @@ ShellRoot {
             tryVerify(() => !page.pending && page.inventory.filesystems.length === 2);
             compare(findChild(page, "settings-storage-snapshots").controlItem, null);
             compare(page.inventory.filesystems[1].shared_with, "/");
+            if (mode === "generic") {
+                const cache = findChild(page, "settings-storage-cache");
+                compare(cache.controlItem, null);
+                compare(cache.explanation, "Unavailable");
+                compare(findChild(page, "settings-storage-snapshots").explanation, "Unavailable");
+                verify(findChild(page, "settings-storage-trash").controlItem !== null);
+                verify(findChild(page, "settings-storage-logs").controlItem !== null);
+                page.requestPreview("cache");
+                compare(page.pending, false);
+                return;
+            }
             page.confirmPreview();
             page.requestPreview("snapshots");
             compare(page.pending, false);

@@ -3672,6 +3672,10 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Корзина</translation>
         </message>
         <message>
+            <source>Unavailable</source>
+            <translation>Недоступно</translation>
+        </message>
+        <message>
             <source>Unknown</source>
             <translation>Неизвестно</translation>
         </message>

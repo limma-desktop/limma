@@ -3649,6 +3649,10 @@
             <translation>Corbeille</translation>
         </message>
         <message>
+            <source>Unavailable</source>
+            <translation>Indisponible</translation>
+        </message>
+        <message>
             <source>Unknown</source>
             <translation>Inconnu</translation>
         </message>

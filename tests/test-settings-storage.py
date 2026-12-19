@@ -296,6 +296,8 @@ class Storage(unittest.TestCase):
             categories = storage.status()['categories']
             self.assertIsNone(categories['cache']['bytes'])
             self.assertIsNone(categories['snapshots']['bytes'])
+            self.assertIs(categories['snapshots']['supported'], False)
+            self.assertIs(categories['cache']['supported'], False)
             self.assertEqual(storage.dispatch('preview', 'trash')['status'], 'preview')
             with self.root_fixture(), self.assertRaises(RuntimeError):
                 storage.dispatch('preview', 'cache')

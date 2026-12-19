@@ -363,6 +363,10 @@ class Supervisor:
         if not fallback:
             source = Path(__file__).resolve().parent.parent
             entry = source / ('shell/lock.qml' if (source / 'shell/lock.qml').is_file() else 'share/limma/shell/lock.qml')
+            # Software EGL can block the first frame past the heartbeat deadline.
+            # Use the lock's software scene without changing the desktop backend.
+            if env.get('LIMMA_SOFTWARE_RENDERING') == '1':
+                env.setdefault('QT_QUICK_BACKEND', 'software')
             # Match limma-shell's default, without overriding user allocator tuning.
             env['MALLOC_CONF'] = env.get('MALLOC_CONF') or 'thp:never'
             env['LIMMA_LOCK_SOCKET'] = str(self.socket_path)

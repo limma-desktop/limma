@@ -155,4 +155,7 @@ exit 0
         restore = ('set-environment XDG_CONFIG_DIRS=' + original if original else 'unset-environment XDG_CONFIG_DIRS')
         assert start < stop < events.index('systemctl --user ' + restore), events
         assert any('unset-environment' in line and 'NIRI_SOCKET' in line for line in events[stop:])
+        assert any('unset-environment' in line and 'LIMMA_SOFTWARE_RENDERING' in line for line in events[stop:])
+        assert any(line.startswith('dbus-update-activation-environment ') and
+                   'LIMMA_SOFTWARE_RENDERING=' in line.split() for line in events[stop:])
 print('PASS session closure preserves the startup status and unrelated service failures')

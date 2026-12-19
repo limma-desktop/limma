@@ -45,8 +45,8 @@ REVIEWED = {
         '376613abb6f8078c4386988525ed80009c8ca84c66c727f1b47dad99423d7995',
         'child environment snapshot inputs (A6)'),
     'src/main.rs': (
-        '47a1e7463317fbe32ff45f872595ec10c2c3c86b9a253ae827500e1fe0da9dab',
-        'standalone config selection, session desktop identity, startup-only trusted command and private login handoff capture (A6, FX19)'),
+        '3936a94194a935cb3bd114180854506602949b9f246a38f01e91ff27407ef104',
+        'standalone config selection, session desktop and renderer identity, startup-only trusted command and private login handoff capture (A6, FX19)'),
     'niri-config/src/lib.rs': (
         'ebeef33ead8186969ae863a6b86d5fd1b24f812b2d4a9537d4ffafa0d5776b6a',
         'singleton trusted startup configuration (A6)'),

@@ -1,0 +1,32 @@
+Subject: [PATCH] Report software rendering to the desktop session
+
+The lock screen can use its existing software presentation path when the
+primary renderer runs on the CPU. Query the renderer after initialization
+so accelerated virtual displays retain the same defaults as physical ones.
+
+diff --git a/src/main.rs b/src/main.rs
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -253,6 +253,14 @@
+     }
+
+     if cli.session {
++        // Let the lock screen avoid compiling GPU effects on software EGL.
++        // Other applications keep their own choice of rendering backend.
++        let software = state
++            .backend
++            .with_primary_renderer(|renderer| renderer.is_software())
++            .unwrap_or(false);
++        env::set_var("LIMMA_SOFTWARE_RENDERING", if software { "1" } else { "0" });
++
+         // We're starting as a session. Import our variables.
+         import_environment();
+
+@@ -323,6 +331,7 @@
+         "DISPLAY",
+         "XDG_CURRENT_DESKTOP",
+         "XDG_SESSION_TYPE",
++        "LIMMA_SOFTWARE_RENDERING",
+         SOCKET_PATH_ENV,
+     ]
+     .join(" ");

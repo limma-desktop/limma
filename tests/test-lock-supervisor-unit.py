@@ -545,6 +545,23 @@ def run():
                     lock.Supervisor(directory).spawn()
             assert captured[0].get('QS_DISABLE_CRASH_HANDLER') == '1', (inherited, captured[0].get('QS_DISABLE_CRASH_HANDLER'))
         print('PASS the Quickshell locker runs without the crash handler whoever requested the lock')
+        for software, backend, expected in (
+                (None, None, None), ('0', None, None), ('1', None, 'software'),
+                ('1', 'custom', 'custom'), ('0', 'software', 'software')):
+            env = dict(os.environ)
+            env.pop('LIMMA_SOFTWARE_RENDERING', None)
+            env.pop('QT_QUICK_BACKEND', None)
+            if software is not None:
+                env['LIMMA_SOFTWARE_RENDERING'] = software
+            if backend is not None:
+                env['QT_QUICK_BACKEND'] = backend
+            captured.clear()
+            with patch.dict(os.environ, env, clear=True), patch.object(lock.subprocess, 'Popen', fake_spawn), \
+                    patch.object(lock, 'process_identity', return_value={'start': 'fixture', 'boot': 'fixture'}):
+                lock.Supervisor(directory).spawn()
+                assert os.environ.get('QT_QUICK_BACKEND') == backend
+            assert captured[0].get('QT_QUICK_BACKEND') == expected, (software, backend, expected)
+        print('PASS the lock uses software rendering on a software compositor and respects explicit backends')
         s = lock.Supervisor(directory); s.child = Child(); s.backend = 'hyprlock'
         read, write = os.pipe(); stream = os.fdopen(read, 'rb', buffering=0)
         os.write(write, b'noise\nnoise onLockLocked called\n')

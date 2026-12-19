@@ -744,13 +744,13 @@ class StartupValidation(unittest.TestCase):
         def prepare(guard, sleeping):
             self.assertTrue(sleeping)
             self.assertIsNotNone(guard.inhibitor)
-            self.assertIn(GUARD['signal'].SIGTERM, signals)
+            self.assertCountEqual(signals, [GUARD['signal'].SIGTERM, GUARD['signal'].SIGINT])
             self.events.append('startup sleep guarded')
 
         proxy = Proxy(self.events, lambda: bool(ready))
         with patch.object(GUARD['Gio'].DBusProxy, 'new_for_bus_sync', return_value=proxy), \
                 patch.object(GUARD['GLib'], 'MainLoop', Loop), \
-                patch.object(GUARD['GLib'], 'unix_signal_add', side_effect=lambda _priority, sig, _callback: signals.append(sig)), \
+                patch.dict(GUARD['main'].__globals__, add_signal=lambda _priority, sig, _callback: signals.append(sig)), \
                 patch.object(GUARD['SleepGuard'], 'acquire', acquire), \
                 patch.object(GUARD['SleepGuard'], 'prepare_for_sleep', prepare), \
                 patch.dict(GUARD['main'].__globals__, {'notify_ready': lambda: ready.append(True)}), \
@@ -826,7 +826,8 @@ class Readiness(unittest.TestCase):
                 raise GLib.Error('Could not connect: No such file or directory')
             return proxy
         with patch.object(GUARD['Gio'].DBusProxy, 'new_for_bus_sync', side_effect=bus), \
-                patch.object(GUARD['GLib'], 'MainLoop', Loop), patch.object(GUARD['GLib'], 'unix_signal_add'), \
+                patch.object(GUARD['GLib'], 'MainLoop', Loop), \
+                patch.dict(GUARD['main'].__globals__, add_signal=lambda *_args: None), \
                 patch.dict(os.environ, {'XDG_SESSION_ID': '7', **environ}), patch('sys.stderr') as errors:
             os.environ.pop('LIMMA_SLEEP_LOCK_FAILURE', None)
             status = GUARD['main']()

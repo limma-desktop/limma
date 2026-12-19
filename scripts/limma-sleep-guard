@@ -23,6 +23,14 @@ import gi
 gi.require_version('Gio', '2.0')
 from gi.repository import Gio, GLib
 
+try:
+    gi.require_version('GLibUnix', '2.0')
+    from gi.repository import GLibUnix
+    add_signal = GLibUnix.signal_add
+except (ImportError, ValueError):
+    # Older GLib releases expose Unix signal sources in the main namespace.
+    add_signal = GLib.unix_signal_add
+
 LOGIN_NAME = 'org.freedesktop.login1'
 LOGIN_PATH = '/org/freedesktop/login1'
 LOGIN_INTERFACE = 'org.freedesktop.login1.Manager'
@@ -425,8 +433,8 @@ def main():
         guard.session_id = session
         subscribe_lock(connection, path, guard.session_signal)
         notify_ready()
-        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, stop)
-        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGINT, stop)
+        add_signal(GLib.PRIORITY_DEFAULT, signal.SIGTERM, stop)
+        add_signal(GLib.PRIORITY_DEFAULT, signal.SIGINT, stop)
         # Cover startup during an already-announced sleep, as well as future signals.
         preparing = proxy.get_cached_property('PreparingForSleep')
         if preparing is not None and preparing.unpack():

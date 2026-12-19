@@ -293,7 +293,9 @@ install_desktop() {
     if "$enable_login"; then
         user=${SUDO_USER:-}
         [[ $user != root ]] || user=
-        python -I "$root/usr/bin/limma-greeter-provision" --user "$user" ||
+        # The standalone helper prints optional wallpaper commands. First
+        # login needs none of them. Leave setup failures visible on stderr.
+        python -I "$root/usr/bin/limma-greeter-provision" --user "$user" >/dev/null ||
             fail "Could not prepare LIMMA Login. $retry"
         systemctl enable limma-login.service ||
             fail "Could not enable LIMMA Login. $retry"

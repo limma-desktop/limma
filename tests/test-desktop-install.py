@@ -153,7 +153,8 @@ class DesktopInstall(unittest.TestCase):
             f'[options]\nArchitecture = auto\nCacheDir = {self.root}/cache\nLogFile = {self.root}/log\n'
             f'LocalFileSigLevel = Optional\nSigLevel = Optional\n[fixture]\nServer = file://{self.repo}\n')
         (self.root / 'usr/bin/limma-greeter-provision').write_text(
-            'from pathlib import Path\nPath(__file__).with_name("provisioned").touch()\n')
+            'from pathlib import Path\nPath(__file__).with_name("provisioned").touch()\n'
+            'print("systemctl --user start limma-greeter-wallpaper.service")\n')
         self.publisher = self.root / 'usr/bin/limma-shell-generations'
         self.publisher.write_text('import sys\nassert sys.argv[1:] == ["install"]\n')
         for name in COMPONENTS - {'limma-desktop'} | {'limma-sudo-key'}:
@@ -724,6 +725,7 @@ class DesktopInstall(unittest.TestCase):
         for _ in range(2):
             result = self.run_command('install', self.local)
             self.assertIn('sudo systemctl start limma-login.service', result.stdout)
+            self.assertNotIn('systemctl --user', result.stdout)
             self.assertNotIn('session menu', result.stdout)
             self.assertIn('Sign in', result.stdout)
             self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
@@ -733,8 +735,9 @@ class DesktopInstall(unittest.TestCase):
     def fail_provisioning(self):
         script = self.root / 'usr/bin/limma-greeter-provision'
         original = script.read_text()
-        script.write_text('raise SystemExit(1)\n')
+        script.write_text('raise SystemExit("Cannot create greeter directories")\n')
         result = self.run_command('install', self.local, success=False)
+        self.assertIn('Cannot create greeter directories', result.stderr)
         self.assertIn('LIMMA Login', result.stderr)
         self.assertIn('install command again', result.stderr)
         self.assertIn('limma-login', self.packages())

@@ -50,8 +50,16 @@ has_display_manager() {
     systemctl is-active --quiet display-manager.service && return 0
     for directory in "$root"/{etc,run,usr/local/lib,usr/lib}/systemd/system; do
         alias=$directory/display-manager.service
-        # Preserve masks and dangling links too. An installed manager may be disabled.
-        [[ -e $alias || -L $alias ]] && return 0
+        # Preserve masks and other managers' dangling links. A stale LIMMA
+        # alias can outlive the login package after an interrupted removal.
+        [[ -e $alias ]] && return 0
+        if [[ -L $alias ]]; then
+            case "$(readlink -- "$alias")" in
+                limma-login.service|/usr/lib/systemd/system/limma-login.service)
+                    installed limma-login && return 0 ;;
+                *) return 0 ;;
+            esac
+        fi
         # Retrying a failed setup must recognize the vendor units it just installed.
         if [[ $directory == "$root/usr/lib/systemd/system" && -f $state/login-pending ]]; then
             skip+=(--exclude=limma-login.service)
@@ -74,6 +82,13 @@ install_desktop() {
     local -a packages=("${components[@]}") files=() matches
     [[ -d $1 ]] || fail "No package directory at $1. Run packaging/build.sh --syncdeps first."
     directory=$(realpath -e -- "$1") || fail 'Cannot access the package directory.'
+    if [[ $action == install && -f $state/removing ]]; then
+        # Finish a committed removal before starting a new receipt.
+        printf '%s\n' "${components[@]}" limma-login limma-sudo-key > "$work/components"
+        if ! grep -Fxqf "$work/components" "$work/before"; then
+            finish_removal
+        fi
+    fi
     if installed limma-login; then
         packages+=(limma-login)
         if [[ -f $state/login-pending ]] && ! has_display_manager; then

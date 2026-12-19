@@ -365,6 +365,28 @@ class DesktopInstall(unittest.TestCase):
         self.assertTrue({'firefox', 'kitty', 'luciole'} <= self.packages('-Qqe'))
         self.assertFalse(self.state.exists())
 
+    def test_reinstall_after_removal_keeps_the_previous_application_choice(self):
+        before = self.packages()
+        self.run_command('install', self.local)
+        flag = self.root / 'stop-after-remove'
+        flag.touch()
+        self.run_command('remove', answer='\n', success=False)
+        flag.unlink()
+        self.assertNotIn('limma-login', self.packages())
+        result = self.run_command('check', self.local)
+        self.assertIn('includes LIMMA Login', result.stdout)
+        self.assertTrue(self.alias.is_symlink())
+        self.run_command('install', self.local)
+        self.assertIn('limma-login', self.packages())
+        self.assertEqual(self.alias.readlink(), Path('limma-login.service'))
+        result = self.run_command('remove', answer='yes\n')
+        self.assertNotIn('[y/N]', result.stderr)
+        apps = {'firefox', 'kitty', 'luciole'}
+        self.assertEqual(self.packages(), before | apps | {'common'})
+        self.assertTrue(apps <= self.packages('-Qqe'))
+        self.assertFalse(self.alias.is_symlink())
+        self.assertFalse(self.state.exists())
+
     def test_remove_after_upgrade_restores_original_installation(self):
         self.run_command('pacman', '-S', 'firefox')
         self.alias.symlink_to('other.service')

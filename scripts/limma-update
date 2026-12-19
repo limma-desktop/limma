@@ -5,7 +5,6 @@
 
 The keyrings are updated first. A package held at the repository version refuses the
 remaining transaction as a whole; declared dependencies cannot prove ABI compatibility.
-The rollback hold hook still checks every transaction.
 """
 import argparse
 import json
@@ -48,13 +47,12 @@ def upgrades(pacman=PACMAN):
 
 
 def held(candidates, path=HOLDS):
-    """Holds whose exact version is still the repository's: the hook would refuse them."""
+    """Return holds that match the exact version currently available."""
     try:
         state = json.loads(path.read_text())
     except FileNotFoundError:
         return {}
     except (OSError, ValueError):
-        # The hook reports an unreadable record itself and does not refuse for it.
         return {}
     holds = state.get('holds') if isinstance(state, dict) else None
     if not isinstance(holds, dict):
@@ -135,11 +133,8 @@ def update(noninteractive, pacman=PACMAN, holds=HOLDS, targets=(), inhibitor=Non
             return status
     blocked = held(candidates, holds)
     if blocked:
-        print('The update was refused because these packages are held after a restore: '
-              + ', '.join(f'{name} {version}' for name, version in blocked.items())
-              + '. A newer version will release each hold automatically. '
-                'To allow a held version again, run: '
-              + ' && '.join(f'sudo limma-rollback release {name}' for name in blocked), file=sys.stderr)
+        packages = ', '.join(f'{name} {version}' for name, version in blocked.items())
+        print(f'The update is on hold for {packages}. Try again when newer versions are available.', file=sys.stderr)
         return 1
     command = [*pacman, '-Su', *confirm]
     if targets:

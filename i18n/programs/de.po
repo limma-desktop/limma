@@ -908,6 +908,9 @@ msgstr "Die Aktualisierung wurde nicht abgeschlossen. Öffnen Sie vor einem erne
 msgid "The update did not finish. Review the details before trying again."
 msgstr "Die Aktualisierung wurde nicht abgeschlossen. Prüfen Sie vor einem erneuten Versuch die Details."
 
+msgid "The update is on hold for {packages}. Try again when newer versions are available."
+msgstr "Das Update ist für {packages} zurückgestellt. Versuchen Sie es erneut, sobald neuere Versionen verfügbar sind."
+
 msgid "The update did not finish. Some packages changed. Review the details before trying again."
 msgstr "Die Aktualisierung wurde nicht abgeschlossen. Einige Pakete wurden geändert. Prüfen Sie vor einem erneuten Versuch die Details."
 

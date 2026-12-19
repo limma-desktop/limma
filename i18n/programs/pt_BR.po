@@ -911,6 +911,9 @@ msgstr "A atualização não terminou. Abra os detalhes da atualização com um 
 msgid "The update did not finish. Review the details before trying again."
 msgstr "A atualização não terminou. Confira os detalhes antes de tentar novamente."
 
+msgid "The update is on hold for {packages}. Try again when newer versions are available."
+msgstr "A atualização de {packages} está pausada. Tente novamente quando houver versões mais recentes."
+
 msgid "The update did not finish. Some packages changed. Review the details before trying again."
 msgstr "A atualização não terminou. Alguns pacotes mudaram. Confira os detalhes antes de tentar novamente."
 

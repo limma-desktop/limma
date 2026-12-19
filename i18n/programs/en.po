@@ -989,6 +989,10 @@ msgstr "The update download list could not be read."
 msgid "The update includes a package held after a rollback. Review the held packages before trying again."
 msgstr "The update includes a package held after a rollback. Review the held packages before trying again."
 
+#, python-brace-format
+msgid "The update is on hold for {packages}. Try again when newer versions are available."
+msgstr "The update is on hold for {packages}. Try again when newer versions are available."
+
 msgid "The update operation could not start. Check that the update manager is installed correctly."
 msgstr "The update operation could not start. Check that the update manager is installed correctly."
 

@@ -989,6 +989,10 @@ msgstr "[Ţĥé ûþðàţé ðöŵñļöàð ļîšţ çöûļð ñöţ ƀé ŕ
 msgid "The update includes a package held after a rollback. Review the held packages before trying again."
 msgstr "[Ţĥé ûþðàţé îñçļûðéš à þàçķàĝé ĥéļð àƒţéŕ à ŕöļļƀàçķ. Ŕéṽîéŵ ţĥé ĥéļð þàçķàĝéš ƀéƒöŕé ţŕÿîñĝ àĝàîñ.·································]"
 
+#, python-brace-format
+msgid "The update is on hold for {packages}. Try again when newer versions are available."
+msgstr "[Ţĥé ûþðàţé îš öñ ĥöļð ƒöŕ {packages}. Ţŕÿ àĝàîñ ŵĥéñ ñéŵéŕ ṽéŕšîöñš àŕé àṽàîļàƀļé.···························]"
+
 msgid "The update operation could not start. Check that the update manager is installed correctly."
 msgstr "[Ţĥé ûþðàţé öþéŕàţîöñ çöûļð ñöţ šţàŕţ. Çĥéçķ ţĥàţ ţĥé ûþðàţé ɱàñàĝéŕ îš îñšţàļļéð çöŕŕéçţļÿ.······························]"
 

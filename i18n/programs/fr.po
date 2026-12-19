@@ -903,6 +903,9 @@ msgstr "La mise à jour n’a pas abouti. Ouvrez les détails de la mise à jour
 msgid "The update did not finish. Review the details before trying again."
 msgstr "La mise à jour n’a pas abouti. Examinez les détails avant de réessayer."
 
+msgid "The update is on hold for {packages}. Try again when newer versions are available."
+msgstr "La mise à jour est suspendue pour {packages}. Réessayez lorsque des versions plus récentes seront disponibles."
+
 msgid "The update did not finish. Some packages changed. Review the details before trying again."
 msgstr "La mise à jour n’a pas abouti. Certains paquets ont changé. Examinez les détails avant de réessayer."
 

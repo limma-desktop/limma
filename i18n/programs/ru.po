@@ -908,6 +908,9 @@ msgstr "Обновление не завершилось. Откройте по�
 msgid "The update did not finish. Review the details before trying again."
 msgstr "Обновление не завершилось. Проверьте подробности перед повтором."
 
+msgid "The update is on hold for {packages}. Try again when newer versions are available."
+msgstr "Обновление приостановлено из-за ограничения на установку {packages}. Повторите попытку, когда появятся более новые версии."
+
 msgid "The update did not finish. Some packages changed. Review the details before trying again."
 msgstr "Обновление не завершилось. Некоторые пакеты изменились. Проверьте подробности перед повтором."
 

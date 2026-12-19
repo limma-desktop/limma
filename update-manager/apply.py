@@ -115,10 +115,14 @@ def apply():
                         if message == 'Shutdown and sleep protection could not start. The update was not started.':
                             message = _('Shutdown and sleep protection could not start. The update was not started.')
                             update_refusal = message
-                        if (message.startswith('The update was refused because these packages '
-                                               'are held after a restore: ')
-                                or message == ('The available package versions could not be checked. '
-                                              'The update was refused before changing installed packages.')):
+                        held = re.fullmatch(
+                            r'The update is on hold for (.+)\. Try again when newer versions are available\.', message)
+                        if held:
+                            message = _('The update is on hold for {packages}. Try again when newer versions are available.').format(
+                                packages=held.group(1))
+                            update_refusal = message
+                        elif message == ('The available package versions could not be checked. '
+                                         'The update was refused before changing installed packages.'):
                             update_refusal = message
                         emit('progress', message=message)
                     except (ValueError, KeyError):

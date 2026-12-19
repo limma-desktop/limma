@@ -899,9 +899,7 @@ class Authorization(unittest.TestCase):
 
     def test_hold_refusal_reaches_final_error_even_after_keyring_updates(self):
         refusals = (
-            'The update was refused because these packages are held after a restore: '
-            'libfoo 1.2-1. A newer version will release each hold automatically. '
-            'To allow a held version again, run: sudo limma-rollback release libfoo',
+            'The update is on hold for libfoo 1.2-1. Try again when newer versions are available.',
             'The available package versions could not be checked. '
             'The update was refused before changing installed packages.',
         )
@@ -915,7 +913,7 @@ class Authorization(unittest.TestCase):
                 journal = json.dumps(dict(__CURSOR='one', MESSAGE=refusal)) + '\n'
                 journal += json.dumps(dict(__CURSOR='two', MESSAGE='Service exited with status 1.')) + '\n'
                 before = {'archlinux-keyring': '1', 'libfoo': '1.1-1'}
-                after = dict(before, **{'archlinux-keyring': '2'}) if 'held after' in refusal else before
+                after = dict(before, **{'archlinux-keyring': '2'}) if 'on hold for' in refusal else before
                 with patch.object(helper.os, 'open', return_value=descriptor), \
                         patch.object(helper, 'require_update_root'), \
                         patch.object(helper, 'versions', side_effect=[before, after]), \
@@ -986,7 +984,8 @@ class Authorization(unittest.TestCase):
                 mocked = module['update'].__globals__['run']
                 with patch('sys.stderr', new_callable=io.StringIO) as errors:
                     self.assertEqual(module['update'](True, holds=record), 1)
-                self.assertIn('held after a restore: libfoo 1.2-1', errors.getvalue())
+                self.assertEqual(errors.getvalue().strip(),
+                                 'The update is on hold for libfoo 1.2-1. Try again when newer versions are available.')
                 self.assertNotIn('archlinux-keyring 2-1', errors.getvalue())
                 self.assertNotIn('glibc 2.40-1', errors.getvalue())
             self.assertEqual(mocked.call_args_list, [

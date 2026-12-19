@@ -69,9 +69,10 @@ loginctl() {
     esac
 }
 systemctl() {
+    if [[ -e $root/offline && $1 == is-active ]]; then return 0; fi
     case "$*" in
-        'is-active --quiet display-manager.service') test -e "$root/active" ;;
-        'is-active --quiet greetd.service') test -e "$root/active-backend" ;;
+        'is-active display-manager.service') test -e "$root/active" && echo active ;;
+        'is-active greetd.service') test -e "$root/active-backend" && echo active ;;
         'show limma-login.service '*)
             if [[ -f $root/unit ]]; then cat "$root/unit"; else echo ActiveState=inactive; fi ;;
         'stop limma-login.service')
@@ -476,6 +477,24 @@ class DesktopInstall(unittest.TestCase):
         self.assertNotIn('Start your display manager', result.stdout)
         self.assertNotIn('sudo systemctl start', result.stdout)
         self.assertNotIn('limma-login', self.packages())
+
+    def test_offline_manager_query_does_not_invent_a_running_service(self):
+        before = self.packages()
+        (self.root / 'offline').touch()
+        preview = self.run_command('check', self.local)
+        self.assertIn('limma-login', preview.stdout.splitlines())
+        result = self.run_command('install', self.local)
+        self.assertIn('sudo systemctl start limma-login.service', result.stdout)
+        self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
+        self.run_command('remove', answer='yes\n')
+        self.assertEqual(self.packages(), before)
+
+    def test_offline_removal_does_not_keep_an_inactive_backend(self):
+        before = self.packages()
+        self.run_command('install', self.local)
+        (self.root / 'offline').touch()
+        self.run_command('remove', answer='yes\n')
+        self.assertEqual(self.packages(), before)
 
     def test_removal_requires_signing_out_of_a_user_session(self):
         self.run_command('install', self.local)

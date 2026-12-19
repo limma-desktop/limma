@@ -67,10 +67,16 @@ recovering_login() {
         { selects_login "$root/etc/systemd/system/display-manager.service" && added_login; }
 }
 
+service_active() {
+    # Offline systemctl can ignore is-active and succeed without a state.
+    local status
+    status=$(systemctl is-active "$1") && [[ -n $status ]]
+}
+
 has_display_manager() {
     local directory alias
     local -a skip=()
-    systemctl is-active --quiet display-manager.service && return 0
+    service_active display-manager.service && return 0
     for directory in "$root"/{etc,run,usr/local/lib,usr/lib}/systemd/system; do
         alias=$directory/display-manager.service
         # Preserve masks and other managers' dangling links. A stale LIMMA
@@ -298,13 +304,13 @@ install_desktop() {
     rm -f -- "$state/login-pending" "$state/removing"
     printf 'LIMMA is installed.\n'
     if selects_login "$root/etc/systemd/system/display-manager.service"; then
-        if ! systemctl is-active --quiet display-manager.service; then
+        if ! service_active display-manager.service; then
             printf 'To open LIMMA Login now from a text console, run\n    sudo systemctl start limma-login.service\n'
         fi
         printf 'Sign in with your regular account at LIMMA Login.\n'
         return
     fi
-    if ! systemctl is-active --quiet display-manager.service; then
+    if ! service_active display-manager.service; then
         printf 'Start your display manager when you are ready to sign in.\n'
     fi
     printf 'Choose LIMMA in the session menu at login.\n'
@@ -374,7 +380,7 @@ standalone_greetd() {
         target=$(readlink -- "$alias") || continue
         if [[ ${target##*/} == greetd.service ]]; then return 0; fi
     done
-    systemctl is-active --quiet greetd.service
+    service_active greetd.service
 }
 
 stop_login() {

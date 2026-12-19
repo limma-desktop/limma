@@ -39,6 +39,7 @@ ColumnLayout {
     readonly property var point: offeredRestorePoints[restoreIndex] || null
     readonly property bool running: controller.phase === "applying"
     readonly property bool finished: controller.phase === "finished" && controller.succeeded
+    readonly property bool hasCheckResult: !!controller.data.checkedAt || (controller.data.updates || []).length > 0
     property bool showLog: false
     readonly property var progress: controller.progress ?? Logic.updateProgress(controller.output)
     // A pulse until the restore point; downloading has no count to show.
@@ -236,9 +237,19 @@ ColumnLayout {
                 ColumnLayout {
                     Layout.row: root.tight ? 1 : 0; Layout.column: root.tight ? 0 : 1; Layout.columnSpan: root.tight ? 2 : 1
                     Layout.fillWidth: true
-                    ManagerLabel { objectName: "update-title"; text: root.running ? qsTranslate("ManagerUpdates", "Updating LIMMA") : root.controller.phase === "checking" ? qsTranslate("ManagerUpdates", "Checking for updates…") : root.finished ? qsTranslate("ManagerUpdates", "Updated") : Shell.Translation.englishPlural(qsTranslate("ManagerUpdates", "%n update(s)", "", (root.controller.data.updates || []).length), (root.controller.data.updates || []).length); font.pixelSize: 18; font.bold: true }
+                    ManagerLabel {
+                        objectName: "update-title"
+                        text: root.running ? qsTranslate("ManagerUpdates", "Updating LIMMA")
+                            : root.controller.phase === "checking" ? qsTranslate("ManagerUpdates", "Checking for updates…")
+                            : root.finished ? qsTranslate("ManagerUpdates", "Updated")
+                            : !root.hasCheckResult ? qsTranslate("ManagerView", "Updates")
+                            : Shell.Translation.englishPlural(qsTranslate("ManagerUpdates", "%n update(s)", "", (root.controller.data.updates || []).length), (root.controller.data.updates || []).length)
+                        font.pixelSize: 18
+                        font.bold: true
+                    }
                     Muted {
                         objectName: "update-step"
+                        visible: root.running || root.finished || root.hasCheckResult
                         text: root.running ? root.stepText() : root.finished ? root.completedSummary() : (root.controller.data.checkedAt ? qsTranslate("ManagerUpdates", "%1 to download · checked %2").arg(root.bytes(root.controller.data.downloadSize)).arg(root.date(root.controller.data.checkedAt)) : qsTranslate("ManagerUpdates", "%1 to download").arg(root.bytes(root.controller.data.downloadSize)))
                     }
                 }

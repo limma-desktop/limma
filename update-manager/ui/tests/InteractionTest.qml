@@ -507,6 +507,21 @@ ShellRoot {
             test.check(!!test.label("Save your work, log out and log in again after updating."), "session update guidance matches Log out");
             updates.signOut = false; input.wait(30);
             const previousUpdateData = updates.data;
+            updates.data = Object.assign({}, previousUpdateData, {updates: [], downloadSize: 0, checkedAt: "", error: "Check failed."});
+            updates.message = updates.data.error; input.wait(30);
+            test.check(test.named("update-title").text === "Updates" && !test.named("update-step").visible
+                       && !!test.label(updates.message) && test.button("Check again").enabled,
+                       "a failed first check offers retry without reporting zero updates or a download size");
+            updates.data = Object.assign({}, previousUpdateData, {error: "Showing the previous check."});
+            updates.message = updates.data.error; input.wait(30);
+            test.check(test.named("update-title").text === "4 updates" && test.named("update-step").visible
+                       && test.named("update-step").text.includes("checked") && !!test.label(updates.message),
+                       "a failed refresh preserves the previous count and timestamp");
+            updates.message = "";
+            updates.data = Object.assign({}, previousUpdateData, {updates: [], downloadSize: 0}); input.wait(30);
+            test.check(test.named("update-title").text === "0 updates" && test.named("update-step").visible,
+                       "a successful empty check can report zero updates");
+            updates.data = previousUpdateData;
             updates.data = Object.assign({}, updates.data, {foreignPackageCount: 0});
             programs.aurKnown = true; programs.aurEnabled = false; input.wait(30);
             const aurNotice = test.named("aur-updates-disabled");

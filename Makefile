@@ -153,8 +153,12 @@ emoji-data:
 install-cursors:
 	set -e; for theme in $(CURSOR_THEMES); do \
 		install -Dm644 "cursors/$$theme/index.theme" "$(ICONS)/$$theme/index.theme"; \
-		install -dm755 "$(ICONS)/$$theme/cursors"; \
-		cp -P --no-preserve=ownership "cursors/$$theme/cursors/"* "$(ICONS)/$$theme/cursors/"; \
+		dest="$(ICONS)/$$theme/cursors"; \
+		install -dm755 "$$dest"; \
+		cp -P --remove-destination "cursors/$$theme/cursors/"* "$$dest/"; \
+		for file in cursors/$$theme/cursors/*; do \
+			[ -L "$$file" ] || chmod 644 "$$dest/$${file##*/}"; \
+		done; \
 	done
 
 .PHONY: uninstall-cursors

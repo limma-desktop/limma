@@ -169,10 +169,13 @@ with tempfile.TemporaryDirectory(prefix='limma-cursors-') as temporary:
     (unrelated / 'keep').write_text('personal theme')
     subprocess.run(['make', '--no-print-directory', '-j1', 'install-cursors',
                     f'DESTDIR={temporary}', f'PREFIX={prefix}'], cwd=ROOT, check=True,
-                   stdout=subprocess.DEVNULL)
+                   stdout=subprocess.DEVNULL, umask=0o077)
     for theme_name in ('LIMMA-White', 'LIMMA-Dark'):
         source = ROOT / 'cursors' / theme_name
         installed = Path(temporary) / prefix.lstrip('/') / 'share/icons' / theme_name
+        for path in installed.rglob('*'):
+            if not path.is_symlink():
+                assert path.stat().st_mode & 0o777 == (0o755 if path.is_dir() else 0o644), path
         assert build['on_disk'](installed) == build['on_disk'](source), \
             f'{theme_name}: staged files or aliases differ'
     assert (retired / 'obsolete').read_bytes() == b'old packaged cursor'

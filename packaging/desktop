@@ -442,6 +442,15 @@ stop_login() {
     fi
 }
 
+shared_folder_service() {
+    local directory=$root/usr/share/dbus-1/services name=org.freedesktop.FileManager1 file
+    grep -qsFx "Name=$name" "$directory/$name.service" || return 1
+    for file in "$directory"/*luciole*FileManager1.service; do
+        [[ -f $file ]] && grep -qsFx "Name=$name" "$file" && return 0
+    done
+    return 1
+}
+
 remove_desktop() {
     local name index answer login_session login_tty login_stopped=false partial=false status=0
     local -a packages=() apps=() candidates=() keep=() plan=()
@@ -496,6 +505,10 @@ remove_desktop() {
         fi
     fi
     if ! "$partial" && (( ${#apps[@]} )); then
+        # The session override goes away even if the user keeps both providers.
+        if [[ " ${apps[*]} " == *' luciole '* ]] && shared_folder_service; then
+            printf '%s\n' 'If you keep Luciole, some apps may use it for "Show in Folder" even when another file manager is selected.' >&2
+        fi
         printf 'Remove the applications installed with LIMMA (%s) too? [y/N] ' "${apps[*]}" >&2
         read -r answer || answer=
         case "${answer,,}" in

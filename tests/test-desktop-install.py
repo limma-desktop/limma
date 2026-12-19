@@ -924,11 +924,32 @@ class DesktopInstall(unittest.TestCase):
         self.run_command('install', self.local)
         result = self.run_command('remove', answer='\n')
         self.assertEqual(result.stderr.count('[y/N]'), 1)
+        self.assertNotIn('Show in Folder', result.stderr)
         apps = {'firefox', 'kitty', 'luciole'}
         self.assertEqual(self.packages(), before | apps | {'common'})
         self.assertTrue(apps <= self.packages('-Qqe'))
         self.assertFalse(self.state.exists())
         self.assertFalse(self.alias.is_symlink())
+
+    def test_explain_duplicate_folder_handlers_only_when_offering_luciole(self):
+        services = self.root / 'usr/share/dbus-1/services'
+        services.mkdir(parents=True)
+        for name in ('org.freedesktop', 'vendor.luciole'):
+            (services / f'{name}.FileManager1.service').write_text(
+                '[D-BUS Service]\nName=org.freedesktop.FileManager1\n')
+        self.run_command('install', self.local)
+        result = self.run_command('remove', answer='\n')
+        self.assertEqual(result.stderr.count('[y/N]'), 1)
+        self.assertLess(result.stderr.index('Show in Folder'), result.stderr.index('[y/N]'))
+        self.assertIn('luciole', self.packages('-Qqe'))
+
+        self.run_command('pacman', '-R', 'kitty')
+        self.run_command('install', self.local)
+        result = self.run_command('remove', answer='y\n')
+        self.assertEqual(result.stderr.count('[y/N]'), 1)
+        self.assertNotIn('Show in Folder', result.stderr)
+        self.assertNotIn('kitty', self.packages())
+        self.assertIn('luciole', self.packages())
 
     def test_retry_removal_after_interruption_keeps_the_original_answer(self):
         before = self.packages()

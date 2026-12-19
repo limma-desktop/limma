@@ -123,7 +123,11 @@ _cargo_home() {
     local IFS=$separator
     CARGO_ENCODED_RUSTFLAGS="${flags[*]}"
   fi
-  CARGO_ENCODED_RUSTFLAGS+="${CARGO_ENCODED_RUSTFLAGS:+$separator}--remap-path-prefix=$srcdir=/limma-build/lili"
+  # Repeating this flag between build and check invalidates Cargo's cache.
+  local remap="--remap-path-prefix=$srcdir=/limma-build/lili"
+  if [[ "$separator$CARGO_ENCODED_RUSTFLAGS$separator" != *"$separator$remap$separator"* ]]; then
+    CARGO_ENCODED_RUSTFLAGS+="${CARGO_ENCODED_RUSTFLAGS:+$separator}$remap"
+  fi
   export CARGO_ENCODED_RUSTFLAGS
   # Compile installed package identities into the safety route; another platform
   # supplies its own immutable program and config paths at build time.

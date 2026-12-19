@@ -18,6 +18,29 @@ guard = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(guard)
 
 
+class CargoEnvironmentTests(unittest.TestCase):
+    def test_prepare_build_and_check_use_the_same_flags(self):
+        # makepkg can keep exported variables between recipe functions.
+        source = '/build/source files'
+        remap = f'--remap-path-prefix={source}=/limma-build/lili'
+        for flags, expected in [
+            ({}, [remap]),
+            ({'RUSTFLAGS': '-C  force-frame-pointers=yes'}, ['-C', 'force-frame-pointers=yes', remap]),
+            ({'RUSTFLAGS': 'ignored', 'CARGO_ENCODED_RUSTFLAGS': '--cfg\x1ffeature="two words"'},
+             ['--cfg', 'feature="two words"', remap]),
+        ]:
+            with self.subTest(flags=flags):
+                result = subprocess.run(['bash', '-eu', '-c', '''
+                    source packaging/lili/PKGBUILD
+                    for stage in prepare build check; do
+                        _cargo_home
+                        [[ $CARGO_PROFILE_RELEASE_DEBUG == 0 ]]
+                        echo "$CARGO_ENCODED_RUSTFLAGS"
+                    done
+                '''], cwd=ROOT, env={'srcdir': source, **flags}, check=True, text=True, capture_output=True)
+                self.assertEqual(result.stdout.splitlines(), ['\x1f'.join(expected)] * 3)
+
+
 class RebaseGuardTests(unittest.TestCase):
     def test_patch_hunk_counts_match_the_complete_body(self):
         # A short new-file count can make patch silently discard its final line.

@@ -21,7 +21,7 @@ FloatingWindow {
     title: whatsNew ? ReleaseContent.title() : qsTranslate("WelcomeWindow", "Welcome to LIMMA")
     implicitWidth: Math.min(800, screen ? screen.width - 48 : 800)
     implicitHeight: Math.min(660, screen ? screen.height - 120 : 660)
-    minimumSize: Qt.size(560, 420)
+    minimumSize: Qt.size(Math.min(560, implicitWidth), Math.min(420, implicitHeight))
     color: "transparent"
     function present(): void {
         WindowPresenter.present(window, windowAppId);

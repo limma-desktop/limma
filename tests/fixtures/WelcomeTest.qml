@@ -401,6 +401,28 @@ ShellRoot {
             wait(80);
             equal(view().page, 0);
             equal(controller.shortcutError, "");
+            // A scaled output can leave less room than the normal minimum.
+            controller.window.implicitWidth = 464;
+            controller.window.implicitHeight = 264;
+            equal(controller.window.minimumSize.width, 464);
+            equal(controller.window.minimumSize.height, 264);
+            view().Window.window.width = 464;
+            view().Window.window.height = 264;
+            tryCompare(view(), "height", 264);
+            const smallBody = control("body");
+            for (let page = 0; page < Content.pages().length; ++page) {
+                view().go(page);
+                settle();
+                const title = control("title");
+                const y = title.mapToItem(smallBody, 0, 0).y;
+                check(y >= 0 && y + title.height <= smallBody.height);
+                check(control("stage").mapToItem(smallBody, 0, 0).y > y + title.height);
+                const advance = control("next");
+                check(advance.mapToItem(view(), 0, 0).y + advance.height <= view().height);
+                advance.forceActiveFocus();
+                keyClick(Qt.Key_PageDown);
+                tryVerify(() => smallBody.contentY > 0);
+            }
             keyClick(Qt.Key_Escape);
             tryCompare(controller, "opened", false);
             controller.present();

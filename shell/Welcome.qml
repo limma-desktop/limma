@@ -33,6 +33,7 @@ FocusScope {
     readonly property bool last: page === count - 1
     readonly property bool glassReady: glass.ready
     readonly property bool narrow: width < 640
+    readonly property bool compactHeight: height < 420
     readonly property real inset: narrow ? 24 : 40
     signal closeRequested
     signal shortcutsRequested
@@ -751,7 +752,9 @@ FocusScope {
         contentWidth: width
         contentHeight: content.height + 20
         boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
+        ScrollBar.vertical: ScrollBar {
+            policy: welcome.compactHeight ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded
+        }
         Column {
             id: content
             x: welcome.inset
@@ -766,8 +769,16 @@ FocusScope {
                 duration: 180
                 easing.type: Easing.OutCubic
             }
+            // Put the instructions first when a tall picture would fill the viewport.
+            Item {
+                id: topSlot
+                width: parent.width
+                height: welcome.compactHeight ? 0 : stage.height + 26
+            }
             Rectangle {
                 id: stage
+                parent: welcome.compactHeight ? bottomSlot : topSlot
+                y: welcome.compactHeight ? 18 : 0
                 objectName: "welcome-stage"
                 width: parent.width
                 // Half the room under the band, within limits; a taller picture grows it.
@@ -864,10 +875,6 @@ FocusScope {
                         items: welcome.current.shortcuts ?? []
                     }
                 }
-            }
-            Item {
-                width: 1
-                height: 26
             }
             Copy {
                 objectName: "welcome-title"
@@ -976,6 +983,11 @@ FocusScope {
                 font.pixelSize: 13
                 Accessible.role: Accessible.AlertMessage
             }
+            Item {
+                id: bottomSlot
+                width: parent.width
+                height: welcome.compactHeight ? stage.height + 18 : 0
+            }
         }
     }
     // The Settings footer: the page dots, then Back and Next.
@@ -997,6 +1009,7 @@ FocusScope {
         }
         Row {
             id: dots
+            visible: x + width + 8 <= navigation.x
             x: welcome.inset - 6
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
@@ -1036,6 +1049,7 @@ FocusScope {
             }
         }
         Row {
+            id: navigation
             anchors.right: parent.right
             anchors.rightMargin: welcome.inset - 12
             anchors.verticalCenter: parent.verticalCenter

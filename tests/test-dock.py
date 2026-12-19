@@ -13,6 +13,7 @@ import tempfile
 import threading
 import time
 from app_scope_fixture import install, launches
+from shell_fixture import shell_wrapper
 import reaper
 reaper.guard()  # nothing this test starts outlives it
 
@@ -81,6 +82,10 @@ env = dict(os.environ, LIMMA_BIN=str(BINARY), NIRI_SOCKET=str(runtime_path(profi
 for name in ('DISPLAY', 'WAYLAND_DISPLAY', 'QT_SCREEN_SCALE_FACTORS', 'QT_LOGGING_RULES'):
     env.pop(name, None)
 install(profile, env)
+# Settings changes return to this panel through the real shell client.
+# Use the same Quickshell for the client and the offscreen instance.
+client = shell_wrapper(profile / 'client', env['PATH'])
+env['PATH'] = str(client.parent) + os.pathsep + env['PATH']
 # niri 26.04 sends no tile_pos_in_workspace_view for tiled windows; a fullscreen tile is output-sized.
 TILE = dict(tile_size=(700., 600.))
 def windows(editor=True, cover=False):

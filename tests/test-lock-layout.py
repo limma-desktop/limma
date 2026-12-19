@@ -133,7 +133,7 @@ class LayoutTests(unittest.TestCase):
         self.finish(child)
         self.assertEqual(self.indices(), [])
 
-    def test_variant_uses_installer_knowledge(self):
+    def test_known_latin_variant_switches_and_restores(self):
         self.round_trip(names=['Russian', 'English (Dvorak)'], active=0, target=1)
 
     def test_person_changes_layout(self):
@@ -251,7 +251,7 @@ class LeaseTests(unittest.TestCase):
                 self.assertEqual(self.scenario(['Russian', name, 'English (US)'], 0), ([2, 0], 0))
                 self.assertEqual(self.scenario(['Russian', name], 0), ([], 0))
 
-    def test_variant_uses_installer_knowledge(self):
+    def test_known_latin_variant_switches_and_restores(self):
         for name in ('English (Dvorak)', 'English (Colemak)'):
             with self.subTest(name=name):
                 self.assertEqual(self.scenario(['Russian', name], 0), ([1, 0], 0))
@@ -329,10 +329,16 @@ class LeaseTests(unittest.TestCase):
                 self.assertEqual(actions, expected)
                 self.assertTrue(Events.stream.closed)
 
-    def test_installer_lists_stay_in_sync(self):
-        installer = module(ROOT / 'installer/limma_installer/latin_layouts.py')
-        self.assertEqual(self.helper.LATIN_LAYOUTS, installer.LATIN_LAYOUTS)
-        self.assertEqual(self.helper.LATIN_VARIANTS, installer.LATIN_VARIANTS)
+    def test_latin_switch_targets_are_a_subset_of_the_display_codes(self):
+        with patch.object(self.helper.Path, 'read_text', return_value=RULES):
+            codes = self.helper.layout_codes()
+            latin = self.helper.layout_codes(latin_only=True)
+        self.assertEqual(set(latin), {'English (US)', 'German', 'English (Dvorak)', 'English (Colemak)'})
+        self.assertEqual(latin, {name: codes[name] for name in latin})
+
+    def test_missing_rules_leave_the_current_layout_alone(self):
+        with patch.object(self.helper.Path, 'read_text', side_effect=FileNotFoundError):
+            self.assertEqual(self.helper.layout_codes(latin_only=True), {})
 
     def test_late_helper_does_not_switch_after_owner_finishes(self):
         for command in (b'restore\n', b''):

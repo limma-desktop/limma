@@ -14,8 +14,8 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import limma_paths
 
-# Mirror installer/limma_installer/latin_layouts.py; tests/test-lock-layout.py
-# keeps both facts in sync without making the desktop depend on the installer.
+# Only switch to known Latin layouts. Variants have a separate allowlist
+# because their alphabet may differ from the base layout.
 LATIN_LAYOUTS = frozenset((
     'al ml be dz ba cn hr cz dk nl au cm gh nz ng za gb us ee fo ph fi fr ca cd tg de at ch hu '
     'is id ie it jp kr lv lt mt md me no pl pt br ro sk si es latam ke se tw bw tr vn sn').split())
@@ -49,7 +49,7 @@ def caps_state():
 def layout_codes(latin_only=False):
     """Layout name -> xkb code, uppercased, from evdev.lst (layout and variant rows).
 
-    niri reports the xkeyboard-config description of a layout; the bar reads the same file
+    lili reports the xkeyboard-config description of a layout; the bar reads the same file
     the same way (shell/XkbCodes.js), so the login screen, the lock screen and the bar show
     one code for one layout. For switch targets, variants need their own approved
     entry; a Latin base code says nothing about the variant's alphabet.

@@ -7,7 +7,8 @@ import "WhatsNewContent.js" as ReleaseContent
 
 FloatingWindow {
     id: window
-    readonly property bool identified: Translation.identify(viewLoader.Window.window, "org.limma.welcome")
+    readonly property string windowAppId: "org.limma.welcome"
+    readonly property bool identified: Translation.identify(viewLoader.Window.window, windowAppId)
     property string error: ""
     property bool loadWallpaper: true
     property bool whatsNew: false
@@ -23,12 +24,7 @@ FloatingWindow {
     minimumSize: Qt.size(560, 420)
     color: "transparent"
     function present(): void {
-        if (!backingWindowVisible) {
-            visible = false;
-            visible = true;
-        }
-        minimized = false;
-        viewLoader.Window.window?.requestActivate();
+        WindowPresenter.present(window, windowAppId);
         view?.takeFocus();
     }
     WallpaperSource {

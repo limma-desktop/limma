@@ -37,7 +37,7 @@ ShellRoot {
     IpcHandler {
         target: "notes"
         function present(noteId: string): string {
-            Shell.WindowPresenter.present(window);
+            Shell.WindowPresenter.present(window, "limma-notes");
             if (noteId) {
                 if (Shell.NotesService.ready)
                     view.select(noteId);

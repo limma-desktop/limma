@@ -6,7 +6,8 @@ import Quickshell
 
 FloatingWindow {
     id: window
-    readonly property bool identified: Translation.identify(viewObject.Window.window, "limma-report")
+    readonly property string windowAppId: "limma-report"
+    readonly property bool identified: Translation.identify(viewObject.Window.window, windowAppId)
     required property var controller
     property bool loadWallpaper: true
     readonly property alias view: viewObject
@@ -16,12 +17,7 @@ FloatingWindow {
     minimumSize: Qt.size(480, 420)
     color: "transparent"
     function present(): void {
-        if (!backingWindowVisible) {
-            visible = false;
-            visible = true;
-        }
-        minimized = false;
-        viewObject.Window.window?.requestActivate();
+        WindowPresenter.present(window, windowAppId);
         viewObject.takeFocus();
     }
     WallpaperSource {

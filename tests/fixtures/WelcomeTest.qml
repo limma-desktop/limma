@@ -201,6 +201,28 @@ ShellRoot {
             view().Window.window.width = 800;
             view().Window.window.height = 660;
             controller.window.present();
+            const own = Quickshell.processId;
+            const appId = controller.window.windowAppId;
+            const windows = [
+                {
+                    id: 1,
+                    pid: own + 1,
+                    app_id: appId
+                },
+                {
+                    id: 2,
+                    pid: own,
+                    app_id: "limma-report"
+                },
+                {
+                    id: 3,
+                    pid: own,
+                    app_id: appId
+                }
+            ];
+            equal(Shell.WindowPresenter.focusTarget(windows, appId)?.id, 3);
+            equal(Shell.WindowPresenter.focusTarget(windows, "limma-report")?.id, 2);
+            equal(Shell.WindowPresenter.focusTarget(windows.slice(0, 2), appId), undefined);
             wait(100);
             const firstWindow = controller.window;
             equal(controller.present(), "presented");

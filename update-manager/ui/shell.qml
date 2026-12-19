@@ -64,7 +64,7 @@ ShellRoot {
         const window = windowLoader.item as FloatingWindow;
         if (!window) { presenting = false; return false; }
         if (controller.phase === "idle") controller.check();
-        Shell.WindowPresenter.present(window);
+        Shell.WindowPresenter.present(window, "limma-store");
         presenting = false;
         return window.visible;
     }

@@ -7,7 +7,13 @@ import Quickshell.Io
 
 Scope {
     id: presenter
-    function present(window: FloatingWindow): void {
+    property string targetAppId: ""
+    function focusTarget(windows: var, appId: string): var {
+        // Several windows can belong to the same shell process.
+        return windows?.find(w => w.pid === Quickshell.processId && w.app_id === appId);
+    }
+    function present(window: FloatingWindow, appId: string): void {
+        targetAppId = appId;
         if (!window.backingWindowVisible) {
             window.visible = false;
             window.visible = true;
@@ -50,7 +56,7 @@ Scope {
                 let item = null;
                 try {
                     const windows = JSON.parse(line).Ok?.Windows;
-                    item = windows?.find(w => w.pid === Quickshell.processId);
+                    item = presenter.focusTarget(windows, presenter.targetAppId);
                 } catch (_) {}
                 if (!item || item.is_focused || !Number.isSafeInteger(item.id)) {
                     presenter.finish();

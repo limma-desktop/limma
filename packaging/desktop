@@ -208,7 +208,7 @@ check_session_files() {
         # for review, but allow a retry once their contents match.
         if [[ -f $root$path.pacnew ]]; then
             # Record only file identities. Removal gets paths from the package inventory.
-            if [[ $path == /usr/share/limma/* || $path == /usr/share/wayland-sessions/lili.desktop ]]; then
+            if [[ $path == /usr/* && $path != /usr/lib/pam.d/* ]]; then
                 pacnew_identity "$root$path.pacnew" -cnewer "$work/plan" >> "$state/pacnew"
             fi
             cmp -s -- "$root$path" "$root$path.pacnew" ||
@@ -249,7 +249,9 @@ remove_resolved_copies() {
         rm -- "$path.pacnew" || continue
         # The duplicate may have prevented the package manager from removing empty directories.
         directory=${path%/*}
-        while [[ $directory/ == "$root/usr/share/limma/"* ]] && rmdir -- "$directory" 2>/dev/null; do
+        while [[ $directory/ == "$root/usr/share/limma/"* || $directory/ == "$root/usr/libexec/limma/"* ||
+                 $directory/ == "$root/usr/lib/limma/"* || $directory/ == "$root/usr/lib/qt6/qml/LIMMA/"* ]] &&
+            rmdir -- "$directory" 2>/dev/null; do
             directory=${directory%/*}
         done
     done < "$work/duplicates"

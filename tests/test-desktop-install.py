@@ -480,10 +480,9 @@ class DesktopInstall(unittest.TestCase):
         self.run_command('remove', answer='yes\n')
         self.assertFalse(incoming.exists())
 
-    def make_pending_copy(self):
+    def make_pending_copy(self, entry='usr/share/limma/niri/fork.kdl'):
         self.alias.symlink_to('existing.service')
         self.run_command('install', self.local)
-        entry = 'usr/share/limma/niri/fork.kdl'
         active = self.root / entry
         incoming = self.root / (entry + '.pacnew')
         active.write_text('local settings\n')
@@ -515,6 +514,32 @@ class DesktopInstall(unittest.TestCase):
         self.assertNotEqual(active.read_bytes(), original)
         self.run_command('remove', answer='yes\n')
         self.assertEqual(incoming.read_bytes(), original)
+
+    def test_remove_cleans_resolved_helpers_and_only_private_directories(self):
+        for entry, shared in (('usr/libexec/limma/session-apps.py', 'usr/libexec'),
+                              ('usr/lib/limma/qs', 'usr/lib'),
+                              ('usr/lib/qt6/qml/LIMMA/I18n/liblimmai18nplugin.so', 'usr/lib/qt6/qml'),
+                              ('usr/bin/limma-lock', 'usr/bin')):
+            with self.subTest(entry=entry):
+                active, incoming = self.make_pending_copy(entry)
+                self.run_command('install', self.local)
+                self.assertEqual(incoming.read_bytes(), active.read_bytes())
+                self.run_command('remove', answer='yes\n')
+                self.alias.unlink()
+                self.assertFalse(incoming.exists())
+                directory = self.root / shared
+                self.assertTrue(directory.is_dir())
+                if active.parent != directory:
+                    self.assertFalse((directory / active.relative_to(directory).parts[0]).exists())
+
+    def test_remove_preserves_a_replaced_session_helper_copy(self):
+        active, incoming = self.make_pending_copy('usr/libexec/limma/session-cursor.py')
+        self.run_command('install', self.local)
+        replacement = active.with_name('replacement')
+        replacement.write_bytes(active.read_bytes())
+        replacement.replace(incoming)
+        self.run_command('remove', answer='yes\n')
+        self.assertTrue(incoming.is_file())
 
     def test_remove_leaves_replaced_and_preexisting_copies_even_when_identical(self):
         active, incoming = self.make_pending_copy()

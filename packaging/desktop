@@ -175,6 +175,11 @@ check_session_files() {
     fi
     for path in "${files[@]}" "${commands[@]}"; do
         [[ -f $root$path && -s $root$path ]] || fail "Missing or empty session file $path. $hint"
+        # NoUpgrade may leave a previous launcher in use. Keep both copies
+        # for review, but allow a retry once their contents match.
+        if [[ -f $root$path.pacnew ]] && ! cmp -s -- "$root$path" "$root$path.pacnew"; then
+            fail "$path differs from $path.pacnew. Review both files and NoUpgrade in pacman.conf, then run the install command again."
+        fi
     done
     for path in "${commands[@]}"; do
         [[ -x $root$path ]] || fail "Cannot execute $path. Check file permissions and run the install command again."

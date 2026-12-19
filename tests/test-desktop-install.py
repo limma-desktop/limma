@@ -376,6 +376,29 @@ class DesktopInstall(unittest.TestCase):
         self.run_command('remove', answer='yes\n')
         self.assertEqual(self.packages(), before)
 
+    def test_preserved_session_entry_is_reported_without_overwriting_local_edits(self):
+        self.alias.symlink_to('existing.service')
+        self.run_command('install', self.local)
+        config = self.root / 'pacman.conf'
+        original = config.read_text()
+        entry = 'usr/share/wayland-sessions/lili.desktop'
+        active = self.root / entry
+        incoming = self.root / (entry + '.pacnew')
+        packaged = active.read_bytes()
+        active.write_text('Exec=missing-launcher\n')
+        config.write_text(original.replace('[options]', f'[options]\nNoUpgrade = {entry}'))
+        result = self.run_command('install', self.local, success=False)
+        self.assertNotIn('Choose LIMMA', result.stdout)
+        self.assertIn('/' + entry + '.pacnew', result.stderr)
+        self.assertIn('NoUpgrade', result.stderr)
+        self.assertEqual(active.read_text(), 'Exec=missing-launcher\n')
+        self.assertEqual(incoming.read_bytes(), packaged)
+        self.assertEqual(self.alias.readlink(), Path('existing.service'))
+        config.write_text(original)
+        self.run_command('install', self.local)
+        self.assertEqual(active.read_bytes(), packaged)
+        self.assertEqual(incoming.read_bytes(), packaged)
+
     def test_compositor_without_execute_permission_prevents_login_activation(self):
         (self.local / 'usr/bin/lili').chmod(0o644)
         archive(self.local, 'lili')

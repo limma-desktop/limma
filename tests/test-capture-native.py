@@ -2,6 +2,7 @@
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Exercise recorder validation and decode every frame around a delayed lock event."""
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -190,6 +191,30 @@ class PipelineTests(unittest.TestCase):
                 subprocess.run([program, '-version'], check=True, capture_output=True, timeout=5)
         except (RECORDER.CaptureError, OSError, subprocess.SubprocessError) as error:
             raise unittest.SkipTest('Recorder runtime unavailable (no SDK required): ' + str(error)) from error
+
+    def test_source_probe_returns_the_writable_buffer_before_forwarding(self):
+        recorder = object.__new__(RECORDER.Recorder)
+        recorder.Gst = self.Gst
+        recorder.clock_guard = SimpleNamespace(check=lambda: None)
+        recorder.clock = lambda: 140
+        recorder.boundary = RECORDER.FrameBoundary()
+        recorder.boundary.append(100)
+        returned = []
+
+        @contextmanager
+        def writable_object():
+            frame = self.Gst.Buffer.new()
+            yield frame
+            returned.append((frame.pts, frame.dts))
+
+        info = SimpleNamespace(type=self.Gst.PadProbeType.BUFFER, writable_object=writable_object,
+                               get_buffer=lambda: self.fail('Borrowed buffers cannot be timestamped'))
+        self.assertEqual(recorder.source_probe(None, info), self.Gst.PadProbeReturn.OK)
+        self.assertEqual(returned, [(40, 40)])
+        recorder.boundary.stop(150)
+        recorder.clock = lambda: 150
+        self.assertEqual(recorder.source_probe(None, info), self.Gst.PadProbeReturn.DROP)
+        self.assertEqual(returned, [(40, 40)])
 
     def test_delayed_lock_cuts_every_forbidden_frame_including_exact_boundary(self):
         self.check_cutoff()

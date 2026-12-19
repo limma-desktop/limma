@@ -18,6 +18,7 @@ import tempfile
 import threading
 import time
 from array import array
+from contextlib import nullcontext
 from fractions import Fraction
 
 
@@ -355,8 +356,11 @@ class Recorder:
                 stamp = self.boundary.append(self.clock())
                 if stamp is None:
                     return Gst.PadProbeReturn.DROP
-                buffer = info.get_buffer()
-                buffer.pts = buffer.dts = stamp
+                # The optional GStreamer Python overrides make borrowed buffers
+                # read-only and return the writable buffer to the probe on exit.
+                writable = getattr(info, 'writable_object', None)
+                with (writable() if writable else nullcontext(info.get_buffer())) as buffer:
+                    buffer.pts = buffer.dts = stamp
             return Gst.PadProbeReturn.OK
         except (CaptureError, TypeError, ValueError) as error:
             self.failure = str(error) if isinstance(error, CaptureError) else 'invalid_geometry'

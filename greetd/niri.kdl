@@ -4,6 +4,11 @@
 // It disables core dumps before starting either greeter.
 spawn-at-startup "limma-greeter-run"
 
+// Both graphical login paths are native Wayland clients.
+xwayland-satellite {
+    off
+}
+
 // The greeter account's passwd home can be '/'. All writable application roots
 // are private, greeter-owned directories provisioned by limma-greeter.conf.
 environment {
@@ -29,8 +34,7 @@ hotkey-overlay {
 prefer-no-csd
 
 input {
-    // No xkb section: niri takes the layouts from /etc/vconsole.conf (XKBLAYOUT, written by the
-    // installer) through systemd-localed, the same list the session and the lock screen use.
+    // Use the host keyboard layouts supplied by the locale service.
     touchpad {
         tap
     }
@@ -41,8 +45,7 @@ cursor {
     xcursor-size 24
 }
 
-// No application-launching bindings on the login screen. Ctrl+Alt+F2 is the
-// compositor's standard VT switch and remains the getty recovery route.
+// Keep application shortcuts out of the login screen and leave VT switching available.
 // Super+Space cycles the system layouts, as in the session (niri/default.kdl), so a
 // password typed in the second layout can be typed here; the code next to the field follows.
 binds {

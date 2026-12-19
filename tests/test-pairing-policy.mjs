@@ -266,13 +266,16 @@ function run(sources) {
     function serviceFixture(result = () => false) {
         const focus = focusFixture(), calls = [];
         const state = vm.createContext({pendingCheck: null, pendingKind: '', pendingValue: null,
-            pairingFocusManaged: true, pairingQueued: false, action: {busy: false},
+            pairingFocusManaged: true, pairingQueued: false, action: {busy: false, state: 'idle'},
             wifiRestartRunning: false, wifiRestart: {running: false},
             actionState: 'idle', actionSerial: 0, attempts: 0, ticks: 25, confirmationTicks: 25,
             confirmation: {start() {}}, backend: {act(...args) { calls.push(args); return result; }}});
         state.service = state;
         focus.state.services = state;
         Object.defineProperty(state, 'pairingFocusReady', {get: focus.ready});
+        Object.defineProperty(state, 'actionInProgress', {
+            get() { return binding('SystemService.qml', 'readonly property bool actionInProgress', state); }
+        });
         state.act = production('SystemService.qml', 'act', 'kind,value', state);
         // Reuse the production block extractor for the timer's actual completion path.
         const timerSource = sources['SystemService.qml'].split('id: confirmation')[1];
@@ -281,6 +284,20 @@ function run(sources) {
         state.stop = () => {};
         state.tick = production(timerFile, 'tick', '', state);
         return {state, focus, calls};
+    }
+    for (const phase of ['busy', 'pending', 'confirming']) {
+        const {state, calls} = serviceFixture();
+        state.action.busy = phase === 'busy';
+        state.action.state = phase === 'pending' ? 'pending' : 'idle';
+        state.pendingCheck = phase === 'confirming' ? () => false : null;
+        assert.equal(state.act('bt-pair', 'device'), false, phase);
+        assert.equal(state.actionState, 'busy');
+        assert.equal(state.pairingQueued, false);
+        assert.equal(calls.length, 0);
+        state.action.busy = false;
+        state.action.state = 'idle';
+        state.pendingCheck = null;
+        assert.equal(state.act('bt-pair', 'device'), true, 'pairing resumes after ' + phase);
     }
     for (const flag of ['authorization', 'process']) {
         for (const kind of ['volume', 'mute', 'mic', 'brightness', 'profile', 'bt-power', 'lock', 'session']) {
@@ -551,6 +568,7 @@ if (process.argv.includes('--mutations')) {
         ['missing pairing owner', 'ShellOutputs.qml', 'outputs.pairingOwner?.surfaces.pairingReady ?? true', 'outputs.pairingOwner?.surfaces.pairingReady ?? false'],
         ['shared focus management', 'ShellOutputs.qml', 'value: !outputs.headless', 'value: false'],
         ['deferred native request', 'SystemService.qml', 'if (!service.pairingFocusReady)', 'if (false)'],
+        ['overlapping pairing request', 'SystemService.qml', 'if (actionInProgress || (wifiAction', 'if (false || (wifiAction'],
         ['authorization blocks unrelated actions', 'SystemService.qml',
             '(wifiAction && (wifiRestartRunning || wifiRestart.running))',
             '(wifiRestartRunning || wifiRestart.running)'],

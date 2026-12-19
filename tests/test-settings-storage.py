@@ -20,6 +20,8 @@ from unittest.mock import patch
 from desktop_payload import files
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'update-manager'))
+sys.path.insert(0, str(ROOT / 'packaging/limma-config'))
 sys.path.insert(0, str(ROOT / 'scripts'))
 import limma_storage as storage
 
@@ -223,7 +225,7 @@ class Storage(unittest.TestCase):
         old = self.file('old.pkg.tar.zst', root=cache)
         protected = self.file('protected.pkg.tar.zst', root=cache)
         source = dict(roots=[cache], candidates=[old], protected_versions=['protected=1'], state={'generation': 1})
-        with self.root_fixture(), patch.object(storage.storage_arch, 'package_guard', contextlib.nullcontext), patch.object(storage.storage_arch, 'cache_inventory', return_value=source):
+        with self.root_fixture(), patch.object(storage.backend, 'package_guard', contextlib.nullcontext), patch.object(storage.backend, 'cache_inventory', return_value=source):
             preview = storage.dispatch('preview', 'cache')
             source['state']['generation'] = 2
             with self.assertRaises(RuntimeError):
@@ -239,7 +241,7 @@ class Storage(unittest.TestCase):
         cache.mkdir()
         outside = self.file('personal', root=self.base)
         source = dict(roots=[cache], candidates=[outside], protected_versions=[], state={})
-        with self.root_fixture(), patch.object(storage.storage_arch, 'cache_inventory', return_value=source):
+        with self.root_fixture(), patch.object(storage.backend, 'cache_inventory', return_value=source):
             with self.assertRaises(RuntimeError):
                 storage.cache_inventory()
         self.assertTrue(outside.exists())
@@ -260,8 +262,7 @@ class Storage(unittest.TestCase):
         for name in ('limma_storage.py', 'limma_mounts.py'):
             source = shell_files['/usr/libexec/limma/' + name]
             (installed / name).write_bytes(source.read_bytes())
-        for name in ('limma_paths.py', 'storage_arch.py'):
-            (installed / name).touch()
+        self.assertNotIn('/usr/libexec/limma/limma_storage_backend.py', shell_files)
         code = ('import sys; sys.path.insert(0, ' + repr(str(installed)) + '); '
                 'import limma_storage; assert callable(limma_storage.mount_details); assert ' + repr(str(installed.parent / 'update-manager'))
                 + ' not in sys.path')
@@ -289,8 +290,18 @@ class Storage(unittest.TestCase):
             self.assertEqual(pools[1]['shared_with'], '/')
             self.assertEqual(storage.free_pools(['/', str(self.base)]), {'same': 123})
 
+    def test_generic_install_can_preview_trash_without_a_storage_backend(self):
+        with (patch.object(storage, 'backend', None), patch.object(storage, 'LOG_ROOTS', ()),
+              patch.object(storage, 'filesystems', return_value=[])):
+            categories = storage.status()['categories']
+            self.assertIsNone(categories['cache']['bytes'])
+            self.assertIsNone(categories['snapshots']['bytes'])
+            self.assertEqual(storage.dispatch('preview', 'trash')['status'], 'preview')
+            with self.root_fixture(), self.assertRaises(RuntimeError):
+                storage.dispatch('preview', 'cache')
+
     def test_status_partial_failures_are_unknown_not_zero(self):
-        with patch.object(storage.storage_arch, 'snapshot_usage', side_effect=RuntimeError), patch.object(storage.storage_arch, 'cache_roots', side_effect=RuntimeError), patch.object(storage, 'LOG_ROOTS', ()), patch.object(storage, 'filesystems', return_value=[]):
+        with patch.object(storage.backend, 'snapshot_usage', side_effect=RuntimeError), patch.object(storage.backend, 'cache_roots', side_effect=RuntimeError), patch.object(storage, 'LOG_ROOTS', ()), patch.object(storage, 'filesystems', return_value=[]):
             result = storage.status()
         self.assertEqual(result['status'], 'ready')
         self.assertIsNone(result['categories']['snapshots']['bytes'])
@@ -322,8 +333,8 @@ class Storage(unittest.TestCase):
 
         with patch.object(storage.os, 'fstat', side_effect=fstat), \
                 patch.object(storage, 'child_info', side_effect=foreign), \
-                patch.object(storage.storage_arch, 'cache_roots', return_value=[cache]), \
-                patch.object(storage.storage_arch, 'snapshot_usage', return_value={}), \
+                patch.object(storage.backend, 'cache_roots', return_value=[cache]), \
+                patch.object(storage.backend, 'snapshot_usage', return_value={}), \
                 patch.object(storage, 'LOG_ROOTS', ()), patch.object(storage, 'filesystems', return_value=[]):
             result = storage.status()
             self.assertEqual(result['categories']['cache']['bytes'],

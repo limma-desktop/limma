@@ -13,9 +13,10 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
+sys.path.insert(0, str(ROOT / 'packaging/limma-config'))
 sys.path.insert(0, str(ROOT / 'update-manager'))
 import limma_update_errors as errors
-import storage_arch as storage
+import limma_storage_backend as storage
 
 
 class DisplayMessages(unittest.TestCase):

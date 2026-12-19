@@ -59,6 +59,9 @@ def source_files(domain, suffixes):
             if domain == 'shell' and path.name.startswith('Notes'):
                 continue
             result.append(path)
+    if domain == 'programs' and '.py' in suffixes:
+        # Optional storage providers use the same messages as the Store.
+        result.extend((ROOT / 'packaging').glob('*/limma_storage_backend.py'))
     if domain == 'notes' and '.qml' in suffixes:
         result.extend((ROOT / 'shell').glob('Notes*.qml'))
     if domain == 'shell' and '.py' in suffixes:

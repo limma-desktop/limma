@@ -12,6 +12,8 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+sys.path.insert(0, str(ROOT / 'packaging/limma-config'))
 sys.path.insert(0, str(ROOT / 'update-manager'))
 import limma_package_lock as locks
 
@@ -111,7 +113,7 @@ class Advice(unittest.TestCase):
 
 class Creators(unittest.TestCase):
     def test_storage_holds_descriptor_until_cleanup(self):
-        import storage_arch
+        import limma_storage_backend as storage
         for failure in (False, True):
             with self.subTest(failure=failure), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
@@ -144,10 +146,10 @@ class Creators(unittest.TestCase):
                 with ExitStack() as stack:
                     stack.enter_context(patch.object(os, 'open', track_open))
                     stack.enter_context(patch.object(os, 'unlink', track_unlink))
-                    stack.enter_context(patch.object(storage_arch, 'DATABASE', database))
-                    stack.enter_context(patch.object(storage_arch, 'LOCKS', ()))
-                    stack.enter_context(patch.object(storage_arch, 'configuration'))
-                    guard = storage_arch.package_guard()
+                    stack.enter_context(patch.object(storage, 'DATABASE', database))
+                    stack.enter_context(patch.object(storage, 'LOCKS', ()))
+                    stack.enter_context(patch.object(storage, 'configuration'))
+                    guard = storage.package_guard()
                     try:
                         with guard:
                             self.assertEqual(len(opened), 1)

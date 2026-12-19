@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Storage retention fixtures never inspect or change the running package DB."""
 from contextlib import nullcontext
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -14,10 +13,11 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'update-manager'))
-SPEC = importlib.util.spec_from_file_location('storage_arch', Path(__file__).resolve().parents[1] / 'update-manager/storage_arch.py')
-backend = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(backend)
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+sys.path.insert(0, str(ROOT / 'update-manager'))
+sys.path.insert(0, str(ROOT / 'packaging/limma-config'))
+import limma_storage_backend as backend
 SNAPSHOT_PATHS = backend.snapshot_paths
 
 

@@ -73,7 +73,7 @@ class Payload:
         self.copy('scripts', 'limma-charge-limit limma-settings-users-root limma-wifi-password',
                   self.lib, 0o755)
         self.add('scripts/limma-wifi-recover', Path(self.paths['LIBDIR']) / 'limma-wifi-recover', 0o755)
-        self.copy('update-manager', 'storage_arch.py limma_package_lock.py limma_redaction.py', self.lib)
+        self.copy('update-manager', 'limma_package_lock.py limma_redaction.py', self.lib)
         self.copy('polkit', 'org.limma.charge-limit.policy org.limma.settings-users.policy '
                   'org.limma.storage.policy org.limma.wifi-password.policy org.limma.wifi-recovery.policy',
                   self.actions)

@@ -17,17 +17,17 @@ import re
 import stat
 import struct
 import subprocess
-import sys
 import time
 import uuid
 
-import limma_paths
 from limma_mounts import mount_details
 
-_source_backend = Path(__file__).resolve().parent.parent / 'update-manager'
-if (_source_backend / 'storage_arch.py').is_file():
-    sys.path.insert(0, str(_source_backend))
-import storage_arch
+try:
+    import limma_storage_backend as backend
+except ModuleNotFoundError as error:
+    if error.name != 'limma_storage_backend':
+        raise
+    backend = None
 
 MAX_ENTRIES = 20000
 MAX_DEPTH = 64
@@ -46,6 +46,12 @@ RECLAIM = ('Unshared file data is a conservative estimate, excluding metadata '
 
 def failure(message=UNAVAILABLE):
     raise RuntimeError(message)
+
+
+def storage_backend():
+    if backend is None:
+        failure()
+    return backend
 
 
 def identity(info):
@@ -278,7 +284,7 @@ def log_inventory():
 
 
 def cache_inventory():
-    source = storage_arch.cache_inventory()
+    source = storage_backend().cache_inventory()
     result = Inventory('cache', 0)
     result.state = dict(retention=source['state'], protected_versions=source['protected_versions'])
     roots = {Path(root) for root in source['roots']}
@@ -311,7 +317,7 @@ def allocated_tree(root, owner, privileged):
 def status():
     categories = {}
     try:
-        categories['snapshots'] = storage_arch.snapshot_usage()
+        categories['snapshots'] = storage_backend().snapshot_usage()
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
         categories['snapshots'] = dict(bytes=None, reason=UNAVAILABLE)
     for kind in ('cache', 'logs', 'trash'):
@@ -324,7 +330,7 @@ def status():
                 reason = 'System journals. Cleanup includes only archives older than seven days. ' + ALLOCATED
             else:
                 # The backend owns cache locations; status must not acquire package locks.
-                roots = storage_arch.cache_roots()
+                roots = storage_backend().cache_roots()
                 count = sum(allocated_tree(root, 0, True) for root in roots)
                 reason = 'Installed and rollback package versions are kept. ' + ALLOCATED
             categories[kind] = dict(bytes=count, reason=reason)
@@ -487,7 +493,7 @@ def dispatch(action, kind=None, token=None):
         return status()
     if kind in ('cache', 'logs') and os.geteuid() != 0:
         failure('Authentication is required to preview or clean system storage.')
-    guard = storage_arch.package_guard() if kind == 'cache' else contextlib.nullcontext()
+    guard = storage_backend().package_guard() if kind == 'cache' else contextlib.nullcontext()
     with guard:
         plan = inventory(kind)
         if action == 'preview':

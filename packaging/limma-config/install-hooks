@@ -14,7 +14,7 @@ case $1 in
             "$here/99-limma-qt-check.hook" "$here/zzz-limma-session-update.hook"
         install -Dm755 "$here/limma-transaction-inhibit" "$2/usr/bin/limma-transaction-inhibit"
         install -Dm644 -t "$2/usr/libexec/limma" \
-            "$here/limma_qt_backend.py" "$here/limma_session_backend.py"
+            "$here/limma_qt_backend.py" "$here/limma_session_backend.py" "$here/limma_storage_backend.py"
         ;;
     limma-sudo-key)
         install -Dm644 -t "$hooks" "$here/../limma-sudo-key/00-limma-sudo-remove.hook"

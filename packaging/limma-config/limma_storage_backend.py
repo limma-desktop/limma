@@ -2,14 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Read-only Arch retention rules; callers alone own preview and deletion."""
 
-try:
-    from limma_i18n import format_number, translation
-except ModuleNotFoundError:
-    import sys as _i18n_sys
-    from pathlib import Path as _I18nPath
-    _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[1] / 'scripts'))
-    _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
-    from limma_i18n import format_number, translation
+from limma_i18n import format_number, translation
 
 _ = translation('programs').gettext
 

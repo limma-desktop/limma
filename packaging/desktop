@@ -202,13 +202,53 @@ check_session_files() {
         [[ $path == /etc/pam.d/limma-lock ]] && continue
         # NoUpgrade may leave a previous launcher in use. Keep both copies
         # for review, but allow a retry once their contents match.
-        if [[ -f $root$path.pacnew ]] && ! cmp -s -- "$root$path" "$root$path.pacnew"; then
-            fail "$path differs from $path.pacnew. Review both files and NoUpgrade in pacman.conf, then run the install command again."
+        if [[ -f $root$path.pacnew ]]; then
+            # Record only file identities. Removal gets paths from the package inventory.
+            if [[ $path == /usr/share/limma/* || $path == /usr/share/wayland-sessions/lili.desktop ]]; then
+                pacnew_identity "$root$path.pacnew" -cnewer "$work/plan" >> "$state/pacnew"
+            fi
+            cmp -s -- "$root$path" "$root$path.pacnew" ||
+                fail "$path differs from $path.pacnew. Review both files and NoUpgrade in pacman.conf, then run the install command again."
         fi
     done
     for path in "${commands[@]}"; do
         [[ -x $root$path ]] || fail "Cannot execute $path. Check file permissions and run the install command again."
     done
+}
+
+pacnew_identity() {
+    # Device, inode and change time identify an untouched, single-link regular file.
+    local path=$1
+    shift
+    find "$path" -maxdepth 0 -type f -links 1 "$@" -printf '%D:%i:%C@\n'
+}
+
+collect_resolved_copies() {
+    local path id
+    [[ -s $state/pacnew && $# -gt 0 ]] || return 0
+    pacman -Qql -- "$@" > "$work/owned" || return 0
+    while IFS= read -r path; do
+        [[ -f $path.pacnew && -f $path && ! -L $path ]] || continue
+        id=$(pacnew_identity "$path.pacnew") || continue
+        if [[ -n $id ]] && grep -Fxq "$id" "$state/pacnew" && cmp -s -- "$path" "$path.pacnew"; then
+            printf '%s %s\n' "$id" "$path" >> "$work/duplicates"
+        fi
+    done < "$work/owned"
+}
+
+remove_resolved_copies() {
+    local path id directory
+    [[ -f $work/duplicates ]] || return 0
+    while read -r id path; do
+        [[ ! -e $path && ! -L $path && -f $path.pacnew ]] || continue
+        [[ $(pacnew_identity "$path.pacnew") == "$id" ]] || continue
+        rm -- "$path.pacnew" || continue
+        # The duplicate may have prevented the package manager from removing empty directories.
+        directory=${path%/*}
+        while [[ $directory/ == "$root/usr/share/limma/"* ]] && rmdir -- "$directory" 2>/dev/null; do
+            directory=${directory%/*}
+        done
+    done < "$work/duplicates"
 }
 
 sync_folder_handlers() {
@@ -382,7 +422,8 @@ finish_removal() {
         rm -- "$alias"
         systemctl daemon-reload
     fi
-    rm -f -- "$state/added" "$state/login-pending" "$state/removing"
+    remove_resolved_copies
+    rm -f -- "$state/added" "$state/login-pending" "$state/removing" "$state/pacnew"
     printf 'LIMMA has been removed.\n'
 }
 
@@ -568,6 +609,7 @@ remove_desktop() {
         finish_removal
         return
     fi
+    collect_resolved_copies "${packages[@]}"
     stop_login
     # ExecStopPost releases the runtime link using the still-installed helper.
     sync_folder_handlers stop

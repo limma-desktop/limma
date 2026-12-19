@@ -472,6 +472,65 @@ class DesktopInstall(unittest.TestCase):
         self.run_command('install', self.local)
         self.assertEqual(active.read_bytes(), packaged)
         self.assertEqual(incoming.read_bytes(), packaged)
+        self.run_command('remove', answer='yes\n')
+        self.assertFalse(incoming.exists())
+
+    def make_pending_copy(self):
+        self.alias.symlink_to('existing.service')
+        self.run_command('install', self.local)
+        entry = 'usr/share/limma/niri/fork.kdl'
+        active = self.root / entry
+        incoming = self.root / (entry + '.pacnew')
+        active.write_text('local settings\n')
+        config = self.root / 'pacman.conf'
+        original = config.read_text()
+        config.write_text(original.replace('[options]', f'[options]\nNoUpgrade = {entry}'))
+        result = self.run_command('install', self.local, success=False)
+        self.assertIn('NoUpgrade', result.stderr)
+        self.assertTrue(incoming.is_file())
+        config.write_text(original)
+        return active, incoming
+
+    def test_remove_discards_only_the_resolved_copy_after_the_transaction(self):
+        active, incoming = self.make_pending_copy()
+        self.run_command('install', self.local)
+        self.assertEqual(incoming.read_bytes(), active.read_bytes())
+        blocked = self.root / 'remove-error'
+        blocked.touch()
+        self.run_command('remove', answer='yes\n', success=False)
+        self.assertTrue(incoming.exists())
+        blocked.unlink()
+        self.run_command('remove', answer='yes\n')
+        self.assertFalse(incoming.exists())
+        self.assertFalse(active.parent.exists())
+
+    def test_remove_leaves_a_distinct_incoming_configuration(self):
+        active, incoming = self.make_pending_copy()
+        original = incoming.read_bytes()
+        self.assertNotEqual(active.read_bytes(), original)
+        self.run_command('remove', answer='yes\n')
+        self.assertEqual(incoming.read_bytes(), original)
+
+    def test_remove_leaves_replaced_and_preexisting_copies_even_when_identical(self):
+        active, incoming = self.make_pending_copy()
+        other = active.with_name('default.kdl')
+        prior = active.with_name('default.kdl.pacnew')
+        prior.write_bytes(other.read_bytes())
+        self.run_command('install', self.local)
+        replacement = active.with_name('saved')
+        replacement.write_bytes(active.read_bytes())
+        replacement.replace(incoming)
+        self.run_command('remove', answer='yes\n')
+        self.assertTrue(incoming.exists())
+        self.assertTrue(prior.exists())
+
+    def test_remove_preserves_an_incoming_file_edited_in_place(self):
+        active, incoming = self.make_pending_copy()
+        self.run_command('install', self.local)
+        incoming.write_text('personal settings\n')
+        active.write_bytes(incoming.read_bytes())
+        self.run_command('remove', answer='yes\n')
+        self.assertEqual(incoming.read_text(), 'personal settings\n')
 
     def test_compositor_without_execute_permission_prevents_login_activation(self):
         (self.local / 'usr/bin/lili').chmod(0o644)

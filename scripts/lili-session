@@ -8,6 +8,11 @@ limma_paths="${limma_script%/*}/paths"
 # shellcheck source=scripts/paths
 . "$limma_paths"
 unset limma_script limma_paths
+# Save the terminal only for a manual start from a text login.
+unset limma_console
+if [[ -t 0 && -t 2 && ${XDG_SESSION_TYPE:-} == tty && -z ${LIMMA_LOGIN_HANDOFF:-} && ${1:-} != --compositor ]]; then
+    exec {limma_console}>&2
+fi
 # Keep the cleared login VT silent, including login-shell and compositor output.
 # Drain the pipe if journald is unavailable so children can continue writing.
 if command -v systemd-cat >/dev/null 2>&1; then
@@ -128,21 +133,32 @@ if [ -n "$SHELL" ] &&
    ! (echo "$SHELL" | grep -q "false") &&
    ! (echo "$SHELL" | grep -q "nologin"); then
   if [ "$1" != '-l' ]; then
+    # The wrapper runs again after the login shell has loaded the profile.
+    if [[ -v limma_console ]]; then
+        exec 2>&"$limma_console" {limma_console}>&-
+    fi
     exec bash -c "exec -l '$SHELL' -c '$0 -l $*'"
   else
     shift
   fi
 fi
 
+limma_session_error() {
+    printf '%s\n' "$1"
+    if [[ -v limma_console ]]; then
+        printf '%s\n' "$1" >&"$limma_console"
+    fi
+}
+
 if ! hash systemctl >/dev/null 2>&1; then
-    echo "lili-session needs systemd."
+    limma_session_error "lili-session needs systemd."
     exit 1
 fi
 
 # Logout stops graphical-session.target for the whole user. Do not import
 # our environment or start the compositor over another desktop.
 if systemctl --user -q is-active graphical-session.target lili.service niri.service; then
-  echo 'Sign out of the current graphical session before starting LIMMA.'
+  limma_session_error 'Sign out of the current graphical session before starting LIMMA.'
   exit 1
 fi
 
@@ -229,5 +245,8 @@ if [[ -n ${LIMMA_FILE_MANAGER_ID:-} ]]; then
 fi
 if declare -F limma_nvidia_clear_activation >/dev/null; then
     limma_nvidia_clear_activation
+fi
+if (( session_status != 0 )); then
+    limma_session_error 'The LIMMA session failed. Check the session log with journalctl --user -b -u lili.service'
 fi
 exit "$session_status"

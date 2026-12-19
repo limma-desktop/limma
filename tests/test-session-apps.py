@@ -4,6 +4,7 @@
 import configparser
 import os
 from pathlib import Path
+import select
 import subprocess
 import tempfile
 import unittest
@@ -279,6 +280,36 @@ exit "${RELOAD_STATUS:-0}"
                     self.assertEqual(original.read_text(), 'Active session\n')
                 else:
                     self.assertFalse(self.layer.exists())
+
+    def test_only_manual_console_starts_explain_login_failures(self):
+        wrapper = self.login_fixture()
+        busy = 'Sign out of the current graphical session before starting LIMMA.'
+        active = 'graphical-session.target'
+        for session, marker, unit, status, expected in (
+            ('tty', '', active, 0, busy),
+            ('tty', '', '', 9, 'journalctl --user -b -u lili.service'),
+            ('tty', '', '', 0, ''),
+            ('wayland', '', active, 0, ''),
+            ('wayland', '', '', 9, ''),
+            ('tty', 'handoff', active, 0, ''),
+        ):
+            with self.subTest(session=session, marker=marker, unit=unit, status=status):
+                env = dict(self.env, XDG_SESSION_TYPE=session, LIMMA_LOGIN_HANDOFF=marker,
+                           ACTIVE_UNIT=unit, START_STATUS=str(status))
+                master, slave = os.openpty()
+                try:
+                    result = subprocess.run(['/bin/bash', wrapper, '-l'], env=env,
+                                            stdin=slave, stdout=slave, stderr=slave, timeout=5)
+                    output = os.read(master, 4096).decode() if select.select([master], [], [], 0)[0] else ''
+                finally:
+                    os.close(slave)
+                    os.close(master)
+                self.assertEqual(result.returncode, 1 if unit else status)
+                if expected:
+                    self.assertEqual(len(output.splitlines()), 1)
+                    self.assertIn(expected, output)
+                else:
+                    self.assertEqual(output, '')
 
     def test_session_defaults_are_removed_after_logout_or_start_failure(self):
         wrapper = self.login_fixture()

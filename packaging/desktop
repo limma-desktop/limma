@@ -69,7 +69,7 @@ installed() {
 }
 
 install_desktop() {
-    local directory name file recipe user target action=$2 enable_login=false
+    local directory name file recipe user target action=$2 enable_login=false status=0
     local -a packages=("${components[@]}") files=() matches
     [[ -d $1 ]] || fail "No package directory at $1. Run packaging/build.sh --syncdeps first."
     directory=$(realpath -e -- "$1") || fail 'Cannot access the package directory.'
@@ -131,9 +131,15 @@ install_desktop() {
         return
     fi
 
-    pacman -U -- "${files[@]}"
+    pacman -U -- "${files[@]}" || status=$?
     pacman -Qq | sort -u > "$work/after"
     comm -13 "$work/before" "$work/after" > "$work/added"
+    # A late interruption can leave installed components behind. A declined
+    # transaction must leave both an existing receipt and login policy intact.
+    if (( status )); then
+        printf '%s\n' "${packages[@]}" > "$work/components"
+        grep -Fxqf "$work/components" "$work/added" || return "$status"
+    fi
     # Preserve the original boundary across reinstalls and upgrades.
     install -d -m700 "$state"
     if [[ -f $state/added ]]; then
@@ -144,6 +150,12 @@ install_desktop() {
 
     if "$enable_login"; then
         : > "$state/login-pending"
+    fi
+    if (( status )); then
+        printf 'Some packages were installed. Run the install command again to finish setup.\n' >&2
+        return "$status"
+    fi
+    if "$enable_login"; then
         user=${SUDO_USER:-}
         [[ $user != root ]] || user=
         python -I "$root/usr/bin/limma-greeter-provision" --user "$user"

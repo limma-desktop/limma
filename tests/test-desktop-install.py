@@ -18,7 +18,8 @@ pacman() {
     if [[ $1 == -U && -f $root/interactive ]]; then confirm=(); fi
     if [[ $1 == -Qqd && -f $root/query-error ]]; then return 1; fi
     command pacman --config "$root/pacman.conf" --root "$root" --dbpath "$root/db" \
-        --hookdir "$root/hooks" "${confirm[@]}" "$@"
+        --hookdir "$root/hooks" "${confirm[@]}" "$@" || return $?
+    if [[ $1 == -U && -f $root/interrupted ]]; then return 130; fi
 }
 systemctl() {
     case "$*" in
@@ -204,6 +205,22 @@ class DesktopInstall(unittest.TestCase):
         self.assertEqual(self.alias.readlink(), Path('limma-login.service'))
         self.run_command('remove', answer='yes\n')
         self.assertEqual(self.packages(), before)
+
+    def test_interrupted_install_after_packages_are_committed(self):
+        before = self.packages()
+        flag = self.root / 'interrupted'
+        flag.touch()
+        first = self.run_command('install', self.local, success=False)
+        self.assertEqual(first.returncode, 130)
+        self.assertNotIn('LIMMA is installed', first.stdout)
+        self.assertFalse(self.alias.is_symlink())
+        self.assertIn('limma-login', self.packages())
+        flag.unlink()
+        self.run_command('install', self.local)
+        self.assertEqual(self.alias.readlink(), Path('limma-login.service'))
+        self.run_command('remove', answer='yes\n')
+        self.assertEqual(self.packages(), before)
+        self.assertFalse(self.state.exists())
 
     def test_running_manager(self):
         (self.root / 'active').touch()

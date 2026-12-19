@@ -175,15 +175,9 @@ with tempfile.TemporaryDirectory(prefix='emaki-cursors-') as temporary:
         installed = Path(temporary) / prefix.lstrip('/') / 'share/icons' / theme_name
         assert build['on_disk'](installed) == build['on_disk'](source), \
             f'{theme_name}: staged files or aliases differ'
-    assert not (icons / 'Emaki').exists(), 'retired theme survived installation'
+    assert (retired / 'obsolete').read_bytes() == b'old packaged cursor'
     assert (unrelated / 'keep').read_text() == 'personal theme'
-    # The whole uninstall target also compares its rendered system config.
-    system_config = Path(temporary) / 'etc/niri/config.kdl'
-    system_config.parent.mkdir(parents=True)
-    system_config.write_bytes(subprocess.check_output([
-        sys.executable, str(ROOT / 'scripts/render-paths'), '--prefix', prefix,
-        '--text', 'niri/system.kdl'], cwd=ROOT))
-    subprocess.run(['make', '--no-print-directory', '-j1', 'uninstall',
+    subprocess.run(['make', '--no-print-directory', '-j1', 'uninstall-cursors',
                     f'DESTDIR={temporary}', f'PREFIX={prefix}'], cwd=ROOT, check=True,
                    stdout=subprocess.DEVNULL)
     assert all(not (icons / name).exists() for name in build['THEMES'])

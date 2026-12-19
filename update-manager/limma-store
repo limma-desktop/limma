@@ -47,11 +47,11 @@ exec 9>"$XDG_RUNTIME_DIR/limma-store.lock"
 if ! flock -n 9; then
     reply=''
     for _ in {1..50}; do
-        if reply=$(qs ipc -p "$config" call updates "$manager_action" 2>&1) && [[ ${reply##*$'\n'} == presented ]]; then
+        if reply=$("$LIMMA_QS" ipc -p "$config" call updates "$manager_action" 2>&1) && [[ ${reply##*$'\n'} == presented ]]; then
             exit 0
         fi
         # The previous updates-only window has only the original presentation method.
-        if [[ $manager_action == presentUpdates ]] && reply=$(qs ipc -p "$config" call updates present 2>&1) && [[ ${reply##*$'\n'} == presented ]]; then
+        if [[ $manager_action == presentUpdates ]] && reply=$("$LIMMA_QS" ipc -p "$config" call updates present 2>&1) && [[ ${reply##*$'\n'} == presented ]]; then
             exit 0
         fi
         sleep 0.1
@@ -63,4 +63,4 @@ fi
 # qs in place instead of exiting.
 export QS_DISABLE_CRASH_HANDLER=1
 export LIMMA_SHELL_SHADER_DIR="$LIMMA_DATADIR/shell/shaders"
-qs -p "$config" 9>&-
+"$LIMMA_QS" -p "$config" 9>&-

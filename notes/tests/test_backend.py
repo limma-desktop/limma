@@ -8,6 +8,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import runpy
 import select
 import shutil
 import subprocess
@@ -22,6 +23,32 @@ BACKEND = Path(__file__).resolve().parents[1] / 'backend.py'
 spec = importlib.util.spec_from_file_location('notes_backend', BACKEND)
 backend = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(backend)
+
+
+class Launcher(unittest.TestCase):
+    def test_private_quickshell_receives_startup_and_ipc(self):
+        with tempfile.TemporaryDirectory(prefix='notes-launch-') as temporary:
+            root = Path(temporary)
+            (root / 'bin').mkdir()
+            (root / 'scripts').mkdir()
+            wrapper = root / 'bin/limma-notes'
+            shutil.copy2(BACKEND.with_name('limma-notes'), wrapper)
+            qs = root / 'qs'
+            qs.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$XDG_RUNTIME_DIR/args"\necho presented\n')
+            qs.chmod(0o700)
+            render = runpy.run_path(str(BACKEND.parents[1] / 'scripts/render-paths'))
+            values = dict(render['paths'](), QS=str(qs))
+            (root / 'scripts/paths').write_text(render['modules'](values)[1])
+            env = dict(os.environ, XDG_RUNTIME_DIR=str(root), PATH='/usr/bin')
+            config = '/usr/share/limma-notes/ui/shell.qml'
+            for running in (False, True):
+                with (root / 'limma-notes.lock').open('w') as lock:
+                    if running:
+                        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    subprocess.run([str(wrapper), '--note', '42'], env=env, capture_output=True,
+                                   check=True, timeout=10)
+                expected = ['ipc', '-p', config, 'call', 'notes', 'present', '42'] if running else ['-p', config]
+                self.assertEqual((root / 'args').read_text().splitlines(), expected)
 
 
 class Lines:

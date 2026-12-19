@@ -1018,11 +1018,21 @@ class Authorization(unittest.TestCase):
 
 
 class Launcher(unittest.TestCase):
+    @staticmethod
+    def launcher(root, qs):
+        render = runpy.run_path(str(ROOT / 'scripts/render-paths'))
+        values = dict(render['paths'](), QS=str(qs))
+        (root / 'scripts').mkdir()
+        (root / 'scripts/paths').write_text(render['modules'](values)[1])
+        wrapper = root / 'bin/limma-store'
+        wrapper.write_text((ROOT / 'update-manager/limma-store').read_text())
+        return str(wrapper)
+
     def test_updates_raises_window_from_before_upgrade(self):
         with tempfile.TemporaryDirectory(prefix='update-ipc-') as temporary:
             root = Path(temporary)
             (root / 'bin').mkdir()
-            stub = root / 'bin/qs'
+            stub = root / 'qs'
             stub.write_text('#!/bin/bash\nprintf "%s\\n" "${@: -1}" >> "$QS_STUB_OUT"\n'
                             '[[ ${@: -1} == present ]] || exit 1\nprintf "presented\\n"\n')
             stub.chmod(0o755)
@@ -1030,7 +1040,7 @@ class Launcher(unittest.TestCase):
                        XDG_RUNTIME_DIR=str(root), QS_STUB_OUT=str(root / 'out'))
             with (root / 'limma-store.lock').open('w') as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                result = subprocess.run(['bash', str(ROOT / 'update-manager/limma-store'), '--updates'],
+                result = subprocess.run(['bash', self.launcher(root, stub), '--updates'],
                                         env=env, capture_output=True, text=True, timeout=10)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual((root / 'out').read_text().splitlines(), ['presentUpdates', 'present'])
@@ -1040,12 +1050,12 @@ class Launcher(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='update-qs-') as temporary:
             root = Path(temporary)
             (root / 'bin').mkdir()
-            stub = root / 'bin/qs'
+            stub = root / 'qs'
             stub.write_text('#!/bin/sh\nprintf %s "${QS_DISABLE_CRASH_HANDLER-unset}" > "$QS_STUB_OUT"\n')
             stub.chmod(0o755)
             env = {key: value for key, value in os.environ.items() if key != 'QS_DISABLE_CRASH_HANDLER'}
             env.update(PATH=f'{root / "bin"}:/usr/bin', XDG_RUNTIME_DIR=str(root), QS_STUB_OUT=str(root / 'out'))
-            result = subprocess.run(['bash', str(ROOT / 'update-manager/limma-store')],
+            result = subprocess.run(['bash', self.launcher(root, stub)],
                                     env=env, capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual((root / 'out').read_text(), '1')

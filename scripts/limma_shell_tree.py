@@ -275,11 +275,45 @@ def prune(store):
         return
     for path in store.iterdir():
         if NAME.fullmatch(path.name) and path.name not in keep:
-            trusted_tree(path, links=False)
-            # Published directories are read-only even for accidental root writes.
-            for directory, _, _ in os.walk(path):
-                Path(directory).chmod(0o755)
-            shutil.rmtree(path)
+            remove_generation(path)
+
+
+def remove_generation(path):
+    trusted_tree(path, links=False)
+    try:
+        manifest = json.loads((path / 'generation.json').read_text())
+    except (FileNotFoundError, NotADirectoryError, ValueError):
+        return
+    if (not isinstance(manifest, dict) or manifest.get('version') != path.name
+            or manifest.get('schema') != 1 or manifest.get('trusted') is not True):
+        return
+    # Published directories are read-only even for accidental root writes.
+    for directory, _, _ in os.walk(path):
+        Path(directory).chmod(0o755)
+    shutil.rmtree(path)
+
+
+def unpublish(store=None):
+    """Remove package publications, leaving other state and user files alone."""
+    store = STORE if store is None else store
+    if store.is_symlink() or store.parent.is_symlink():
+        raise ValueError('refusing to remove shell generations through a link')
+    if not store.exists():
+        return
+    with locked(store):
+        for path in store.iterdir():
+            if NAME.fullmatch(path.name):
+                remove_generation(path)
+        for name in ('current', 'previous'):
+            path = store / name
+            if path.exists():
+                pointer(store, name)
+                path.unlink()
+        (store / '.publish-lock').unlink()
+    if not any(store.iterdir()):
+        store.rmdir()
+        if store.parent.name == 'limma' and not any(store.parent.iterdir()):
+            store.parent.rmdir()
 
 
 def digest(path):

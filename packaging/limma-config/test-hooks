@@ -44,5 +44,6 @@ PY
     source "$root/callbacks"
     test "$(post_install 1)" = install
     test "$(post_upgrade 2 1)" = install
+    test "$(pre_remove 2)" = remove
 )
-echo 'PASS: install and upgrade publish a trusted shell'
+echo 'PASS: trusted shell publication, upgrade and removal'

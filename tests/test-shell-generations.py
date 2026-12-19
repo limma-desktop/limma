@@ -98,14 +98,16 @@ class Ownership(unittest.TestCase):
                 TREE.trusted_path(link / 'shell.qml')
 
     @unittest.skipIf(os.geteuid() == 0, 'requires an unprivileged caller')
-    def test_package_cli_rejects_an_unprivileged_install(self):
+    def test_package_cli_rejects_unprivileged_changes(self):
         script = self.base / 'limma-shell-generations'
         script.write_text((ROOT / 'scripts/limma-shell-generations').read_text().replace(
             '@LIMMA_LIBEXECDIR@', str(ROOT / 'scripts')))
-        result = subprocess.run([sys.executable, '-I', str(script), 'install'],
-                                capture_output=True, text=True, timeout=5)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn('root package installation is required', result.stderr)
+        for command in ('install', 'remove'):
+            with self.subTest(command=command):
+                result = subprocess.run([sys.executable, '-I', str(script), command],
+                                        capture_output=True, text=True, timeout=5)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('root package installation is required', result.stderr)
 
 
 class Generations(unittest.TestCase):
@@ -392,6 +394,42 @@ class Generations(unittest.TestCase):
         self.assertEqual(generation.stat().st_mode & 0o777, 0o555)
         self.assertEqual((generation / 'shell/shell.qml').stat().st_mode & 0o777, 0o444)
         self.assertEqual(TREE.select(self.controller, store), generation)
+
+    def test_removal_cleans_package_publications_and_is_idempotent(self):
+        self.store = self.base / 'state/limma/shell-generations'
+        self.publish('old')
+        self.publish('new')
+        TREE.unpublish(self.store)
+        TREE.unpublish(self.store)
+        self.assertFalse(self.store.parent.exists())
+        self.assertTrue(self.store.parent.parent.is_dir())
+
+    def test_removal_preserves_unrelated_state_and_unrecognised_directories(self):
+        generation = self.publish()
+        foreign = self.store / ('a' * 64)
+        foreign.mkdir()
+        marker = foreign / 'generation.json'
+        marker.write_text('{"schema": 1, "version": "unrelated"}')
+        other = self.store / 'local'
+        other.write_text('keep')
+        TREE.unpublish(self.store)
+        self.assertFalse(generation.exists())
+        self.assertEqual(other.read_text(), 'keep')
+        self.assertTrue(marker.is_file())
+        self.assertEqual(set(self.store.iterdir()), {foreign, other})
+
+    def test_removal_refuses_a_redirected_store_or_generation(self):
+        generation = self.publish()
+        link = self.base / 'redirect'
+        link.symlink_to(self.store)
+        with self.assertRaises(ValueError):
+            TREE.unpublish(link)
+        self.assertTrue(generation.is_dir())
+        redirect = self.store / ('b' * 64)
+        redirect.symlink_to(self.source)
+        with self.assertRaises(ValueError):
+            TREE.unpublish(self.store)
+        self.assertTrue((self.source / 'shell.qml').is_file())
 
     def test_malformed_record_disables_pruning(self):
         first = self.publish('first')

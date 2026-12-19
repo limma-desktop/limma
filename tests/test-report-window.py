@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Report a problem: the real controller and window offscreen, with a stub limma-report and
 browser. Nothing leaves before Send; the preview is exactly what Send hands to the browser."""
+from desktop_payload import files
 import configparser
 import os
 from pathlib import Path
@@ -14,8 +15,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parent.parent
 EVIDENCE = ROOT / '.cache/evidence'
 EVIDENCE.mkdir(parents=True, exist_ok=True)
-SHOTS = EVIDENCE / 'report-shots'
-SHOTS.mkdir(exist_ok=True)
+SHOTS = Path(os.environ.get('REPORT_SHOTS', EVIDENCE / 'report-shots'))
+SHOTS.mkdir(exist_ok=True, parents=True)
 if not (ROOT / 'shell/Platform.qml').exists():
     sys.exit('shell/Platform.qml is generated: run `make paths` first')
 
@@ -35,8 +36,9 @@ def entries():
     assert 'ReportController {' in main and 'ReportBridge.controller = report' in main
     about = (ROOT / 'shell/SettingsAboutPage.qml').read_text()
     assert 'ReportBridge.open("other")' in about and 'xdg-open' not in about.split('id: viewer')[0]
-    makefile = (ROOT / 'Makefile').read_text()
-    assert 'shell/limma-report.desktop $(DESTDIR)$(PREFIX)/share/applications/limma-report.desktop' in makefile
+    installed = files('shell')
+    assert installed['/usr/share/applications/limma-report.desktop'] == ROOT / 'shell/limma-report.desktop'
+    assert installed['/usr/bin/limma-report'] == ROOT / 'scripts/limma-report'
     assert "['limma-shell', 'call', 'report', 'offer', part]" in (ROOT / 'update-manager/reminder.py').read_text()
     assert '["limma-shell", "call", "report", "offer", "install"]' in (ROOT / 'update-manager/ui/ProgramsController.qml').read_text()
     assert '"report:shell"' in (ROOT / 'shell/ShellRecoveryNotice.qml').read_text()
@@ -74,6 +76,8 @@ def run(mode, mutation=None):
         env = dict(os.environ, HOME=str(base / 'home'), XDG_CONFIG_HOME=str(base / 'config'),
                    XDG_DATA_HOME=str(base / 'data'), XDG_CACHE_HOME=str(base / 'cache'),
                    XDG_STATE_HOME=str(base / 'state'), XDG_RUNTIME_DIR=str(base / 'runtime'),
+                   QML_IMPORT_PATH=str(ROOT / '.cache/i18n-native/qml'),
+                   LIMMA_LANGUAGE='en', LIMMA_LOCALE_DIR=str(ROOT / 'i18n/locale'),
                    QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
                    QT_QUICK_CONTROLS_STYLE='Basic', QML_DISABLE_DISK_CACHE='1',
                    QS_DISABLE_CRASH_HANDLER='1', REPORT_MODE=mode, REPORT_PROFILE=str(base / 'profile'),

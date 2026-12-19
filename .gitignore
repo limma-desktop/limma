@@ -7,3 +7,19 @@
 *.raw
 *.pkg.tar.zst
 *.log
+
+# Native builds, translations and package staging
+/.cache/
+/i18n/locale/
+__pycache__/
+*.pyc
+packaging/*/src/
+packaging/*/pkg/
+packaging/*/*.tar.gz
+
+# Paths and helpers generated for the selected installation prefix
+/scripts/emaki_paths.py
+/scripts/paths
+/shell/Platform.qml
+/shell/helpers/emaki_paths.py
+/shell/helpers/emaki_i18n.py

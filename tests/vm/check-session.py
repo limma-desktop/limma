@@ -31,6 +31,23 @@ def startup_wallpaper(probe):
         time.sleep(0.1)
 
 
+def check_bar(status):
+    """Check the shell's logical hit targets, including after an output scale change."""
+    policy = status['bar_policy']
+    if not (policy['visible'] and policy['normal_islands'] and policy['workspace_island']):
+        return
+    width = status['viewport']['width']
+    edge = 0
+    for name in ('logo', 'workspaces', 'clock', 'system'):
+        item = status[name]
+        left = item['x']
+        right = left + item['width']
+        if not edge <= left < right <= width:
+            raise ValueError(f'Invalid top bar layout at width {width}: {name} spans '
+                             f'{left} to {right}, expected within {edge} to {width}')
+        edge = right
+
+
 def observe(datadir):
     if ('limma' not in os.environ.get('XDG_CURRENT_DESKTOP', '').split(':')
             or os.environ.get('XDG_SESSION_TYPE') != 'wayland'
@@ -49,6 +66,7 @@ def observe(datadir):
     status = query('limma-shell', 'call', 'launcher', 'status')
     if status['niri']['connection'] != 'connected' or status.get('headless'):
         raise ValueError('The graphical shell is disconnected')
+    check_bar(status)
     apps = status['search']['app_count']
     if type(apps) is not int or apps < 1:
         raise ValueError('The launcher has no applications')

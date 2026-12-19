@@ -6,35 +6,35 @@
 #include <security/pam_modules.h>
 #include <sys/socket.h>
 #include <unistd.h>
-using namespace emaki::sudo_channel;
+using namespace limma::sudo_channel;
 namespace {
 int mode, tty, connections, verified, rejected;
 Fd peer;
 } // namespace
-extern "C" void emaki_test_setup(int requested, int terminal) {
+extern "C" void limma_test_setup(int requested, int terminal) {
   peer.reset();
   mode = requested;
   tty = terminal;
   connections = verified = rejected = 0;
 }
-extern "C" void emaki_test_retry(int requested) { mode = requested; }
-extern "C" int emaki_test_rejected() { return rejected; }
-extern "C" int emaki_test_tty() { return tty; }
-extern "C" int emaki_test_timeout() { return 30; }
-extern "C" int emaki_test_connections() { return connections; }
-extern "C" int emaki_test_verified() { return verified; }
-extern "C" int emaki_test_next() {
+extern "C" void limma_test_retry(int requested) { mode = requested; }
+extern "C" int limma_test_rejected() { return rejected; }
+extern "C" int limma_test_tty() { return tty; }
+extern "C" int limma_test_timeout() { return 30; }
+extern "C" int limma_test_connections() { return connections; }
+extern "C" int limma_test_verified() { return verified; }
+extern "C" int limma_test_next() {
   Packet p;
   if (!peer || !receivePacket(peer.get(), p))
     return 0;
   return static_cast<int>(p.header.type);
 }
-extern "C" void emaki_test_deny() {
+extern "C" void limma_test_deny() {
   sendPacket(peer.get(), Type::Denied, 42);
   peer.reset();
 }
-extern "C" void emaki_test_ack() { sendPacket(peer.get(), Type::Response, 42); }
-extern "C" int emaki_test_connect() {
+extern "C" void limma_test_ack() { sendPacket(peer.get(), Type::Response, 42); }
+extern "C" int limma_test_connect() {
   ++connections;
   if (mode == 0)
     return -1;
@@ -67,7 +67,7 @@ extern "C" int emaki_test_connect() {
   }
   return sockets[0];
 }
-extern "C" int emaki_test_verify(pam_handle_t *pamh) {
+extern "C" int limma_test_verify(pam_handle_t *pamh) {
   ++verified;
   const void *token = nullptr;
   if (pam_get_item(pamh, PAM_AUTHTOK, &token) != PAM_SUCCESS || !token)

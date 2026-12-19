@@ -58,7 +58,7 @@ def main():
             assert re.findall(r'function\s+(\w+)\s*\(', text) == ['lock'], 'Only lock cancellation may use authentication IPC'
         else:
             assert 'IpcHandler' not in text, f'Production authentication IPC in {source.name}'
-    launcher = (ROOT / 'scripts/emaki-shell').read_text()
+    launcher = (ROOT / 'scripts/limma-shell').read_text()
     assert "('WAYLAND_DEBUG', 'QML_IMPORT_TRACE', 'QV4_SHOW_BYTECODE', 'QV4_FORCE_INTERPRETER')" in launcher
     assert "env['QT_LOGGING_RULES'] = '*.debug=false'" in launcher
     assert 'resource.setrlimit(resource.RLIMIT_CORE, (0, 0))' in launcher
@@ -75,9 +75,9 @@ def main():
                                    platform.read_text()))
         env = dict(os.environ, HOME=str(profile), QT_QPA_PLATFORM='offscreen',
                    QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',
-                   EMAKI_LANGUAGE='en', EMAKI_LOCALE_DIR=str(ROOT / 'i18n/locale'),
+                   LIMMA_LANGUAGE='en', LIMMA_LOCALE_DIR=str(ROOT / 'i18n/locale'),
                    QML_IMPORT_PATH=str(ROOT / '.cache/i18n-native/qml'),
-                   EMAKI_POLKIT_SELFTEST='1', XDG_RUNTIME_DIR=runtime,
+                   LIMMA_POLKIT_SELFTEST='1', XDG_RUNTIME_DIR=runtime,
                    XDG_CACHE_HOME=str(profile / 'cache'), XDG_CONFIG_HOME=str(profile / 'config'),
                    XDG_STATE_HOME=str(profile / 'state'), XDG_DATA_HOME=str(profile / 'data'),
                    XDG_DATA_DIRS=str(profile / 'data'), TMPDIR=str(profile / 'tmp'),
@@ -93,7 +93,7 @@ def main():
         except PermissionError:
             sockets = False
         if sockets:
-            env['EMAKI_POLKIT_SELFTEST'] = '0'
+            env['LIMMA_POLKIT_SELFTEST'] = '0'
             with (profile / 'output.log').open('w') as log:
                 process = subprocess.Popen([qs, '-p', str(profile / 'qml'), '--no-color'],
                                            env=env, text=True, stdout=log, stderr=subprocess.STDOUT, preexec_fn=no_core)

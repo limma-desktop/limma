@@ -4,7 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 
-// One draw of Emaki's liquid glass: shaders/dock.frag, the Qt port of the mockups'
+// One draw of LIMMA's liquid glass: shaders/dock.frag, the Qt port of the mockups'
 // glass.frag, with the uniforms of material() in dock.js / launcher.js. The dock, the
 // launcher and the left bar islands all draw through this one item: there is one glass,
 // not one per island. Defaults are the dock's (the Clear preset overlaid by the
@@ -138,5 +138,5 @@ ShaderEffect {
     property real uWaveEnabled: 0
     property vector4d uWaveEdge: Qt.vector4d(0, 0, 1, 0)
     blending: true
-    fragmentShader: "file://" + (Quickshell.env("EMAKI_SHELL_SHADER_DIR") || Quickshell.shellPath("shaders")) + "/dock.frag.qsb"
+    fragmentShader: "file://" + (Quickshell.env("LIMMA_SHELL_SHADER_DIR") || Quickshell.shellPath("shaders")) + "/dock.frag.qsb"
 }

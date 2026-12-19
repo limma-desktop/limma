@@ -277,7 +277,7 @@ Column {
             objectName: "settings-wifi-power"
             width: parent.width
             title: qsTranslate("SettingsWifiPage", "Wi-Fi")
-            explanation: !root.backend?.networkReady ? qsTranslate("SettingsWifiPage", "Network status is unavailable.") : !root.hasAdapter ? qsTranslate("SettingsWifiPage", "No Wi-Fi adapter") : !root.backend.wifiHardwareEnabled ? qsTranslate("SettingsWifiPage", "The wireless radio is blocked by the system.") : root.backend.wifiEnabled ? qsTranslate("SettingsWifiPage", "On. Emaki joins saved networks by itself.") : qsTranslate("SettingsWifiPage", "Off. Turn Wi-Fi on to see nearby networks.")
+            explanation: !root.backend?.networkReady ? qsTranslate("SettingsWifiPage", "Network status is unavailable.") : !root.hasAdapter ? qsTranslate("SettingsWifiPage", "No Wi-Fi adapter") : !root.backend.wifiHardwareEnabled ? qsTranslate("SettingsWifiPage", "The wireless radio is blocked by the system.") : root.backend.wifiEnabled ? qsTranslate("SettingsWifiPage", "On. LIMMA joins saved networks by itself.") : qsTranslate("SettingsWifiPage", "Off. Turn Wi-Fi on to see nearby networks.")
             value: root.hasAdapter && (root.backend?.wifiEnabled ?? false)
             defaultValue: value
             busy: root.busy

@@ -46,10 +46,10 @@ signals:
 
 private:
   void connectBroker();
-  void revokeKey(emaki::sudo_channel::Type type, quint64 id = 0);
+  void revokeKey(limma::sudo_channel::Type type, quint64 id = 0);
   void receive();
   void reset();
-  bool send(emaki::sudo_channel::Type type, quint64 id = 0, quint32 option = 0,
+  bool send(limma::sudo_channel::Type type, quint64 id = 0, quint32 option = 0,
             const void *data = nullptr, size_t size = 0);
   void updateState(const QVariantMap &state);
   int socket_ = -1;

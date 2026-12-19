@@ -20,7 +20,7 @@ PanelWindow {
     }
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Background
-    WlrLayershell.namespace: "emaki-overview-video"
+    WlrLayershell.namespace: "limma-overview-video"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     mask: Region {}
     color: "#151515"

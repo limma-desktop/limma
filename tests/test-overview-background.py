@@ -12,11 +12,11 @@ import tempfile
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-BINARY = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / '.cache/target/debug/emaki').resolve()
+BINARY = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / '.cache/target/debug/limma').resolve()
 spec = importlib.util.spec_from_file_location('overview_background', ROOT / 'shell/helpers/overview_background.py')
 media = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(media)
-with tempfile.TemporaryDirectory(prefix='emaki-overview-') as temporary:
+with tempfile.TemporaryDirectory(prefix='limma-overview-') as temporary:
     base = Path(temporary)
     for part in ('home', 'config', 'state', 'runtime', 'cache', 'data', 'assets'):
         (base / part).mkdir(mode=0o700)
@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory(prefix='emaki-overview-') as temporary:
     env = dict(os.environ, HOME=str(base / 'home'), XDG_CONFIG_HOME=str(base / 'config'),
                XDG_STATE_HOME=str(base / 'state'), XDG_RUNTIME_DIR=str(base / 'runtime'),
                XDG_CACHE_HOME=str(base / 'cache'), XDG_DATA_HOME=str(base / 'data'),
-               EMAKI_THEME_CATALOG=str(base / 'catalog.json'), EMAKI_THEME_ASSET_ROOT=str(base / 'assets'))
+               LIMMA_THEME_CATALOG=str(base / 'catalog.json'), LIMMA_THEME_ASSET_ROOT=str(base / 'assets'))
     for key in ('NIRI_SOCKET', 'WAYLAND_DISPLAY', 'DISPLAY', 'DBUS_SESSION_BUS_ADDRESS'):
         env.pop(key, None)
 
@@ -78,7 +78,7 @@ with tempfile.TemporaryDirectory(prefix='emaki-overview-') as temporary:
     select('', str(picture))
     call('reset', 'appearance.overview_background')
     assert values()['appearance.overview_still'] == str(base / 'assets' / second['overview_still'])
-    call('set', 'appearance.overview_background', 'catalog:emaki')
+    call('set', 'appearance.overview_background', 'catalog:limma')
     assert values()['appearance.overview_still'] == original['appearance.overview_still']
     assert values()['appearance.style'] == second['id']
     select(str(video), str(picture))
@@ -89,6 +89,6 @@ with tempfile.TemporaryDirectory(prefix='emaki-overview-') as temporary:
     before = values()
     call('set', 'appearance.overview_background', json.dumps(dict(video='', still=str(base / 'absent'))), rejected=True)
     assert values() == before
-    call('set', 'appearance.style', 'emaki')
+    call('set', 'appearance.style', 'limma')
     assert values()['appearance.overview_still'] == original['appearance.overview_still']
 print('PASS: picture/video validation, broken file fallback, atomic set/undo/reset, selected-theme reset and replacement')

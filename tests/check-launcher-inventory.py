@@ -14,16 +14,16 @@ import re
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-# The update manager and Report a problem come with emaki-config, so every set shows them;
+# The update manager and Report a problem come with limma-config, so every set shows them;
 # Blueman's two entries are hidden (Bluetooth lives in the shell panel); Printers comes with
-# emaki-apps (Rich only).
-MINIMAL = {'emaki-welcome', 'emaki-notes', 'firefox', 'kitty', 'org.kde.dolphin',
-           'limma-store', 'emaki-report'}
-LIVE = MINIMAL | {'emaki-install'}
+# limma-apps (Rich only).
+MINIMAL = {'limma-welcome', 'limma-notes', 'firefox', 'kitty', 'org.kde.dolphin',
+           'limma-store', 'limma-report'}
+LIVE = MINIMAL | {'limma-install'}
 RICH = MINIMAL | {
     'org.kde.ark', 'org.kde.elisa', 'org.kde.filelight',
     'org.kde.gwenview', 'org.kde.haruna', 'org.kde.isoimagewriter', 'org.kde.kate',
-    'org.kde.kcharselect', 'emaki-printers',
+    'org.kde.kcharselect', 'limma-printers',
     'org.keepassxc.KeePassXC', 'com.obsproject.Studio',
     'org.kde.okular', 'org.kde.partitionmanager', 'org.kde.plasma-systemmonitor',
     'org.qbittorrent.qBittorrent', 'org.kde.skanlite', 'org.kde.spectacle',
@@ -32,7 +32,7 @@ RICH = MINIMAL | {
 }
 
 
-# XDG_CURRENT_DESKTOP of an Emaki session; limma-quickshell's 0006 applies OnlyShowIn and
+# XDG_CURRENT_DESKTOP of an LIMMA session; limma-quickshell's 0006 applies OnlyShowIn and
 # NotShowIn against it as GLib does (the first named desktop decides).
 DESKTOPS = ('niri',)
 

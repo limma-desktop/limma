@@ -27,7 +27,7 @@ def load(name, path):
     return module
 
 
-lock = load('lock_gate_supervisor', ROOT / 'scripts/emaki-lock')
+lock = load('lock_gate_supervisor', ROOT / 'scripts/limma-lock')
 watch = load('lock_gate_watch', ROOT / 'shell/helpers/polkit-lock-state.py')
 
 
@@ -106,7 +106,7 @@ def main():
             supervisor = lock.Supervisor(directory)
             def acknowledge(argv, **kwargs):
                 assert watch.blocked(env), 'marker must precede input cancellation'
-                assert argv == ['emaki-shell', 'call', 'authentication', 'lock']
+                assert argv == ['limma-shell', 'call', 'authentication', 'lock']
                 assert kwargs['stdout'] == subprocess.DEVNULL
                 assert kwargs['stderr'] == subprocess.DEVNULL
                 assert kwargs['stdin'] == subprocess.DEVNULL

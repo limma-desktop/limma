@@ -34,7 +34,7 @@ def main():
         shutil.copyfile(ROOT / 'tests/fixtures/capture-panel.qml', profile / 'qml/fixture.qml')
         if args.language != 'en':
             fixture = profile / 'qml/fixture.qml'
-            fixture.write_text(fixture.read_text().replace('import QtQuick\n', 'import QtQuick\nimport Emaki.I18n\n', 1))
+            fixture.write_text(fixture.read_text().replace('import QtQuick\n', 'import QtQuick\nimport LIMMA.I18n\n', 1))
         destination = args.evidence.resolve() if args.evidence else profile / 'images'
         destination.mkdir(parents=True, exist_ok=True)
         env = dict(os.environ, HOME=str(profile), QT_QPA_PLATFORM='offscreen',
@@ -45,15 +45,15 @@ def main():
                    XDG_DATA_DIRS=str(profile / 'data'), TMPDIR=str(profile / 'tmp'),
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(profile / 'no-session.sock'),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(profile / 'no-system.sock'),
-                   EMAKI_CAPTURE_TEST_OUTPUT=str(destination))
-        env['EMAKI_LANGUAGE'] = args.language
+                   LIMMA_CAPTURE_TEST_OUTPUT=str(destination))
+        env['LIMMA_LANGUAGE'] = args.language
         if args.language != 'en':
-            env['EMAKI_LOCALE_DIR'] = str(ROOT / 'i18n/locale')
+            env['LIMMA_LOCALE_DIR'] = str(ROOT / 'i18n/locale')
             env['QML_IMPORT_PATH'] = str(ROOT / '.cache/i18n-native/qml')
         env.pop('WAYLAND_DISPLAY', None)
         env.pop('DISPLAY', None)
         for width, height in ((800, 600), (1280, 720)):
-            env.update(EMAKI_CAPTURE_TEST_WIDTH=str(width), EMAKI_CAPTURE_TEST_HEIGHT=str(height))
+            env.update(LIMMA_CAPTURE_TEST_WIDTH=str(width), LIMMA_CAPTURE_TEST_HEIGHT=str(height))
             result = subprocess.run([qs, '-p', str(profile / 'qml/fixture.qml'), '--no-duplicate'],
                                     env=env, text=True, capture_output=True, timeout=15)
             log = result.stdout + result.stderr

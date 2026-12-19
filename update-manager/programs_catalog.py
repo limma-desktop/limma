@@ -5,19 +5,19 @@
 The package manager decides what a removal takes: a recursive removal without
 cascade or dependency overrides never removes a package another installed
 package still requires. These rules are the second line: the preview must not
-contain an Emaki component or a system package, whatever pacman would allow.
+contain an LIMMA component or a system package, whatever pacman would allow.
 A list of what must stay is never complete, so the person also reads the full
 preview before anything is removed.
 """
 
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
     import sys as _i18n_sys
     from pathlib import Path as _I18nPath
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[1] / 'scripts'))
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
-    from emaki_i18n import translation
+    from limma_i18n import translation
 
 _ = translation('programs').gettext
 
@@ -64,10 +64,10 @@ def clean_display(value):
 NAME = re.compile(r'[a-z0-9@_+][a-z0-9@._+-]{0,127}')
 # A preview token is the sorted list of package names the person saw.
 TOKEN = re.compile(r'[a-z0-9@_+][a-z0-9@._+,-]{0,8191}')
-EMAKI = re.compile(r'emaki(?:-[a-z0-9@._+-]+)?|[a-z0-9@._+-]+-emaki')
-# Emaki's own optional packages. A person who installed one may remove
-# it again; every other Emaki component stays.
-OPTIONAL = frozenset(('emaki-sudo-key',))
+LIMMA = re.compile(r'limma(?:-[a-z0-9@._+-]+)?|[a-z0-9@._+-]+-limma')
+# LIMMA's own optional packages. A person who installed one may remove
+# it again; every other LIMMA component stays.
+OPTIONAL = frozenset(('limma-sudo-key',))
 # Refuse removal plans that would take core host services with them.
 SYSTEM = frozenset('''
 base base-devel filesystem glibc bash coreutils systemd systemd-libs systemd-sysvcompat dbus
@@ -91,7 +91,7 @@ MESSAGES = {
     'not-installed': _('This program is no longer installed.'),
     'not-program': _('This package is not a program you can remove here.'),
     'required': _('Other installed software needs this program, so it stays.'),
-    'emaki': _('Removing this program would remove part of Emaki, so it stays.'),
+    'limma': _('Removing this program would remove part of LIMMA, so it stays.'),
     'system': _('Removing this program would remove part of the system, so it stays.'),
     'busy': _('Another package operation is running. Try again when it finishes.'),
     'restart': _('Restart into the normal system before removing programs. Nothing was removed.'),
@@ -111,8 +111,8 @@ def valid_name(value):
     return value
 
 
-def is_emaki(name):
-    return bool(EMAKI.fullmatch(name)) or name in OPTIONAL
+def is_limma(name):
+    return bool(LIMMA.fullmatch(name)) or name in OPTIONAL
 
 
 def is_system(name):
@@ -121,7 +121,7 @@ def is_system(name):
 
 def is_protected(name):
     """Desktop/session/settings components and the store must survive every removal."""
-    return (is_emaki(name) and name not in OPTIONAL) or is_system(name)
+    return (is_limma(name) and name not in OPTIONAL) or is_system(name)
 
 
 def token(names):
@@ -182,7 +182,7 @@ def assess(target, returncode, stdout, stderr):
         # pacman prints the error to stderr and the broken dependencies to stdout.
         blockers = required_by(stdout + '\n' + stderr)
         if blockers:
-            code = 'emaki' if any(is_emaki(name) for name in blockers) else 'required'
+            code = 'limma' if any(is_limma(name) for name in blockers) else 'required'
             return result(code, requiredBy=blockers)
         if 'target not found' in stderr:
             return result('not-installed')
@@ -195,9 +195,9 @@ def assess(target, returncode, stdout, stderr):
         return result('failed')
     if target not in names:
         return result('failed')
-    emaki = sorted(name for name in names if is_emaki(name) and name not in OPTIONAL)
-    if emaki:
-        return result('emaki', packages=names, blocked=emaki)
+    limma = sorted(name for name in names if is_limma(name) and name not in OPTIONAL)
+    if limma:
+        return result('limma', packages=names, blocked=limma)
     system = sorted(name for name in names if is_system(name))
     if system:
         return result('system', packages=names, blocked=system)
@@ -211,7 +211,7 @@ def result(code, **fields):
     return answer
 
 
-def programs(apps, owned, details, preinstalled_by='emaki-desktop', foreign=()):
+def programs(apps, owned, details, preinstalled_by='limma-desktop', foreign=()):
     """Group launchable desktop entries by their owning package.
 
     apps: [{'id', 'name', 'filename'}]; owned: owners() output; details: info() output;
@@ -235,9 +235,9 @@ def programs(apps, owned, details, preinstalled_by='emaki-desktop', foreign=()):
             continue
         entry['names'] = sorted(set(entry['names']), key=str.casefold)
         entry['ids'] = sorted(set(entry['ids']))
-        entry['preinstalled'] = bool({preinstalled_by, 'emaki-desktop'} & set(detail.get('Optional For', [])))
+        entry['preinstalled'] = bool({preinstalled_by, 'limma-desktop'} & set(detail.get('Optional For', [])))
         entry['requiredBy'] = sorted(set(detail.get('Required By', [])))
-        entry['protected'] = is_protected(name) or any(is_emaki(item) for item in entry['requiredBy'])
+        entry['protected'] = is_protected(name) or any(is_limma(item) for item in entry['requiredBy'])
         entry['removable'] = not entry['protected'] and not entry['requiredBy']
         entry['actions'] = ['remove'] if entry['removable'] else []
         entry['foreign'] = name in foreign

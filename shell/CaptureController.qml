@@ -170,9 +170,9 @@ Scope {
         if (opened)
             ready = false;
         else if (recognizing)
-            notificationStore?.transientLocal("Emaki", error, "", []);
+            notificationStore?.transientLocal("LIMMA", error, "", []);
         else
-            notificationStore?.local("Emaki", error, "");
+            notificationStore?.local("LIMMA", error, "");
     }
     function webLinkHost(value: string): string {
         const match = value.match(/^https?:\/\/([^\s\/?#\\]+)(?:[\/?#][^\s\\]*)?$/i);
@@ -207,14 +207,14 @@ Scope {
             if (keys.length >= 200)
                 delete linkOffers[keys[0]];
             linkOffers[action] = text;
-            notificationStore.transientLocal("Emaki", title, preview, [
+            notificationStore.transientLocal("LIMMA", title, preview, [
                 {
                     id: action,
                     text: CaptureText.openLink()
                 }
             ]);
         } else {
-            notificationStore?.transientLocal("Emaki", title, preview, []);
+            notificationStore?.transientLocal("LIMMA", title, preview, []);
         }
     }
     function sampleInventory(data: string): void {
@@ -259,14 +259,14 @@ Scope {
                 completed = true;
                 recording = false;
                 lastPath = result.path;
-                notificationStore?.local("Emaki", mode === "recording" ? CaptureText.savedRecording() : result.clipboard ? CaptureText.savedPicture() : CaptureText.savedPictureNoClipboard(), lastPath);
+                notificationStore?.local("LIMMA", mode === "recording" ? CaptureText.savedRecording() : result.clipboard ? CaptureText.savedPicture() : CaptureText.savedPictureNoClipboard(), lastPath);
             } else if (result.event === "recognized") {
                 recognized(result);
             } else if (result.event === "empty") {
                 if (!recognizing || result.kind !== mode)
                     throw new Error("invalid_recognition_reply");
                 completed = true;
-                notificationStore?.transientLocal("Emaki", mode === "text" ? CaptureText.noText() : CaptureText.noCode(), "", []);
+                notificationStore?.transientLocal("LIMMA", mode === "text" ? CaptureText.noText() : CaptureText.noCode(), "", []);
             } else if (result.event === "error") {
                 completed = true;
                 recording = false;

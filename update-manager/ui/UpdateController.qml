@@ -3,7 +3,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Io
-import "file:@EMAKI_DATADIR@/shell" as Shell
+import "file:@LIMMA_DATADIR@/shell" as Shell
 import "ManagerLogic.js" as Logic
 
 Item {
@@ -185,7 +185,7 @@ Item {
         onTriggered: if (root.busy && !process.running) {
             if (root.phase === "dismissing") { root.finishDismiss(false); return; }
             root.succeeded = false;
-            root.message = qsTranslate("UpdateController", "The update service could not start. Check that Emaki updates are installed correctly.");
+            root.message = qsTranslate("UpdateController", "The update service could not start. Check that LIMMA updates are installed correctly.");
             root.phase = "idle";
         }
     }

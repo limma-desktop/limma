@@ -99,21 +99,21 @@ class EngineTests(unittest.TestCase):
 
     def test_installed_engine_uses_packaged_shared_redactor(self):
         root = Path(__file__).resolve().parents[2]
-        source = 'update-manager/emaki_redaction.py'
+        source = 'update-manager/limma_redaction.py'
         destination = Path(self.tmp.name) / 'installed'
         destination.mkdir()
         for path in (root / 'update-manager').glob('programs_*.py'):
             shutil.copyfile(path, destination / path.name)
         shutil.copyfile(root / 'update-manager/restore.py', destination / 'restore.py')
         shutil.copyfile(engine.__file__, destination / 'programs_engine.py')
-        shutil.copyfile(root / source, destination / 'emaki_redaction.py')
-        for module in ('emaki_i18n.py', 'emaki_paths.py'):
+        shutil.copyfile(root / source, destination / 'limma_redaction.py')
+        for module in ('limma_i18n.py', 'limma_paths.py'):
             shutil.copyfile(root / 'scripts' / module, destination / module)
         code = """import sys
 sys.path.insert(0, sys.argv[1])
 import programs_engine as engine
-import emaki_redaction
-assert engine.Redactor is emaki_redaction.Redactor
+import limma_redaction
+assert engine.Redactor is limma_redaction.Redactor
 records = []
 engine.syslog.openlog = lambda *args: None
 engine.syslog.syslog = lambda level, text: records.append(text)
@@ -419,7 +419,7 @@ assert 'connection failed' in records[0]
                                  'not-authorized')
             arguments = spawn.call_args.args[0]
             self.assertEqual((arguments[0], Path(arguments[1]).name, arguments[2:]),
-                             ('pkexec', 'emaki-programs-install', ['extra/paint', 'a' * 64]))
+                             ('pkexec', 'limma-programs-install', ['extra/paint', 'a' * 64]))
         self.legacy.preview.return_value = removal.assess('paint', 0, 'paint\npaint-data\n', '')
         plan = self.engine.plan('remove', key)
         self.remove_native.return_value = dict(ok=True, code='removed')
@@ -428,7 +428,7 @@ assert 'connection failed' in records[0]
 
     def test_generic_package_removal_keeps_protections_and_rechecks_state(self):
         key = 'package:extra/paint'
-        for code, stdout, stderr in [(0, 'paint\nemaki-config\n', ''), (0, 'paint\nlinux\n', ''),
+        for code, stdout, stderr in [(0, 'paint\nlimma-config\n', ''), (0, 'paint\nlinux\n', ''),
                                     (1, ":: removing paint breaks dependency 'paint' required by viewer", 'error')]:
             expected = removal.assess('paint', code, stdout, stderr)
             self.legacy.preview.return_value = expected
@@ -440,7 +440,7 @@ assert 'connection failed' in records[0]
         self.remove_native.assert_not_called()
 
     def test_removal_refusals_are_u3_results_for_every_protected_case(self):
-        for code, stdout, stderr in [(0, 'paint\nemaki-config\n', ''), (0, 'paint\nlinux\n', ''),
+        for code, stdout, stderr in [(0, 'paint\nlimma-config\n', ''), (0, 'paint\nlinux\n', ''),
                                     (1, ":: removing paint breaks dependency 'paint' required by viewer", 'error')]:
             expected = removal.assess('paint', code, stdout, stderr)
             self.legacy.preview.return_value = expected
@@ -512,7 +512,7 @@ assert 'connection failed' in records[0]
                 self.assertEqual(result['code'], 'not-authorized')
                 arguments = spawn.call_args.args[0]
                 self.assertEqual(arguments[0], 'pkexec')
-                self.assertEqual(Path(arguments[1]).name, 'emaki-programs-install')
+                self.assertEqual(Path(arguments[1]).name, 'limma-programs-install')
                 self.assertEqual(arguments[2:], ['extra/paint', 'a' * 64])
 
     def test_catalog_does_not_serve_editorial_picks(self):
@@ -570,13 +570,13 @@ assert 'connection failed' in records[0]
 
     def test_install_policy_is_bound_to_fixed_helper_and_requires_authentication(self):
         import xml.etree.ElementTree as ET
-        policy = ET.parse(Path(engine.__file__).with_name('org.emaki.programs.install.policy'))
+        policy = ET.parse(Path(engine.__file__).with_name('org.limma.programs.install.policy'))
         action = policy.find('action')
-        self.assertEqual(action.attrib['id'], 'org.emaki.programs.install')
+        self.assertEqual(action.attrib['id'], 'org.limma.programs.install')
         self.assertEqual(action.findtext('defaults/allow_active'), 'auth_admin')
         self.assertEqual(action.findtext('defaults/allow_any'), 'no')
         self.assertEqual(action.findtext('defaults/allow_inactive'), 'no')
-        self.assertEqual(action.findtext('annotate'), '@EMAKI_LIBEXECDIR@/emaki-programs-install')
+        self.assertEqual(action.findtext('annotate'), '@LIMMA_LIBEXECDIR@/limma-programs-install')
 
     def test_system_flatpak_execution_uses_fixed_authenticated_helper(self):
         for action in ('install', 'remove'):
@@ -595,7 +595,7 @@ assert 'connection failed' in records[0]
                     self.assertTrue(self.engine.execute(action, FP_KEY, plan['token'], Mock())['ok'])
                     argv = spawn.call_args.args[0]
                     self.assertEqual(argv[0], 'pkexec')
-                    self.assertEqual(Path(argv[1]).name, 'emaki-programs-flatpak')
+                    self.assertEqual(Path(argv[1]).name, 'limma-programs-flatpak')
                     self.assertEqual(argv[2:], [action, 'flathub', FLATPAK['ref'], 'b' * 64])
                 direct.assert_not_called()
                 self.assertEqual(plan_call.call_count, 2)
@@ -697,7 +697,7 @@ assert 'connection failed' in records[0]
                 self.assertTrue(self.engine.execute('install', row['key'], reviewed['token'], Mock())['ok'])
             command = popen.call_args.args[0]
             self.assertEqual(command[0], 'pkexec')
-            self.assertTrue(command[1].endswith('/emaki-programs-aur'))
+            self.assertTrue(command[1].endswith('/limma-programs-aur'))
             self.assertEqual(command[2:], ['paint-git', 'b' * 64])
             self.assertEqual(self.engine.execute('install', row['key'], 'c' * 64, Mock())['code'], 'changed')
         self.engine.request(dict(version=1, method='aur', params=dict(accept=False)), Mock())
@@ -910,7 +910,7 @@ assert 'connection failed' in records[0]
             with patch.object(engine.subprocess, 'Popen', return_value=process) as popen:
                 self.assertTrue(self.engine.execute('undo', ARCH_KEY, plan['token'], Mock())['ok'])
             command = popen.call_args.args[0]
-            self.assertTrue(command[1].endswith('/emaki-programs-undo'))
+            self.assertTrue(command[1].endswith('/limma-programs-undo'))
             self.assertEqual(command[2:], [receipt['id'], 'paint', 'd' * 64])
 
     def test_aur_lookups_keep_the_recorded_undo_offer(self):

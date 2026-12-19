@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # Fail-before evidence: KEYBOARD_BASELINE=<an exported 0.8.0 source tree> runs the same walk
 # with that tree's Keyboard.js. The test never reads git history or private documents.
 BASELINE = os.environ.get('KEYBOARD_BASELINE')
-with tempfile.TemporaryDirectory(prefix='emaki-spatial-') as temporary:
+with tempfile.TemporaryDirectory(prefix='limma-spatial-') as temporary:
     base = Path(temporary)
     shutil.copytree(ROOT / 'shell', base / 'shell')
     fixture = (ROOT / 'tests/fixtures/SpatialKeyboardTest.qml').read_text()

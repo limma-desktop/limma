@@ -137,7 +137,7 @@ def regressions():
     """Exercise production timing and the probe transport without host session IPC."""
     original = source()
     heartbeat = between(original, 'struct Heartbeat {', 'struct Running {')
-    with tempfile.TemporaryDirectory(prefix='emaki-probe-policy-', dir=SHORT_TMP) as directory:
+    with tempfile.TemporaryDirectory(prefix='limma-probe-policy-', dir=SHORT_TMP) as directory:
         base = Path(directory)
         code = r"""
 use std::{collections::BTreeMap, ffi::OsString, io, os::fd::{AsRawFd, FromRawFd, OwnedFd},
@@ -238,7 +238,7 @@ if args.regressions_only:
     raise SystemExit(0)
 
 
-with tempfile.TemporaryDirectory(prefix='emaki-shell-heartbeat-', dir=SHORT_TMP) as directory:
+with tempfile.TemporaryDirectory(prefix='limma-shell-heartbeat-', dir=SHORT_TMP) as directory:
     base = Path(directory)
     # A mock shell with a Quickshell instance directory under the private runtime
     # directory; it answers each request after a delay. No graphical session or host IPC.

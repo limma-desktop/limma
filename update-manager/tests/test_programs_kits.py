@@ -21,7 +21,7 @@ import programs_receipts as receipts
 class Kits(unittest.TestCase):
     def setUp(self):
         # These tests fake package operations; lease ownership has its own suite.
-        self.enterContext(patch.object(helper.emaki_update_inhibit, 'inhibit',
+        self.enterContext(patch.object(helper.limma_update_inhibit, 'inhibit',
                                        side_effect=lambda: contextlib.nullcontext()))
 
     def test_catalog_all_packages_and_follow_up_state(self):

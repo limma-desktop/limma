@@ -49,7 +49,7 @@ Item {
     }
     Image {
         anchors.fill: parent
-        source: Quickshell.env("EMAKI_FIXTURE_WALLPAPER")
+        source: Quickshell.env("LIMMA_FIXTURE_WALLPAPER")
         fillMode: Image.Stretch
     }
     SystemFixture {
@@ -69,7 +69,7 @@ Item {
     DockBackdrop {
         id: backdrop
         mode: "wallpaper"
-        wallpaperTexture: Quickshell.env("EMAKI_FIXTURE_WALLPAPER")
+        wallpaperTexture: Quickshell.env("LIMMA_FIXTURE_WALLPAPER")
         screenWidth: root.width
         screenHeight: root.height
         dpr: Screen.devicePixelRatio || 1

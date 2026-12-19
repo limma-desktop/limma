@@ -1,0 +1,198 @@
+#!/usr/bin/python3 -I
+# Copyright (C) 2026 Artur Yakymenko
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Start the panel, route IPC, or recover the supervised shell."""
+import os
+import sys
+
+# Restore CLOEXEC before importing helpers or starting any subprocess. Presence,
+# including an invalid empty value, identifies a compositor-owned launch.
+if 'WAYLAND_SOCKET' in os.environ:
+    try:
+        os.set_inheritable(int(os.environ['WAYLAND_SOCKET']), False)
+        from pathlib import Path
+        import runpy
+        import stat
+
+        helper = Path('@LIMMA_BINDIR@/limma-shell-trusted')
+        if not helper.is_absolute():
+            raise ValueError('the trusted helper install path was not rendered')
+        # Reject links as well as writable ancestors: a root-owned link can
+        # otherwise cross a writable directory before reaching a safe endpoint.
+        for component in (*reversed(helper.parents), helper):
+            metadata = component.lstat()
+            if (metadata.st_uid != 0 or metadata.st_mode & 0o022
+                    or stat.S_ISLNK(metadata.st_mode)):
+                raise ValueError(f'unsafe trusted helper path: {component}')
+        sys.argv[0] = str(helper)
+        runpy.run_path(str(helper), run_name='__main__')
+    except (OSError, ValueError) as error:
+        print(f'Trusted shell: {error}', file=sys.stderr)
+        sys.exit(1)
+    sys.exit(0)
+
+from pathlib import Path
+import re
+import resource
+import shutil
+import subprocess
+import time
+
+sys.path.insert(0, '@LIMMA_LIBEXECDIR@')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import limma_paths
+
+# A source checkout uses the generated build configuration too. Inherited PATH
+# never chooses the programs used to start or recover the shell.
+os.environ['PATH'] = ('@LIMMA_TRUSTED_PATH@' if not '@LIMMA_TRUSTED_PATH@'.startswith('@')
+                      else limma_paths.TRUSTED_PATH)
+BASE = Path(__file__).resolve().parent
+HEALTH = str(BASE / 'limma-shell-health')
+SESSION_FILES = str(BASE / 'limma-session-files')
+TRUSTED_HELPER = str(BASE / 'limma-shell-trusted')
+PACKAGED = str(Path(limma_paths.DATADIR) / 'shell')
+
+
+def run(arguments, **kwargs):
+    try:
+        return subprocess.run(arguments, **kwargs)
+    except OSError as error:
+        print(f'{arguments[0]}: {error}', file=sys.stderr)
+        return subprocess.CompletedProcess(arguments, 127, stdout='')
+
+
+def capture(arguments, **kwargs):
+    result = run(arguments, stdout=subprocess.PIPE, text=True, **kwargs)
+    return result.returncode, (result.stdout or '').rstrip('\n')
+
+
+def started_ms():
+    """When this process started, in ms since the epoch (to 10 ms; now when unknown)."""
+    now = time.time()
+    try:
+        # The fields after the command name; starttime is field 22 of /proc/self/stat.
+        fields = Path('/proc/self/stat').read_text().rsplit(')', 1)[1].split()
+        age = time.clock_gettime(time.CLOCK_BOOTTIME) - int(fields[19]) / os.sysconf('SC_CLK_TCK')
+    except (OSError, ValueError, IndexError):
+        age = 0
+    return int((now - max(0, age)) * 1000)
+
+
+def execute(arguments):
+    try:
+        os.execvp(arguments[0], arguments)
+    except OSError as error:
+        print(f'{arguments[0]}: {error}', file=sys.stderr)
+        return 127
+
+
+def main():
+    os.environ['LIMMA_LIVE_SESSION'] = str(int(Path('/etc/limma-live/greetd.toml').is_file()))
+    shell = os.environ.get('LIMMA_SHELL_DIR') or PACKAGED
+    args = sys.argv[1:]
+    if args[:1] == ['call']:
+        switcher = args[1:2] == ['switcher'] and args[2:] in (['next'], ['previous'], ['app'], ['appPrevious'])
+        # When the key was pressed: niri started this process for it. The panel drops a press
+        # that reaches it after its switcher closed (a Tab just before Alt was released).
+        pressed = started_ms() if switcher else 0
+        # Alt+Tab without a panel that answers still goes back to the previous window.
+        previous_window = ['niri', 'msg', 'action', 'focus-window-previous']
+        fallback = switcher and args[2] == 'next'
+        runtime = Path(os.environ.get('XDG_RUNTIME_DIR') or '/nonexistent')
+        if (runtime / 'limma-shell-health/packaged').exists():
+            shell = PACKAGED
+        status, shell = capture([SESSION_FILES, 'active', shell])
+        if status:
+            return execute(previous_window) if fallback else 75
+        call = ['qs', '-p', shell, 'ipc', 'call', *args[1:]]
+        if switcher:
+            call = ['qs', '-p', shell, 'ipc', 'call', 'switcher', 'step', args[2], str(pressed)]
+            try:
+                answer = subprocess.run(call, stdout=subprocess.PIPE, text=True, timeout=2)
+            except (OSError, subprocess.SubprocessError) as error:
+                print(f'qs: {error}', file=sys.stderr)
+                answer = None
+            if answer is not None and answer.returncode == 0 and answer.stdout.strip() == 'true':
+                return 0
+            return execute(previous_window) if fallback else 75
+        if args[1:] == ['launcher', 'toggle']:
+            if run(call).returncode == 0:
+                return 0
+            _, config = capture(['limma-config-path', 'fuzzel', 'fuzzel.ini'])
+            return execute(['fuzzel', '--config', config])
+        return execute(call)
+    if args[:1] == ['recover']:
+        run([HEALTH, 'report'])
+        run(['limma-qt-check'])
+        print('The LIMMA panel stopped. Press Enter to restart it.', flush=True)
+        if not sys.stdin.readline():
+            return 0
+        args = ['restart']
+    if args[:1] == ['restart']:
+        status = run([TRUSTED_HELPER, 'restart']).returncode
+        if status != 69:
+            return status
+        status = run(['systemctl', '--user', 'reset-failed', 'limma-shell.service']).returncode
+        return status or execute(['systemctl', '--user', 'restart', 'limma-shell.service'])
+
+    status, selected = capture([HEALTH, 'record', shell])
+    shell = PACKAGED if status else selected
+    for attempt in range(2):
+        status, diagnostic = capture(['limma-qt-check'], stderr=subprocess.STDOUT)
+        if not status:
+            break
+        print(diagnostic, file=sys.stderr)
+        if attempt == 1:
+            try:
+                subprocess.Popen(['kitty', '--title', 'LIMMA panel compatibility warning',
+                                  'sh', '-c', 'printf "%s\\n" "$1"; '
+                                  'printf "\\nThe panel will still start. Press Enter to close this warning.\\n"; '
+                                  'IFS= read -r reply', 'limma-qt-warning', diagnostic])
+            except OSError:
+                pass
+    env = os.environ
+    env['LIMMA_SHELL_ORIGINAL_MALLOC_CONF'] = ('1' + env['MALLOC_CONF']
+                                            if 'MALLOC_CONF' in env else '0')
+    env['MALLOC_CONF'] = env.get('MALLOC_CONF') or 'thp:never'
+    env['LIMMA_BIN'] = env.get('LIMMA_BIN') or shutil.which('limma') or 'limma'
+    for key in ('LIMMA_SESSION_GENERATION', 'LIMMA_SESSION_SOURCE', 'LIMMA_SESSION_WATCHER'):
+        env.pop(key, None)
+    if env.get('XDG_RUNTIME_DIR') and Path(shell).is_dir() and Path(env['LIMMA_BIN']).is_file():
+        source_shell = shell
+        env['LIMMA_SESSION_SOURCE'] = source_shell
+        env['LIMMA_SESSION_WATCHER'] = SESSION_FILES
+        status, captured = capture([SESSION_FILES, 'prepare', shell, env['LIMMA_BIN'],
+                                    env.get('LIMMA_SHELL_PROCESS_ID') or str(os.getpid())])
+        if status:
+            print('Desktop files could not be captured. Starting the panel with installed files [LIMMA].',
+                  file=sys.stderr)
+        else:
+            shell = captured
+        if shell != source_shell:
+            env['LIMMA_BIN'] = str(Path(shell).parent / 'limma')
+            env['LIMMA_SESSION_GENERATION'] = str(Path(shell).parent)
+        run([HEALTH, 'record', source_shell, shell], stdout=subprocess.DEVNULL)
+    for key, default in (('LIMMA_SHELL_BORDER', 'soft'), ('LIMMA_SHELL_NOTIFICATIONS', '1'),
+                         ('LIMMA_SHELL_TRAY', '1')):
+        env[key] = env.get(key) or default
+    for key in ('LIMMA_SESSION_START', 'LIMMA_SESSION_SKIP_INTRO'):
+        env.pop(key, None)
+    if env.get('LIMMA_LOGIN_HANDOFF'):
+        _, token = capture(['timeout', '--kill-after=.2s', '1s', sys.executable, '-I', '-B',
+                            str(Path(shell) / 'helpers/session-start.py'), 'shell-token'],
+                           stderr=subprocess.DEVNULL)
+        if re.fullmatch('[0-9a-f]{32}', token):
+            env['LIMMA_SESSION_START'] = token
+            env['LIMMA_SESSION_SKIP_INTRO'] = '1'
+    env.pop('LIMMA_LOGIN_HANDOFF', None)
+    env['QS_DISABLE_CRASH_HANDLER'] = '1'
+    for key in ('WAYLAND_DEBUG', 'QML_IMPORT_TRACE', 'QV4_SHOW_BYTECODE', 'QV4_FORCE_INTERPRETER'):
+        env.pop(key, None)
+    env['QML_IMPORT_PATH'] = shell
+    env['QT_LOGGING_RULES'] = '*.debug=false'
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    return execute(['qs', '-n', '-p', shell])
+
+
+if __name__ == '__main__':
+    sys.exit(main())

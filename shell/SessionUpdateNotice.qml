@@ -9,12 +9,12 @@ Scope {
     id: notice
     required property NotificationStore store
     property bool ready: false
-    property string generation: Quickshell.env("EMAKI_SESSION_GENERATION")
-    property string source: Quickshell.env("EMAKI_SESSION_SOURCE")
-    property string watcher: Quickshell.env("EMAKI_SESSION_WATCHER")
+    property string generation: Quickshell.env("LIMMA_SESSION_GENERATION")
+    property string source: Quickshell.env("LIMMA_SESSION_SOURCE")
+    property string watcher: Quickshell.env("LIMMA_SESSION_WATCHER")
     property bool pending: false
     property bool shown: false
-    readonly property bool live: Quickshell.env("EMAKI_LIVE_SESSION") === "1"
+    readonly property bool live: Quickshell.env("LIMMA_LIVE_SESSION") === "1"
     function show(): void {
         if (!live && pending && ready && !shown) {
             shown = true;

@@ -50,7 +50,7 @@ Item {
         notificationCount: surface.scene?.notes.count ?? 0
         backdrop: surface.backdrop
         islandBubble: surface.scene?.bar.clockIsland.bubble ?? null
-        reducedMotion: Quickshell.env("EMAKI_REDUCED_MOTION") === "1" || Quickshell.env("EMAKI_LOCK_REDUCED_MOTION") === "1"
+        reducedMotion: Quickshell.env("LIMMA_REDUCED_MOTION") === "1" || Quickshell.env("LIMMA_LOCK_REDUCED_MOTION") === "1"
     }
     SudoKeyWarning {
         id: warning

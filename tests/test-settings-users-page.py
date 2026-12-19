@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The Users page against a private fixed-command fixture: list, add, edit, remove, refusals.
 
-A fake emaki-settings-users on PATH keeps accounts in a JSON file, records every argument list
+A fake limma-settings-users on PATH keeps accounts in a JSON file, records every argument list
 and what arrived on stdin, and can answer one request with a refusal or a broken reply. The
 page runs offscreen in Quickshell; no account of this computer is read or changed.
 """
@@ -254,10 +254,10 @@ def run(test, mutation=None, missing=False, lifetime=False):
             (base / 'shell/helpers/launcher-tools.py').write_text(CHOOSER)
             (base / 'chooser.json').write_text(json.dumps(['ready', 'portal_failed', 'cancelled']))
         if not missing:
-            fake = base / 'bin/emaki-settings-users'
+            fake = base / 'bin/limma-settings-users'
             fake.write_text(FAKE)
             fake.chmod(0o755)
-        terminal = base / 'bin/emaki-terminal'
+        terminal = base / 'bin/limma-terminal'
         terminal.write_text("#!/usr/bin/env python3\nimport json, os, time\nfrom pathlib import Path\nbase = Path(os.environ['USERS_FIXTURE'])\nwith (base / 'calls.log').open('a') as log: log.write(json.dumps({'args': ['own-password'], 'stdin': ''}) + '\\n')\nif os.environ.get('USERS_LIFETIME'): time.sleep(2.5)\nprint(json.dumps({'schema_version': 1, 'status': 'changed', 'message': 'Password changed.'}))\n")
         terminal.chmod(0o755)
         if lifetime:

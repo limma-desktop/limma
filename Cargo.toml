@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/emaki-core", "crates/emaki-cli"]
+members = ["crates/limma-core", "crates/limma-cli"]
 resolver = "3"
 
 [workspace.package]

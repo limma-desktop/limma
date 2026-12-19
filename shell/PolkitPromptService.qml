@@ -42,7 +42,7 @@ Scope {
         backend: queue
         locked: lockState.locked
         onStarted: service.outputs.closeAll()
-        onNotice: (title, body) => service.outputs.shared.notifications.local("Emaki", title, body)
+        onNotice: (title, body) => service.outputs.shared.notifications.local("LIMMA", title, body)
     }
     // The protected surface follows the focused output; its body owns the clock morph.
     Loader {

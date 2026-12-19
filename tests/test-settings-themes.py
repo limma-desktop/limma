@@ -15,9 +15,9 @@ import reaper
 reaper.guard()
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else next(
-    (path for path in (ROOT / '.cache/target/debug/emaki', ROOT / 'target/debug/emaki')
+    (path for path in (ROOT / '.cache/target/debug/limma', ROOT / 'target/debug/limma')
      if path.is_file()), None)
-assert BINARY is not None, 'Build the emaki binary before this test'
+assert BINARY is not None, 'Build the limma binary before this test'
 
 with tempfile.TemporaryDirectory(prefix='settings-themes-') as temporary:
     base = Path(temporary)
@@ -35,7 +35,7 @@ ShellRoot {
    property var calls: []
    property var values: ({})
    property var styles: [
-    {id:"emaki",name:"Emaki",accent:"rose",wallpaper:"/a.png",overview_video:"/a.mp4",overview_still:"/a.jpg",available:true},
+    {id:"limma",name:"LIMMA",accent:"rose",wallpaper:"/a.png",overview_video:"/a.mp4",overview_still:"/a.jpg",available:true},
     {id:"07-blue-light",name:"Blue Light",accent:"blue",wallpaper:"/b.png",overview_video:"",overview_still:"/b.jpg",available:true,video_available:false},
     {id:"18-graphite",name:"Graphite",accent:"graphite",wallpaper:"/c.png",overview_video:"",overview_still:"/c.jpg",available:false}
    ]
@@ -56,7 +56,7 @@ ShellRoot {
    property var calls: []
    property var values: [
     {key:"appearance.wallpaper",value:"/cube.png",default:"/cube.png"},
-    {key:"appearance.style",value:"emaki"},
+    {key:"appearance.style",value:"limma"},
     {key:"appearance.accent",value:"rose"},
     {key:"appearance.overview_video",value:"/cube.mp4"},
     {key:"appearance.overview_still",value:"/cube.jpg"}
@@ -101,7 +101,7 @@ ShellRoot {
     page.visible=false; picker.visible=true;
     pickerCatalog.calls=[];
     pickerCatalog.styles=[
-     {id:"emaki",name:"Emaki",wallpaper:"/cube.png",thumbnail:Quickshell.env("SETTINGS_TEST_THUMBNAIL"),wallpaper_available:true},
+     {id:"limma",name:"LIMMA",wallpaper:"/cube.png",thumbnail:Quickshell.env("SETTINGS_TEST_THUMBNAIL"),wallpaper_available:true},
      {id:"07-blue-light",name:"Blue Light",wallpaper:"/ribbon.png",thumbnail:Quickshell.env("SETTINGS_TEST_THUMBNAIL"),wallpaper_available:true},
      {id:"18-graphite",name:"Graphite",wallpaper:"/missing.png",thumbnail:Quickshell.env("SETTINGS_TEST_THUMBNAIL"),wallpaper_available:false}
     ];
@@ -115,7 +115,7 @@ ShellRoot {
     equal(pickerCatalog.calls[0][0],"set");
     equal(pickerCatalog.calls[0][1][0],"appearance.wallpaper");
     equal(pickerCatalog.calls[0][1][1],"/ribbon.png");
-    equal(pickerCatalog.value("appearance.style"),"emaki");
+    equal(pickerCatalog.value("appearance.style"),"limma");
     equal(pickerCatalog.value("appearance.accent"),"rose");
     equal(pickerCatalog.value("appearance.overview_video"),"/cube.mp4");
     equal(pickerCatalog.value("appearance.overview_still"),"/cube.jpg");
@@ -138,20 +138,20 @@ ShellRoot {
    }
    function test_keyboard_data() { return [{tag:"Return",key:Qt.Key_Return},{tag:"Space",key:Qt.Key_Space}]; }
    function test_keyboard(data) {
-    const emaki=findChild(page,"theme-choice-emaki"); emaki.forceActiveFocus();
-    tryCompare(emaki,"activeFocus",true); keyClick(data.key);
-    compare(catalog.calls.length,1); compare(catalog.calls[0][1],"emaki");
+    const limma=findChild(page,"theme-choice-limma"); limma.forceActiveFocus();
+    tryCompare(limma,"activeFocus",true); keyClick(data.key);
+    compare(catalog.calls.length,1); compare(catalog.calls[0][1],"limma");
    }
    function test_busy_and_missing() {
     const missing=findChild(page,"theme-choice-18-graphite"); verify(!missing.enabled);
     page.selectStyle(catalog.styles[2]); compare(catalog.calls.length,0);
     catalog.writing=true;
-    verify(!findChild(page,"theme-choice-emaki").enabled);
+    verify(!findChild(page,"theme-choice-limma").enabled);
     page.selectStyle(catalog.styles[0]); compare(catalog.calls.length,0);
    }
    function test_reflow_and_still() {
     page.width=340; verify(waitForPolish(window));
-    const first=findChild(page,"theme-choice-emaki");
+    const first=findChild(page,"theme-choice-limma");
     const second=findChild(page,"theme-choice-07-blue-light");
     verify(second.y > first.y); verify(second.width < page.width);
     compare(findChild(page,"theme-status-07-blue-light").text,"Still overview background");
@@ -168,9 +168,9 @@ ShellRoot {
     env = dict(os.environ, HOME=str(base / 'home'), XDG_CONFIG_HOME=str(base / 'config'),
                XDG_DATA_HOME=str(base / 'data'), XDG_CACHE_HOME=str(base / 'cache'),
                XDG_STATE_HOME=str(base / 'state'), XDG_RUNTIME_DIR=str(runtime_path(base)),
-               EMAKI_BIN=str(BINARY), EMAKI_SETTINGS_PROFILE=str(base),
-               EMAKI_THEME_ASSET_ROOT=str(base / 'missing-assets'),
-               EMAKI_THEME_CATALOG=str(ROOT / 'themes/catalog.json'),
+               LIMMA_BIN=str(BINARY), LIMMA_SETTINGS_PROFILE=str(base),
+               LIMMA_THEME_ASSET_ROOT=str(base / 'missing-assets'),
+               LIMMA_THEME_CATALOG=str(ROOT / 'themes/catalog.json'),
                SETTINGS_TEST_THUMBNAIL=str(ROOT / 'themes/previews/07-blue-light.jpg'),
                QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',
                DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),

@@ -83,7 +83,7 @@ def comparison(output, names, sizes, title):
     for row, name in enumerate(names):
         y = HEADER+row*CELL
         draw.text((12, y+42), name, font=FONT, fill='#202124')
-        canonical = (ROOT / 'cursors/Emaki-White/cursors' / name).resolve().name
+        canonical = (ROOT / 'cursors/LIMMA-White/cursors' / name).resolve().name
         if name != canonical:
             draw.text((12, y+65), f'= {canonical}', font=SMALL, fill='#666666')
     sheet.save(output)
@@ -150,7 +150,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    names = sorted(path.name for path in (ROOT / 'cursors/Emaki-White/cursors').iterdir())
+    names = sorted(path.name for path in (ROOT / 'cursors/LIMMA-White/cursors').iterdir())
     comparison(args.output / 'overview.png', list(BUILD['ALIASES']), (24, 32, 48, 64),
                'Cursor comparison: all 14 shapes')
     comparison(args.output / 'all-names.png', names, (24, 32, 48, 64),

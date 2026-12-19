@@ -31,15 +31,15 @@ class CursorTests(unittest.TestCase):
         self.original = (ROOT / 'greetd/niri.kdl').read_bytes()
         self.base.write_bytes(self.original)
         self.env = patch.dict(os.environ, XDG_RUNTIME_DIR=str(self.runtime), NIRI_SOCKET='fixture',
-                              EMAKI_GREETER_COMPOSITOR='lili')
+                              LIMMA_GREETER_COMPOSITOR='lili')
         self.env.start()
         self.addCleanup(self.env.stop)
 
     def test_light_dark_preserve_base_and_bound_command(self):
         with patch.object(helper.subprocess, 'run') as run:
-            for theme in ('Emaki-White', 'Emaki-Dark', 'Emaki-White'):
+            for theme in ('LIMMA-White', 'LIMMA-Dark', 'LIMMA-White'):
                 helper.apply(theme, str(self.base))
-                wrapper = self.runtime / 'emaki-greeter-cursor.kdl'
+                wrapper = self.runtime / 'limma-greeter-cursor.kdl'
                 self.assertEqual(wrapper.read_text(), '// Managed login cursor.\ninclude '
                                  + json.dumps(str(self.base)) + '\ncursor { xcursor-theme '
                                  + json.dumps(theme) + '; }\n')
@@ -52,14 +52,14 @@ class CursorTests(unittest.TestCase):
 
     def test_invalid_input_has_no_side_effects(self):
         with patch.object(helper.subprocess, 'run') as run:
-            for theme in ('Emaki', 'automatic', 'dark', 'Emaki-Dark"; spawn "bad'):
+            for theme in ('LIMMA', 'automatic', 'dark', 'LIMMA-Dark"; spawn "bad'):
                 with self.assertRaises(ValueError):
                     helper.apply(theme, str(self.base))
             with self.assertRaises(ValueError):
-                helper.apply('Emaki-White', 'relative.kdl')
-            with patch.dict(os.environ, EMAKI_GREETER_COMPOSITOR='other'):
+                helper.apply('LIMMA-White', 'relative.kdl')
+            with patch.dict(os.environ, LIMMA_GREETER_COMPOSITOR='other'):
                 with self.assertRaises(ValueError):
-                    helper.apply('Emaki-White', str(self.base))
+                    helper.apply('LIMMA-White', str(self.base))
             self.assertEqual(list(self.runtime.iterdir()), [])
             run.assert_not_called()
 
@@ -67,25 +67,25 @@ class CursorTests(unittest.TestCase):
         with patch.object(helper.subprocess, 'run') as run:
             self.runtime.chmod(0o755)
             with self.assertRaises(ValueError):
-                helper.apply('Emaki-White', str(self.base))
+                helper.apply('LIMMA-White', str(self.base))
             self.runtime.chmod(0o700)
             link = self.root / 'redirect'
             link.symlink_to(self.runtime)
             with patch.dict(os.environ, XDG_RUNTIME_DIR=str(link)):
                 with self.assertRaises(OSError):
-                    helper.apply('Emaki-White', str(self.base))
-            wrapper = self.runtime / 'emaki-greeter-cursor.kdl'
+                    helper.apply('LIMMA-White', str(self.base))
+            wrapper = self.runtime / 'limma-greeter-cursor.kdl'
             wrapper.symlink_to(self.base)
             with self.assertRaises(ValueError):
-                helper.apply('Emaki-White', str(self.base))
+                helper.apply('LIMMA-White', str(self.base))
             self.assertEqual(self.base.read_bytes(), self.original)
             run.assert_not_called()
 
     def test_timeout_is_bounded_and_temporary_file_removed(self):
         with patch.object(helper.subprocess, 'run', side_effect=subprocess.TimeoutExpired('niri', 3)):
             with self.assertRaises(subprocess.TimeoutExpired):
-                helper.apply('Emaki-Dark', str(self.base))
-        self.assertEqual([p.name for p in self.runtime.iterdir()], ['emaki-greeter-cursor.kdl'])
+                helper.apply('LIMMA-Dark', str(self.base))
+        self.assertEqual([p.name for p in self.runtime.iterdir()], ['limma-greeter-cursor.kdl'])
         self.assertEqual(self.base.read_bytes(), self.original)
 
     def test_ui_resolves_overrides_and_avoids_offscreen_processes(self):
@@ -130,24 +130,24 @@ BLOCK
         function test_live() {
             wait(200); compare(root.applied.length, 0);
             root.selectionLoaded = true;
-            tryCompare(root, "applied", ["Emaki-White"], 3000);
+            tryCompare(root, "applied", ["LIMMA-White"], 3000);
             Appearance.dark = true;
-            tryCompare(root, "applied", ["Emaki-White", "Emaki-Dark"], 3000);
+            tryCompare(root, "applied", ["LIMMA-White", "LIMMA-Dark"], 3000);
             SettingsBridge.values = [{key: "appearance.cursor", value: "white"}];
-            tryCompare(root, "applied", ["Emaki-White", "Emaki-Dark", "Emaki-White"], 3000);
+            tryCompare(root, "applied", ["LIMMA-White", "LIMMA-Dark", "LIMMA-White"], 3000);
             Appearance.dark = false;
             wait(450); compare(root.applied.length, 3);
             SettingsBridge.values = [{key: "appearance.cursor", value: "dark"}];
-            tryCompare(root, "applied", ["Emaki-White", "Emaki-Dark", "Emaki-White", "Emaki-Dark"], 3000);
+            tryCompare(root, "applied", ["LIMMA-White", "LIMMA-Dark", "LIMMA-White", "LIMMA-Dark"], 3000);
             SettingsBridge.values = [];
             tryCompare(cursorApply, "running", true, 2000);
             Appearance.dark = true;
-            tryCompare(root, "applied", ["Emaki-White", "Emaki-Dark", "Emaki-White", "Emaki-Dark", "Emaki-White", "Emaki-Dark"], 4000);
+            tryCompare(root, "applied", ["LIMMA-White", "LIMMA-Dark", "LIMMA-White", "LIMMA-Dark", "LIMMA-White", "LIMMA-Dark"], 4000);
             root.launching = true;
             Appearance.dark = false;
             wait(500); compare(root.applied.length, 6);
             root.launching = false;
-            tryCompare(root, "applied", ["Emaki-White", "Emaki-Dark", "Emaki-White", "Emaki-Dark", "Emaki-White", "Emaki-Dark", "Emaki-White"], 3000);
+            tryCompare(root, "applied", ["LIMMA-White", "LIMMA-Dark", "LIMMA-White", "LIMMA-Dark", "LIMMA-White", "LIMMA-Dark", "LIMMA-White"], 3000);
         }
         onCompletedChanged: if (completed) console.log("GREETER_CURSOR_RESULT " + qtest_results.passCount + " " + qtest_results.failCount)
     }

@@ -15,7 +15,7 @@ Scope {
         visible: overlay.controller.opened && !!screen
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.namespace: "emaki-capture"
+        WlrLayershell.namespace: "limma-capture"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         anchors {
@@ -37,7 +37,7 @@ Scope {
         visible: !!screen && overlay.controller.mode === "recording" && (overlay.controller.recording || (overlay.controller.busy && !overlay.controller.opened))
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.namespace: "emaki-recording"
+        WlrLayershell.namespace: "limma-recording"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         anchors.top: true

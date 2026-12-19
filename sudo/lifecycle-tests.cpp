@@ -18,7 +18,7 @@
 #include <sys/stat.h>
 #include <systemd/sd-login.h>
 #include <unistd.h>
-using namespace emaki::sudo_channel;
+using namespace limma::sudo_channel;
 namespace {
 struct FixtureTimestampCleanup {
   struct Entry { uid_t uid; std::vector<TimestampParent> parents; };
@@ -75,7 +75,7 @@ const char *fixtureSessionState = "active";
 const char *fixtureSessionType = "wayland";
 bool fixtureParentSession = true;
 bool fixtureUserManager = false;
-const char *fixtureUnit = "emaki-shell.service";
+const char *fixtureUnit = "limma-shell.service";
 pid_t fixtureControllerPid = 0;
 std::uint64_t fixtureControllerStart = 0;
 bool fixtureControllerAvailable = true;
@@ -92,26 +92,26 @@ bool fixtureSameProcess(const Process &p) {
          now.tty == p.tty && now.sid == p.sid;
 }
 bool fixtureTrustedExecutable(const Process &p, const char *path) {
-  if (std::string_view(path) == EMAKI_NIRI_PATH && fixtureNiriReplaced)
+  if (std::string_view(path) == LIMMA_NIRI_PATH && fixtureNiriReplaced)
     return false;
   const std::map<std::string, std::string> installed = {
-      {EMAKI_QUICKSHELL_PATH, "/fixture/qs"},
-      {EMAKI_SYSTEMD_PATH, "/fixture/systemd"},
-      {EMAKI_NIRI_PATH, "/fixture/lili"},
-      {EMAKI_SUDO_PATH, "/fixture/sudo"},
-      {std::string(EMAKI_COMMAND_BINDIR) + "/emaki-sudo-requester", "/fixture/emaki-sudo-requester"},
-      {std::string(EMAKI_COMMAND_BINDIR) + "/emaki-sudo-client", "/fixture/emaki-sudo-client"},
-      {std::string(EMAKI_COMMAND_BINDIR) + "/bash", "/fixture/bash"}};
-  if (std::string(path) == std::string(EMAKI_COMMAND_BINDIR) + "/emaki-sudo-requester" &&
+      {LIMMA_QUICKSHELL_PATH, "/fixture/qs"},
+      {LIMMA_SYSTEMD_PATH, "/fixture/systemd"},
+      {LIMMA_NIRI_PATH, "/fixture/lili"},
+      {LIMMA_SUDO_PATH, "/fixture/sudo"},
+      {std::string(LIMMA_COMMAND_BINDIR) + "/limma-sudo-requester", "/fixture/limma-sudo-requester"},
+      {std::string(LIMMA_COMMAND_BINDIR) + "/limma-sudo-client", "/fixture/limma-sudo-client"},
+      {std::string(LIMMA_COMMAND_BINDIR) + "/bash", "/fixture/bash"}};
+  if (std::string(path) == std::string(LIMMA_COMMAND_BINDIR) + "/limma-sudo-requester" &&
       p.executable == "/fixture/native")
     return true;
   auto expected = installed.find(path);
   return expected != installed.end() && expected->second == p.executable;
 }
 bool fixtureTrustedRunningExecutable(const Process &p, const char *path) {
-  return fixtureRunningReadable && std::string_view(path) == EMAKI_NIRI_PATH &&
-      (p.executable == "/fixture/lili" || p.executable == EMAKI_NIRI_PATH ||
-       p.executable == std::string(EMAKI_NIRI_PATH) + " (deleted)") &&
+  return fixtureRunningReadable && std::string_view(path) == LIMMA_NIRI_PATH &&
+      (p.executable == "/fixture/lili" || p.executable == LIMMA_NIRI_PATH ||
+       p.executable == std::string(LIMMA_NIRI_PATH) + " (deleted)") &&
       fixtureSameProcess(p);
 }
 struct Controller;
@@ -189,8 +189,8 @@ int fixtureFstat(int fd, struct stat *st) {
 }
 std::string fixtureReadBounded(const std::string &path, std::size_t) {
   if (path.ends_with("/maps"))
-    return "0-1 r-xp 0 00:00 1 " EMAKI_PAM_MODULE "\n"
-           "1-2 r-xp 0 00:00 1 " EMAKI_SHELL_PATH "/Emaki/Sudo/libemakisudoplugin.so\n";
+    return "0-1 r-xp 0 00:00 1 " LIMMA_PAM_MODULE "\n"
+           "1-2 r-xp 0 00:00 1 " LIMMA_SHELL_PATH "/LIMMA/Sudo/liblimmasudoplugin.so\n";
   if (path == "/proc/5000/cmdline" || path == "/proc/5100/cmdline" ||
       path == "/proc/6000/cmdline")
     return std::string("qs\0-p\0/fixture\0", 15);
@@ -240,7 +240,7 @@ int sd_pid_get_user_unit(pid_t, char **out) {
 #define realpath fixtureRealpath
 #define TimestampCleanup FixtureTimestampCleanup
 #define WarningAcceptance FixtureWarningAcceptance
-#define EMAKI_SUDO_LIFECYCLE_TEST
+#define LIMMA_SUDO_LIFECYCLE_TEST
 #define main brokerProductionMain
 #define sameProcess fixtureSameProcess
 #define trustedExecutable fixtureTrustedExecutable
@@ -347,7 +347,7 @@ struct BrokerFixture {
     fixtureSessionState = "active";
     fixtureSessionType = "wayland";
     fixtureParentSession = true;
-    fixtureUnit = "emaki-shell.service";
+    fixtureUnit = "limma-shell.service";
     fixtureControllerPid = fixtureControllerStart = 0;
     fixtureControllerAvailable = true;
     fixtureTrustedPid = fixtureTrustedStart = 5000;
@@ -356,7 +356,7 @@ struct BrokerFixture {
     fixtureIdentityDelay = 0;
     process(5001, 1, fixtureUid, "/fixture/systemd");
     process(5000, 5001, fixtureUid, "/fixture/qs");
-    process(4001, 1, fixtureUid, "/fixture/emaki-sudo-requester");
+    process(4001, 1, fixtureUid, "/fixture/limma-sudo-requester");
     process(4000, 4001, 0, "/fixture/sudo");
     broker.hadMarker = true;
     compositor();
@@ -421,7 +421,7 @@ struct BrokerFixture {
     assert(broker.pending.empty());
     assert(broker.keys.size() == 1);
   }
-  void reportingTree(const char *executable = "/fixture/emaki-sudo-requester") {
+  void reportingTree(const char *executable = "/fixture/limma-sudo-requester") {
     process(4100, 1, fixtureUid, executable);
     process(4001, 4100, fixtureUid, "/fixture/bash");
     process(4101, 4100, fixtureUid, "/fixture/report");
@@ -606,7 +606,7 @@ void BrokerFixture::revocationAdmission() {
     assert(f.broker.listener);
     sockaddr_un address{};
     address.sun_family = AF_UNIX;
-    const auto name = "emaki-revoke-test-" + std::to_string(getpid()) + "-" + std::to_string(mode);
+    const auto name = "limma-revoke-test-" + std::to_string(getpid()) + "-" + std::to_string(mode);
     memcpy(address.sun_path + 1, name.data(), name.size());
     const auto length = static_cast<socklen_t>(offsetof(sockaddr_un, sun_path) + 1 + name.size());
     assert(bind(f.broker.listener.get(), reinterpret_cast<sockaddr *>(&address), length) == 0);
@@ -624,7 +624,7 @@ void BrokerFixture::revocationAdmission() {
       child = fork();
       assert(child >= 0);
       if (!child) {
-        char name[] = "emaki-sudo", action[] = "revoke-all";
+        char name[] = "limma-sudo", action[] = "revoke-all";
         char *argv[] = {name, action, nullptr};
         _exit(cliProductionMain(2, argv));
       }
@@ -660,7 +660,7 @@ void BrokerFixture::revocationAdmission() {
   puts("Production broker revocation bypasses idle same-uid quotas");
 }
 void BrokerFixture::ownerIdentity() {
-  for (const auto *executable : {"/fixture/unknown", "/untrusted/emaki-sudo-requester", "/untrusted/bash"}) {
+  for (const auto *executable : {"/fixture/unknown", "/untrusted/limma-sudo-requester", "/untrusted/bash"}) {
     BrokerFixture f;
     f.reportingTree();
     f.process(4001, 4100, fixtureUid, executable);
@@ -688,7 +688,7 @@ void BrokerFixture::ownerIdentity() {
   {
     BrokerFixture f;
     f.reportingTree("/fixture/native");
-    f.process(4200, 1, fixtureUid, "/fixture/emaki-sudo-client");
+    f.process(4200, 1, fixtureUid, "/fixture/limma-sudo-client");
     f.process(4100, 4200, fixtureUid, "/fixture/native");
     f.connectUi();
     assert(f.request() == Type::Waiting);
@@ -759,7 +759,7 @@ void BrokerFixture::providerIdentity() {
       break;
     case 11:
       f.process(5001, 1, fixtureUid, "/fixture/fake-lili");
-      fixtureUnit = "emaki-shell.service";
+      fixtureUnit = "limma-shell.service";
       break;
     // A configured satellite script execs the installed qs. PID, direct
     // parent, inode, arguments and session pass, but the private client differs.
@@ -770,7 +770,7 @@ void BrokerFixture::providerIdentity() {
       f.process(6001, 1, fixtureUid, "/fixture/lili");
       fixtureControllerPid = fixtureControllerStart = 6001;
       f.process(5001, 1, fixtureUid, "/fixture/systemd");
-      fixtureUnit = "emaki-shell.service";
+      fixtureUnit = "limma-shell.service";
       break;
     }
     f.deniedUi();
@@ -792,8 +792,8 @@ void BrokerFixture::providerIdentity() {
     int ui = alreadyRegistered ? f.connectUi() : -1;
     // Package replacement changes the installed inode, not the live controller.
     fixtureNiriReplaced = true;
-    fixtureProcesses.at(5001)->executable = std::string(EMAKI_NIRI_PATH) + " (deleted)";
-    assert(!fixtureTrustedExecutable(*fixtureProcesses.at(5001), EMAKI_NIRI_PATH));
+    fixtureProcesses.at(5001)->executable = std::string(LIMMA_NIRI_PATH) + " (deleted)";
+    assert(!fixtureTrustedExecutable(*fixtureProcesses.at(5001), LIMMA_NIRI_PATH));
     if (!alreadyRegistered)
       ui = f.connectUi();
     f.send(ui, Type::Status);
@@ -805,7 +805,7 @@ void BrokerFixture::providerIdentity() {
     assert(!f.broker.clients.contains(ui));
     f.process(7001, 1, fixtureUid, "/fixture/systemd");
     f.process(5100, 7001, fixtureUid, "/fixture/qs");
-    fixtureUnit = "emaki-shell.service";
+    fixtureUnit = "limma-shell.service";
     f.deniedUi(5100);
     // Failure to read the running inode must not downgrade a known niri session.
     fixtureRunningReadable = false;
@@ -1165,9 +1165,9 @@ void BrokerFixture::identityScheduling() {
     const auto id = f.broker.pending.begin()->first;
     f.send(ui, Type::Submit, id, 300, "fixture-password");
     f.drain(f.pendingFd);
-    char path[] = "/tmp/emaki-lock-confirmation-XXXXXX";
+    char path[] = "/tmp/limma-lock-confirmation-XXXXXX";
     assert(mkdtemp(path));
-    const std::string directory = std::string(path) + "/emaki-lock-fixture";
+    const std::string directory = std::string(path) + "/limma-lock-fixture";
     assert(!mkdir(directory.c_str(), 0700));
     const std::string marker = directory + "/authentication-blocked";
     Fd file(open(marker.c_str(), O_CREAT | O_WRONLY | O_CLOEXEC, 0600));
@@ -1323,7 +1323,7 @@ void BrokerFixture::reporterLimits() {
     const pid_t first = 10000 + user * 1000;
     for (pid_t n = 0; n < 257; ++n) {
       const pid_t pid = first + n;
-      f.process(pid, 1, fixtureUid, "/fixture/emaki-sudo-requester");
+      f.process(pid, 1, fixtureUid, "/fixture/limma-sudo-requester");
       f.report(Type::TurnStart, "fixture-session", pid, fixtureUid);
       assert(f.broker.reporters.contains(pid) == (n < 256));
     }
@@ -1406,7 +1406,7 @@ void BrokerFixture::turnLifecycle() {
   }
   {
     BrokerFixture f;
-    f.reportingTree("/fixture/emaki-sudo-client");
+    f.reportingTree("/fixture/limma-sudo-client");
     int ui = f.connectUi();
     f.report(Type::TurnComplete, "session:turn-0");
     f.report(Type::TurnComplete, "session:turn-1");
@@ -1420,7 +1420,7 @@ void BrokerFixture::turnLifecycle() {
     int ui = f.connectUi();
     f.matureReporter();
     f.grant(ui, TurnsFlag | 3);
-    f.process(4200, 1, fixtureUid, "/fixture/emaki-sudo-requester");
+    f.process(4200, 1, fixtureUid, "/fixture/limma-sudo-requester");
     f.process(4201, 4200, fixtureUid, "/fixture/report");
     f.report(Type::TurnStart, "fixture-session", 4201);
     f.report(Type::TurnEnd, "fixture-session", 4201);
@@ -1482,7 +1482,7 @@ void BrokerFixture::turnLifecycle() {
     f.matureReporter();
     f.grant(ui, TurnsFlag | 3);
     if (reuse)
-      ++f.process(4100, 1, fixtureUid, "/fixture/emaki-sudo-requester")->start;
+      ++f.process(4100, 1, fixtureUid, "/fixture/limma-sudo-requester")->start;
     else
       fixtureDead.insert(4100);
     f.broker.reap();

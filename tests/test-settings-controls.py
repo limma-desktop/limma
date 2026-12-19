@@ -12,7 +12,7 @@ import reaper
 reaper.guard()  # nothing this test starts outlives it
 
 ROOT = Path(__file__).resolve().parent.parent
-with tempfile.TemporaryDirectory(prefix='emaki-controls-') as temporary:
+with tempfile.TemporaryDirectory(prefix='limma-controls-') as temporary:
     base = Path(temporary)
     shutil.copytree(ROOT / 'shell/settings', base / 'shell/settings')
     for name in ('ShellPalette.qml', 'Appearance.qml', 'AppearanceLogic.js', 'SettingsBridge.qml'):

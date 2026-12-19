@@ -5,7 +5,7 @@
 #include <chrono>
 #include <cstdint>
 #include <memory>
-namespace emaki::sudo_channel {
+namespace limma::sudo_channel {
 class TimestampCleanup {
   struct State;
   std::unique_ptr<State> state_;
@@ -27,4 +27,4 @@ public:
   bool idle() const;
   std::size_t pending(uid_t uid) const;
 };
-} // namespace emaki::sudo_channel
+} // namespace limma::sudo_channel

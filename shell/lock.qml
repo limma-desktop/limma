@@ -42,7 +42,7 @@ Scope {
         started: lock.secure
         secure: lock.secure
         active: lockEnvironment.outputsActive
-        reducedMotion: Quickshell.env("EMAKI_LOCK_REDUCED_MOTION") === "1"
+        reducedMotion: Quickshell.env("LIMMA_LOCK_REDUCED_MOTION") === "1"
         onPrivacyChanged: root.sendState()
         onLockLost: {
             capture.clear();
@@ -103,7 +103,7 @@ Scope {
     }
     Socket {
         id: supervisor
-        path: Quickshell.env("EMAKI_LOCK_SOCKET")
+        path: Quickshell.env("LIMMA_LOCK_SOCKET")
         connected: path !== ""
         onConnectionStateChanged: root.sendState()
         parser: SplitParser {

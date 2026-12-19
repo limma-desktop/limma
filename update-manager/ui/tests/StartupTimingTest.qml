@@ -4,7 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import ".." as UI
-import "file:@EMAKI_DATADIR@/shell" as Shell
+import "file:@LIMMA_DATADIR@/shell" as Shell
 
 ShellRoot {
     id: test

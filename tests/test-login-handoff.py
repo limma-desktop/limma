@@ -58,20 +58,20 @@ class LoginHandoff(unittest.TestCase):
             Image.new('RGB', (16, 16), '#446688').save(path)
             path.chmod(0o644)
         source = (ROOT / 'shell/helpers/session-start.py').read_text()
-        source = source.replace('Path("/var/lib/emaki-greeter/handoff")', 'Path(' + repr(str(images)) + ')')
+        source = source.replace('Path("/var/lib/limma-greeter/handoff")', 'Path(' + repr(str(images)) + ')')
         source = source.replace("pwd.getpwnam('greeter').pw_uid", 'os.geteuid()')
         self.helper.write_text(source)
         values = RENDER['paths'](prefix=str(self.base), datadir=str(self.data),
             system={'PYTHON': sys.executable, 'TRUSTED_PATH': str(self.bin), 'QS': str(self.bin / 'qs')})
-        (self.bin / 'paths').write_text(''.join(f'EMAKI_{k}={v!r}\n' for k, v in values.items()))
-        for name in ('lili-session', 'emaki-shell-trusted', 'emaki-autostart',
-                     'emaki-session-import-environment'):
+        (self.bin / 'paths').write_text(''.join(f'LIMMA_{k}={v!r}\n' for k, v in values.items()))
+        for name in ('lili-session', 'limma-shell-trusted', 'limma-autostart',
+                     'limma-session-import-environment'):
             self.script(name, RENDER['substitute']((ROOT / 'scripts' / name).read_text(), values))
         for name in ('python3', 'readlink', 'timeout', 'env'):
             (self.bin / name).symlink_to(shutil.which(name))
-        for name in ('emaki-session-files', 'emaki-shell-health', 'emaki-qt-check'):
+        for name in ('limma-session-files', 'limma-shell-health', 'limma-qt-check'):
             self.script(name, '#!' + sys.executable + '\n')
-        self.script('emaki', '#!/bin/sh\nexit 1\n')
+        self.script('limma', '#!/bin/sh\nexit 1\n')
         activation = """import os,json,sys,subprocess
 from pathlib import Path
 args = sys.argv[1:]
@@ -115,14 +115,14 @@ manager.write_text(json.dumps(values))
                         XDG_CACHE_HOME=str(self.base / "cache"),
                         XDG_RUNTIME_DIR=str(self.runtime), RESULT=str(self.base / 'result'),
                         SHELL='', WRAPPER=str(self.bin / 'lili-session'))
-        for key in ('WAYLAND_DISPLAY', 'DISPLAY', 'WAYLAND_SOCKET', 'EMAKI_LOGIN_HANDOFF',
-                    'EMAKI_SESSION_START', 'EMAKI_SESSION_TAKEOVER', 'EMAKI_STARTUP_COVER'):
+        for key in ('WAYLAND_DISPLAY', 'DISPLAY', 'WAYLAND_SOCKET', 'LIMMA_LOGIN_HANDOFF',
+                    'LIMMA_SESSION_START', 'LIMMA_SESSION_TAKEOVER', 'LIMMA_STARTUP_COVER'):
             self.env.pop(key, None)
         # The private socket and immutable generation are compositor/install boundaries.
         # All preparation commands and shell-token remain real child processes.
-        self.launcher = self.bin / 'emaki-shell'
-        shell = self.base / 'emaki-shell-real'
-        shell.write_text(RENDER['substitute']((ROOT / 'scripts/emaki-shell').read_text(), values))
+        self.launcher = self.bin / 'limma-shell'
+        shell = self.base / 'limma-shell-real'
+        shell.write_text(RENDER['substitute']((ROOT / 'scripts/limma-shell').read_text(), values))
         self.launcher.write_text('#!' + sys.executable + '\n' + '''import os,runpy
 from pathlib import Path
 from unittest.mock import Mock,patch
@@ -144,7 +144,7 @@ def run_helper(path, **kwargs):
 with patch.object(Path,'lstat',installed_metadata), \
         patch.object(runpy,'run_path',run_helper):
     original_run(SHELL, run_name='__main__')
-'''.replace('HELPER', repr(str(self.bin / 'emaki-shell-trusted')))
+'''.replace('HELPER', repr(str(self.bin / 'limma-shell-trusted')))
    .replace('GENERATION', repr(str(self.data))).replace('SHELL', repr(str(shell))))
         self.launcher.chmod(0o700)
         self.autostart = self.base / 'autostart.py'
@@ -154,7 +154,7 @@ client.set_inheritable(True)
 os.environ['WAYLAND_SOCKET']=str(client.fileno())
 os.execv(PYTHON, [PYTHON, '-I', AUTOSTART, 'shell', LAUNCHER])
 """.replace('PYTHON', repr(sys.executable))
-   .replace('AUTOSTART', repr(str(self.bin / 'emaki-autostart')))
+   .replace('AUTOSTART', repr(str(self.bin / 'limma-autostart')))
    .replace('LAUNCHER', repr(str(self.launcher))))
 
     def script(self, name, content):
@@ -169,8 +169,8 @@ os.execv(PYTHON, [PYTHON, '-I', AUTOSTART, 'shell', LAUNCHER])
     def compile_compositor(self):
         patch = (ROOT / 'packaging/lili/0010-trusted-authentication-prompt.patch').read_text()
         cover_patch = (ROOT / 'packaging/lili/0002-keep-greeter-frame-and-cover-session-startup.patch').read_text()
-        self.assertIn('env::remove_var("EMAKI_STARTUP_COVER")', cover_patch)
-        self.assertIn('std::env::remove_var("EMAKI_SESSION_TAKEOVER")', cover_patch)
+        self.assertIn('env::remove_var("LIMMA_STARTUP_COVER")', cover_patch)
+        self.assertIn('std::env::remove_var("LIMMA_SESSION_TAKEOVER")', cover_patch)
         source = '\n'.join(line[1:] for line in patch.splitlines() if line.startswith('+') and not line.startswith('+++'))
         delivery = function(source, 'configure_login_handoff') + '\n' + function(source, 'spawn_with_login_handoff')
         capture = function(source, 'take_login_handoff')
@@ -190,13 +190,13 @@ use std::io;
 DELIVERY
 CAPTURE
 fn main() {
- std::fs::write(format!("{}/niri-marker", BASE), std::env::var("EMAKI_LOGIN_HANDOFF").unwrap_or_default()).unwrap();
+ std::fs::write(format!("{}/niri-marker", BASE), std::env::var("LIMMA_LOGIN_HANDOFF").unwrap_or_default()).unwrap();
  let mut handoff = take_login_handoff();
  if handoff.is_some() {
-  assert_eq!(std::env::var("EMAKI_SESSION_TAKEOVER").as_deref(), Ok("1"));
+  assert_eq!(std::env::var("LIMMA_SESSION_TAKEOVER").as_deref(), Ok("1"));
  }
- std::env::remove_var("EMAKI_STARTUP_COVER");
- std::env::remove_var("EMAKI_SESSION_TAKEOVER");
+ std::env::remove_var("LIMMA_STARTUP_COVER");
+ std::env::remove_var("LIMMA_SESSION_TAKEOVER");
  for label in ["first", "restart"] {
   let mut process = Command::new(PYTHON);
   process.args(["-I", LAUNCHER]);
@@ -221,61 +221,61 @@ fn main() {
         self.compile_compositor()
         env = dict(self.env, MANAGER=str(self.base / 'manager'))
         if marker is not None:
-            env['EMAKI_LOGIN_HANDOFF'] = marker
+            env['LIMMA_LOGIN_HANDOFF'] = marker
         subprocess.run(['/bin/bash', str(self.bin / 'lili-session')],
                        env=env, check=True, timeout=20)
         self.assertEqual((self.base / 'manager.status').read_text(), '0')
         service = json.loads((self.base / 'manager.service').read_text())
-        self.assertEqual(service.get('EMAKI_LOGIN_HANDOFF'), marker)
+        self.assertEqual(service.get('LIMMA_LOGIN_HANDOFF'), marker)
         self.assertEqual((self.base / 'niri-marker').read_text(), marker or '')
-        self.assertNotIn('EMAKI_LOGIN_HANDOFF', json.loads((self.base / 'manager').read_text()))
+        self.assertNotIn('LIMMA_LOGIN_HANDOFF', json.loads((self.base / 'manager').read_text()))
         activation = json.loads((self.base / 'manager.dbus').read_text())
-        self.assertNotIn('EMAKI_LOGIN_HANDOFF', activation)
+        self.assertNotIn('LIMMA_LOGIN_HANDOFF', activation)
         return [json.loads((self.base / name).read_text()) for name in ('first', 'restart', 'client')]
 
     def test_fresh_login_claims_once_and_never_reaches_later_client(self):
         first, restart, client = self.run_login(self.marker())
-        state = json.loads((self.runtime / 'emaki-session-start' / (TOKEN + '.json')).read_text())
+        state = json.loads((self.runtime / 'limma-session-start' / (TOKEN + '.json')).read_text())
         self.assertTrue(state['compositorClaimed'])
-        self.assertEqual(first.get('EMAKI_SESSION_START'), TOKEN)
-        self.assertEqual(first.get('EMAKI_SESSION_SKIP_INTRO'), '1')
+        self.assertEqual(first.get('LIMMA_SESSION_START'), TOKEN)
+        self.assertEqual(first.get('LIMMA_SESSION_SKIP_INTRO'), '1')
         self.assertTrue(state['shellClaimed'])
         manager = json.loads((self.base / 'manager').read_text())
-        self.assertNotIn('EMAKI_LOGIN_HANDOFF', manager)
+        self.assertNotIn('LIMMA_LOGIN_HANDOFF', manager)
         activation = json.loads((self.base / 'manager.dbus').read_text())
-        self.assertNotIn('EMAKI_LOGIN_HANDOFF', activation)
+        self.assertNotIn('LIMMA_LOGIN_HANDOFF', activation)
         for env in (first, restart, client):
-            self.assertNotIn('EMAKI_LOGIN_HANDOFF', env)
-            self.assertNotIn('EMAKI_STARTUP_COVER', env)
-            self.assertNotIn('EMAKI_SESSION_TAKEOVER', env)
+            self.assertNotIn('LIMMA_LOGIN_HANDOFF', env)
+            self.assertNotIn('LIMMA_STARTUP_COVER', env)
+            self.assertNotIn('LIMMA_SESSION_TAKEOVER', env)
         for env in (restart, client):
-            self.assertNotIn('EMAKI_SESSION_START', env)
-            self.assertNotIn('EMAKI_SESSION_SKIP_INTRO', env)
+            self.assertNotIn('LIMMA_SESSION_START', env)
+            self.assertNotIn('LIMMA_SESSION_SKIP_INTRO', env)
         # Shell application launch snapshots must not retain the private marker.
-        self.assertNotIn('EMAKI_LOGIN_HANDOFF', json.loads(first['EMAKI_SHELL_SESSION_ENV']))
+        self.assertNotIn('LIMMA_LOGIN_HANDOFF', json.loads(first['LIMMA_SHELL_SESSION_ENV']))
 
     def test_claimed_login_cannot_be_replayed(self):
         marker = self.marker()
-        env = dict(self.env, EMAKI_LOGIN_HANDOFF=marker)
+        env = dict(self.env, LIMMA_LOGIN_HANDOFF=marker)
         for operation in ('prepare', 'shell-token'):
             result = subprocess.run([sys.executable, '-I', str(self.helper), operation],
                                     env=env, check=True, capture_output=True, text=True, timeout=5)
             self.assertTrue(result.stdout.strip())
         for env in self.run_login(marker):
-            self.assertNotIn('EMAKI_SESSION_START', env)
+            self.assertNotIn('LIMMA_SESSION_START', env)
 
     def test_stale_login_never_claims(self):
         for env in self.run_login(self.marker(age=60000)):
-            self.assertNotIn('EMAKI_SESSION_START', env)
-        self.assertFalse((self.runtime / 'emaki-session-start' / (TOKEN + '.json')).exists())
+            self.assertNotIn('LIMMA_SESSION_START', env)
+        self.assertFalse((self.runtime / 'limma-session-start' / (TOKEN + '.json')).exists())
 
     def test_unset_login_never_claims(self):
         for env in self.run_login(None):
-            self.assertNotIn('EMAKI_SESSION_START', env)
+            self.assertNotIn('LIMMA_SESSION_START', env)
 
     def test_empty_login_never_claims(self):
         for env in self.run_login(''):
-            self.assertNotIn('EMAKI_SESSION_START', env)
+            self.assertNotIn('LIMMA_SESSION_START', env)
 
 
 if __name__ == '__main__':

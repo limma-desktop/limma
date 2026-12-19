@@ -15,7 +15,7 @@ from final_runner import inside, write_json
 cv2.setNumThreads(4)
 oiio.attribute('threads',4)
 SOURCE_PALETTE=dict(base='#E78099',pale='#F5AEC2',deep='#A32C61',white='#FFFFFF')
-CONFIG=os.environ.get('EMAKI_BLENDER_OCIO')
+CONFIG=os.environ.get('LIMMA_BLENDER_OCIO')
 
 def linear(hex_value):
     a=np.array([int(hex_value[i:i+2],16)/255 for i in (1,3,5)],np.float32)
@@ -61,7 +61,7 @@ def read_passes(path):
 def display(rgb,exposure=-.15):
     a=np.ascontiguousarray(np.maximum(rgb,0)*2**exposure,dtype=np.float32)
     if not CONFIG:
-        raise RuntimeError('Set EMAKI_BLENDER_OCIO to the Blender 5.2 colormanagement/config.ocio file')
+        raise RuntimeError('Set LIMMA_BLENDER_OCIO to the Blender 5.2 colormanagement/config.ocio file')
     cfg=ocio.Config.CreateFromFile(CONFIG)
     t=ocio.DisplayViewTransform(src='Linear Rec.709',display='sRGB',view='Khronos PBR Neutral')
     processor=cfg.getProcessor(t).getDefaultCPUProcessor()

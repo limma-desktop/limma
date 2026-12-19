@@ -34,12 +34,12 @@ Column {
         helper.running = true;
     }
     function refresh() {
-        run(["emaki-settings-privacy", "status", "--json"], false);
+        run(["limma-settings-privacy", "status", "--json"], false);
     }
     function revokePortal(row) {
         if (!available || pending || row.can_revoke !== true || !portals.rows.some(grant => grant.can_revoke === true && grant.table === row.table && grant.id === row.id && grant.app === row.app))
             return;
-        run(["emaki-settings-privacy", "revoke-portal", row.table, row.id, row.app, "--json"], true);
+        run(["limma-settings-privacy", "revoke-portal", row.table, row.id, row.app, "--json"], true);
     }
     function valid(result) {
         return result && result.schema_version === 1 && result.status === "ready" && result.recovery && result.recovery.snapshot && result.recovery.rollback && result.recovery.menu && result.encryption && Array.isArray(result.encryption.mounts) && result.portals && Array.isArray(result.portals.rows) && Array.isArray(result.portals.unavailable) && ["ready", "none", "unavailable"].includes(result.recovery.snapshot.state) && (result.recovery.snapshot.state !== "ready" || (typeof result.recovery.snapshot.number === "string" && /^[0-9]+$/.test(result.recovery.snapshot.number))) && ["normal", "snapshot", "pending", "unsupported", "unavailable"].includes(result.recovery.rollback.mode) && ["checked", "missing", "invalid", "unavailable"].includes(result.recovery.menu.state) && ["encrypted", "unencrypted", "mixed", "unavailable"].includes(result.encryption.state) && ["ready", "partial", "unavailable"].includes(result.portals.state) && result.lock && ["ready", "unavailable"].includes(result.lock.state) && (result.lock.state !== "ready" || (Number.isInteger(result.lock.delay) && result.lock.delay >= 0)) && result.reports && typeof result.reports.saved === "string" && result.portals.rows.every(row => typeof row.table === "string" && typeof row.id === "string" && typeof row.app === "string" && Array.isArray(row.permissions) && row.permissions.every(permission => typeof permission === "string") && typeof row.can_revoke === "boolean");
@@ -303,7 +303,7 @@ Column {
             width: parent.width
             controlWidth: 0
             title: qsTranslate("SettingsPrivacyPage", "System journal")
-            explanation: qsTranslate("SettingsPrivacyPage", "Shell and service errors are in the system journal (emaki-shell.service and lili.service). This page does not collect or upload reports.")
+            explanation: qsTranslate("SettingsPrivacyPage", "Shell and service errors are in the system journal (limma-shell.service and lili.service). This page does not collect or upload reports.")
         }
     }
 }

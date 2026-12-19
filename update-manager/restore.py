@@ -4,13 +4,13 @@
 """List pre-update and pre-install restore points and delegate confirmed restoration to rollback."""
 
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
     import sys as _i18n_sys
     from pathlib import Path as _I18nPath
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[1] / 'scripts'))
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
-    from emaki_i18n import translation
+    from limma_i18n import translation
 
 _ = translation('programs').gettext
 
@@ -31,20 +31,20 @@ import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
-    import emaki_paths
+    import limma_paths
 except ModuleNotFoundError:
     ENV = {'PATH': os.defpath, 'LC_ALL': 'C'}
-    ROLLBACK = 'emaki-rollback'
+    ROLLBACK = 'limma-rollback'
 else:
-    ENV = {'PATH': emaki_paths.TRUSTED_PATH, 'LC_ALL': 'C'}
-    ROLLBACK = str(Path(emaki_paths.BINDIR) / 'emaki-rollback')
+    ENV = {'PATH': limma_paths.TRUSTED_PATH, 'LC_ALL': 'C'}
+    ROLLBACK = str(Path(limma_paths.BINDIR) / 'limma-rollback')
 
 SNAPSHOTS = Path('/.snapshots')
 LOCK = Path('/run/limma-store.lock')
 TOKEN = re.compile(r'([1-9][0-9]{0,18}):([0-9a-f]{64})')
 NUMBER = re.compile(r'[1-9][0-9]{0,18}')
 LIMIT = 65536
-INDEX = Path('/run/emaki-restore-points.json')
+INDEX = Path('/run/limma-restore-points.json')
 INDEX_LIMIT = 8 * 1024 * 1024
 # Allow the five-minute refresh and timer coalescing; restoration rechecks live receipts.
 INDEX_MAX_AGE = 600
@@ -142,7 +142,7 @@ def refresh_index():
     if len(payload) > INDEX_LIMIT:
         value = dict(points=[], error=INDEX_UNAVAILABLE)
         payload = json.dumps(value).encode('utf-8')
-    descriptor, temporary = tempfile.mkstemp(prefix='.emaki-restore-points-', dir=INDEX.parent)
+    descriptor, temporary = tempfile.mkstemp(prefix='.limma-restore-points-', dir=INDEX.parent)
     try:
         with os.fdopen(descriptor, 'wb') as output:
             output.write(payload)

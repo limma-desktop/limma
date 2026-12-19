@@ -26,20 +26,20 @@ Scope {
         // finish after the next shell starts, which can read this receipt first.
         if (Quickshell.env("XDG_RUNTIME_DIR")) {
             cleanReceipt.setText(String(Quickshell.processId));
-            Quickshell.execDetached(["emaki-shell-health", "clean", String(Quickshell.processId), ownerToken]);
+            Quickshell.execDetached(["limma-shell-health", "clean", String(Quickshell.processId), ownerToken]);
         }
     }
 
     FileView {
         id: cleanReceipt
-        path: Quickshell.env("XDG_RUNTIME_DIR") ? Quickshell.env("XDG_RUNTIME_DIR") + "/emaki-shell-health/clean-" + recovery.ownerToken : ""
+        path: Quickshell.env("XDG_RUNTIME_DIR") ? Quickshell.env("XDG_RUNTIME_DIR") + "/limma-shell-health/clean-" + recovery.ownerToken : ""
         preload: false
         blockWrites: true
     }
 
     Process {
         id: registration
-        command: ["emaki-shell-health", "started", String(Quickshell.processId), recovery.ownerToken]
+        command: ["limma-shell-health", "started", String(Quickshell.processId), recovery.ownerToken]
         onRunningChanged: {
             if (!running) {
                 recovery.registered = true;
@@ -51,14 +51,14 @@ Scope {
     Process {
         id: probe
         // The helper atomically consumes the pending notice across shell restarts.
-        command: ["emaki-shell-health", "notice"]
+        command: ["limma-shell-health", "notice"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
                     const notice = JSON.parse(text);
                     // The action only opens the report window; nothing is sent from a notice.
                     if (typeof notice.backup === "string" && notice.backup.length > 0)
-                        recovery.store.offer("Panel recovery", qsTranslate("ShellRecoveryNotice", "Your panel customisation failed to load."), qsTranslate("ShellRecoveryNotice", "It was set aside (%1). Emaki is using its own panel until you sign in again.").arg(notice.backup), "report:shell", qsTranslate("ShellRecoveryNotice", "Report…"));
+                        recovery.store.offer("Panel recovery", qsTranslate("ShellRecoveryNotice", "Your panel customisation failed to load."), qsTranslate("ShellRecoveryNotice", "It was set aside (%1). LIMMA is using its own panel until you sign in again.").arg(notice.backup), "report:shell", qsTranslate("ShellRecoveryNotice", "Report…"));
                     else if (notice.crashed === true)
                         recovery.store.offer("Panel recovery", qsTranslate("ShellRecoveryNotice", "The panel stopped and was restarted."), qsTranslate("ShellRecoveryNotice", "You can report the problem. Nothing is sent until you review the report and choose Send."), "report:shell", qsTranslate("ShellRecoveryNotice", "Report…"));
                 } catch (_) {}

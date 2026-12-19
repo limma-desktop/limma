@@ -118,7 +118,7 @@ console.log('Notification transfer: app policy, timed/scheduled DND and prompt d
 
 // Update warnings describe the running session, never persistent notification history.
 function updateHistory(text) {
-    const update = {app: 'Desktop update', summary: 'Sign out and sign in again to finish updating the desktop.', body: 'Save your work first [Emaki].', time: 1000};
+    const update = {app: 'Desktop update', summary: 'Sign out and sign in again to finish updating the desktop.', body: 'Save your work first [LIMMA].', time: 1000};
     const mail = {app: 'Mail', summary: 'Keep this history', body: 'Message', time: 900};
     const similarlyNamed = {...mail, app: 'Desktop update', summary: 'Unrelated message'};
     const context = vm.createContext({heldApps: [], systemId: -1, stateFile: {text: () => JSON.stringify({version: 1, entries: [update, mail, similarlyNamed]})}});

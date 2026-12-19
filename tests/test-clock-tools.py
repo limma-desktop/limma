@@ -24,7 +24,7 @@ class Clocks(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.path = Path(self.tmp.name) / "emaki/clock-tools.json"
+        self.path = Path(self.tmp.name) / "limma/clock-tools.json"
         self.now = dt.datetime(2026, 1, 5, 12, tzinfo=dt.timezone.utc).timestamp()
         self.engine = self.restore()
 

@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """kitty, fuzzel, hyprlock and Qt windows follow the accent chosen in Settings (DECISIONS 2026-10-15).
 
-The real core writes the session's files (`emaki settings session-config`, the path that
-builds the niri border); real kitty reads the packaged theme, the real `emaki-config-path`
-picks fuzzel's file (real fuzzel checks it) and `emaki-lock` picks hyprlock's; real qt6ct in a
+The real core writes the session's files (`limma settings session-config`, the path that
+builds the niri border); real kitty reads the packaged theme, the real `limma-config-path`
+picks fuzzel's file (real fuzzel checks it) and `limma-lock` picks hyprlock's; real qt6ct in a
 Qt application (qml6) reads the person's qt6ct.conf, real KConfig (kreadconfig6) reads kdeglobals through
 the session's XDG_CONFIG_DIRS. Never chosen, a missing or a foreign file: the packaged default
 (Rose), exactly as before.
@@ -24,19 +24,19 @@ import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
 BINARY = Path(sys.argv.pop(1)).resolve() if len(sys.argv) > 1 else next(
-    (path for path in (ROOT / '.cache/target/debug/emaki', ROOT / 'target/debug/emaki')
+    (path for path in (ROOT / '.cache/target/debug/limma', ROOT / 'target/debug/limma')
      if path.is_file()), None)
 TOKENS = tomllib.loads((ROOT / 'tokens.toml').read_text())
 ROSE = TOKENS['accents'][TOKENS['defaults']['accent']]
 ORANGE = TOKENS['accents']['orange']
-HEADER = '# Emaki accent: written by the session from settings.toml; edits are replaced.\n'
-LEGACY_QT6CT = (b'[Appearance]\ncolor_scheme_path=/usr/share/emaki/qt6ct/emaki.conf\n'
+HEADER = '# LIMMA accent: written by the session from settings.toml; edits are replaced.\n'
+LEGACY_QT6CT = (b'[Appearance]\ncolor_scheme_path=/usr/share/limma/qt6ct/limma.conf\n'
                 b'custom_palette=true\n')
-QT6CT_MIGRATION_LOG = 'Emaki: migrated the unchanged qt6ct configuration to the session accent.\n'
+QT6CT_MIGRATION_LOG = 'LIMMA: migrated the unchanged qt6ct configuration to the session accent.\n'
 DATADIR = next(line.split('=', 1)[1] for line in (ROOT / 'scripts/paths').read_text().splitlines()
-               if line.startswith('EMAKI_DATADIR='))
-loader = importlib.machinery.SourceFileLoader('emaki_lock', str(ROOT / 'scripts/emaki-lock'))
-spec = importlib.util.spec_from_loader('emaki_lock', loader)
+               if line.startswith('LIMMA_DATADIR='))
+loader = importlib.machinery.SourceFileLoader('limma_lock', str(ROOT / 'scripts/limma-lock'))
+spec = importlib.util.spec_from_loader('limma_lock', loader)
 LOCK = importlib.util.module_from_spec(spec)
 loader.exec_module(LOCK)
 KITTY_KEYS = ('selection_background', 'selection_foreground', 'url_color', 'active_border_color',
@@ -97,7 +97,7 @@ class Session:
         for name in ('home', 'config', 'state', 'runtime', 'cache', 'bin', 'data'):
             (self.base / name).mkdir(mode=0o700)
         self.env = {k: v for k, v in os.environ.items() if k not in (
-            'NIRI_SOCKET', 'WAYLAND_DISPLAY', 'DISPLAY', 'EMAKI_SETTINGS_PROFILE')}
+            'NIRI_SOCKET', 'WAYLAND_DISPLAY', 'DISPLAY', 'LIMMA_SETTINGS_PROFILE')}
         self.env.update(HOME=str(self.base / 'home'), XDG_CONFIG_HOME=str(self.base / 'config'),
                         XDG_STATE_HOME=str(self.base / 'state'), XDG_RUNTIME_DIR=str(self.base / 'runtime'),
                         XDG_CACHE_HOME=str(self.base / 'cache'), XDG_DATA_HOME=str(self.base / 'data'),
@@ -116,31 +116,31 @@ Path(os.environ['ACCENT_ACTIVATION_LOG']).write_text(json.dumps(sys.argv[1:]))
         activation.chmod(0o700)
         lines = [f'{key} = "{value}"' for key, value in (('accent', accent), ('theme', theme)) if value]
         if lines:
-            (self.base / 'config/emaki').mkdir(mode=0o700)
-            (self.base / 'config/emaki/settings.toml').write_text(
+            (self.base / 'config/limma').mkdir(mode=0o700)
+            (self.base / 'config/limma/settings.toml').write_text(
                 'schema_version = 1\n\n[appearance]\n' + '\n'.join(lines) + '\n')
-        self.accent = self.base / 'runtime/emaki-settings/accent'
+        self.accent = self.base / 'runtime/limma-settings/accent'
         # /etc/skel's qt6ct.conf, as every new home has it; the packaged kdeglobals as /etc/xdg.
         self.qt6ct = self.base / 'config/qt6ct/qt6ct.conf'
         self.qt6ct.parent.mkdir()
         shutil.copy(ROOT / 'etc-skel/.config/qt6ct/qt6ct.conf', self.qt6ct)
         (self.base / 'etc-xdg/hypr').mkdir(parents=True)
-        shutil.copy(ROOT / 'packaging/emaki-config/kdeglobals', self.base / 'etc-xdg/kdeglobals')
+        shutil.copy(ROOT / 'packaging/limma-config/kdeglobals', self.base / 'etc-xdg/kdeglobals')
         shutil.copy(ROOT / 'hypr/hyprlock.conf', self.base / 'etc-xdg/hypr/hyprlock.conf')
         (self.base / 'etc-xdg/qt6ct').mkdir()
         shutil.copy(ROOT / 'etc-skel/.config/qt6ct/qt6ct.conf', self.base / 'etc-xdg/qt6ct/qt6ct.conf')
         self.env['XDG_CONFIG_DIRS'] = str(self.base / 'etc-xdg')  # as /etc/xdg on an installed system
         # The default state directory, ~/.local/state, which the packaged qt6ct.conf names.
         del self.env['XDG_STATE_HOME']
-        self.scheme = self.base / 'home/.local/state/emaki/accent/qt6ct.conf'
-        self.kdeglobals = self.base / 'home/.local/state/emaki/defaults/kdeglobals'
+        self.scheme = self.base / 'home/.local/state/limma/accent/qt6ct.conf'
+        self.kdeglobals = self.base / 'home/.local/state/limma/defaults/kdeglobals'
 
     def config_dirs(self):
         """XDG_CONFIG_DIRS exactly as scripts/lili-session builds it for the session."""
         text = (ROOT / 'scripts/lili-session').read_text()
         start = text.index('case "${XDG_STATE_HOME:-}" in')
         block = text[start:text.index('export XDG_CONFIG_DIRS', start)]
-        env = dict(self.env, XDG_CONFIG_DIRS=str(self.base / 'etc-xdg'), EMAKI_DATADIR=DATADIR)
+        env = dict(self.env, XDG_CONFIG_DIRS=str(self.base / 'etc-xdg'), LIMMA_DATADIR=DATADIR)
         result = subprocess.run(['bash', '-c', block + 'printf %s "$XDG_CONFIG_DIRS"'], env=env,
                                 text=True, capture_output=True, timeout=10)
         assert result.returncode == 0 and not result.stderr, result
@@ -154,7 +154,7 @@ Path(os.environ['ACCENT_ACTIVATION_LOG']).write_text(json.dumps(sys.argv[1:]))
         # one, qt6ct itself copies the first qt6ct/qt6ct.conf on XDG_CONFIG_DIRS.
         if self.qt6ct.is_file():
             (probe / 'qt6ct/qt6ct.conf').write_text(self.qt6ct.read_text().replace(
-                f'{DATADIR}/qt6ct/emaki.conf', str(ROOT / 'qt6ct/emaki.conf')))
+                f'{DATADIR}/qt6ct/limma.conf', str(ROOT / 'qt6ct/limma.conf')))
         (probe / 'palette.qml').write_text(QT_PROBE)
         env = dict(self.env, XDG_CONFIG_HOME=str(probe), QT_QPA_PLATFORM='offscreen',
                    QT_QPA_PLATFORMTHEME='qt6ct', QT_LOGGING_RULES='qml.debug=true',
@@ -191,7 +191,7 @@ Path(os.environ['ACCENT_ACTIVATION_LOG']).write_text(json.dumps(sys.argv[1:]))
         return json.loads(result.stdout)
 
     def fuzzel(self):
-        result = subprocess.run(['sh', ROOT / 'scripts/emaki-config-path', 'fuzzel', 'fuzzel.ini'],
+        result = subprocess.run(['sh', ROOT / 'scripts/limma-config-path', 'fuzzel', 'fuzzel.ini'],
                                 env=self.env, text=True, capture_output=True, timeout=10)
         assert result.returncode == 0 and not result.stderr, result
         return Path(result.stdout.strip())
@@ -389,7 +389,7 @@ class AccentAppsTests(unittest.TestCase):
         for theme in ('light', 'dark', None):
             with self.subTest(theme=theme):
                 session = self.session('orange', theme)
-                # Before any Emaki session wrote the scheme the packaged default names, qt6ct
+                # Before any LIMMA session wrote the scheme the packaged default names, qt6ct
                 # finds no file and Qt shows its own plain palette (DECISIONS 2026-10-15).
                 before = session.qt()
                 self.assertNotIn(before['Highlight'], (ROSE['base'], ORANGE['base']))
@@ -442,8 +442,8 @@ class AccentAppsTests(unittest.TestCase):
         self.assertEqual((after.st_ino, after.st_mtime_ns, after.st_mode),
                          (before.st_ino, before.st_mtime_ns, before.st_mode))
         self.assertFalse((session.base / 'home/.local').exists())
-        self.assertTrue((state / 'emaki/accent/qt6ct.conf').is_file())
-        self.assertFalse((state / 'emaki/defaults/kdeglobals').exists())
+        self.assertTrue((state / 'limma/accent/qt6ct.conf').is_file())
+        self.assertFalse((state / 'limma/defaults/kdeglobals').exists())
         self.assert_qt(session.qt(), ROSE, personal=True)
 
     def test_an_old_home_with_explicit_default_state_follows_the_accent(self):
@@ -507,7 +507,7 @@ class AccentAppsTests(unittest.TestCase):
         self.assertFalse(session.qt6ct.exists())
         self.assertTrue(session.kdeglobals.exists())
 
-    def test_emaki_lock_knows_exactly_the_accents_of_tokens(self):
+    def test_limma_lock_knows_exactly_the_accents_of_tokens(self):
         self.assertEqual({name: (base.decode(), text.decode()) for name, (base, text) in LOCK.ACCENTS.items()},
                          {name: (a['base'], a['text']) for name, a in TOKENS['accents'].items()})
         self.assertEqual(LOCK.DEFAULT_ACCENT, TOKENS['defaults']['accent'])
@@ -526,11 +526,11 @@ class AccentAppsTests(unittest.TestCase):
     def test_qt_and_kde_agree_for_every_spelling_qt6ct_accepts(self):
         # R9A2: each spelling gave Orange Qt with Rose KDE or the reverse. qt6ct expands ~ and
         # $NAME/ (an unset one to nothing) and QSettings reads quotes and booleans its own way.
-        relative = '.local/state/emaki/accent/qt6ct.conf'
+        relative = '.local/state/limma/accent/qt6ct.conf'
         cases = (('$HOME/' + relative, 'true', None, True),
-                 ('$XDG_STATE_HOME/emaki/accent/qt6ct.conf', 'true', 'home/.local/state', True),
-                 ('$XDG_STATE_HOME/emaki/accent/qt6ct.conf', 'true', None, False),
-                 ('$EMAKI_UNSET_FOR_TESTS/{base}/home/' + relative, 'true', None, True),
+                 ('$XDG_STATE_HOME/limma/accent/qt6ct.conf', 'true', 'home/.local/state', True),
+                 ('$XDG_STATE_HOME/limma/accent/qt6ct.conf', 'true', None, False),
+                 ('$LIMMA_UNSET_FOR_TESTS/{base}/home/' + relative, 'true', None, True),
                  ('"~/' + relative + '"', 'true', None, True),
                  ('~/' + relative, 'True', None, True),
                  ('~/' + relative, '"1"', None, True),
@@ -562,7 +562,7 @@ class AccentAppsTests(unittest.TestCase):
                 if first == 'other':
                     (session.base / 'site/qt6ct').mkdir(parents=True)
                     (session.base / 'site/qt6ct/qt6ct.conf').write_text(
-                        f'[Appearance]\ncolor_scheme_path={ROOT}/qt6ct/emaki.conf\ncustom_palette=true\n')
+                        f'[Appearance]\ncolor_scheme_path={ROOT}/qt6ct/limma.conf\ncustom_palette=true\n')
                     dirs.insert(0, session.base / 'site')
                 session.env['XDG_CONFIG_DIRS'] = ':'.join(map(str, dirs))
                 colours = session.start().qt()
@@ -578,15 +578,15 @@ class AccentAppsTests(unittest.TestCase):
         state = session.base / 'state'
         session.env['XDG_STATE_HOME'] = str(state)
         session.start()
-        self.assertTrue((state / 'emaki/accent/qt6ct.conf').read_text().startswith(HEADER))
+        self.assertTrue((state / 'limma/accent/qt6ct.conf').read_text().startswith(HEADER))
         self.assertFalse((session.base / 'home/.local').exists())
-        self.assertFalse((state / 'emaki/defaults/kdeglobals').exists())
+        self.assertFalse((state / 'limma/defaults/kdeglobals').exists())
         # A qt6ct.conf naming that file follows it, Qt and KDE alike.
-        session.qt6ct.write_text(f'[Appearance]\ncolor_scheme_path={state}/emaki/accent/qt6ct.conf\n'
+        session.qt6ct.write_text(f'[Appearance]\ncolor_scheme_path={state}/limma/accent/qt6ct.conf\n'
                                  'custom_palette=true\n')
         session.start()
-        self.assertTrue((state / 'emaki/defaults/kdeglobals').exists())
-        session.kdeglobals = state / 'emaki/defaults/kdeglobals'
+        self.assertTrue((state / 'limma/defaults/kdeglobals').exists())
+        session.kdeglobals = state / 'limma/defaults/kdeglobals'
         self.assert_qt(session.qt(), ORANGE)
 
     def test_qt_back_to_default_missing_or_foreign_files(self):
@@ -594,13 +594,13 @@ class AccentAppsTests(unittest.TestCase):
         teal = TOKENS['accents']['teal']
         self.assert_qt(session.qt(), teal)
         # Back to the default: Rose and the light palette.
-        (session.base / 'config/emaki/settings.toml').write_text('schema_version = 1\n')
+        (session.base / 'config/limma/settings.toml').write_text('schema_version = 1\n')
         session.start()
         self.assertEqual(session.qt6ct.read_text(), (ROOT / 'etc-skel/.config/qt6ct/qt6ct.conf').read_text())
         self.assertTrue(session.kdeglobals.exists())
         self.assert_qt(session.qt(), ROSE)
         # A deleted or edited state file is rewritten at the next session start.
-        (session.base / 'config/emaki/settings.toml').write_text(
+        (session.base / 'config/limma/settings.toml').write_text(
             'schema_version = 1\n\n[appearance]\naccent = "orange"\n')
         session.scheme.unlink()
         session.kdeglobals.parent.joinpath('kdeglobals').write_text('[Colors:Selection]\ngarbage\n')
@@ -617,7 +617,7 @@ class AccentAppsTests(unittest.TestCase):
         self.assertEqual(session.qt()['kde Selection BackgroundNormal'], '010203')
         # The person's own scheme wins and is never written.
         own = session.base / 'mine.conf'
-        own.write_text((ROOT / 'qt6ct/emaki.conf').read_text().replace('#ffe780aa', '#ff010203'))
+        own.write_text((ROOT / 'qt6ct/limma.conf').read_text().replace('#ffe780aa', '#ff010203'))
         text = f'[Appearance]\ncolor_scheme_path={own}\ncustom_palette=true\n'
         session.qt6ct.write_text(text)
         session.start()
@@ -662,13 +662,13 @@ class AccentAppsTests(unittest.TestCase):
                             return
                 self.fail('The open Qt application did not receive ' + colour + str(lines[:10]))
             wait_colour(TOKENS['shell_light']['manager_background'])
-            (session.base / 'config/emaki/settings.toml').write_text(
+            (session.base / 'config/limma/settings.toml').write_text(
                 'schema_version = 1\n[appearance]\ntheme = "dark"\naccent = "teal"\n')
             result = subprocess.run([BINARY, 'settings', 'sync-appearance'], env=session.env,
                                     text=True, capture_output=True, timeout=10)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(json.loads(result.stdout), {'ok': True})
-            self.assert_cursor_synced(session, 'Emaki-Dark')
+            self.assert_cursor_synced(session, 'LIMMA-Dark')
             wait_colour(TOKENS['shell_dark']['manager_background'])
             self.assertEqual(session.qt6ct.read_bytes(), before)
             self.assertEqual(session.qt6ct.stat().st_mtime_ns, personal_stamp)
@@ -679,7 +679,7 @@ class AccentAppsTests(unittest.TestCase):
             result = subprocess.run([BINARY, 'settings', 'sync-appearance'], env=session.env, check=True,
                                     capture_output=True, timeout=10)
             self.assertEqual(json.loads(result.stdout), {'ok': True})
-            self.assert_cursor_synced(session, 'Emaki-Dark')
+            self.assert_cursor_synced(session, 'LIMMA-Dark')
             self.assertEqual(session.kdeglobals.stat().st_mtime_ns, stamp)
         finally:
             process.terminate()
@@ -698,14 +698,14 @@ class AccentAppsTests(unittest.TestCase):
         notice.chmod(0o700)
         session.env.update(PATH=str(commands) + ':' + session.env['PATH'],
                            SIGNAL_LOG=str(log), DBUS_SESSION_BUS_ADDRESS='disabled:')
-        (session.base / 'config/emaki/settings.toml').write_text(
+        (session.base / 'config/limma/settings.toml').write_text(
             'schema_version = 1\n[appearance]\ntheme = "dark"\naccent = "teal"\n')
         for _ in range(2):
             result = subprocess.run([BINARY, 'settings', 'sync-appearance'], env=session.env,
                                     text=True, capture_output=True, timeout=10)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(json.loads(result.stdout), {'ok': True})
-            self.assert_cursor_synced(session, 'Emaki-Dark')
+            self.assert_cursor_synced(session, 'LIMMA-Dark')
         self.assertEqual(log.read_text().splitlines(), [
             '--session', '--type=signal', '/KGlobalSettings',
             'org.kde.KGlobalSettings.notifyChange', 'int32:0', 'int32:0',
@@ -715,13 +715,13 @@ class AccentAppsTests(unittest.TestCase):
     def test_switching_back_to_the_default_keeps_the_text_accent(self):
         session = self.session('orange').start()
         self.assertEqual(session.fuzzel(), session.accent / 'fuzzel/fuzzel.ini')
-        (session.base / 'config/emaki/settings.toml').write_text('schema_version = 1\n')
+        (session.base / 'config/limma/settings.toml').write_text('schema_version = 1\n')
         session.start()
         self.assert_packaged(session, exported=True)
 
 
 if __name__ == '__main__':
-    assert BINARY is not None and BINARY.is_file(), 'Build the emaki binary before this test'
+    assert BINARY is not None and BINARY.is_file(), 'Build the limma binary before this test'
     for program in ('kitty', 'fuzzel', 'kreadconfig6', 'qml6', 'gsettings'):
         assert shutil.which(program), f'{program} is required for this test'
     unittest.main()

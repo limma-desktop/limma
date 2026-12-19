@@ -8,13 +8,13 @@ import Quickshell.Io
 // One answer to "which desktop entry is this window?" (app_id → DesktopEntry), for the dock
 // and the launcher alike. Order: exact id / StartupWMClass (Quickshell), the learned map,
 // then a guess that is only taken when exactly one entry fits. Learned matches come from a
-// window that appeared right after a launch from Emaki, or from "Choose app…" in the dock.
+// window that appeared right after a launch from LIMMA, or from "Choose app…" in the dock.
 Scope {
     id: identity
     required property AppCatalog catalog
-    // app_id → desktop-id, $XDG_STATE_HOME/emaki/apps.json. Written only after a change.
+    // app_id → desktop-id, $XDG_STATE_HOME/limma/apps.json. Written only after a change.
     property var learned: ({})
-    readonly property string statePath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/emaki/apps.json"
+    readonly property string statePath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/limma/apps.json"
     property bool restored: false
     // A file written by a newer shell (it outlives a system rollback in /home): its format is
     // unknown here, so it is neither read nor overwritten during this run.
@@ -87,8 +87,8 @@ Scope {
     }
     // Window identity is stable across language changes; older clients use the English title.
     function lookupWindow(appId: string, title: string): var {
-        if (appId === "emaki-report" || (appId === "org.quickshell" && title === "Report a problem")) {
-            const report = DesktopEntries.byId("emaki-report");
+        if (appId === "limma-report" || (appId === "org.quickshell" && title === "Report a problem")) {
+            const report = DesktopEntries.byId("limma-report");
             if (report)
                 return {
                     entry: report,
@@ -150,7 +150,7 @@ Scope {
         return true;
     }
     // A new window from the compositor (WindowLabels): the first unknown one after a launch
-    // from Emaki is that app. A window of the launched app itself closes the question.
+    // from LIMMA is that app. A window of the launched app itself closes the question.
     function windowAppeared(appId: string): void {
         if (!pendingId || !validAppId(appId))
             return;

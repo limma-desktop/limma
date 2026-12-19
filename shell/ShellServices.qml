@@ -81,7 +81,7 @@ Scope {
     }
     AppCatalog {
         id: catalogObject
-        onFailed: (id, name, reason) => notes.local("Emaki", qsTranslate("ShellServices", "Couldn’t open %1").arg(name || id), reason)
+        onFailed: (id, name, reason) => notes.local("LIMMA", qsTranslate("ShellServices", "Couldn’t open %1").arg(name || id), reason)
     }
     AppIdentity {
         id: identity

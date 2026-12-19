@@ -13,7 +13,7 @@ from unittest.mock import Mock, patch
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from emaki_report_redact import CATEGORIES, Redactor
+from limma_report_redact import CATEGORIES, Redactor
 
 
 class RedactionCorpus(unittest.TestCase):

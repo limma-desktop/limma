@@ -15,7 +15,7 @@ CACHE.mkdir(parents=True, exist_ok=True)
 LABELS = ['LibreOffice Base', 'LibreOffice Calc', 'LibreOffice Draw', 'LibreOffice Impress',
           'LibreOffice Math', 'LibreOffice Writer', 'KDE Connect SMS', 'KDE Partition Manager',
           'ISO Image Writer', 'System Monitor', 'Manage Printing', 'mpv Media Player',
-          'Welcome to Emaki']
+          'Welcome to LIMMA']
 with tempfile.TemporaryDirectory(prefix='ld-') as temporary:
     base = Path(temporary)
     for name in ('home', 'runtime', 'cache', 'config', 'data'):

@@ -16,7 +16,7 @@ def install(root, env):
     runner.write_text('''#!/usr/bin/env python3
 import json, os, sys, time
 from pathlib import Path
-root = Path(os.environ['EMAKI_SCOPE_FIXTURE'])
+root = Path(os.environ['LIMMA_SCOPE_FIXTURE'])
 args = sys.argv[1:]
 with (root / 'scopes.jsonl').open('a') as log:
     log.write(json.dumps(args) + '\\n')
@@ -31,7 +31,7 @@ if mode == 'late':
         sys.exit(1)
     os.dup2(os.open(os.devnull, os.O_WRONLY), 2)
     time.sleep(1.3)
-os.environ['EMAKI_TEST_SCOPE'] = next(a[7:] for a in args if a.startswith('--unit='))
+os.environ['LIMMA_TEST_SCOPE'] = next(a[7:] for a in args if a.startswith('--unit='))
 os.execvp(command[0], command)
 ''')
     runner.chmod(0o700)
@@ -50,7 +50,7 @@ from pathlib import Path
 import gi
 gi.require_version('Gio', '2.0')
 from gi.repository import Gio
-with (Path(os.environ['EMAKI_SCOPE_FIXTURE']) / 'urls.jsonl').open('a') as log:
+with (Path(os.environ['LIMMA_SCOPE_FIXTURE']) / 'urls.jsonl').open('a') as log:
     log.write(json.dumps(sys.argv[1:]) + '\\n')
 try:
     accepted = Gio.AppInfo.launch_default_for_uri(sys.argv[1], None)
@@ -59,7 +59,7 @@ except Exception:
 sys.exit(0 if accepted else 1)
 ''')
     opener.chmod(0o700)
-    env.update(PATH=str(folder) + os.pathsep + env['PATH'], EMAKI_SCOPE_FIXTURE=str(root))
+    env.update(PATH=str(folder) + os.pathsep + env['PATH'], LIMMA_SCOPE_FIXTURE=str(root))
 
 
 def launches(root, expected):
@@ -72,7 +72,7 @@ def launches(root, expected):
         for property in ('BindsTo', 'PartOf', 'After'):
             assert f'--property={property}=graphical-session.target' in args, args
         unit = next(a[7:] for a in args if a.startswith('--unit='))
-        match = re.fullmatch(r'app-emaki-(.+)-[0-9a-f]{32}\.scope', unit)
+        match = re.fullmatch(r'app-limma-(.+)-[0-9a-f]{32}\.scope', unit)
         assert match and len(unit) <= 255, unit
         ident = re.sub(r'\\x([0-9a-f]{2})', lambda m: chr(int(m[1], 16)), match[1])
         ids.append(ident)

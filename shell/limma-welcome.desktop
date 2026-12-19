@@ -1,0 +1,24 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to LIMMA
+Name[es]=Te damos la bienvenida a LIMMA
+Name[pt_BR]=Boas-vindas ao LIMMA
+Name[de]=Willkommen bei LIMMA
+Name[fr]=Bienvenue dans LIMMA
+Name[ru]=Добро пожаловать в LIMMA
+Comment=A short tour of LIMMA: moving around, programs, settings and shortcuts
+Comment[es]=Un recorrido breve por LIMMA: moverse, programas, configuración y atajos
+Comment[pt_BR]=Um tour rápido pelo LIMMA: como se movimentar, programas, configurações e atalhos
+Comment[de]=Ein kurzer Rundgang durch LIMMA: Navigation, Programme, Einstellungen und Tastenkürzel
+Comment[fr]=Un aperçu d’LIMMA : navigation, programmes, paramètres et raccourcis
+Comment[ru]=Краткое знакомство с LIMMA: навигация, программы, настройки и сочетания клавиш
+Exec=limma-shell call welcome present
+Icon=limma-welcome
+Terminal=false
+Categories=Utility;
+Keywords=welcome;tour;help;shortcuts;getting started;
+Keywords[es]=bienvenida;recorrido;ayuda;atajos;primeros pasos;
+Keywords[pt_BR]=boas-vindas;tour;ajuda;atalhos;primeiros passos;
+Keywords[de]=Willkommen;Rundgang;Hilfe;Tastenkürzel;Erste Schritte;
+Keywords[fr]=bienvenue;visite;aide;raccourcis;premiers pas;
+Keywords[ru]=знакомство;обзор;справка;сочетания клавиш;первые шаги;

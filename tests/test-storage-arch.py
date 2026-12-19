@@ -63,7 +63,7 @@ class Retention(unittest.TestCase):
 
     def command(self, args):
         self.calls.append(args)
-        if args[0].endswith('emaki-rollback'):
+        if args[0].endswith('limma-rollback'):
             return json.dumps({'mode': 'normal'})
         if args[:2] == ['pacman', '-Qp']:
             return Path(args[-1]).read_text()
@@ -157,8 +157,8 @@ class Retention(unittest.TestCase):
 class RolledBackRetention(unittest.TestCase):
     """All-list fixtures include the first original root, absent from -s."""
     UUID = '12345678-1234-1234-1234-123456789abc'
-    FIRST = '@emaki-kept-20261010T120000Z-12345678'
-    SECOND = '@emaki-kept-20261011T120000Z-23456789'
+    FIRST = '@limma-kept-20261010T120000Z-12345678'
+    SECOND = '@limma-kept-20261011T120000Z-23456789'
     record = Retention.record
     archive = Retention.archive
     fixture_safe = Retention.fixture_safe
@@ -181,7 +181,7 @@ class RolledBackRetention(unittest.TestCase):
         self.first_rollback()
 
     def receipt(self, name, previous, new):
-        directory = self.top / '.emaki-rollback'
+        directory = self.top / '.limma-rollback'
         directory.mkdir(exist_ok=True)
         path = directory / (name + '.json')
         path.write_text(json.dumps({'kept': name, 'previous_id': previous,
@@ -250,7 +250,7 @@ class RolledBackRetention(unittest.TestCase):
         self.roots[256] = '@'
         self.live = 256
         self.snapshot_ids.remove(400)
-        (self.top / '.emaki-rollback' / (self.FIRST + '.json')).unlink()
+        (self.top / '.limma-rollback' / (self.FIRST + '.json')).unlink()
         answer = self.inventory()
         self.assertEqual(answer['state']['snapshots'],
                          ['/@snapshots/1/snapshot', '/@snapshots/2/snapshot'])
@@ -285,7 +285,7 @@ class RolledBackRetention(unittest.TestCase):
         self.assertIn((self.FIRST, '0/256'), first['subvolumes'])
         self.assertEqual(first['rollback_records'][self.FIRST]['previous_id'], 256)
         self.assertEqual(first, self.inventory()['state'])
-        path = self.top / '.emaki-rollback' / (self.FIRST + '.json')
+        path = self.top / '.limma-rollback' / (self.FIRST + '.json')
         record = json.loads(path.read_text())
         record['pinned'] = True
         path.write_text(json.dumps(record))
@@ -310,7 +310,7 @@ class RolledBackRetention(unittest.TestCase):
             self.inventory()
 
     def test_unknown_kept_root_even_if_not_snapshot_fails_closed(self):
-        (self.top / '.emaki-rollback' / (self.FIRST + '.json')).unlink()
+        (self.top / '.limma-rollback' / (self.FIRST + '.json')).unlink()
         with self.assertRaises(backend.Refused):
             self.inventory()
 
@@ -358,7 +358,7 @@ class RolledBackRetention(unittest.TestCase):
             if second:
                 self.second_rollback()
             wanted = [identity for identity, path in self.roots.items()
-                      if path.startswith('@snapshots/') or path.startswith('@emaki-kept-')]
+                      if path.startswith('@snapshots/') or path.startswith('@limma-kept-')]
             table = f'0/{self.live} 10000 9000 - - @\n'
             table += ''.join(f'0/{identity} 100 10 1/9 - {self.roots[identity]}\n' for identity in wanted)
             table += '1/9 1000 200 - ' + ','.join(f'0/{identity}' for identity in wanted) + ' <0 member qgroups>\n'
@@ -566,7 +566,7 @@ class Locks(unittest.TestCase):
         self.assertTrue(lock.exists())
 
     def test_guard_keeps_descriptor_for_owner_detection(self):
-        from emaki_package_lock import lock_message, LIVE
+        from limma_package_lock import lock_message, LIVE
         with backend.package_guard():
             self.assertEqual(lock_message(self.root / 'db.lck'), LIVE)
 

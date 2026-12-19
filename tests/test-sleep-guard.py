@@ -26,7 +26,7 @@ reaper.guard()  # nothing this test starts outlives it
 sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parents[1]
-GUARD = runpy.run_path(str(ROOT / 'scripts/emaki-sleep-guard'))
+GUARD = runpy.run_path(str(ROOT / 'scripts/limma-sleep-guard'))
 SESSION = '/org/freedesktop/login1/session/_37'
 BOOT = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
 
@@ -127,7 +127,7 @@ class SessionLock(GuardCase):
         guard = self.guard()
         with self.commands():
             guard.session_signal('Lock')
-        self.assertEqual(self.events, ['emaki-lock'])
+        self.assertEqual(self.events, ['limma-lock'])
 
     def test_unlock_signal_is_ignored(self):
         # Nothing may open the session without the password, logind included.
@@ -138,10 +138,10 @@ class SessionLock(GuardCase):
         self.assertEqual(self.events, [])
 
     def test_a_failing_locker_does_not_stop_the_guard(self):
-        for failure in (1, subprocess.TimeoutExpired('emaki-lock', 1), FileNotFoundError('missing')):
+        for failure in (1, subprocess.TimeoutExpired('limma-lock', 1), FileNotFoundError('missing')):
             with self.subTest(failure=failure):
                 guard = self.guard()
-                with self.commands({'emaki-lock': failure}), patch('sys.stderr') as errors:
+                with self.commands({'limma-lock': failure}), patch('sys.stderr') as errors:
                     guard.session_signal('Lock')
                 self.assertTrue(errors.write.called)
                 self.assertIsNotNone(guard.inhibitor)
@@ -210,15 +210,15 @@ class FlagCase(GuardCase):
         return guard
 
     def state_flag(self):
-        return self.state / 'emaki' / 'sleep-lock-failed'
+        return self.state / 'limma' / 'sleep-lock-failed'
 
     def runtime_flag(self):
-        return self.runtime / 'emaki-sleep-lock-failed'
+        return self.runtime / 'limma-sleep-lock-failed'
 
     def fail_lock(self, guard, failure, extra=None):
-        results = {'emaki-lock --wait': failure,
-                   'emaki-lock --fallback --wait': failure,
-                   'emaki-lock status': 1, **(extra or {})}
+        results = {'limma-lock --wait': failure,
+                   'limma-lock --fallback --wait': failure,
+                   'limma-lock status': 1, **(extra or {})}
         held = []
 
         def run(argv, **kwargs):
@@ -237,7 +237,7 @@ class FlagCase(GuardCase):
 
 
 class FailurePolicy(FlagCase):
-    FAILURES = {'exit': 1, 'timeout': subprocess.TimeoutExpired('emaki-lock', 1),
+    FAILURES = {'exit': 1, 'timeout': subprocess.TimeoutExpired('limma-lock', 1),
                 'missing': FileNotFoundError('x')}
 
     def test_default_and_obsolete_values_fail_closed(self):
@@ -245,14 +245,14 @@ class FailurePolicy(FlagCase):
         self.assertEqual(GUARD['failure_policy']({}), 'end-session')
         for value in ('sleep', 'sleep-relock', 'nonsense'):
             with self.subTest(value=value), patch('sys.stderr'):
-                self.assertEqual(GUARD['failure_policy']({'EMAKI_SLEEP_LOCK_FAILURE': value}), 'end-session')
+                self.assertEqual(GUARD['failure_policy']({'LIMMA_SLEEP_LOCK_FAILURE': value}), 'end-session')
         self.assertEqual(set(GUARD['FAILURE_POLICIES']), {'end-session', 'stay-awake'})
 
     def test_primary_success_never_terminates_or_leaves_notice(self):
         guard = self.policy_guard('end-session')
         with self.commands():
             guard.prepare_for_sleep(True)
-        self.assertEqual(self.events, ['emaki-lock --wait'])
+        self.assertEqual(self.events, ['limma-lock --wait'])
         self.assertIsNone(guard.inhibitor)
         self.assertFalse(self.state_flag().exists() or self.runtime_flag().exists())
 
@@ -260,13 +260,13 @@ class FailurePolicy(FlagCase):
         for name, failure in self.FAILURES.items():
             with self.subTest(failure=name):
                 guard = self.policy_guard('end-session')
-                with self.commands({'emaki-lock --wait': failure}), patch('sys.stderr') as errors:
+                with self.commands({'limma-lock --wait': failure}), patch('sys.stderr') as errors:
                     guard.prepare_for_sleep(True)
                 logged = ''.join(call.args[0] for call in errors.write.call_args_list)
                 self.assertEqual(len(logged.strip().splitlines()), 1)
                 self.assertIn('primary', logged.lower())
-                self.assertEqual(self.events, ['emaki-lock --wait',
-                                               'emaki-lock --fallback --wait'])
+                self.assertEqual(self.events, ['limma-lock --wait',
+                                               'limma-lock --fallback --wait'])
                 self.assertIsNone(guard.inhibitor)
                 self.assertFalse(self.state_flag().exists() or self.runtime_flag().exists())
 
@@ -275,9 +275,9 @@ class FailurePolicy(FlagCase):
             with self.subTest(failure=name):
                 guard = self.policy_guard('end-session')
                 held = self.fail_lock(guard, failure)
-                self.assertEqual(self.events, ['emaki-lock --wait',
-                                               'emaki-lock --fallback --wait',
-                                               'emaki-lock status',
+                self.assertEqual(self.events, ['limma-lock --wait',
+                                               'limma-lock --fallback --wait',
+                                               'limma-lock status',
                                                'loginctl terminate-session 7',
                                                ' '.join(ShutdownRegression.SHUTDOWN),
                                                ' '.join(ShutdownRegression.SHOW)])
@@ -342,9 +342,9 @@ class FailurePolicy(FlagCase):
                     guard.prepare_for_sleep(True)
                 commands = [argv for argv, _timeout, _at in calls]
                 self.assertEqual(commands[:4], [
-                    ['emaki-lock', '--wait'],
-                    ['emaki-lock', '--fallback', '--wait'],
-                    ['emaki-lock', 'status'],
+                    ['limma-lock', '--wait'],
+                    ['limma-lock', '--fallback', '--wait'],
+                    ['limma-lock', 'status'],
                     ['loginctl', 'terminate-session', '7']])
                 self.assertTrue(all(argv in (ShutdownRegression.SHUTDOWN, ShutdownRegression.SHOW)
                                     for argv in commands[4:]))
@@ -363,32 +363,32 @@ class FailurePolicy(FlagCase):
         guard = self.policy_guard('stay-awake')
         with self.commands():
             guard.lid_closed(True, docked=False)
-        self.assertEqual(self.events, ['emaki-lock --wait', 'systemctl suspend'])
+        self.assertEqual(self.events, ['limma-lock --wait', 'systemctl suspend'])
         self.assertIsNotNone(guard.lid_inhibitor)
         self.events.clear()
-        with self.commands({'emaki-lock --wait': 1}), patch('sys.stderr'):
+        with self.commands({'limma-lock --wait': 1}), patch('sys.stderr'):
             guard.lid_closed(True, docked=False)
-        self.assertEqual(self.events, ['emaki-lock --wait'])
+        self.assertEqual(self.events, ['limma-lock --wait'])
         self.assertEqual(self.runtime_flag().read_text(), 'stay-awake\n')
 
     def test_transaction_lid_reuses_sleep_lock_fallback_without_suspending(self):
         for policy in ('end-session', 'stay-awake'):
             with self.subTest(policy=policy):
                 guard = self.policy_guard(policy)
-                guard.proxy.inhibitors = [('sleep:handle-lid-switch', 'Emaki packages',
+                guard.proxy.inhibitors = [('sleep:handle-lid-switch', 'LIMMA packages',
                                            'Packages', 'block', 0, 321)]
                 delay = guard.inhibitor
-                with self.commands({'emaki-lock --wait': 1}), patch('sys.stderr'):
+                with self.commands({'limma-lock --wait': 1}), patch('sys.stderr'):
                     guard.lid_closed(True, docked=False)
-                self.assertEqual(self.events, ['emaki-lock --wait',
-                                               'emaki-lock --fallback --wait'])
+                self.assertEqual(self.events, ['limma-lock --wait',
+                                               'limma-lock --fallback --wait'])
                 self.assertEqual(guard.inhibitor, delay)
                 self.assertFalse(guard.sleeping)
 
     def test_transaction_lid_reads_fresh_docked_state(self):
         for policy in ('end-session', 'stay-awake'):
             guard = self.policy_guard(policy)
-            guard.proxy.inhibitors = [('sleep:handle-lid-switch', 'Emaki packages',
+            guard.proxy.inhibitors = [('sleep:handle-lid-switch', 'LIMMA packages',
                                        'Packages', 'block', 0, 321)]
             for docked in (True, False, True):
                 with self.subTest(policy=policy, docked=docked):
@@ -398,18 +398,18 @@ class FailurePolicy(FlagCase):
                         guard.lid_closed(True)
                     expected = ['Get Manager.Docked']
                     if not docked:
-                        expected.append('emaki-lock --wait')
+                        expected.append('limma-lock --wait')
                     self.assertEqual(self.events, expected)
 
     def assert_transaction_lock_failure_preserves_session(self, guard, failure):
-        guard.proxy.inhibitors = [('sleep:handle-lid-switch', 'Emaki packages',
+        guard.proxy.inhibitors = [('sleep:handle-lid-switch', 'LIMMA packages',
                                    'Packages', 'block', 0, 321)]
         delay = guard.inhibitor
-        with self.commands({'emaki-lock': failure}), patch('sys.stderr') as errors:
+        with self.commands({'limma-lock': failure}), patch('sys.stderr') as errors:
             guard.lid_closed(True, docked=False)
-        self.assertEqual(self.events, ['emaki-lock --wait',
-                                       'emaki-lock --fallback --wait',
-                                       'emaki-lock status'])
+        self.assertEqual(self.events, ['limma-lock --wait',
+                                       'limma-lock --fallback --wait',
+                                       'limma-lock status'])
         self.assertEqual(guard.inhibitor, delay)
         self.assertFalse(guard.sleeping)
         self.assertIn('staying awake', ''.join(str(call.args[0]) for call in errors.write.call_args_list))
@@ -423,7 +423,7 @@ class FailurePolicy(FlagCase):
                     self.assert_transaction_lock_failure_preserves_session(self.policy_guard(policy), failure)
 
     def test_mutant_ending_transaction_session_is_detected(self):
-        path = ROOT / 'scripts/emaki-sleep-guard'
+        path = ROOT / 'scripts/limma-sleep-guard'
         source = path.read_text()
         original = "self.flag_next_session('stay-awake')"
         self.assertEqual(source.count(original), 1)
@@ -436,19 +436,19 @@ class FailurePolicy(FlagCase):
 
     def test_mutant_ignoring_transaction_lid_is_detected(self):
         guard = self.policy_guard('end-session')
-        guard.proxy.inhibitors = [('sleep:handle-lid-switch', 'Emaki packages',
+        guard.proxy.inhibitors = [('sleep:handle-lid-switch', 'LIMMA packages',
                                    'Packages', 'block', 0, 321)]
         with patch.object(guard, 'transaction_inhibits_lid', return_value=False), self.commands():
             guard.lid_closed(True, docked=False)
         with self.assertRaises(AssertionError):
-            self.assertIn('emaki-lock --wait', self.events)
+            self.assertIn('limma-lock --wait', self.events)
 
     def test_only_root_transaction_block_uses_transaction_lid_path(self):
         entries = [
-            ('sleep:handle-lid-switch', 'Emaki packages', 'Packages', 'block', 1000, 321),
+            ('sleep:handle-lid-switch', 'LIMMA packages', 'Packages', 'block', 1000, 321),
             ('sleep:handle-lid-switch', 'Someone else', 'Packages', 'block', 0, 321),
-            ('sleep', 'Emaki packages', 'Packages', 'block', 0, 321),
-            ('sleep:handle-lid-switch', 'Emaki packages', 'Packages', 'delay', 0, 321),
+            ('sleep', 'LIMMA packages', 'Packages', 'block', 0, 321),
+            ('sleep:handle-lid-switch', 'LIMMA packages', 'Packages', 'delay', 0, 321),
         ]
         guard = self.policy_guard('end-session')
         for entry in entries:
@@ -457,7 +457,7 @@ class FailurePolicy(FlagCase):
                 with self.commands():
                     guard.lid_closed(True, docked=False)
                 self.assertEqual(self.events, [])
-        guard.proxy.inhibitors = [('sleep:handle-lid-switch', 'Emaki packages',
+        guard.proxy.inhibitors = [('sleep:handle-lid-switch', 'LIMMA packages',
                                    'Packages', 'block', 0, 321)]
         with self.commands():
             guard.lid_closed(False, docked=False)
@@ -495,15 +495,15 @@ class ShutdownRegression(FlagCase):
             self.assertLessEqual(clock[0] + kwargs['timeout'], 120)
             stdout = ''
             result = 0
-            if argv == ['emaki-lock', '--wait']:
+            if argv == ['limma-lock', '--wait']:
                 clock[0] += kwargs['timeout']
                 raise subprocess.TimeoutExpired(argv, kwargs['timeout'])
-            elif argv == ['emaki-lock', '--fallback', '--wait']:
+            elif argv == ['limma-lock', '--fallback', '--wait']:
                 elapsed = kwargs['timeout'] if fallback_delay is None else fallback_delay
                 clock[0] += min(elapsed, kwargs['timeout'])
                 if fallback_delay is None or elapsed > kwargs['timeout']:
                     raise subprocess.TimeoutExpired(argv, kwargs['timeout'])
-            elif argv == ['emaki-lock', 'status']:
+            elif argv == ['limma-lock', 'status']:
                 result = 0 if late_lock else 1
             elif argv == ['loginctl', 'terminate-session', '7']:
                 # Until every shutdown check succeeds, a crash must not leave a success flag.
@@ -607,7 +607,7 @@ class ShutdownRegression(FlagCase):
 
     def test_lock_confirmed_after_fallback_timeout_preserves_the_session(self):
         self.scenario(late_lock=True)
-        self.assertIn(['emaki-lock', 'status'], self.calls)
+        self.assertIn(['limma-lock', 'status'], self.calls)
         self.assertNotIn(['loginctl', 'terminate-session', '7'], self.calls)
         self.assertFalse(self.state_flag().exists())
 
@@ -643,9 +643,9 @@ class NoticeAcrossSessions(FlagCase):
 
     def test_failed_transaction_lock_is_told_once_at_next_login(self):
         guard = self.policy_guard('end-session')
-        guard.proxy.inhibitors = [('sleep:handle-lid-switch', 'Emaki packages',
+        guard.proxy.inhibitors = [('sleep:handle-lid-switch', 'LIMMA packages',
                                    'Packages', 'block', 0, 321)]
-        with self.commands({'emaki-lock': 1}), patch('sys.stderr'):
+        with self.commands({'limma-lock': 1}), patch('sys.stderr'):
             guard.lid_closed(True, docked=False)
         self.assertEqual(self.notices(str(self.socket), True), [])
         self.assertEqual(self.notices(self.LATER, True), ['stay-awake'])
@@ -759,7 +759,7 @@ class StartupValidation(unittest.TestCase):
                 patch.object(GUARD['SleepGuard'], 'acquire', acquire), \
                 patch.object(GUARD['SleepGuard'], 'prepare_for_sleep', prepare), \
                 patch.dict(GUARD['main'].__globals__, {'notify_ready': lambda: ready.append(True)}), \
-                patch.dict(os.environ, {'XDG_SESSION_ID': '7', 'EMAKI_SLEEP_LOCK_FAILURE': 'end-session'}), \
+                patch.dict(os.environ, {'XDG_SESSION_ID': '7', 'LIMMA_SLEEP_LOCK_FAILURE': 'end-session'}), \
                 patch('sys.stderr'):
             status = GUARD['main']()
         self.assertTrue(not acquired or acquired['guard'].inhibitor is None, 'startup cleanup must release')
@@ -833,7 +833,7 @@ class Readiness(unittest.TestCase):
         with patch.object(GUARD['Gio'].DBusProxy, 'new_for_bus_sync', side_effect=bus), \
                 patch.object(GUARD['GLib'], 'MainLoop', Loop), patch.object(GUARD['GLib'], 'unix_signal_add'), \
                 patch.dict(os.environ, {'XDG_SESSION_ID': '7', **environ}), patch('sys.stderr') as errors:
-            os.environ.pop('EMAKI_SLEEP_LOCK_FAILURE', None)
+            os.environ.pop('LIMMA_SLEEP_LOCK_FAILURE', None)
             status = GUARD['main']()
         self.logged = ''.join(call.args[0] for call in errors.write.call_args_list)
         return status
@@ -855,7 +855,7 @@ class Readiness(unittest.TestCase):
                 self.assertEqual(self.messages(), [])
 
     def test_an_abstract_notify_socket(self):
-        name = f'emaki-test-notify-{os.getpid()}-{time.monotonic_ns()}'
+        name = f'limma-test-notify-{os.getpid()}-{time.monotonic_ns()}'
         receiver = self.listen('\0' + name)
         self.assertEqual(self.run_main({'NOTIFY_SOCKET': '@' + name}), 0, self.logged)
         self.assertEqual(self.messages(receiver), ['READY=1\nRESTART_RESET=1'])

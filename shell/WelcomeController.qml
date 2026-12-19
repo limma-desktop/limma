@@ -8,7 +8,7 @@ import "WhatsNewContent.js" as ReleaseContent
 
 Scope {
     id: controller
-    readonly property bool liveSession: Quickshell.env("EMAKI_LIVE_SESSION") === "1"
+    readonly property bool liveSession: Quickshell.env("LIMMA_LIVE_SESSION") === "1"
     property bool enabled: true
     property bool ready: false
     property bool loadWallpaper: true

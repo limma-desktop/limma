@@ -185,7 +185,7 @@ def build(profile, multiple):
         (profile / 'published' / user).mkdir(parents=True)
         shutil.copy(ROOT / picture, profile / 'published' / user / 'wallpaper.png')
     (qml / 'helpers/wallpaper.py').write_text(
-        'import json, os, pathlib\nroot = pathlib.Path(os.environ["EMAKI_GREETER_WALLPAPER_ROOT"])\n'
+        'import json, os, pathlib\nroot = pathlib.Path(os.environ["LIMMA_GREETER_WALLPAPER_ROOT"])\n'
         'print(json.dumps(dict(state="ready", texture=(root / "wallpaper.png").as_uri())))\n')
     entry = (ROOT / 'shell/greeter.qml').read_text()
     assert entry.count('PanelWindow {') == 1
@@ -230,7 +230,7 @@ def run(multiple):
                    HOME=str(profile), TMPDIR=str(profile / 'tmp'), NIRI_SOCKET='', G9_OUTPUT=str(profile / 'out'),
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(profile / 'no-bus'),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(profile / 'no-system'), QS_DISABLE_CRASH_HANDLER='1')
-        for name in ('DISPLAY', 'WAYLAND_DISPLAY', 'QT_LOGGING_RULES', 'GREETD_SOCK', 'EMAKI_PYTHON'):
+        for name in ('DISPLAY', 'WAYLAND_DISPLAY', 'QT_LOGGING_RULES', 'GREETD_SOCK', 'LIMMA_PYTHON'):
             env.pop(name, None)
         result = subprocess.run(['qs', '-p', str(target), '--no-color'], env=env, text=True,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60,

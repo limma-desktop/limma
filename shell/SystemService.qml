@@ -62,7 +62,7 @@ Item {
     }
     Process {
         id: wifiPasswordProcess
-        command: ["pkexec", Platform.libexecDir + "/emaki-wifi-password", "show", service.wifiPasswordUuid]
+        command: ["pkexec", Platform.libexecDir + "/limma-wifi-password", "show", service.wifiPasswordUuid]
         stdout: SplitParser {
             onRead: line => {
                 if (service.wifiPasswordState !== "pending")
@@ -114,7 +114,7 @@ Item {
     property bool lowSent: false
     property bool criticalSent: false
     signal lowBattery(int percent)
-    // emaki-sleep-guard could not confirm the lock before sleep; the policy it then applied.
+    // limma-sleep-guard could not confirm the lock before sleep; the policy it then applied.
     signal sleepLockFailed(string policy)
     // OSD: only changes of an already known value, never the first reading or an output switch.
     signal osdRequested(string page)
@@ -532,7 +532,7 @@ Item {
         refresh();
         takeSleepFlags(true);
     }
-    // The sleep guard leaves a flag for a one-time notice (scripts/emaki-sleep-guard): in the
+    // The sleep guard leaves a flag for a one-time notice (scripts/limma-sleep-guard): in the
     // runtime directory while the session goes on, in the state directory when it ended the
     // session. The helper reads and deletes them; the state flag only at a start in a later
     // session than the one it names (a restart of the shell in the same session leaves it).
@@ -562,7 +562,7 @@ Item {
     }
     FileView {
         // Quickshell also watches the directory, so a flag created later is seen.
-        path: service.helpersEnabled && Quickshell.env("XDG_RUNTIME_DIR") ? Quickshell.env("XDG_RUNTIME_DIR") + "/emaki-sleep-lock-failed" : ""
+        path: service.helpersEnabled && Quickshell.env("XDG_RUNTIME_DIR") ? Quickshell.env("XDG_RUNTIME_DIR") + "/limma-sleep-lock-failed" : ""
         preload: false
         watchChanges: true
         printErrors: false
@@ -589,7 +589,7 @@ Item {
     }
     Process {
         id: wifiRestart
-        command: ["pkexec", Platform.libDir + "/emaki-wifi-recover", "restart"]
+        command: ["pkexec", Platform.libDir + "/limma-wifi-recover", "restart"]
         stdout: SplitParser {
             onRead: _line => {}
         }
@@ -614,7 +614,7 @@ Item {
     Process {
         id: backlightMonitor
         running: service.helpersEnabled
-        command: service.exitGuard.concat([Quickshell.env("EMAKI_UDEVADM") || "udevadm", "monitor", "--udev", "--subsystem-match=backlight"])
+        command: service.exitGuard.concat([Quickshell.env("LIMMA_UDEVADM") || "udevadm", "monitor", "--udev", "--subsystem-match=backlight"])
         stdout: SplitParser {
             onRead: line => {
                 if (String(line).includes("change"))
@@ -638,7 +638,7 @@ Item {
     Process {
         id: vpnMonitor
         running: service.helpersEnabled
-        command: service.exitGuard.concat([Quickshell.env("EMAKI_NMCLI") || "nmcli", "monitor"])
+        command: service.exitGuard.concat([Quickshell.env("LIMMA_NMCLI") || "nmcli", "monitor"])
         stdout: SplitParser {
             onRead: _line => vpnDebounce.restart()
         }

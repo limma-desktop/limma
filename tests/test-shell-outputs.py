@@ -351,7 +351,7 @@ def run(scale, mutation=''):
     niri = binaries / 'niri'
     niri.write_text("#!/bin/sh\n# Copyright (C) 2026 Artur Yakymenko\n"
                     "# SPDX-License-Identifier: GPL-3.0-or-later\n"
-                    "printf '%s\\n' '{\"compositor\":\"26.04 (v26.04+emaki.12)\"}'\n")
+                    "printf '%s\\n' '{\"compositor\":\"26.04 (v26.04+limma.12)\"}'\n")
     niri.chmod(0o755)
     qml = profile / 'qml'
     shutil.copytree(ROOT / 'shell', qml)
@@ -381,9 +381,9 @@ def run(scale, mutation=''):
         path.write_text(source.replace(before, after))
     env = dict(os.environ, QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
                QML_DISABLE_DISK_CACHE='1', QT_SCALE_FACTOR=str(scale), HOME=str(profile),
-               EMAKI_SHELL_TRAY='0', EMAKI_TEST_SYSTEM='0', EMAKI_BIN='', EMAKI_SETTINGS_PROFILE='',
-               EMAKI_TEST_MPRIS='0', EMAKI_SHELL_NOTIFICATIONS='0', EMAKI_SHELL_GLASS_RENDERER='canvas',
-               EMAKI_FIXTURE_WALLPAPER='', EMAKI_SESSION_START='', EMAKI_SESSION_SKIP_INTRO='',
+               LIMMA_SHELL_TRAY='0', LIMMA_TEST_SYSTEM='0', LIMMA_BIN='', LIMMA_SETTINGS_PROFILE='',
+               LIMMA_TEST_MPRIS='0', LIMMA_SHELL_NOTIFICATIONS='0', LIMMA_SHELL_GLASS_RENDERER='canvas',
+               LIMMA_FIXTURE_WALLPAPER='', LIMMA_SESSION_START='', LIMMA_SESSION_SKIP_INTRO='',
                OUTPUT_MEASURE='1' if scale == 1 and not mutation else '0',
                OUTPUT_SHOTS=str(profile / 'shots'), XDG_RUNTIME_DIR=str(runtime_path(profile)),
                NIRI_SOCKET='', DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(profile / 'no-session'),
@@ -450,7 +450,7 @@ def check_settings_notifications(existing_directory=True):
     for part in ('cache', 'config/wpaperd', 'state', 'data', 'tmp'):
         (profile / part).mkdir(parents=True, mode=0o700)
     if existing_directory:
-        (profile / 'config/emaki').mkdir()
+        (profile / 'config/limma').mkdir()
     plain = profile / 'plain.png'
     selected = profile / 'selected.png'
     Image.new('RGB', (32, 20), (180, 0, 0)).save(plain)
@@ -481,8 +481,8 @@ ShellRoot {
 }
 """)
     env = dict(os.environ, QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
-               QML_DISABLE_DISK_CACHE='1', HOME=str(profile), EMAKI_SETTINGS_PROFILE='',
-               EMAKI_BIN=str(ROOT / '.cache/target/debug/emaki'),
+               QML_DISABLE_DISK_CACHE='1', HOME=str(profile), LIMMA_SETTINGS_PROFILE='',
+               LIMMA_BIN=str(ROOT / '.cache/target/debug/limma'),
                XDG_RUNTIME_DIR=str(runtime_path(profile)), TMPDIR=str(profile / 'tmp'),
                DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(profile / 'no-session'))
     for kind in ('CACHE', 'CONFIG', 'STATE', 'DATA'):
@@ -516,7 +516,7 @@ ShellRoot {
             raise AssertionError('notification timeout: ' + ''.join(lines))
         try:
             wait(False, (180, 0, 0))
-            source = profile / 'config/emaki/settings.toml'
+            source = profile / 'config/limma/settings.toml'
             source.parent.mkdir(exist_ok=True)
             for auto, path, color in [(True, selected, (0, 180, 0)),
                                       (False, plain, (180, 0, 0)),

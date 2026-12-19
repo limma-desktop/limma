@@ -248,12 +248,12 @@
       ]
     },
     {
-      "name": "common_host_emaki",
-      "source": "Emaki shell\nEmaki problem report\nemaki login: service\nOct 13 09:42:11 emaki niri[412]: started\nLinux kernel on Archlinux; localhost loopback\n",
+      "name": "common_host_limma",
+      "source": "LIMMA Shell\nLIMMA problem report\nlimma login: service\nOct 13 09:42:11 limma niri[412]: started\nLinux kernel on Archlinux; localhost loopback\n",
       "secrets": [],
       "counts": {},
-      "expected": "Emaki shell\nEmaki problem report\nemaki login: service\nOct 13 09:42:11 emaki niri[412]: started\nLinux kernel on Archlinux; localhost loopback\n",
-      "host": "emaki",
+      "expected": "LIMMA Shell\nLIMMA problem report\nlimma login: service\nOct 13 09:42:11 limma niri[412]: started\nLinux kernel on Archlinux; localhost loopback\n",
+      "host": "limma",
       "innocent": [],
       "provenance": [
         "previous regression corpus"
@@ -261,10 +261,10 @@
     },
     {
       "name": "common_host_localhost",
-      "source": "Emaki shell\nEmaki problem report\nlocalhost login: service\nOct 13 09:42:11 localhost niri[412]: started\nLinux kernel on Archlinux; localhost loopback\n",
+      "source": "LIMMA Shell\nLIMMA problem report\nlocalhost login: service\nOct 13 09:42:11 localhost niri[412]: started\nLinux kernel on Archlinux; localhost loopback\n",
       "secrets": [],
       "counts": {},
-      "expected": "Emaki shell\nEmaki problem report\nlocalhost login: service\nOct 13 09:42:11 localhost niri[412]: started\nLinux kernel on Archlinux; localhost loopback\n",
+      "expected": "LIMMA Shell\nLIMMA problem report\nlocalhost login: service\nOct 13 09:42:11 localhost niri[412]: started\nLinux kernel on Archlinux; localhost loopback\n",
       "host": "localhost",
       "innocent": [],
       "provenance": [
@@ -273,10 +273,10 @@
     },
     {
       "name": "common_host_archlinux",
-      "source": "Emaki shell\nEmaki problem report\narchlinux login: service\nOct 13 09:42:11 archlinux niri[412]: started\nLinux kernel on Archlinux; localhost loopback\n",
+      "source": "LIMMA Shell\nLIMMA problem report\narchlinux login: service\nOct 13 09:42:11 archlinux niri[412]: started\nLinux kernel on Archlinux; localhost loopback\n",
       "secrets": [],
       "counts": {},
-      "expected": "Emaki shell\nEmaki problem report\narchlinux login: service\nOct 13 09:42:11 archlinux niri[412]: started\nLinux kernel on Archlinux; localhost loopback\n",
+      "expected": "LIMMA Shell\nLIMMA problem report\narchlinux login: service\nOct 13 09:42:11 archlinux niri[412]: started\nLinux kernel on Archlinux; localhost loopback\n",
       "host": "archlinux",
       "innocent": [],
       "provenance": [
@@ -285,10 +285,10 @@
     },
     {
       "name": "common_host_linux",
-      "source": "Emaki shell\nEmaki problem report\nlinux login: service\nOct 13 09:42:11 linux niri[412]: started\nLinux kernel on Archlinux; localhost loopback\n",
+      "source": "LIMMA Shell\nLIMMA problem report\nlinux login: service\nOct 13 09:42:11 linux niri[412]: started\nLinux kernel on Archlinux; localhost loopback\n",
       "secrets": [],
       "counts": {},
-      "expected": "Emaki shell\nEmaki problem report\nlinux login: service\nOct 13 09:42:11 linux niri[412]: started\nLinux kernel on Archlinux; localhost loopback\n",
+      "expected": "LIMMA Shell\nLIMMA problem report\nlinux login: service\nOct 13 09:42:11 linux niri[412]: started\nLinux kernel on Archlinux; localhost loopback\n",
       "host": "linux",
       "innocent": [],
       "provenance": [
@@ -2944,8 +2944,8 @@
       ],
       "user": "zorkuser",
       "host": "zorkhost",
-      "source": "2026-10-13T10:00:00-0500 zorkhost emaki-update[600]: upgraded libreoffice-fresh (25.8.1.1-1 -> 25.8.2.2-1)",
-      "expected": "2026-10-13T10:00:00-0500 [redacted host] emaki-update[600]: upgraded libreoffice-fresh (25.8.1.1-1 -> 25.8.2.2-1)",
+      "source": "2026-10-13T10:00:00-0500 zorkhost limma-update[600]: upgraded libreoffice-fresh (25.8.1.1-1 -> 25.8.2.2-1)",
+      "expected": "2026-10-13T10:00:00-0500 [redacted host] limma-update[600]: upgraded libreoffice-fresh (25.8.1.1-1 -> 25.8.2.2-1)",
       "counts": {
         "host": 1
       },
@@ -2992,8 +2992,8 @@
       ],
       "user": "zorkuser",
       "host": "zorkhost",
-      "source": "2026-10-13T10:00:00-0500 zorkhost quickshell[901]: file:///usr/share/emaki/shell/Bar.qml:12:5: Expected token `}'",
-      "expected": "2026-10-13T10:00:00-0500 [redacted host] quickshell[901]: file:///usr/share/emaki/shell/Bar.qml:12:5: Expected token `}'",
+      "source": "2026-10-13T10:00:00-0500 zorkhost quickshell[901]: file:///usr/share/limma/shell/Bar.qml:12:5: Expected token `}'",
+      "expected": "2026-10-13T10:00:00-0500 [redacted host] quickshell[901]: file:///usr/share/limma/shell/Bar.qml:12:5: Expected token `}'",
       "counts": {
         "host": 1
       },
@@ -3008,8 +3008,8 @@
       ],
       "user": "zorkuser",
       "host": "zorkhost",
-      "source": "2026-10-13T10:00:00-0500 zorkhost quickshell[901]: file:///usr/share/emaki/shell/Bar.qml:12:5: Unexpected token `identifier'",
-      "expected": "2026-10-13T10:00:00-0500 [redacted host] quickshell[901]: file:///usr/share/emaki/shell/Bar.qml:12:5: Unexpected token `identifier'",
+      "source": "2026-10-13T10:00:00-0500 zorkhost quickshell[901]: file:///usr/share/limma/shell/Bar.qml:12:5: Unexpected token `identifier'",
+      "expected": "2026-10-13T10:00:00-0500 [redacted host] quickshell[901]: file:///usr/share/limma/shell/Bar.qml:12:5: Unexpected token `identifier'",
       "counts": {
         "host": 1
       },
@@ -3131,8 +3131,8 @@
       ],
       "user": "zorkuser",
       "host": "zorkhost",
-      "source": "2026-10-13T10:00:00-0500 zorkhost emaki-update[600]: :: Retrieving packages...\n2026-10-13T10:00:00-0500 zorkhost emaki-update[600]: error: failed retrieving file 'x.pkg.tar.zst' from 10.1.2.3 : Connection timed out after 10001 milliseconds",
-      "expected": "2026-10-13T10:00:00-0500 [redacted host] emaki-update[600]: :: Retrieving packages...\n2026-10-13T10:00:00-0500 [redacted host] emaki-update[600]: error: failed retrieving file 'x.pkg.tar.zst' from [redacted ip] : Connection timed out after 10001 milliseconds",
+      "source": "2026-10-13T10:00:00-0500 zorkhost limma-update[600]: :: Retrieving packages...\n2026-10-13T10:00:00-0500 zorkhost limma-update[600]: error: failed retrieving file 'x.pkg.tar.zst' from 10.1.2.3 : Connection timed out after 10001 milliseconds",
+      "expected": "2026-10-13T10:00:00-0500 [redacted host] limma-update[600]: :: Retrieving packages...\n2026-10-13T10:00:00-0500 [redacted host] limma-update[600]: error: failed retrieving file 'x.pkg.tar.zst' from [redacted ip] : Connection timed out after 10001 milliseconds",
       "counts": {
         "host": 2,
         "ip": 1
@@ -3472,9 +3472,9 @@
         "f8rc-probe2/probe5_old.py"
       ],
       "user": "fixtureuser",
-      "host": "emaki",
-      "source": "2026-10-13T09:42:11-05:00 emaki systemd[1012]: Started emaki-shell.service - Emaki shell (bar, launcher, drawer, dock, tray, notifications).",
-      "expected": "2026-10-13T09:42:11-05:00 emaki systemd[1012]: Started emaki-shell.service - Emaki shell (bar, launcher, drawer, dock, tray, notifications).",
+      "host": "limma",
+      "source": "2026-10-13T09:42:11-05:00 limma systemd[1012]: Started limma-shell.service - LIMMA Shell (bar, launcher, drawer, dock, tray, notifications).",
+      "expected": "2026-10-13T09:42:11-05:00 limma systemd[1012]: Started limma-shell.service - LIMMA Shell (bar, launcher, drawer, dock, tray, notifications).",
       "counts": {},
       "secrets": []
     },
@@ -3485,9 +3485,9 @@
         "f8rc-probe2/probe5_old.py"
       ],
       "user": "fixtureuser",
-      "host": "emaki",
-      "source": "2026-10-13T09:42:11-05:00 emaki systemd[1]: Starting emaki-update.service - Emaki full repository update...",
-      "expected": "2026-10-13T09:42:11-05:00 emaki systemd[1]: Starting emaki-update.service - Emaki full repository update...",
+      "host": "limma",
+      "source": "2026-10-13T09:42:11-05:00 limma systemd[1]: Starting limma-update.service - LIMMA full repository update...",
+      "expected": "2026-10-13T09:42:11-05:00 limma systemd[1]: Starting limma-update.service - LIMMA full repository update...",
       "counts": {},
       "secrets": []
     },
@@ -3498,9 +3498,9 @@
         "f8rc-probe2/probe5_old.py"
       ],
       "user": "fixtureuser",
-      "host": "emaki",
-      "source": "Emaki problem report",
-      "expected": "Emaki problem report",
+      "host": "limma",
+      "source": "LIMMA problem report",
+      "expected": "LIMMA problem report",
       "counts": {},
       "secrets": []
     },
@@ -3511,9 +3511,9 @@
         "f8rc-probe2/probe5_old.py"
       ],
       "user": "fixtureuser",
-      "host": "emaki",
-      "source": "2026-10-13T09:42:11-05:00 emaki quickshell[2201]:   ERROR: caused by @modules/bar/Bar.qml[41:9]: Expected token `}'",
-      "expected": "2026-10-13T09:42:11-05:00 emaki quickshell[2201]:   ERROR: caused by @modules/bar/Bar.qml[41:9]: Expected token `}'",
+      "host": "limma",
+      "source": "2026-10-13T09:42:11-05:00 limma quickshell[2201]:   ERROR: caused by @modules/bar/Bar.qml[41:9]: Expected token `}'",
+      "expected": "2026-10-13T09:42:11-05:00 limma quickshell[2201]:   ERROR: caused by @modules/bar/Bar.qml[41:9]: Expected token `}'",
       "counts": {},
       "secrets": []
     },
@@ -3524,9 +3524,9 @@
         "f8rc-probe2/probe5_old.py"
       ],
       "user": "fixtureuser",
-      "host": "emaki",
-      "source": "2026-10-13T09:42:11-05:00 emaki quickshell[2201]:   ERROR: caused by @Lock.qml[12:3]: Unexpected token `identifier'",
-      "expected": "2026-10-13T09:42:11-05:00 emaki quickshell[2201]:   ERROR: caused by @Lock.qml[12:3]: Unexpected token `identifier'",
+      "host": "limma",
+      "source": "2026-10-13T09:42:11-05:00 limma quickshell[2201]:   ERROR: caused by @Lock.qml[12:3]: Unexpected token `identifier'",
+      "expected": "2026-10-13T09:42:11-05:00 limma quickshell[2201]:   ERROR: caused by @Lock.qml[12:3]: Unexpected token `identifier'",
       "counts": {},
       "secrets": []
     },
@@ -3537,9 +3537,9 @@
         "f8rc-probe2/probe5_old.py"
       ],
       "user": "fixtureuser",
-      "host": "emaki",
-      "source": "2026-10-13T09:42:11-05:00 emaki quickshell[2201]:   ERROR: caused by @Lock.qml[12:3]: Incomplete binding, expected token `:` or `{`",
-      "expected": "2026-10-13T09:42:11-05:00 emaki quickshell[2201]:   ERROR: caused by @Lock.qml[12:3]: Incomplete binding, expected token `:` or `{`",
+      "host": "limma",
+      "source": "2026-10-13T09:42:11-05:00 limma quickshell[2201]:   ERROR: caused by @Lock.qml[12:3]: Incomplete binding, expected token `:` or `{`",
+      "expected": "2026-10-13T09:42:11-05:00 limma quickshell[2201]:   ERROR: caused by @Lock.qml[12:3]: Incomplete binding, expected token `:` or `{`",
       "counts": {},
       "secrets": []
     },
@@ -3550,9 +3550,9 @@
         "f8rc-probe2/probe5_old.py"
       ],
       "user": "fixtureuser",
-      "host": "emaki",
-      "source": "2026-10-13T09:42:11-05:00 emaki quickshell[2201]:  WARN scene: @lock/LockSurface.qml[88:13]: ReferenceError: password is not defined",
-      "expected": "2026-10-13T09:42:11-05:00 emaki quickshell[2201]:  WARN scene: @lock/LockSurface.qml[88:13]: ReferenceError: password is not defined",
+      "host": "limma",
+      "source": "2026-10-13T09:42:11-05:00 limma quickshell[2201]:  WARN scene: @lock/LockSurface.qml[88:13]: ReferenceError: password is not defined",
+      "expected": "2026-10-13T09:42:11-05:00 limma quickshell[2201]:  WARN scene: @lock/LockSurface.qml[88:13]: ReferenceError: password is not defined",
       "counts": {},
       "secrets": []
     },
@@ -3563,9 +3563,9 @@
         "f8rc-probe2/probe5_old.py"
       ],
       "user": "fixtureuser",
-      "host": "emaki",
-      "source": "Oct 13 09:42:11 emaki sudo[3301]:   fixtureuser : 3 incorrect password attempts ; TTY=pts/1 ; PWD=/home/fixtureuser ; USER=root ; COMMAND=/usr/bin/pacman -Syu",
-      "expected": "Oct 13 09:42:11 emaki sudo[3301]:   [redacted user] : 3 incorrect password attempts ; TTY=pts/1 ; PWD=/home/[redacted user] ; USER=root ; COMMAND=/usr/bin/pacman -Syu",
+      "host": "limma",
+      "source": "Oct 13 09:42:11 limma sudo[3301]:   fixtureuser : 3 incorrect password attempts ; TTY=pts/1 ; PWD=/home/fixtureuser ; USER=root ; COMMAND=/usr/bin/pacman -Syu",
+      "expected": "Oct 13 09:42:11 limma sudo[3301]:   [redacted user] : 3 incorrect password attempts ; TTY=pts/1 ; PWD=/home/[redacted user] ; USER=root ; COMMAND=/usr/bin/pacman -Syu",
       "counts": {
         "user": 2
       },
@@ -3580,9 +3580,9 @@
         "f8rc-probe2/probe5_old.py"
       ],
       "user": "fixtureuser",
-      "host": "emaki",
-      "source": "Oct 13 09:42:11 emaki systemd[1]: Failed to start user@1000.service - User Manager for UID 1000.",
-      "expected": "Oct 13 09:42:11 emaki systemd[1]: Failed to start user@1000.service - User Manager for UID 1000.",
+      "host": "limma",
+      "source": "Oct 13 09:42:11 limma systemd[1]: Failed to start user@1000.service - User Manager for UID 1000.",
+      "expected": "Oct 13 09:42:11 limma systemd[1]: Failed to start user@1000.service - User Manager for UID 1000.",
       "counts": {},
       "secrets": []
     },
@@ -3593,9 +3593,9 @@
         "f8rc-probe2/probe5_old.py"
       ],
       "user": "fixtureuser",
-      "host": "emaki",
-      "source": "Oct 13 09:42:11 emaki systemd[1]: getty@tty1.service: Failed with result 'exit-code'.",
-      "expected": "Oct 13 09:42:11 emaki systemd[1]: getty@tty1.service: Failed with result 'exit-code'.",
+      "host": "limma",
+      "source": "Oct 13 09:42:11 limma systemd[1]: getty@tty1.service: Failed with result 'exit-code'.",
+      "expected": "Oct 13 09:42:11 limma systemd[1]: getty@tty1.service: Failed with result 'exit-code'.",
       "counts": {},
       "secrets": []
     },
@@ -3606,9 +3606,9 @@
         "f8rc-probe2/probe5_old.py"
       ],
       "user": "fixtureuser",
-      "host": "emaki",
-      "source": "2026-10-13T09:42:11-05:00 emaki emaki-update[900]: :: Synchronizing package databases...",
-      "expected": "2026-10-13T09:42:11-05:00 emaki emaki-update[900]: :: Synchronizing package databases...",
+      "host": "limma",
+      "source": "2026-10-13T09:42:11-05:00 limma limma-update[900]: :: Synchronizing package databases...",
+      "expected": "2026-10-13T09:42:11-05:00 limma limma-update[900]: :: Synchronizing package databases...",
       "counts": {},
       "secrets": []
     },
@@ -3619,9 +3619,9 @@
         "f8rc-probe2/probe5_old.py"
       ],
       "user": "fixtureuser",
-      "host": "emaki",
-      "source": "2026-10-13T09:42:11-05:00 emaki emaki-update[900]: upgraded libreoffice-fresh (25.8.1.1-1 -> 25.8.2.2-1)",
-      "expected": "2026-10-13T09:42:11-05:00 emaki emaki-update[900]: upgraded libreoffice-fresh (25.8.1.1-1 -> 25.8.2.2-1)",
+      "host": "limma",
+      "source": "2026-10-13T09:42:11-05:00 limma limma-update[900]: upgraded libreoffice-fresh (25.8.1.1-1 -> 25.8.2.2-1)",
+      "expected": "2026-10-13T09:42:11-05:00 limma limma-update[900]: upgraded libreoffice-fresh (25.8.1.1-1 -> 25.8.2.2-1)",
       "counts": {},
       "secrets": []
     },
@@ -3632,9 +3632,9 @@
         "f8rc-probe2/probe5_old.py"
       ],
       "user": "fixtureuser",
-      "host": "emaki",
-      "source": "2026-10-13T09:42:11-05:00 emaki emaki-update[900]: error: failed retrieving file 'core.db' from 192.0.2.10 : Connection timed out after 10000 milliseconds",
-      "expected": "2026-10-13T09:42:11-05:00 emaki emaki-update[900]: error: failed retrieving file 'core.db' from [redacted ip] : Connection timed out after 10000 milliseconds",
+      "host": "limma",
+      "source": "2026-10-13T09:42:11-05:00 limma limma-update[900]: error: failed retrieving file 'core.db' from 192.0.2.10 : Connection timed out after 10000 milliseconds",
+      "expected": "2026-10-13T09:42:11-05:00 limma limma-update[900]: error: failed retrieving file 'core.db' from [redacted ip] : Connection timed out after 10000 milliseconds",
       "counts": {
         "ip": 1
       },
@@ -3649,9 +3649,9 @@
         "f8rc-probe2/probe5_old.py"
       ],
       "user": "fixtureuser",
-      "host": "emaki",
-      "source": "2026-10-13T09:42:11-05:00 emaki emaki-update[900]: warning: too many errors from 192.0.2.10, skipping for the remainder of this transaction",
-      "expected": "2026-10-13T09:42:11-05:00 emaki emaki-update[900]: warning: too many errors from [redacted ip], skipping for the remainder of this transaction",
+      "host": "limma",
+      "source": "2026-10-13T09:42:11-05:00 limma limma-update[900]: warning: too many errors from 192.0.2.10, skipping for the remainder of this transaction",
+      "expected": "2026-10-13T09:42:11-05:00 limma limma-update[900]: warning: too many errors from [redacted ip], skipping for the remainder of this transaction",
       "counts": {
         "ip": 1
       },
@@ -3666,8 +3666,8 @@
         "f8rc-probe2/probe5_old.py"
       ],
       "user": "fixtureuser",
-      "host": "emaki",
-      "source": "2026-10-13T09:42:11-05:00 emaki emaki-update[900]: dhcp range 192.168.1.100-200",
+      "host": "limma",
+      "source": "2026-10-13T09:42:11-05:00 limma limma-update[900]: dhcp range 192.168.1.100-200",
       "expected": "",
       "counts": {
         "lines": 1
@@ -3683,9 +3683,9 @@
         "f8rc-probe2/probe5_old.py"
       ],
       "user": "fixtureuser",
-      "host": "emaki",
-      "source": "2026-10-13T09:42:11-05:00 emaki emaki-update[900]: Found linux image: /boot/vmlinuz-linux",
-      "expected": "2026-10-13T09:42:11-05:00 emaki emaki-update[900]: Found linux image: /boot/vmlinuz-linux",
+      "host": "limma",
+      "source": "2026-10-13T09:42:11-05:00 limma limma-update[900]: Found linux image: /boot/vmlinuz-linux",
+      "expected": "2026-10-13T09:42:11-05:00 limma limma-update[900]: Found linux image: /boot/vmlinuz-linux",
       "counts": {},
       "secrets": []
     },
@@ -3807,8 +3807,8 @@
       ],
       "user": "fixtureuser",
       "host": "laptop",
-      "source": "2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop lili-session[1200]:  WARN qt.qpa.wayland: Wayland does not support QWindow::requestActivate()\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: -----END OPENSSH PRIVATE KEY-----\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: done\n",
-      "expected": "[redacted secret]2026-10-13T09:42:11-05:00 [redacted host] lili-session[1200]:  WARN qt.qpa.wayland: Wayland does not support QWindow::requestActivate()\n[redacted secret]\n2026-10-13T09:42:11-05:00 [redacted host] emaki-update[900]: done\n",
+      "source": "2026-10-13T09:42:11-05:00 laptop limma-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop lili-session[1200]:  WARN qt.qpa.wayland: Wayland does not support QWindow::requestActivate()\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: -----END OPENSSH PRIVATE KEY-----\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: done\n",
+      "expected": "[redacted secret]2026-10-13T09:42:11-05:00 [redacted host] lili-session[1200]:  WARN qt.qpa.wayland: Wayland does not support QWindow::requestActivate()\n[redacted secret]\n2026-10-13T09:42:11-05:00 [redacted host] limma-update[900]: done\n",
       "counts": {
         "secret": 2,
         "host": 2
@@ -3825,9 +3825,9 @@
         "f8rc-probe3b/synth.py"
       ],
       "user": "nobodyx",
-      "host": "emaki",
-      "source": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 \"Dell Inc. DELL U2720Q ABC123XY\"",
-      "expected": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 [redacted serial]",
+      "host": "limma",
+      "source": "2026-10-13T09:00:00-05:00 limma lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 \"Dell Inc. DELL U2720Q ABC123XY\"",
+      "expected": "2026-10-13T09:00:00-05:00 limma lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 [redacted serial]",
       "counts": {
         "serial": 1
       },
@@ -3842,9 +3842,9 @@
         "f8rc-probe3b/synth.py"
       ],
       "user": "nobodyx",
-      "host": "emaki",
-      "source": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: connector changed: HDMI-A-1 \"Dell Inc. DELL U2720Q ABC123XY\"",
-      "expected": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: connector changed: HDMI-A-1 [redacted serial]",
+      "host": "limma",
+      "source": "2026-10-13T09:00:00-05:00 limma lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: connector changed: HDMI-A-1 \"Dell Inc. DELL U2720Q ABC123XY\"",
+      "expected": "2026-10-13T09:00:00-05:00 limma lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: connector changed: HDMI-A-1 [redacted serial]",
       "counts": {
         "serial": 1
       },
@@ -3859,9 +3859,9 @@
         "f8rc-probe3b/synth.py"
       ],
       "user": "nobodyx",
-      "host": "emaki",
-      "source": "2026-10-13T09:00:00-05:00 emaki niri[900]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: eDP-1 \"BOE NE135A1M-NY1 SER12345\"",
-      "expected": "2026-10-13T09:00:00-05:00 emaki niri[900]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: eDP-1 [redacted serial]",
+      "host": "limma",
+      "source": "2026-10-13T09:00:00-05:00 limma niri[900]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: eDP-1 \"BOE NE135A1M-NY1 SER12345\"",
+      "expected": "2026-10-13T09:00:00-05:00 limma niri[900]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: eDP-1 [redacted serial]",
       "counts": {
         "serial": 1
       },
@@ -3876,7 +3876,7 @@
         "f8rc-probe3b/synth.py"
       ],
       "user": "nobodyx",
-      "host": "emaki",
+      "host": "limma",
       "source": "\u001b[2m2026-10-13T14:00:00.1Z\u001b[0m \u001b[34mDEBUG\u001b[0m \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m new connector: DP-3 \"Dell Inc. DELL U2720Q ABC123XY\"",
       "expected": "\u001b[2m2026-10-13T14:00:00.1Z\u001b[0m \u001b[34mDEBUG\u001b[0m \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m new connector: DP-3 [redacted serial]",
       "counts": {
@@ -3893,9 +3893,9 @@
         "f8rc-probe3b/synth.py"
       ],
       "user": "nobodyx",
-      "host": "emaki",
-      "source": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: \u001b[2m2026-10-13T14:00:00.1Z\u001b[0m \u001b[34mDEBUG\u001b[0m \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m new connector: DP-3 \"Dell Inc. DELL U2720Q ABC123XY\"",
-      "expected": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: \u001b[2m2026-10-13T14:00:00.1Z\u001b[0m \u001b[34mDEBUG\u001b[0m \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m new connector: DP-3 [redacted serial]",
+      "host": "limma",
+      "source": "2026-10-13T09:00:00-05:00 limma lili-session[1500]: \u001b[2m2026-10-13T14:00:00.1Z\u001b[0m \u001b[34mDEBUG\u001b[0m \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m new connector: DP-3 \"Dell Inc. DELL U2720Q ABC123XY\"",
+      "expected": "2026-10-13T09:00:00-05:00 limma lili-session[1500]: \u001b[2m2026-10-13T14:00:00.1Z\u001b[0m \u001b[34mDEBUG\u001b[0m \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m new connector: DP-3 [redacted serial]",
       "counts": {
         "serial": 1
       },
@@ -3910,7 +3910,7 @@
         "f8rc-probe3b/synth.py"
       ],
       "user": "nobodyx",
-      "host": "emaki",
+      "host": "limma",
       "source": "{\"DP-3\":{\"name\":\"DP-3\",\"make\":\"Dell Inc.\",\"model\":\"DELL U2720Q\",\"serial\":\"ABC123XY\"}}",
       "expected": "{\"DP-3\":{\"name\":\"DP-3\",\"make\":\"Dell Inc.\",\"model\":\"DELL U2720Q\",\"serial\":[redacted serial]}}",
       "counts": {
@@ -3926,9 +3926,9 @@
         "f8rc-probe3b/synth.py"
       ],
       "user": "nobodyx",
-      "host": "emaki",
-      "source": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]:    5 │ output \"Dell Inc. DELL U2720Q ABC123XY\" {",
-      "expected": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]:    5 │ output [redacted serial] {",
+      "host": "limma",
+      "source": "2026-10-13T09:00:00-05:00 limma lili-session[1500]:    5 │ output \"Dell Inc. DELL U2720Q ABC123XY\" {",
+      "expected": "2026-10-13T09:00:00-05:00 limma lili-session[1500]:    5 │ output [redacted serial] {",
       "counts": {
         "serial": 1
       },
@@ -3943,9 +3943,9 @@
         "f8rc-probe3b/synth.py"
       ],
       "user": "nobodyx",
-      "host": "emaki",
-      "source": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 \"Acme 27\" Pro ABC123XY\"",
-      "expected": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 [redacted serial]",
+      "host": "limma",
+      "source": "2026-10-13T09:00:00-05:00 limma lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 \"Acme 27\" Pro ABC123XY\"",
+      "expected": "2026-10-13T09:00:00-05:00 limma lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 [redacted serial]",
       "counts": {
         "serial": 1
       },
@@ -3960,9 +3960,9 @@
         "f8rc-probe3b/synth.py"
       ],
       "user": "nobodyx",
-      "host": "emaki",
-      "source": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 \"Acme Pro ABC123XY\\\"",
-      "expected": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 [redacted serial]",
+      "host": "limma",
+      "source": "2026-10-13T09:00:00-05:00 limma lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 \"Acme Pro ABC123XY\\\"",
+      "expected": "2026-10-13T09:00:00-05:00 limma lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: DP-3 [redacted serial]",
       "counts": {
         "serial": 1
       },
@@ -3977,9 +3977,9 @@
         "f8rc-probe3b/synth.py"
       ],
       "user": "nobodyx",
-      "host": "emaki",
-      "source": "2026-10-13T09:00:00-05:00 emaki emaki-greeter-compositor[700]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: eDP-1 \"BOE NE135A1M-NY1 SER12345\"",
-      "expected": "2026-10-13T09:00:00-05:00 emaki emaki-greeter-compositor[700]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: eDP-1 [redacted serial]",
+      "host": "limma",
+      "source": "2026-10-13T09:00:00-05:00 limma limma-greeter-compositor[700]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: eDP-1 \"BOE NE135A1M-NY1 SER12345\"",
+      "expected": "2026-10-13T09:00:00-05:00 limma limma-greeter-compositor[700]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: eDP-1 [redacted serial]",
       "counts": {
         "serial": 1
       },
@@ -3994,9 +3994,9 @@
         "f8rc-probe3b/synth.py"
       ],
       "user": "nobodyx",
-      "host": "emaki",
-      "source": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: Virtual-1 \"Unknown Unknown Unknown\"",
-      "expected": "2026-10-13T09:00:00-05:00 emaki lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: Virtual-1 [redacted serial]",
+      "host": "limma",
+      "source": "2026-10-13T09:00:00-05:00 limma lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: Virtual-1 \"Unknown Unknown Unknown\"",
+      "expected": "2026-10-13T09:00:00-05:00 limma lili-session[1500]: 2026-10-13T14:00:00.1Z DEBUG niri::backend::tty: new connector: Virtual-1 [redacted serial]",
       "counts": {
         "serial": 1
       },
@@ -4011,7 +4011,7 @@
       ],
       "user": "fixtureuser",
       "host": "laptop",
-      "source": "2026-10-13T09:42:11-05:00 laptop emaki-update[900]: Synchronizing\n2026-10-13T09:42:11-05:00 laptop other[77]: status one\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop other[77]: status two\n2026-10-13T09:42:11-05:00 laptop other[77]: status three\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: -----END OPENSSH PRIVATE KEY-----\n",
+      "source": "2026-10-13T09:42:11-05:00 laptop limma-update[900]: Synchronizing\n2026-10-13T09:42:11-05:00 laptop other[77]: status one\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop other[77]: status two\n2026-10-13T09:42:11-05:00 laptop other[77]: status three\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: -----END OPENSSH PRIVATE KEY-----\n",
       "expected": "[redacted secret]2026-10-13T09:42:11-05:00 [redacted host] other[77]: status one\n[redacted secret]2026-10-13T09:42:11-05:00 [redacted host] other[77]: status two\n2026-10-13T09:42:11-05:00 [redacted host] other[77]: status three\n[redacted secret]\n",
       "counts": {
         "secret": 3,
@@ -4029,8 +4029,8 @@
       ],
       "user": "fixtureuser",
       "host": "laptop",
-      "source": "2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop lili-session[1200]:  WARN qt.qpa.wayland: Wayland does not support QWindow::requestActivate()\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: -----END OPENSSH PRIVATE KEY-----\n2026-10-13T09:42:11-05:00 laptop emaki-update[900]: done\n",
-      "expected": "[redacted secret]2026-10-13T09:42:11-05:00 [redacted host] lili-session[1200]:  WARN qt.qpa.wayland: Wayland does not support QWindow::requestActivate()\n[redacted secret]\n2026-10-13T09:42:11-05:00 [redacted host] emaki-update[900]: done\n",
+      "source": "2026-10-13T09:42:11-05:00 laptop limma-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: U3ludGhldGljS2V5Qm9keUxpbmVPbmVBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB\n2026-10-13T09:42:11-05:00 laptop lili-session[1200]:  WARN qt.qpa.wayland: Wayland does not support QWindow::requestActivate()\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: u3ludghldgljs2v5qm9keuxpbmvpbmvbqufbqufbqufbqufbqufbqufbqufbqufbqufbqufb\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: -----END OPENSSH PRIVATE KEY-----\n2026-10-13T09:42:11-05:00 laptop limma-update[900]: done\n",
+      "expected": "[redacted secret]2026-10-13T09:42:11-05:00 [redacted host] lili-session[1200]:  WARN qt.qpa.wayland: Wayland does not support QWindow::requestActivate()\n[redacted secret]\n2026-10-13T09:42:11-05:00 [redacted host] limma-update[900]: done\n",
       "counts": {
         "secret": 2,
         "host": 2
@@ -4261,14 +4261,14 @@
       ]
     },
     {
-      "name": "f8rc-probe3c/probe8.py:emaki default",
+      "name": "f8rc-probe3c/probe8.py:limma default",
       "provenance": [
         "f8rc-probe3c/probe8.py"
       ],
       "user": "fixtureuser",
       "host": "zorkhost",
-      "source": "2026-10-13T09:42:11-05:00 emaki systemd[1012]: Started emaki-shell.service - Emaki shell.",
-      "expected": "2026-10-13T09:42:11-05:00 emaki systemd[1012]: Started emaki-shell.service - Emaki shell.",
+      "source": "2026-10-13T09:42:11-05:00 limma systemd[1012]: Started limma-shell.service - LIMMA Shell.",
+      "expected": "2026-10-13T09:42:11-05:00 limma systemd[1012]: Started limma-shell.service - LIMMA Shell.",
       "counts": {},
       "secrets": []
     },
@@ -4279,8 +4279,8 @@
       ],
       "user": "fixtureuser",
       "host": "zorkhost",
-      "source": "2026-10-13T09:42:11-05:00 h emaki-session[1200]: \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m connector changed: DP-3 \"Dell Inc. DELL U2723QE CN0SYNTH991\"",
-      "expected": "2026-10-13T09:42:11-05:00 h emaki-session[1200]: \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m connector changed: DP-3 [redacted serial]",
+      "source": "2026-10-13T09:42:11-05:00 h limma-session[1200]: \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m connector changed: DP-3 \"Dell Inc. DELL U2723QE CN0SYNTH991\"",
+      "expected": "2026-10-13T09:42:11-05:00 h limma-session[1200]: \u001b[2mniri::backend::tty\u001b[0m\u001b[2m:\u001b[0m connector changed: DP-3 [redacted serial]",
       "counts": {
         "serial": 1
       },
@@ -4493,8 +4493,8 @@
       ],
       "user": "fixtureuser",
       "host": "zorkhost",
-      "source": "2026-10-13T09:42:11-05:00 zorkhost emaki-update[900]: Packages (2) alsa-lib-1.2.16.1-1  libsecret-0.21.8.2-1",
-      "expected": "2026-10-13T09:42:11-05:00 [redacted host] emaki-update[900]: Packages (2) alsa-lib-1.2.16.1-1  libsecret-0.21.8.2-1",
+      "source": "2026-10-13T09:42:11-05:00 zorkhost limma-update[900]: Packages (2) alsa-lib-1.2.16.1-1  libsecret-0.21.8.2-1",
+      "expected": "2026-10-13T09:42:11-05:00 [redacted host] limma-update[900]: Packages (2) alsa-lib-1.2.16.1-1  libsecret-0.21.8.2-1",
       "counts": {
         "host": 1
       },
@@ -4509,8 +4509,8 @@
       ],
       "user": "fixtureuser",
       "host": "zorkhost",
-      "source": "2026-10-13T09:42:11-05:00 zorkhost emaki-update[900]: warning: libsecret: local (0.21.8.2-1) is newer than core (0.21.8.1-1)",
-      "expected": "2026-10-13T09:42:11-05:00 [redacted host] emaki-update[900]: warning: libsecret: local (0.21.8.2-1) is newer than core (0.21.8.1-1)",
+      "source": "2026-10-13T09:42:11-05:00 zorkhost limma-update[900]: warning: libsecret: local (0.21.8.2-1) is newer than core (0.21.8.1-1)",
+      "expected": "2026-10-13T09:42:11-05:00 [redacted host] limma-update[900]: warning: libsecret: local (0.21.8.2-1) is newer than core (0.21.8.1-1)",
       "counts": {
         "host": 1
       },
@@ -4995,14 +4995,14 @@
       ]
     },
     {
-      "name": "triage common emaki",
+      "name": "triage common limma",
       "provenance": [
         "reviews and triage"
       ],
       "user": "zorkuser",
-      "host": "emaki",
-      "source": "Emaki shell emaki",
-      "expected": "Emaki shell emaki",
+      "host": "limma",
+      "source": "LIMMA Shell limma",
+      "expected": "LIMMA Shell limma",
       "counts": {},
       "secrets": []
     },
@@ -5013,8 +5013,8 @@
       ],
       "user": "zorkuser",
       "host": "archlinux",
-      "source": "Emaki shell archlinux",
-      "expected": "Emaki shell archlinux",
+      "source": "LIMMA Shell archlinux",
+      "expected": "LIMMA Shell archlinux",
       "counts": {},
       "secrets": []
     },
@@ -5025,8 +5025,8 @@
       ],
       "user": "zorkuser",
       "host": "localhost",
-      "source": "Emaki shell localhost",
-      "expected": "Emaki shell localhost",
+      "source": "LIMMA Shell localhost",
+      "expected": "LIMMA Shell localhost",
       "counts": {},
       "secrets": []
     },
@@ -5037,8 +5037,8 @@
       ],
       "user": "zorkuser",
       "host": "linux",
-      "source": "Emaki shell linux",
-      "expected": "Emaki shell linux",
+      "source": "LIMMA Shell linux",
+      "expected": "LIMMA Shell linux",
       "counts": {},
       "secrets": []
     },
@@ -5540,8 +5540,8 @@
     },
     {
       "name": "review4 identity 417",
-      "source": "run-media-zorkuser-EMAKI_0.8.mount",
-      "expected": "run-media-[redacted user]-EMAKI_0.8.mount",
+      "source": "run-media-zorkuser-LIMMA_0.8.mount",
+      "expected": "run-media-[redacted user]-LIMMA_0.8.mount",
       "secrets": [
         "zorkuser"
       ],
@@ -7382,7 +7382,7 @@
         "f8rc-probe3b/synth.py"
       ],
       "user": "nobodyx",
-      "host": "emaki",
+      "host": "limma",
       "source": "Output \"Dell Inc. DELL U2720Q ABC123XY\" (DP-3)",
       "expected": "",
       "counts": {
@@ -8150,8 +8150,8 @@
       "name": "probe5/p1.py:44",
       "user": "zorkuser",
       "host": "zorkhost",
-      "source": "Mounted /run/media/zorkuser/EMAKI_0.8",
-      "expected": "Mounted /run/media/[redacted user]/EMAKI_0.8",
+      "source": "Mounted /run/media/zorkuser/LIMMA_0.8",
+      "expected": "Mounted /run/media/[redacted user]/LIMMA_0.8",
       "secrets": [
         "zorkuser"
       ],
@@ -8941,7 +8941,7 @@
       "name": "probe5/p3.py:12",
       "user": "zorkuser",
       "host": "zorkhost",
-      "source": "{'Authorization': 'token ghp_ZYX987abc', 'User-Agent': 'emaki'}",
+      "source": "{'Authorization': 'token ghp_ZYX987abc', 'User-Agent': 'limma'}",
       "expected": "",
       "secrets": [
         "ghp_ZYX987abc"
@@ -9756,8 +9756,8 @@
       "name": "probe5/p4.py:21",
       "user": "zork-user",
       "host": "zorkhost",
-      "source": "run-media-zork\\x2duser-EMAKI.mount",
-      "expected": "run-media-[redacted user]-EMAKI.mount",
+      "source": "run-media-zork\\x2duser-LIMMA.mount",
+      "expected": "run-media-[redacted user]-LIMMA.mount",
       "secrets": [
         "zork\\x2duser"
       ],
@@ -10412,15 +10412,15 @@
       "name": "probe5/p6.py:11",
       "user": "zorkuser",
       "host": "zorkhost",
-      "source": "emaki-x@1000.timer.d/a.conf",
-      "expected": "emaki-x@1000.timer.d/a.conf",
+      "source": "limma-x@1000.timer.d/a.conf",
+      "expected": "limma-x@1000.timer.d/a.conf",
       "secrets": [],
       "counts": {},
       "provenance": [
         "f8rc-probe5/mine/p6.py"
       ],
       "innocent": [
-        "emaki-x@1000.timer.d/a.conf"
+        "limma-x@1000.timer.d/a.conf"
       ]
     },
     {
@@ -10666,16 +10666,16 @@
       ]
     },
     {
-      "name": "probe5/p4mine/adv.py:r1 Emaki shell",
-      "source": "emaki systemd[1]: Started emaki-shell.service - Emaki shell.",
+      "name": "probe5/p4mine/adv.py:r1 LIMMA Shell",
+      "source": "limma systemd[1]: Started limma-shell.service - LIMMA Shell.",
       "user": "fixtureuser",
       "host": "zorkhost",
-      "expected": "emaki systemd[1]: Started emaki-shell.service - Emaki shell.",
+      "expected": "limma systemd[1]: Started limma-shell.service - LIMMA Shell.",
       "counts": {},
       "secrets": [],
       "innocent": [
-        "Emaki shell",
-        "emaki-shell"
+        "LIMMA Shell",
+        "limma-shell"
       ],
       "provenance": [
         "f8rc-probe5/rerun/p4mine/adv.py"
@@ -11521,10 +11521,10 @@
     },
     {
       "name": "probe5/p4mine/adv.py:r5 ansi",
-      "source": "2026-10-13T09:42:11-05:00 zorkhost emaki-session[1]: \u001b[2mniri::backend::tty\u001b[0m: \u001b[1mnew connector\u001b[0m: DP-3 \"Dell ZSER13\"",
+      "source": "2026-10-13T09:42:11-05:00 zorkhost limma-session[1]: \u001b[2mniri::backend::tty\u001b[0m: \u001b[1mnew connector\u001b[0m: DP-3 \"Dell ZSER13\"",
       "user": "fixtureuser",
       "host": "zorkhost",
-      "expected": "2026-10-13T09:42:11-05:00 [redacted host] emaki-session[1]: \u001b[2mniri::backend::tty\u001b[0m: \u001b[1mnew connector\u001b[0m: DP-3 [redacted serial]",
+      "expected": "2026-10-13T09:42:11-05:00 [redacted host] limma-session[1]: \u001b[2mniri::backend::tty\u001b[0m: \u001b[1mnew connector\u001b[0m: DP-3 [redacted serial]",
       "counts": {
         "host": 1,
         "serial": 1
@@ -11724,29 +11724,29 @@
     },
     {
       "name": "probe5/p4mine/adv2.py:user common live",
-      "source": "Emaki Live session for live",
+      "source": "LIMMA Live session for live",
       "user": "fixtureuser",
       "host": "zorkhost",
-      "expected": "Emaki Live session for live",
+      "expected": "LIMMA Live session for live",
       "counts": {},
       "secrets": [],
       "innocent": [
-        "Emaki Live"
+        "LIMMA Live"
       ],
       "provenance": [
         "f8rc-probe5/rerun/p4mine/adv2.py"
       ]
     },
     {
-      "name": "probe5/p4mine/adv2.py:user emaki",
-      "source": "Started emaki-shell.service - Emaki shell.",
+      "name": "probe5/p4mine/adv2.py:user limma",
+      "source": "Started limma-shell.service - LIMMA Shell.",
       "user": "fixtureuser",
       "host": "zorkhost",
-      "expected": "Started emaki-shell.service - Emaki shell.",
+      "expected": "Started limma-shell.service - LIMMA Shell.",
       "counts": {},
       "secrets": [],
       "innocent": [
-        "Emaki shell"
+        "LIMMA Shell"
       ],
       "provenance": [
         "f8rc-probe5/rerun/p4mine/adv2.py"
@@ -13764,14 +13764,14 @@
     },
     {
       "name": "probe5/p4tools/rules.py:29",
-      "source": "Emaki shell",
+      "source": "LIMMA Shell",
       "user": "zorkuser",
       "host": "zorkhost",
-      "expected": "Emaki shell",
+      "expected": "LIMMA Shell",
       "counts": {},
       "secrets": [],
       "innocent": [
-        "Emaki shell"
+        "LIMMA Shell"
       ],
       "provenance": [
         "f8rc-probe5/rerun/p4tools/rules.py"

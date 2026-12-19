@@ -4,9 +4,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 
-// "Reset Emaki settings" (Settings > Updates & Recovery). Lives with the settings controller, not
+// "Reset LIMMA settings" (Settings > Updates & Recovery). Lives with the settings controller, not
 // the page, so the Undo action of its notification still works after Settings is closed. The
-// helper backs up Emaki's own preference files, resets them (the managed settings through the
+// helper backs up LIMMA's own preference files, resets them (the managed settings through the
 // core), and restores the backup on Undo; the shell's stores then read their files again.
 Scope {
     id: reset
@@ -48,7 +48,7 @@ Scope {
         if (!started) {
             SettingsBridge.storesReloadRequested();
             state = "failed";
-            message = qsTranslate("SettingsReset", "Emaki settings could not be reset. Try again.");
+            message = qsTranslate("SettingsReset", "LIMMA settings could not be reset. Try again.");
         }
         return started;
     }
@@ -79,7 +79,7 @@ Scope {
         if (!older)
             backupId = undoingId;
         state = "done";
-        message = qsTranslate("SettingsReset", "Your previous Emaki settings could not be restored. Try Undo again.");
+        message = qsTranslate("SettingsReset", "Your previous LIMMA settings could not be restored. Try Undo again.");
         if (!older)
             offerUndo(undoingId);
         else if (notificationStore)
@@ -102,7 +102,7 @@ Scope {
         if (working && ["reset", "reset_incomplete"].includes(value.state) && value.id) {
             backupId = String(value.id);
             state = "done";
-            message = value.state === "reset" ? qsTranslate("SettingsReset", "Emaki settings are back to their defaults.") : value.settings === "live_pending" ? qsTranslate("SettingsReset", "Emaki settings could not be reset, but some may show their defaults until you change a setting or log in again. Try the reset again, or Undo.") : value.settings === "uncertain" ? qsTranslate("SettingsReset", "The reset could not be confirmed. Undo puts back what it can; History shows the rest.") : qsTranslate("SettingsReset", "Some Emaki settings could not be reset. Undo puts everything back.");
+            message = value.state === "reset" ? qsTranslate("SettingsReset", "LIMMA settings are back to their defaults.") : value.settings === "live_pending" ? qsTranslate("SettingsReset", "LIMMA settings could not be reset, but some may show their defaults until you change a setting or log in again. Try the reset again, or Undo.") : value.settings === "uncertain" ? qsTranslate("SettingsReset", "The reset could not be confirmed. Undo puts back what it can; History shows the rest.") : qsTranslate("SettingsReset", "Some LIMMA settings could not be reset. Undo puts everything back.");
             offerUndo(backupId);
             return;
         }
@@ -110,11 +110,11 @@ Scope {
             state = "failed";
             // The helper answers without a backup only when nothing was changed; a missing or
             // broken answer may hide a change.
-            message = ["timeout", "helper_failed", "invalid_response", "reset_incomplete"].includes(value.state) ? qsTranslate("SettingsReset", "The reset could not be confirmed. Reopen Settings to check your settings.") : qsTranslate("SettingsReset", "Emaki settings could not be reset. Nothing was changed.");
+            message = ["timeout", "helper_failed", "invalid_response", "reset_incomplete"].includes(value.state) ? qsTranslate("SettingsReset", "The reset could not be confirmed. Reopen Settings to check your settings.") : qsTranslate("SettingsReset", "LIMMA settings could not be reset. Nothing was changed.");
             return;
         }
         if (value.state === "restored") {
-            undoEnded(qsTranslate("SettingsReset", "Your previous Emaki settings are restored."));
+            undoEnded(qsTranslate("SettingsReset", "Your previous LIMMA settings are restored."));
             return;
         }
         if (value.state === "settings_conflict") {
@@ -129,7 +129,7 @@ Scope {
         }
         if (value.state === "settings_pending") {
             // The core refused that reset and kept its file; the session catches up with it later.
-            undoEnded(qsTranslate("SettingsReset", "Your Emaki settings were kept. Some may show their defaults until you change a setting or log in again."));
+            undoEnded(qsTranslate("SettingsReset", "Your LIMMA settings were kept. Some may show their defaults until you change a setting or log in again."));
             return;
         }
         retryUndo();

@@ -3,15 +3,15 @@
 """Ratings and reviews of catalog programs from the shared open ratings service (ODRS).
 
 GNOME Software and KDE Discover read and write the same service, so a program's stars
-here are the ones people gave it there. Emaki runs no review server of its own. AUR
+here are the ones people gave it there. LIMMA runs no review server of its own. AUR
 packages are rated by the AUR's own votes and popularity, which the AUR rows carry.
 
 Each command prints one JSON object and never raises: a network failure answers
 ok=false with a plain message, so the store goes on without ratings.
 
-  emaki-programs ratings ID...     {ok, ratings: {ID: {average, count, stars}}, stale}
-  emaki-programs reviews ID...     {ok, appId, rating, reviews: [...]} for one program
-  emaki-programs review JSON       submit {ids, rating 1-5, summary, text, name, version}
+  limma-programs ratings ID...     {ok, ratings: {ID: {average, count, stars}}, stale}
+  limma-programs reviews ID...     {ok, appId, rating, reviews: [...]} for one program
+  limma-programs review JSON       submit {ids, rating 1-5, summary, text, name, version}
 
 A program is looked up only under IDs its own catalog row names: its AppStream ID (with or
 without the old '.desktop' ending, which AppStream treats as the same ID) and the IDs its
@@ -24,13 +24,13 @@ nothing for it. Only a submitted review carries this account's random user_hash.
 """
 
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
     import sys as _i18n_sys
     from pathlib import Path as _I18nPath
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[1] / 'scripts'))
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
-    from emaki_i18n import translation
+    from limma_i18n import translation
 
 _ = translation('programs').gettext
 
@@ -140,9 +140,9 @@ def user_hash(state=None, create=True):
 
 def distro():
     try:
-        return platform.freedesktop_os_release().get('NAME') or 'Emaki'
+        return platform.freedesktop_os_release().get('NAME') or 'LIMMA'
     except OSError:
-        return 'Emaki'
+        return 'LIMMA'
 
 
 def user_locale():
@@ -164,7 +164,7 @@ def clean_version(value):
 
 def request(path, body=None, limit=MAX_REVIEWS, opener=urlopen):
     data = None if body is None else json.dumps(body).encode()
-    headers = {'User-Agent': 'Emaki-programs', 'Accept': 'application/json', 'Accept-Encoding': 'gzip'}
+    headers = {'User-Agent': 'LIMMA-programs', 'Accept': 'application/json', 'Accept-Encoding': 'gzip'}
     if data is not None:
         headers['Content-Type'] = 'application/json; charset=utf-8'
     with opener(Request(SERVICE + path, data=data, headers=headers), timeout=TIMEOUT) as response:
@@ -425,7 +425,7 @@ def main(argv, opener=urlopen):
             form = None
         answer = submit(form, opener=opener)
     else:
-        print(_('Usage: emaki-programs ratings ID... | reviews ID... | review JSON'), file=sys.stderr)
+        print(_('Usage: limma-programs ratings ID... | reviews ID... | review JSON'), file=sys.stderr)
         return 2
     print(json.dumps(answer, ensure_ascii=True))
     return 0 if answer.get('ok') else 1

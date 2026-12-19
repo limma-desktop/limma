@@ -10,7 +10,7 @@ import gi
 gi.require_version('Gio','2.0')
 from gi.repository import Gio, GLib
 root=Path(sys.argv[1]); assert os.environ['DBUS_SESSION_BUS_ADDRESS'].startswith('unix:path='+str(Path(os.environ['XDG_RUNTIME_DIR']) / 'bus'))
-name='org.mpris.MediaPlayer2.emaki_fixture'; player='org.mpris.MediaPlayer2.Player'; base='org.mpris.MediaPlayer2'
+name='org.mpris.MediaPlayer2.limma_fixture'; player='org.mpris.MediaPlayer2.Player'; base='org.mpris.MediaPlayer2'
 props={
 base: {'Identity':('s','Fixture player'),'DesktopEntry':('s','fixture-player'),'CanQuit':('b',False),'CanRaise':('b',False),'HasTrackList':('b',False),'SupportedUriSchemes':('as',[]),'SupportedMimeTypes':('as',[])},
 player: {'PlaybackStatus':('s','Playing'),'Metadata':('a{sv}',{'mpris:trackid':GLib.Variant('o','/fixture/track1'),'xesam:title':GLib.Variant('s','PRIVATE_TRACK_TITLE'),'xesam:artist':GLib.Variant('as',['PRIVATE_ARTIST'])}), 'CanControl':('b',True),'CanPlay':('b',True),'CanPause':('b',True),'CanSeek':('b',False),'CanGoNext':('b',True),'CanGoPrevious':('b',True),'LoopStatus':('s','None'),'Rate':('d',1.),'MinimumRate':('d',1.),'MaximumRate':('d',1.),'Shuffle':('b',False),'Volume':('d',1.),'Position':('x',0)}}

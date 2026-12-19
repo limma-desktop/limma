@@ -12,8 +12,8 @@ from math import ceil, floor, isclose
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PATCH = (ROOT / 'packaging/lili/0005-emaki-wallpaper.patch').read_text()
-block = PATCH.split('+++ b/src/render_helpers/emaki_wallpaper/strip.rs\n', 1)[1]
+PATCH = (ROOT / 'packaging/lili/0005-limma-wallpaper.patch').read_text()
+block = PATCH.split('+++ b/src/render_helpers/limma_wallpaper/strip.rs\n', 1)[1]
 source = '\n'.join(line[1:] for line in block.splitlines() if line.startswith('+'))
 # Keep this independent simulation attached to the actual renderer's critical formulae.
 for expression in (

@@ -6,7 +6,7 @@
 // The pages belong to the 1.1 series: someone who skips 1.1.1 and lands on 1.1.x still sees them once.
 function available(version) { return /^1\.1(\.[0-9]+)?$/.test(version); }
 function entryLabel() { return qsTranslate("WhatsNewContent", "What's new"); }
-function title() { return qsTranslate("WhatsNewContent", "What's new in Emaki 1.1"); }
+function title() { return qsTranslate("WhatsNewContent", "What's new in LIMMA 1.1"); }
 function closeLabel() { return qsTranslate("WhatsNewContent", "Close what's new"); }
 function doneLabel() { return qsTranslate("WhatsNewContent", "Done"); }
 function languageLabel() { return qsTranslate("WhatsNewContent", "Change language"); }

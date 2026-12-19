@@ -8,13 +8,13 @@ not commands, and execution always resolves the key and plans again.
 """
 
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
     import sys as _i18n_sys
     from pathlib import Path as _I18nPath
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[1] / 'scripts'))
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
-    from emaki_i18n import translation
+    from limma_i18n import translation
 
 _ = translation('programs').gettext
 
@@ -44,15 +44,15 @@ import programs_reviews as reviews
 import programs_kits as kits
 import programs_webapps as webapps
 
-from emaki_redaction import Redactor
+from limma_redaction import Redactor
 
 PROTOCOL = 1
 MAX_REQUEST = 65536
 # Installed AUR programs looked up in one RPC request, as many as the popular list asks for.
 MAX_INSTALLED_AUR = 50
-# Browse's "From Emaki" shelf: Emaki's own optional packages, data in update-manager/emaki-shelf.json.
+# Browse's "From LIMMA" shelf: LIMMA's own optional packages, data in update-manager/limma-shelf.json.
 # An item with "when" shows only where its condition holds; an unknown condition hides it.
-SHELF = 'emaki-shelf.json'
+SHELF = 'limma-shelf.json'
 SHELF_WHEN = re.compile(r'[a-z][a-z0-9-]{0,63}\Z')
 MAX_SHELF = 8
 MESSAGES = {
@@ -135,7 +135,7 @@ def report_event(action, event, fields, redactor=None):
     """Keep bounded transaction diagnostics in the local journal, never plans."""
     try:
         action = action if action in ('install', 'remove', 'update') else 'invalid'
-        identifier = 'limma-store' if action == 'update' else 'emaki-programs-engine'
+        identifier = 'limma-store' if action == 'update' else 'limma-programs-engine'
         # Plans contain authorization tokens. Only diagnostic fields are copied;
         # nested plans, request arguments and transaction objects stay private.
         diagnostic = {name: value for name, value in fields.items()
@@ -224,7 +224,7 @@ def storefront_paths(name):
     """The source tree's copy first (development and tests), then the installed one."""
     paths = [Path(__file__).resolve().with_name(name)]
     try:
-        from emaki_paths import PREFIX
+        from limma_paths import PREFIX
     except ModuleNotFoundError:
         return paths
     return paths + [Path(PREFIX) / 'share' / 'limma-store' / name]
@@ -238,13 +238,13 @@ def catalog_text(value):
         'NVIDIA support': _('NVIDIA support'),
         'Allows password-free administrator commands for a chosen session. Read the warning before granting access.': _('Allows password-free administrator commands for a chosen session. Read the warning before granting access.'),
         'Restore-point protection for system changes. Read its setup instructions before relying on it.': _('Restore-point protection for system changes. Read its setup instructions before relying on it.'),
-        "Installs the supported NVIDIA driver, graphics libraries and Emaki's session settings.": _("Installs the supported NVIDIA driver, graphics libraries and Emaki's session settings."),
+        "Installs the supported NVIDIA driver, graphics libraries and LIMMA's session settings.": _("Installs the supported NVIDIA driver, graphics libraries and LIMMA's session settings."),
     }
     return messages.get(value, value)
 
 
 def shelf_items(paths=None):
-    """The From Emaki shelf; a missing or invalid file gives an empty shelf, never a guess."""
+    """The From LIMMA shelf; a missing or invalid file gives an empty shelf, never a guess."""
     for path in storefront_paths(SHELF) if paths is None else paths:
         try:
             return shelf_value(json.loads(Path(path).read_text()))
@@ -358,7 +358,7 @@ class Engine:
             self.foreign_read = False
         state = aur.consent(self.consent_file)
         try:
-            result = subprocess.run(['emaki-rollback', 'status', '--json'], capture_output=True, text=True,
+            result = subprocess.run(['limma-rollback', 'status', '--json'], capture_output=True, text=True,
                                     stdin=subprocess.DEVNULL, timeout=20)
             mode = json.loads(result.stdout).get('mode') if result.returncode == 0 else ''
         except (OSError, ValueError, AttributeError, subprocess.SubprocessError):
@@ -531,7 +531,7 @@ class Engine:
         if self.foreign_read:
             return
         self.foreign_read = True
-        # Installs Emaki recorded come first, so the cap never hides an Undo; debug symbols are no program.
+        # Installs LIMMA recorded come first, so the cap never hides an Undo; debug symbols are no program.
         recorded = {value['target'] for value in self.receipts if value['kind'] == 'aur' and not value['undone']}
         recorded &= self.installed.keys()
         candidates = (self.foreign if self.aur_enabled() else set()) | recorded
@@ -619,7 +619,7 @@ class Engine:
                     partial=bool(self.warnings))
 
     def aur_popular(self):
-        """What the AUR counts as most popular, in its order: no picks of Emaki's own."""
+        """What the AUR counts as most popular, in its order: no picks of LIMMA's own."""
         if not self.aur_enabled():
             return failure('aur-closed')
         self.load()
@@ -726,7 +726,7 @@ class Engine:
         # One bounded line, without targets, tokens or nested transaction data.
         try:
             clean = lambda value: ' '.join(str(value).split())[:1024]
-            syslog.openlog('emaki-programs-engine', syslog.LOG_PID, syslog.LOG_USER)
+            syslog.openlog('limma-programs-engine', syslog.LOG_PID, syslog.LOG_USER)
             syslog.syslog(syslog.LOG_INFO, 'action=plan event=failed code=' + clean(code) + ' message=' + clean(message))
         except Exception:
             pass
@@ -876,19 +876,19 @@ class Engine:
         if row['kind'] in ('arch', 'aur') and action == 'remove':
             return self.remove_native(row['package'], native_token)
         if action == 'undo' and row['kind'] == 'flatpak':
-            helper = Path(__file__).resolve().with_name('emaki-programs-flatpak')
+            helper = Path(__file__).resolve().with_name('limma-programs-flatpak')
             arguments = ['undo', row['origin'], row['ref'], plan['transaction']['receipt'], native_token]
         elif action == 'undo':
-            helper = Path(__file__).resolve().with_name('emaki-programs-undo')
+            helper = Path(__file__).resolve().with_name('limma-programs-undo')
             arguments = [plan['transaction']['receipt'], plan['transaction']['target'], native_token]
         elif row['kind'] == 'flatpak':
-            helper = Path(__file__).resolve().with_name('emaki-programs-flatpak')
+            helper = Path(__file__).resolve().with_name('limma-programs-flatpak')
             arguments = [action, row['origin'], row['ref'], native_token]
         elif row['kind'] == 'aur':
-            helper = Path(__file__).resolve().with_name('emaki-programs-aur')
+            helper = Path(__file__).resolve().with_name('limma-programs-aur')
             arguments = [row['package'], native_token]
         else:
-            helper = Path(__file__).resolve().with_name('emaki-programs-install')
+            helper = Path(__file__).resolve().with_name('limma-programs-install')
             arguments = [row['target'], native_token]
         finished = None
         with subprocess.Popen(['pkexec', str(helper), *arguments],
@@ -958,10 +958,10 @@ class Engine:
         if action == 'finish':
             return kits.finish_user(id, emit)
         if action == 'undo':
-            helper = Path(__file__).resolve().with_name('emaki-programs-undo')
+            helper = Path(__file__).resolve().with_name('limma-programs-undo')
             arguments = [native['receipt'], native['target'], native['token']]
         else:
-            helper = Path(__file__).resolve().with_name('emaki-programs-install')
+            helper = Path(__file__).resolve().with_name('limma-programs-install')
             arguments = [native['target'], native['token']]
         finished = None
         try:

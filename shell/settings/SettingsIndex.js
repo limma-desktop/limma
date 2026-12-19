@@ -20,7 +20,7 @@ function sections() {
         description: qsTranslate("Shell", "Join networks, see saved ones, forget them, show a password."),
         colors: ["accentSoft","accent"],
         items: [
-            {"id":"wifi-radio","title":qsTranslate("Shell", "Wi-Fi"),"keywords":qsTranslate("Shell", "Wi-Fi wireless radio on off connection"),"source":"SettingsWifiPage.qml","explanation":qsTranslate("Shell", "Network status is unavailable. The wireless radio is blocked by the system. On. Emaki joins saved networks by itself. Off. Turn Wi-Fi on to see nearby networks."),"searchExplanation":qsTranslate("Shell", "Emaki joins saved networks by itself.")},
+            {"id":"wifi-radio","title":qsTranslate("Shell", "Wi-Fi"),"keywords":qsTranslate("Shell", "Wi-Fi wireless radio on off connection"),"source":"SettingsWifiPage.qml","explanation":qsTranslate("Shell", "Network status is unavailable. The wireless radio is blocked by the system. On. LIMMA joins saved networks by itself. Off. Turn Wi-Fi on to see nearby networks."),"searchExplanation":qsTranslate("Shell", "LIMMA joins saved networks by itself.")},
             {"id":"wifi-networks","title":qsTranslate("Shell", "Other networks"),"keywords":qsTranslate("Shell", "Networks"),"source":"SettingsWifiPage.qml","explanation":qsTranslate("Shell", "Nearby wireless networks appear here.")},
             {"id":"wifi-saved-networks","title":qsTranslate("Shell", "Saved networks"),"keywords":qsTranslate("Shell", "Saved networks"),"source":"SettingsWifiPage.qml","explanation":qsTranslate("Shell", "Forget the network or show its saved password.")},
             {"id":"wifi-forget-a-network","title":qsTranslate("Shell", "Saved networks"),"keywords":qsTranslate("Shell", "Forget a network"),"source":"SettingsWifiPage.qml","explanation":qsTranslate("Shell", "Forget the network or show its saved password.")},
@@ -84,10 +84,10 @@ function sections() {
         id: "wallpaper",
         title: qsTranslate("Shell", "Wallpaper"),
         group: qsTranslate("Shell", "Personal"),
-        description: qsTranslate("Shell", "Choose an Emaki wallpaper or your own picture."),
+        description: qsTranslate("Shell", "Choose an LIMMA wallpaper or your own picture."),
         colors: ["sectionRedStart","sectionRedEnd"],
         items: [
-            {"id":"wallpaper-emaki-wallpapers","title":qsTranslate("Shell", "Emaki wallpapers"),"keywords":qsTranslate("Shell", "Emaki wallpapers background picture"),"source":"SettingsWallpaperPage.qml","explanation":""},
+            {"id":"wallpaper-limma-wallpapers","title":qsTranslate("Shell", "LIMMA wallpapers"),"keywords":qsTranslate("Shell", "LIMMA wallpapers background picture"),"source":"SettingsWallpaperPage.qml","explanation":""},
             {"id":"wallpaper-your-own-picture","title":qsTranslate("Shell", "Your own picture"),"keywords":qsTranslate("Shell", "Your own picture image file"),"key":"appearance.wallpaper","source":"SettingsWallpaperPage.qml","explanation":qsTranslate("SettingsWallpaperPage", "Choose a picture for every display."),"staticExplanation":true}
         ]
     },
@@ -254,7 +254,7 @@ function sections() {
         colors: ["accentSoft","accent"],
         items: [
             {"id":"updates-update-channel","title":qsTranslate("Shell", "Channel"),"keywords":qsTranslate("Shell", "Update channel"),"source":"SettingsMaintenancePage.qml","explanation":qsTranslate("Shell", "Choose which releases your next update uses."),"staticExplanation":true},
-            {"id":"updates-reset-emaki-settings","title":qsTranslate("Shell", "Reset Emaki settings"),"keywords":qsTranslate("Shell", "Reset Emaki settings defaults restore undo"),"source":"SettingsMaintenancePage.qml","explanation":qsTranslate("Shell", "Return Emaki's own settings to their defaults. Your files and app settings are not touched."),"searchExplanation":qsTranslate("Shell", "Your files and app settings are not touched.")}
+            {"id":"updates-reset-limma-settings","title":qsTranslate("Shell", "Reset LIMMA settings"),"keywords":qsTranslate("Shell", "Reset LIMMA settings defaults restore undo"),"source":"SettingsMaintenancePage.qml","explanation":qsTranslate("Shell", "Return LIMMA's own settings to their defaults. Your files and app settings are not touched."),"searchExplanation":qsTranslate("Shell", "Your files and app settings are not touched.")}
         ]
     },
     {
@@ -316,10 +316,10 @@ function sections() {
         id: "about",
         title: qsTranslate("Shell", "About"),
         group: qsTranslate("Shell", "System"),
-        description: qsTranslate("Shell", "This Emaki version and this computer’s hardware."),
+        description: qsTranslate("Shell", "This LIMMA version and this computer’s hardware."),
         colors: ["accentSoft","accent"],
         items: [
-            {"id":"about-emaki-version","title":qsTranslate("Shell", "Version"),"keywords":qsTranslate("Shell", "Emaki version release version"),"source":"SettingsAboutPage.qml","explanation":""},
+            {"id":"about-limma-version","title":qsTranslate("Shell", "Version"),"keywords":qsTranslate("Shell", "LIMMA version release version"),"source":"SettingsAboutPage.qml","explanation":""},
             {"id":"about-hardware","title":qsTranslate("Shell", "This computer"),"keywords":qsTranslate("Shell", "Hardware processor memory computer"),"source":"SettingsAboutPage.qml","explanation":""},
             {"id":"about-report-a-problem","title":qsTranslate("Shell", "Report a problem"),"keywords":qsTranslate("Shell", "Report a problem bug issue GitHub"),"source":"SettingsAboutPage.qml","explanation":qsTranslate("Shell", "Describe the problem and review exactly what will be sent. Nothing leaves this computer until you choose Send, which opens the issue form on GitHub."),"staticExplanation":true},
             {"id":"about-diagnostics-file","title":qsTranslate("Shell", "Diagnostics file"),"keywords":qsTranslate("Shell", "Diagnostics logs report file"),"source":"SettingsAboutPage.qml","explanation":qsTranslate("Shell", "Collect logs and a short system summary into a file you can review. Add to a report only what you choose to share."),"staticExplanation":true}

@@ -15,7 +15,7 @@ policy_texts = []
 for directory in ('polkit', 'update-manager'):
     for policy_file in sorted((ROOT / directory).glob('*.policy')):
         for action in ET.parse(policy_file).getroot().findall('action'):
-            if action.attrib['id'].startswith('org.emaki.programs.'):
+            if action.attrib['id'].startswith('org.limma.programs.'):
                 program_messages.append((action.attrib['id'], action.findtext('message', '')))
             policy_texts.extend((action.attrib['id'], item.text or '') for item in action
                                 if item.tag in ('description', 'message'))
@@ -26,7 +26,7 @@ for directory in ('polkit', 'update-manager'):
                 assert message.startswith('Enter an administrator password to '), (
                     policy_file.name, action.attrib['id'], message)
 
-policy = ET.parse(ROOT / 'polkit/org.emaki.rollback.policy').getroot().find('action')
+policy = ET.parse(ROOT / 'polkit/org.limma.rollback.policy').getroot().find('action')
 annotations = {item.attrib['key']: item.text for item in policy.findall('annotate')}
 path = annotations['org.freedesktop.policykit.exec.path']
 first = annotations['org.freedesktop.policykit.exec.argv1']
@@ -35,11 +35,11 @@ assert first == 'keep'
 for arguments in ([], ['restore', 'old'], ['snapshot', '4'], ['delete', 'old', '--yes'],
                   ['release', '--all'], ['pin', '4'], ['unpin', '4']):
     assert not (arguments and arguments[0] == first), arguments
-assert path.endswith('/emaki-rollback')
-assert '["pkexec", Platform.binDir + "/emaki-rollback", "keep"]' in (
+assert path.endswith('/limma-rollback')
+assert '["pkexec", Platform.binDir + "/limma-rollback", "keep"]' in (
     ROOT / 'shell/SnapshotRecovery.qml').read_text()
 
-assert len(policy_texts) == 38, 'Every Emaki description and message must be checked'
+assert len(policy_texts) == 38, 'Every LIMMA description and message must be checked'
 command_cases = [line for line in (ROOT / 'tests/fixtures/polkit-command-lines.txt').read_text().splitlines()
                  if line and not line.startswith('#')]
 copy_source = '\n'.join(line for line in (ROOT / 'shell/PolkitText.js').read_text().splitlines()
@@ -52,8 +52,8 @@ const assert = require('node:assert/strict');
 const Copy = {};
 require('node:vm').runInNewContext(TRANSLATION + '\n' + COPY_TEXT, Copy);
 SOURCE
-const paths = {binDir: '/opt/emaki/bin', libDir: '/opt/emaki/lib/emaki',
-    libexecDir: '/opt/emaki/libexec/emaki'};
+const paths = {binDir: '/opt/limma/bin', libDir: '/opt/limma/lib/limma',
+    libexecDir: '/opt/limma/libexec/limma'};
 for (const [action, message] of POLICY_TEXTS) {
     for (const details of [{}, {program: '/opt/example', command_line: '/opt/example PRIVATE_VALUE'}]) {
         assert.equal(headline(action, message, details, paths.libexecDir), message);
@@ -80,8 +80,8 @@ regression('B1: pid-only program-manager requests', () => {
 regression('B3: own-message sanitization', () => {
     const message = 'Change basic system settings.\n\u001b\u202e\u200b\u200f\u061c\u{e0001}Continue.';
     const expected = 'Change basic system settings.' + ' '.repeat(7) + 'Continue.';
-    assert.equal(headline('org.emaki.example', message, pidOnly), expected);
-    assert.equal(rows('org.emaki.example', message, pidOnly, '')[2].value, expected);
+    assert.equal(headline('org.limma.example', message, pidOnly), expected);
+    assert.equal(rows('org.limma.example', message, pidOnly, '')[2].value, expected);
 });
 regression('Format characters separate text while script joiners survive', () => {
     for (const character of ['\u00ad', '\u061c', '\u180e', '\u200b', '\u200e', '\u200f',
@@ -90,7 +90,7 @@ regression('Format characters separate text while script joiners survive', () =>
         assert.equal(clean('before' + character + 'after'), 'before after');
     const text = 'සත්\u200dයාපනය می\u200cشود';
     assert.equal(clean(text), text);
-    for (const action of ['org.emaki.example', 'org.example.action']) {
+    for (const action of ['org.limma.example', 'org.example.action']) {
         assert.equal(headline(action, text, pidOnly), text);
         assert.equal(rows(action, text, pidOnly, '')[2].value, text);
     }
@@ -284,10 +284,10 @@ for (const [action, target, words, wording] of [
         ['remove', 'perl-term-read-password', 'perl-term-read-password perl-term-read-password', 'Remove program'],
         ['install', 'extra/haskell-crypto-token', 'extra/haskell-crypto-token ' + 'a'.repeat(64),
             'Install program and update repository packages']]) {
-    const helper = paths.libexecDir + '/emaki-programs-' + action;
+    const helper = paths.libexecDir + '/limma-programs-' + action;
     const details = {program: helper, command_line: helper + ' ' + words};
     const expected = target + ' — ' + wording;
-    const id = 'org.emaki.programs.' + action;
+    const id = 'org.limma.programs.' + action;
     assert.equal(headline(id, details.command_line, details, paths.libexecDir), expected);
     const displayed = rows(id, details.command_line, details, '', paths);
     assert.equal(displayed[2].value, expected);
@@ -299,14 +299,14 @@ for (const input of ['password hunter', '-p PRIVATE_VALUE',
         'nmcli con modify Home wifi-sec.psk PRIVATE_VALUE', '--password\\tPRIVATE_VALUE', 'password='])
     assert.equal(redact(input), input);
 const helperCases = [
-    ['org.emaki.rollback', paths.binDir + '/emaki-rollback'],
-    ['org.emaki.channel.change', paths.binDir + '/emaki-update-channel'],
-    ['org.emaki.wifi-recovery', paths.libDir + '/emaki-wifi-recover'],
-    ['org.emaki.wifi-password', paths.libexecDir + '/emaki-wifi-password'],
-    ['org.emaki.charge-limit', paths.libexecDir + '/emaki-charge-limit'],
-    ['org.emaki.update.apply', paths.libexecDir + '/emaki-update-apply'],
-    ['org.emaki.update.restore', paths.libexecDir + '/emaki-update-restore'],
-    ['org.emaki.programs.remove', paths.libexecDir + '/emaki-programs-remove']
+    ['org.limma.rollback', paths.binDir + '/limma-rollback'],
+    ['org.limma.channel.change', paths.binDir + '/limma-update-channel'],
+    ['org.limma.wifi-recovery', paths.libDir + '/limma-wifi-recover'],
+    ['org.limma.wifi-password', paths.libexecDir + '/limma-wifi-password'],
+    ['org.limma.charge-limit', paths.libexecDir + '/limma-charge-limit'],
+    ['org.limma.update.apply', paths.libexecDir + '/limma-update-apply'],
+    ['org.limma.update.restore', paths.libexecDir + '/limma-update-restore'],
+    ['org.limma.programs.remove', paths.libexecDir + '/limma-programs-remove']
 ];
 function value(action, program, field = 'command_line', suppliedPaths = paths) {
     return rows(action, '', {program, [field]: program + ' restore point-42'}, '', suppliedPaths)
@@ -315,13 +315,13 @@ function value(action, program, field = 'command_line', suppliedPaths = paths) {
 for (const [action, program] of helperCases) {
     for (const field of ['command_line', 'argv', 'arguments'])
         assert.equal(value(action, program, field), program + ' restore point-42');
-    for (const other of [program + '-other', program + '/child', program.replace('/emaki-', '/../emaki-'),
+    for (const other of [program + '-other', program + '/child', program.replace('/limma-', '/../limma-'),
             '/tmp' + program, program + '\u0000', program.replace('/opt/', '/opt//')])
         assert.equal(value(action, other), 'Hidden');
     assert.equal(value('org.freedesktop.policykit.exec', program), 'Hidden');
     assert.equal(value(action, program, 'command_line', null), 'Hidden');
-    assert.equal(value(action, program, 'command_line', {...paths, binDir: '/opt/../opt/emaki/bin',
-        libDir: '/opt/../opt/emaki/lib/emaki', libexecDir: '/opt/../opt/emaki/libexec/emaki'}), 'Hidden');
+    assert.equal(value(action, program, 'command_line', {...paths, binDir: '/opt/../opt/limma/bin',
+        libDir: '/opt/../opt/limma/lib/limma', libexecDir: '/opt/../opt/limma/libexec/limma'}), 'Hidden');
     assert.equal(value(action, program, 'command_unclassified'), 'Hidden');
 }
 assert.equal(value('__proto__', '/tmp/program'), 'Hidden');

@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory(prefix='settings-apps-page-') as temporary:
             stream.write('\nSettingsAppsPage 1.0 SettingsAppsPage.qml\n')
     for part in ('home', 'config', 'data', 'cache', 'state', 'bin'):
         (base / part).mkdir(mode=0o700)
-    helper = base / 'bin/emaki-settings-apps'
+    helper = base / 'bin/limma-settings-apps'
     helper.write_text('''#!/usr/bin/env python3
 import json, sys
 if sys.argv[1] != 'status':
@@ -32,7 +32,7 @@ print(json.dumps({'ok': True, 'applications': [{'id': 'editor.desktop', 'name': 
 ''')
     helper.chmod(0o700)
     # The package backend: gwenview removes after a preview, kate is needed by another package.
-    programs = base / 'bin/emaki-programs'
+    programs = base / 'bin/limma-programs'
     programs.write_text('''#!/usr/bin/env python3
 import json, os, sys
 state = os.path.join(os.environ['XDG_STATE_HOME'], 'programs.log')

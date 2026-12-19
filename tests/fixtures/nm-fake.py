@@ -9,7 +9,7 @@ Usage: nm-fake.py <root>. Two users:
   profile deletions into <root>/nm-deleted;
 - Quickshell's own NetworkManager backend (SystemNative): a Wi-Fi device wlan0 with one saved
   network and two unsaved ones in range, every property QS 0.3.1 binds, and RequestScan calls
-  recorded into <root>/nm-scans (one device path per line). org.emaki.FakeNM.AddWifi/RemoveWifi
+  recorded into <root>/nm-scans (one device path per line). org.limma.FakeNM.AddWifi/RemoveWifi
   plug a second adapter wlan1 (one open network) in and out. Native joins persist profiles
   before activation; rejected secrets emit device NoSecrets then active DeviceDisconnected.
   Update replaces a saved secret, Delete removes a profile, and nm-native.json records only
@@ -33,7 +33,7 @@ OTHER = ROOT_PATH + '/Devices/1'
 ACTIVE = ROOT_PATH + '/ActiveConnection/1'
 PROFILE = ROOT_PATH + '/Settings/1'
 SAVED = ROOT_PATH + '/Settings/2'
-TEST = 'org.emaki.FakeNM'
+TEST = 'org.limma.FakeNM'
 # NM_802_11_AP_SEC_PAIR_CCMP | GROUP_CCMP | KEY_MGMT_PSK: WPA2-PSK.
 RSN_PSK = 0x8 | 0x80 | 0x100
 # path: (device, SSID, strength, secured)

@@ -128,7 +128,7 @@ console.log('programs logic: installed AUR identity, facts and Undo pass');
 }
 
 // Installed vital programs stay visible without catalog actions restoring Remove or Undo.
-for (const name of ['emaki-config', 'kitty']) {
+for (const name of ['limma-config', 'kitty']) {
     const [vital] = Logic.installedRows(
         [{key: 'arch:extra:' + name, package: name, kind: 'arch', actions: ['remove', 'undo']}],
         [{package: name, names: [name], ids: [name + '.desktop'], protected: true, removable: false}]);
@@ -143,7 +143,7 @@ for (const name of ['firefox', 'dolphin', 'mpv']) {
 }
 // Required programs keep their reason and cannot regain Remove from catalog metadata.
 for (const [name, blockers, protectedRow, reason] of [
-    ['cups', ['emaki-apps'], true, 'Part of Emaki'],
+    ['cups', ['limma-apps'], true, 'Part of LIMMA'],
     ['mpv', ['mpvqt'], false, 'Needed by other software']
 ]) {
     const [app] = Logic.installedRows(
@@ -203,7 +203,7 @@ for (const [name, blockers, protectedRow, reason] of [
     assert.equal(warning.done, 0);
 }
 {
-    // Update rows: a release marker package of a few kilobytes (emaki 0.10.0-1 downloads 7.70 KiB)
+    // Update rows: a release marker package of a few kilobytes (limma 0.10.0-1 downloads 7.70 KiB)
     // never reads as zero; 0 is pacman's "already in the cache"; no size stays unknown.
     assert.equal(Logic.downloadText(7885), '< 0.1 MB');
     assert.equal(Logic.downloadText(49999), '< 0.1 MB');

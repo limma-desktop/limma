@@ -61,7 +61,7 @@ for line in sys.stdin:
             time.sleep(float(os.environ['TEST_CATALOG_DELAY']))
         value.update(programs=rows[offset:offset + limit], total=len(rows), warnings=[], shelf=[],
                      essentials=dict(minimal=False, programs=[]),
-                     storefront=dict(version=1, featured=dict(title='Picked by Emaki',
+                     storefront=dict(version=1, featured=dict(title='Picked by LIMMA',
                          note='A good place to start', programs=['org.kde.krita',
                          'md.obsidian.obsidian', 'net.supertuxkart.supertuxkart']),
                          rows=[], names={'org.gimp.gimp': 'GIMP'}))
@@ -101,25 +101,25 @@ def catalog(count):
 
 
 def run(source, arguments, iteration):
-    with tempfile.TemporaryDirectory(prefix='emaki-startup-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='limma-startup-') as temporary:
         root = Path(temporary)
         target = root / 'ui'
         target.mkdir()
         for path in list(source.glob('*.qml')) + list(source.glob('*.js')):
-            (target / path.name).write_text(path.read_text().replace('@EMAKI_DATADIR@', str(ROOT)))
+            (target / path.name).write_text(path.read_text().replace('@LIMMA_DATADIR@', str(ROOT)))
         backend = root / 'engine'
         backend.write_text(BACKEND.replace('PYTHON', sys.executable, 1))
         backend.chmod(0o700)
         controller = target / 'ProgramsController.qml'
         original = controller.read_text()
-        assert original.count('"emaki-programs"') >= 2
-        controller.write_text(original.replace('"emaki-programs"', json.dumps(str(backend))))
+        assert original.count('"limma-programs"') >= 2
+        controller.write_text(original.replace('"limma-programs"', json.dumps(str(backend))))
         (target / 'UpdateController.qml').write_text(interactions.HEADER + interactions.UPDATE)
         entry = (UI / 'tests/StartupTimingTest.qml').read_text()
-        (target / 'test.qml').write_text(entry.replace('".." as UI', '"." as UI').replace('@EMAKI_DATADIR@', str(ROOT)))
+        (target / 'test.qml').write_text(entry.replace('".." as UI', '"." as UI').replace('@LIMMA_DATADIR@', str(ROOT)))
         (root / 'catalog.json').write_text(json.dumps(catalog(arguments.rows)))
         env = dict(os.environ, QML_IMPORT_PATH=str(ROOT / '.cache/i18n-native/qml'),
-                   EMAKI_LOCALE_DIR=str(ROOT / 'i18n/locale'), EMAKI_LANGUAGE='en',
+                   LIMMA_LOCALE_DIR=str(ROOT / 'i18n/locale'), LIMMA_LANGUAGE='en',
                    QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QT_QUICK_CONTROLS_STYLE='Basic',
                    QT_SCALE_FACTOR='1', QML_DISABLE_DISK_CACHE='1', QS_DISABLE_CRASH_HANDLER='1',
                    TEST_CATALOG=str(root / 'catalog.json'), TEST_TRACE=str(root / 'trace.jsonl'),
@@ -180,7 +180,7 @@ def main():
     parser.add_argument('--timeout', type=int, default=120)
     arguments = parser.parse_args()
     assert arguments.rows >= 8 and arguments.runs > 0
-    with tempfile.TemporaryDirectory(prefix='emaki-startup-source-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='limma-startup-source-') as temporary:
         if arguments.source and Path(arguments.source).is_dir():
             source = Path(arguments.source).resolve()
         else:

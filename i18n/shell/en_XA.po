@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""
-"Project-Id-Version: Emaki\n"
+"Project-Id-Version: LIMMA\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -168,10 +168,10 @@ msgstr "[Ðîšþļàÿ šéţţîñĝš çĥàñĝéð éļšéŵĥéŕé. Ŕé
 msgid "Display settings could not be saved. Check the available space and try again."
 msgstr "[Ðîšþļàÿ šéţţîñĝš çöûļð ñöţ ƀé šàṽéð. Çĥéçķ ţĥé àṽàîļàƀļé šþàçé àñð ţŕÿ àĝàîñ.·························]"
 
-msgid "Emaki landscape"
+msgid "LIMMA landscape"
 msgstr "[Éɱàķî ļàñðšçàþé····]"
 
-msgid "Emaki problem report"
+msgid "LIMMA problem report"
 msgstr "[Éɱàķî þŕöƀļéɱ ŕéþöŕţ·····]"
 
 msgid "Emoji"
@@ -245,11 +245,11 @@ msgid "Installation"
 msgstr "[Îñšţàļļàţîöñ···]"
 
 #, python-brace-format
-msgid "Installed with Emaki {value1}; current release matches"
+msgid "Installed with LIMMA {value1}; current release matches"
 msgstr "[Îñšţàļļéð ŵîţĥ Éɱàķî {value1}; çûŕŕéñţ ŕéļéàšé ɱàţçĥéš·················]"
 
 #, python-brace-format
-msgid "Installed with Emaki {value1}; now on {value2}"
+msgid "Installed with LIMMA {value1}; now on {value2}"
 msgstr "[Îñšţàļļéð ŵîţĥ Éɱàķî {value1}; ñöŵ öñ {value2}···············]"
 
 msgid "Invalid alarm identifier"
@@ -701,7 +701,7 @@ msgstr "[ṼÞÑ îɱþöŕţéð.···]"
 msgid "Video player"
 msgstr "[Ṽîðéö þļàÿéŕ···]"
 
-msgid "Welcome to Emaki"
+msgid "Welcome to LIMMA"
 msgstr "[Ŵéļçöɱé ţö Éɱàķî····]"
 
 msgid "Wi-Fi and VPN"
@@ -722,7 +722,7 @@ msgstr "[àñ îñšţàļļéð ÛŢƑ-8 ļöçàļé (éñ_ÛŠ.ÛŢƑ-8)··�
 msgid "an installed UTF-8 locale for numbers, dates, money, units and paper; empty follows the language"
 msgstr "[àñ îñšţàļļéð ÛŢƑ-8 ļöçàļé ƒöŕ ñûɱƀéŕš, ðàţéš, ɱöñéÿ, ûñîţš àñð þàþéŕ; éɱþţÿ ƒöļļöŵš ţĥé ļàñĝûàĝé································]"
 
-msgid "emaki-settings-wallpaper: wallpaper apply or verification failed"
+msgid "limma-settings-wallpaper: wallpaper apply or verification failed"
 msgstr "[éɱàķî-šéţţîñĝš-ŵàļļþàþéŕ: ŵàļļþàþéŕ àþþļÿ öŕ ṽéŕîƒîçàţîöñ ƒàîļéð·····················]"
 
 msgid "invalid block tree"
@@ -732,7 +732,7 @@ msgid "missing or unsafe runtime directory"
 msgstr "[ɱîššîñĝ öŕ ûñšàƒé ŕûñţîɱé ðîŕéçţöŕÿ···········]"
 
 #, python-brace-format
-msgid "read the machine: emaki-machine-settings get {value1} --json"
+msgid "read the machine: limma-machine-settings get {value1} --json"
 msgstr "[ŕéàð ţĥé ɱàçĥîñé: éɱàķî-ɱàçĥîñé-šéţţîñĝš ĝéţ {value1} --ĵšöñ···················]"
 
 msgid "set the before value again to go back once that read shows the change; do not repeat the change blindly"

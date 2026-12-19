@@ -165,8 +165,8 @@ int renderScene(int argc, char **argv, QQuickItem *externalRoot = nullptr) {
     qputenv("LIBGL_ALWAYS_SOFTWARE", "1"); qputenv("GALLIUM_DRIVER", "llvmpipe");
     qputenv("EGL_PLATFORM", "surfaceless"); qputenv("QML_DISABLE_DISK_CACHE", "1");
     qputenv("LP_NUM_THREADS", "1");
-    qputenv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent/emaki-render-session-bus");
-    qputenv("DBUS_SYSTEM_BUS_ADDRESS", "unix:path=/nonexistent/emaki-render-system-bus");
+    qputenv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent/limma-render-session-bus");
+    qputenv("DBUS_SYSTEM_BUS_ADDRESS", "unix:path=/nonexistent/limma-render-system-bus");
     qunsetenv("DISPLAY"); qunsetenv("WAYLAND_DISPLAY"); qunsetenv("QT_QPA_PLATFORMTHEME");
     std::unique_ptr<QGuiApplication> application;
     if (!QGuiApplication::instance()) application = std::make_unique<QGuiApplication>(argc, argv);
@@ -384,7 +384,7 @@ int renderScene(int argc, char **argv, QQuickItem *externalRoot = nullptr) {
     return 0;
 }
 
-#ifndef EMAKI_RENDER_PLUGIN
+#ifndef LIMMA_RENDER_PLUGIN
 int main(int argc, char **argv) { return renderScene(argc, argv); }
 #else
 #include <QtQml/QQmlExtensionPlugin>

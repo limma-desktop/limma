@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Io
 
 // Dock settings and pinned desktop IDs survive restarts (a "position" key from older files is ignored:
-// the dock lives at the bottom only, 2026-09-24) in $XDG_STATE_HOME/emaki/dock.json.
+// the dock lives at the bottom only, 2026-09-24) in $XDG_STATE_HOME/limma/dock.json.
 // Written only after an explicit change; a missing or damaged file means defaults.
 // Pins: until the person pins, unpins or reorders, the dock shows defaultPins (2026-10-14; kitty
 // second since 2026-10-15) and the file keeps no list, so a later default reaches them too. Their
@@ -20,7 +20,7 @@ Scope {
     readonly property var defaultPins: ["firefox", "kitty", "org.kde.dolphin", "limma-store"]
     property var pinned: defaultPins
     property bool pinsChosen: false
-    readonly property string statePath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/emaki/dock.json"
+    readonly property string statePath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/limma/dock.json"
     property bool restored: false
     // A file written by a newer shell (it outlives a system rollback in /home): its format is
     // unknown here, so it is neither read nor overwritten during this run.

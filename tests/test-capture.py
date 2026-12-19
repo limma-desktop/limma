@@ -44,13 +44,13 @@ class CaptureTests(unittest.TestCase):
         self.addCleanup(self.environment.stop)
 
     def test_requires_running_secure_compositor_not_cli(self):
-        for compositor in ('26.04', '26.04 (v26.04+emaki.14)', 'garbage',
-                           '27.04 (v27.04+emaki.99)', '26.04+emaki.15'):
+        for compositor in ('26.04', '26.04 (v26.04+limma.14)', 'garbage',
+                           '27.04 (v27.04+limma.99)', '26.04+limma.15'):
             with self.subTest(compositor=compositor), patch.object(C, 'niri', return_value={
-                    'compositor': compositor, 'cli': '26.04 (v26.04+emaki.99)'}):
+                    'compositor': compositor, 'cli': '26.04 (v26.04+limma.99)'}):
                 with self.assertRaisesRegex(C.CaptureError, 'compositor_unsupported'):
                     C.supported()
-        for compositor in ('26.04 (v26.04+emaki.15)', '26.04 (v26.04+emaki.16)'):
+        for compositor in ('26.04 (v26.04+limma.15)', '26.04 (v26.04+limma.16)'):
             with patch.object(C, 'niri', return_value={'compositor': compositor, 'cli': '26.04'}):
                 C.supported()
 

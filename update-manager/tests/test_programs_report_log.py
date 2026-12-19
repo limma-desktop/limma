@@ -58,7 +58,7 @@ class ReportLogTests(unittest.TestCase):
                          ['action=install event=started', 'action=install event=failed'])
         self.assertIn('details.error: disk full', records[-1])
         self.assertNotIn('private-', str(self.log.mock_calls))
-        self.assertEqual(self.log.openlog.call_args.args[0], 'emaki-programs-engine')
+        self.assertEqual(self.log.openlog.call_args.args[0], 'limma-programs-engine')
         self.assertIsNone(self.engine.rows)
 
     def test_many_progress_ticks_preserve_only_transaction_boundaries(self):

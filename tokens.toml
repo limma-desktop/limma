@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Emaki design tokens.
+# LIMMA design tokens.
 #
 # The single source of values for all components. None of these values should
 # be entered manually in a component config — only here.

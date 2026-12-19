@@ -71,8 +71,8 @@
             <translation>Installé</translation>
         </message>
         <message>
-            <source>Part of Emaki</source>
-            <translation>Fait partie d’Emaki</translation>
+            <source>Part of LIMMA</source>
+            <translation>Fait partie d’LIMMA</translation>
         </message>
         <message>
             <source>Needed by other software</source>
@@ -95,8 +95,8 @@
             <translation>fait partie du système</translation>
         </message>
         <message>
-            <source>part of Emaki</source>
-            <translation>fait partie d’Emaki</translation>
+            <source>part of LIMMA</source>
+            <translation>fait partie d’LIMMA</translation>
         </message>
         <message>
             <source>you installed it yourself</source>
@@ -122,8 +122,8 @@
             <translation>Cette installation ne peut plus être annulée telle quelle. Le programme fait désormais partie du système.</translation>
         </message>
         <message>
-            <source>This install can no longer be taken back as it was. It is now part of Emaki.</source>
-            <translation>Cette installation ne peut plus être annulée telle quelle. Le programme fait désormais partie d’Emaki.</translation>
+            <source>This install can no longer be taken back as it was. It is now part of LIMMA.</source>
+            <translation>Cette installation ne peut plus être annulée telle quelle. Le programme fait désormais partie d’LIMMA.</translation>
         </message>
         <message>
             <source>This install can no longer be taken back as it was. You installed it yourself since.</source>
@@ -408,8 +408,8 @@
             <translation>Étape %1 sur %2 · %3</translation>
         </message>
         <message>
-            <source>Made for Emaki</source>
-            <translation>Conçu pour Emaki</translation>
+            <source>Made for LIMMA</source>
+            <translation>Conçu pour LIMMA</translation>
         </message>
         <message>
             <source>The system and programs from Arch</source>
@@ -458,8 +458,8 @@
             <translation>Pilotes graphiques</translation>
         </message>
         <message>
-            <source>Emaki desktop settings</source>
-            <translation>Paramètres du bureau Emaki</translation>
+            <source>LIMMA desktop settings</source>
+            <translation>Paramètres du bureau LIMMA</translation>
         </message>
         <message>
             <source>Restore the system as it was before the install of %1</source>
@@ -474,8 +474,8 @@
             <translation>Restaurer le système tel qu’il était avant la mise à jour du %1</translation>
         </message>
         <message>
-            <source>Nothing to restore yet. Emaki saves the system before every update.</source>
-            <translation>Rien à restaurer pour le moment. Emaki enregistre l’état du système avant chaque mise à jour.</translation>
+            <source>Nothing to restore yet. LIMMA saves the system before every update.</source>
+            <translation>Rien à restaurer pour le moment. LIMMA enregistre l’état du système avant chaque mise à jour.</translation>
         </message>
         <message>
             <source>AUR updates are not checked while the AUR is off.</source>
@@ -510,32 +510,32 @@
             <translation>Redémarrer maintenant</translation>
         </message>
         <message>
-            <source>What’s new in Emaki %1</source>
-            <translation>Nouveautés d’Emaki %1</translation>
+            <source>What’s new in LIMMA %1</source>
+            <translation>Nouveautés d’LIMMA %1</translation>
         </message>
         <message>
-            <source>Emaki %1 is installed.</source>
-            <translation>Emaki %1 est installé.</translation>
+            <source>LIMMA %1 is installed.</source>
+            <translation>LIMMA %1 est installé.</translation>
         </message>
         <message>
-            <source>Emaki %1 is available. Update all installs it.</source>
-            <translation>Emaki %1 est disponible. « Tout mettre à jour » l’installera.</translation>
+            <source>LIMMA %1 is available. Update all installs it.</source>
+            <translation>LIMMA %1 est disponible. « Tout mettre à jour » l’installera.</translation>
         </message>
         <message>
             <source>Read the release notes</source>
             <translation>Lire les notes de version</translation>
         </message>
         <message>
-            <source>See Emaki releases</source>
-            <translation>Voir les versions d’Emaki</translation>
+            <source>See LIMMA releases</source>
+            <translation>Voir les versions d’LIMMA</translation>
         </message>
         <message>
             <source>The notes for this release are not published yet.</source>
             <translation>Les notes de cette version ne sont pas encore publiées.</translation>
         </message>
         <message>
-            <source>Updating Emaki</source>
-            <translation>Mise à jour d’Emaki</translation>
+            <source>Updating LIMMA</source>
+            <translation>Mise à jour d’LIMMA</translation>
         </message>
         <message>
             <source>Checking for updates…</source>
@@ -573,8 +573,8 @@
             <translation>Un point de restauration a été créé avant la mise à jour. Vous pouvez continuer à travailler.</translation>
         </message>
         <message>
-            <source>You can close this window. The update goes on, and Emaki tells you when it is done.</source>
-            <translation>Vous pouvez fermer cette fenêtre. La mise à jour continue et Emaki vous informe quand elle est terminée.</translation>
+            <source>You can close this window. The update goes on, and LIMMA tells you when it is done.</source>
+            <translation>Vous pouvez fermer cette fenêtre. La mise à jour continue et LIMMA vous informe quand elle est terminée.</translation>
         </message>
         <message>
             <source>Hide details</source>
@@ -707,12 +707,12 @@
             <translation>%1 Mo à télécharger au total</translation>
         </message>
         <message>
-            <source>This computer does not support system snapshots, so AUR installs are unavailable. Emaki needs a snapshot before installing from the AUR. You can still browse.</source>
-            <translation>Cet ordinateur ne prend pas en charge les instantanés système ; les installations depuis l’AUR sont donc indisponibles. Emaki nécessite un instantané avant toute installation depuis l’AUR. Vous pouvez toujours parcourir le catalogue.</translation>
+            <source>This computer does not support system snapshots, so AUR installs are unavailable. LIMMA needs a snapshot before installing from the AUR. You can still browse.</source>
+            <translation>Cet ordinateur ne prend pas en charge les instantanés système ; les installations depuis l’AUR sont donc indisponibles. LIMMA nécessite un instantané avant toute installation depuis l’AUR. Vous pouvez toujours parcourir le catalogue.</translation>
         </message>
         <message>
-            <source>Programs marked “Part of Emaki” keep the system working and cannot be removed here.</source>
-            <translation>Les programmes indiqués « Fait partie d’Emaki » assurent le fonctionnement du système et ne peuvent pas être supprimés ici.</translation>
+            <source>Programs marked “Part of LIMMA” keep the system working and cannot be removed here.</source>
+            <translation>Les programmes indiqués « Fait partie d’LIMMA » assurent le fonctionnement du système et ne peuvent pas être supprimés ici.</translation>
         </message>
         <message>
             <source>Updates</source>
@@ -789,8 +789,8 @@
             <translation>AUR — programmes de la communauté</translation>
         </message>
         <message>
-            <source>Open. Anyone can publish there and nobody checks it, neither Emaki nor Arch.</source>
-            <translation>Ouvert. N’importe qui peut y publier et personne ne vérifie le contenu, ni Emaki ni Arch.</translation>
+            <source>Open. Anyone can publish there and nobody checks it, neither LIMMA nor Arch.</source>
+            <translation>Ouvert. N’importe qui peut y publier et personne ne vérifie le contenu, ni LIMMA ni Arch.</translation>
         </message>
         <message>
             <source>What Arch and Flathub do not have, published by other people. Closed until you read what it means and open it.</source>
@@ -864,12 +864,12 @@
             <translation>Installation…</translation>
         </message>
         <message>
-            <source>From Emaki</source>
-            <translation>Par Emaki</translation>
+            <source>From LIMMA</source>
+            <translation>Par LIMMA</translation>
         </message>
         <message>
-            <source>Emaki’s own extras. Each installs with one button.</source>
-            <translation>Les suppléments propres à Emaki. Chacun s’installe d’un clic.</translation>
+            <source>LIMMA’s own extras. Each installs with one button.</source>
+            <translation>Les suppléments propres à LIMMA. Chacun s’installe d’un clic.</translation>
         </message>
         <message>
             <source>Install</source>
@@ -911,8 +911,8 @@
             </translation>
         </message>
         <message>
-            <source>Part of Emaki</source>
-            <translation>Fait partie d’Emaki</translation>
+            <source>Part of LIMMA</source>
+            <translation>Fait partie d’LIMMA</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -943,8 +943,8 @@
             <translation>Installer %1 ?</translation>
         </message>
         <message>
-            <source>Nobody checked how these programs are built, neither Emaki nor Arch. Their build instructions run on this computer while the program is built. Building also brings the system up to date first.</source>
-            <translation>Personne n’a vérifié comment ces programmes sont compilés, ni Emaki ni Arch. Leurs instructions de compilation s’exécutent sur cet ordinateur pendant la compilation du programme. La compilation commence également par mettre le système à jour.</translation>
+            <source>Nobody checked how these programs are built, neither LIMMA nor Arch. Their build instructions run on this computer while the program is built. Building also brings the system up to date first.</source>
+            <translation>Personne n’a vérifié comment ces programmes sont compilés, ni LIMMA ni Arch. Leurs instructions de compilation s’exécutent sur cet ordinateur pendant la compilation du programme. La compilation commence également par mettre le système à jour.</translation>
         </message>
         <message>
             <source>Reading the build instructions and what they need…</source>
@@ -1053,12 +1053,12 @@
             <translation>CE QUE VOUS RISQUEZ</translation>
         </message>
         <message>
-            <source>Anyone can publish a program here and nobody checks it, neither Emaki nor Arch. A program can fail to work, break your system, or contain malware — for example, code that steals passwords or files. You cannot tell a good one from a bad one in advance here.</source>
-            <translation>N’importe qui peut publier un programme ici et personne ne le vérifie, ni Emaki ni Arch. Un programme peut ne pas fonctionner, endommager votre système ou contenir un logiciel malveillant — par exemple, du code qui vole des mots de passe ou des fichiers. Ici, vous ne pouvez pas distinguer à l’avance un bon programme d’un mauvais.</translation>
+            <source>Anyone can publish a program here and nobody checks it, neither LIMMA nor Arch. A program can fail to work, break your system, or contain malware — for example, code that steals passwords or files. You cannot tell a good one from a bad one in advance here.</source>
+            <translation>N’importe qui peut publier un programme ici et personne ne le vérifie, ni LIMMA ni Arch. Un programme peut ne pas fonctionner, endommager votre système ou contenir un logiciel malveillant — par exemple, du code qui vole des mots de passe ou des fichiers. Ici, vous ne pouvez pas distinguer à l’avance un bon programme d’un mauvais.</translation>
         </message>
         <message>
-            <source>WHAT EMAKI DOES</source>
-            <translation>CE QUE FAIT EMAKI</translation>
+            <source>WHAT LIMMA DOES</source>
+            <translation>CE QUE FAIT LIMMA</translation>
         </message>
         <message>
             <source>A system snapshot before every install. If something broke, the install can be undone. A snapshot does not protect against stolen data.</source>
@@ -1324,8 +1324,8 @@ Le rappel n’a pas pu être masqué. Appuyez à nouveau sur « Plus tard ».<
             <translation>Le service de mise à jour a envoyé une réponse illisible.</translation>
         </message>
         <message>
-            <source>The update service could not start. Check that Emaki updates are installed correctly.</source>
-            <translation>Le service de mise à jour n’a pas pu démarrer. Vérifiez que les mises à jour Emaki sont correctement installées.</translation>
+            <source>The update service could not start. Check that LIMMA updates are installed correctly.</source>
+            <translation>Le service de mise à jour n’a pas pu démarrer. Vérifiez que les mises à jour LIMMA sont correctement installées.</translation>
         </message>
         <message>
             <source>The update service could not finish. Check the details and try again.</source>
@@ -1421,8 +1421,8 @@ Le rappel n’a pas pu être masqué. Appuyez à nouveau sur « Plus tard ».<
             <translation>Nom (facultatif)</translation>
         </message>
         <message>
-            <source>When you press Add, Emaki loads the page and its icon to read the site name and save its icon.</source>
-            <translation>Lorsque vous appuyez sur « Ajouter », Emaki charge la page et son icône pour lire le nom du site et enregistrer son icône.</translation>
+            <source>When you press Add, LIMMA loads the page and its icon to read the site name and save its icon.</source>
+            <translation>Lorsque vous appuyez sur « Ajouter », LIMMA charge la page et son icône pour lire le nom du site et enregistrer son icône.</translation>
         </message>
         <message>
             <source>Adding…</source>

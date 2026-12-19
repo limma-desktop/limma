@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.25)
-project(emaki_sudo LANGUAGES CXX)
+project(limma_sudo LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
@@ -11,62 +11,62 @@ pkg_check_modules(SYSTEMD REQUIRED IMPORTED_TARGET libsystemd>=256)
 pkg_get_variable(SYSTEMD_UTIL_DIR systemd systemdutildir)
 find_library(PAM_LIBRARY pam REQUIRED)
 find_program(SUDO_EXECUTABLE sudo REQUIRED)
-find_program(QUICKSHELL_EXECUTABLE NAMES qs quickshell REQUIRED)
+set(QUICKSHELL_EXECUTABLE "${CMAKE_INSTALL_PREFIX}/lib/limma/qs" CACHE FILEPATH "Shell executable")
 set(NIRI_EXECUTABLE "${CMAKE_INSTALL_PREFIX}/bin/lili" CACHE FILEPATH "Compositor executable")
 find_program(SYSTEMD_EXECUTABLE NAMES systemd HINTS "${SYSTEMD_UTIL_DIR}" REQUIRED)
 file(REAL_PATH "${SUDO_EXECUTABLE}" SUDO_EXECUTABLE_REAL)
 file(REAL_PATH "${QUICKSHELL_EXECUTABLE}" QUICKSHELL_EXECUTABLE_REAL)
 file(REAL_PATH "${NIRI_EXECUTABLE}" NIRI_EXECUTABLE_REAL)
 file(REAL_PATH "${SYSTEMD_EXECUTABLE}" SYSTEMD_EXECUTABLE_REAL)
-set(EMAKI_DATADIR "${CMAKE_INSTALL_PREFIX}/share/emaki" CACHE PATH "Emaki data directory")
-set(EMAKI_LIBEXECDIR "${CMAKE_INSTALL_PREFIX}/libexec/emaki" CACHE PATH "Emaki helpers")
-set(EMAKI_PAM_MODULE "${CMAKE_INSTALL_PREFIX}/lib/security/pam_emaki_sudo.so" CACHE FILEPATH "Sudo PAM module")
+set(LIMMA_DATADIR "${CMAKE_INSTALL_PREFIX}/share/limma" CACHE PATH "LIMMA data directory")
+set(LIMMA_LIBEXECDIR "${CMAKE_INSTALL_PREFIX}/libexec/limma" CACHE PATH "LIMMA helpers")
+set(LIMMA_PAM_MODULE "${CMAKE_INSTALL_PREFIX}/lib/security/pam_limma_sudo.so" CACHE FILEPATH "Sudo PAM module")
 add_library(sudo-core STATIC core.cpp timestamps.cpp cleanup.cpp warning.cpp)
 target_compile_options(sudo-core PRIVATE -Wall -Wextra -Wpedantic -Werror)
 target_compile_definitions(sudo-core PUBLIC
-    EMAKI_SUDO_PATH="${SUDO_EXECUTABLE_REAL}"
-    EMAKI_PAM_MODULE="${EMAKI_PAM_MODULE}"
-    EMAKI_QUICKSHELL_PATH="${QUICKSHELL_EXECUTABLE_REAL}"
-    EMAKI_NIRI_PATH="${NIRI_EXECUTABLE_REAL}"
-    EMAKI_SYSTEMD_PATH="${SYSTEMD_EXECUTABLE_REAL}"
-    EMAKI_COMMAND_BINDIR="${CMAKE_INSTALL_PREFIX}/bin"
-    EMAKI_SHELL_PATH="${EMAKI_DATADIR}/shell"
-    EMAKI_SUDO_KEY_MARKER="${EMAKI_DATADIR}/sudo-key.installed")
+    LIMMA_SUDO_PATH="${SUDO_EXECUTABLE_REAL}"
+    LIMMA_PAM_MODULE="${LIMMA_PAM_MODULE}"
+    LIMMA_QUICKSHELL_PATH="${QUICKSHELL_EXECUTABLE_REAL}"
+    LIMMA_NIRI_PATH="${NIRI_EXECUTABLE_REAL}"
+    LIMMA_SYSTEMD_PATH="${SYSTEMD_EXECUTABLE_REAL}"
+    LIMMA_COMMAND_BINDIR="${CMAKE_INSTALL_PREFIX}/bin"
+    LIMMA_SHELL_PATH="${LIMMA_DATADIR}/shell"
+    LIMMA_SUDO_KEY_MARKER="${LIMMA_DATADIR}/sudo-key.installed")
 foreach(name broker cli)
-    add_executable(emaki-sudo-${name} ${name}.cpp)
-    target_link_libraries(emaki-sudo-${name} PRIVATE sudo-core)
-    target_compile_options(emaki-sudo-${name} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    add_executable(limma-sudo-${name} ${name}.cpp)
+    target_link_libraries(limma-sudo-${name} PRIVATE sudo-core)
+    target_compile_options(limma-sudo-${name} PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endforeach()
-target_link_libraries(emaki-sudo-broker PRIVATE PkgConfig::SYSTEMD)
-add_library(pam_emaki_sudo MODULE pam.cpp)
-set_target_properties(pam_emaki_sudo PROPERTIES PREFIX "")
-target_link_libraries(pam_emaki_sudo PRIVATE sudo-core ${PAM_LIBRARY})
-target_compile_options(pam_emaki_sudo PRIVATE -Wall -Wextra -Wpedantic -Werror)
-configure_file(pam-service.in emaki-sudo-pam @ONLY)
-configure_file(emaki-sudo.service.in emaki-sudo.service @ONLY)
-configure_file(emaki-sudo-cleanup.service.in emaki-sudo-cleanup.service @ONLY)
+target_link_libraries(limma-sudo-broker PRIVATE PkgConfig::SYSTEMD)
+add_library(pam_limma_sudo MODULE pam.cpp)
+set_target_properties(pam_limma_sudo PROPERTIES PREFIX "")
+target_link_libraries(pam_limma_sudo PRIVATE sudo-core ${PAM_LIBRARY})
+target_compile_options(pam_limma_sudo PRIVATE -Wall -Wextra -Wpedantic -Werror)
+configure_file(pam-service.in limma-sudo-pam @ONLY)
+configure_file(limma-sudo.service.in limma-sudo.service @ONLY)
+configure_file(limma-sudo-cleanup.service.in limma-sudo-cleanup.service @ONLY)
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/install-paths"
-    CONTENT "${CMAKE_INSTALL_PREFIX}|${EMAKI_DATADIR}|${EMAKI_LIBEXECDIR}\n")
-if(TARGET emaki-sudo-cli)
-    set_target_properties(emaki-sudo-cli PROPERTIES OUTPUT_NAME emaki-sudo)
+    CONTENT "${CMAKE_INSTALL_PREFIX}|${LIMMA_DATADIR}|${LIMMA_LIBEXECDIR}\n")
+if(TARGET limma-sudo-cli)
+    set_target_properties(limma-sudo-cli PROPERTIES OUTPUT_NAME limma-sudo)
 endif()
-add_library(emakisudoplugin MODULE ui.cpp ui.hpp)
-set_target_properties(emakisudoplugin PROPERTIES AUTOMOC ON
-    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml/Emaki/Sudo")
-target_link_libraries(emakisudoplugin PRIVATE sudo-core Qt6::Core Qt6::Qml)
-target_compile_options(emakisudoplugin PRIVATE -Wall -Wextra -Wpedantic -Werror)
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml/Emaki/Sudo")
-configure_file(qmldir "${CMAKE_CURRENT_BINARY_DIR}/qml/Emaki/Sudo/qmldir" COPYONLY)
-configure_file(plugins.qmltypes "${CMAKE_CURRENT_BINARY_DIR}/qml/Emaki/Sudo/plugins.qmltypes" COPYONLY)
+add_library(limmasudoplugin MODULE ui.cpp ui.hpp)
+set_target_properties(limmasudoplugin PROPERTIES AUTOMOC ON
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml/LIMMA/Sudo")
+target_link_libraries(limmasudoplugin PRIVATE sudo-core Qt6::Core Qt6::Qml)
+target_compile_options(limmasudoplugin PRIVATE -Wall -Wextra -Wpedantic -Werror)
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml/LIMMA/Sudo")
+configure_file(qmldir "${CMAKE_CURRENT_BINARY_DIR}/qml/LIMMA/Sudo/qmldir" COPYONLY)
+configure_file(plugins.qmltypes "${CMAKE_CURRENT_BINARY_DIR}/qml/LIMMA/Sudo/plugins.qmltypes" COPYONLY)
 enable_testing()
 add_executable(sudo-client-tests client-tests.cpp ui.cpp ui.hpp)
 set_target_properties(sudo-client-tests PROPERTIES AUTOMOC ON)
 target_link_libraries(sudo-client-tests PRIVATE sudo-core Qt6::Core Qt6::Qml)
 target_compile_options(sudo-client-tests PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
 target_link_options(sudo-client-tests PRIVATE
-    -Wl,--wrap=_ZN5emaki12sudo_channel13connectBrokerEv
-    -Wl,--wrap=_ZN5emaki12sudo_channel10sendPacketEiNS0_4TypeEmjPKvm
-    -Wl,--wrap=_ZN5emaki12sudo_channel13receivePacketEiRNS0_6PacketE)
+    -Wl,--wrap=_ZN5limma12sudo_channel13connectBrokerEv
+    -Wl,--wrap=_ZN5limma12sudo_channel10sendPacketEiNS0_4TypeEmjPKvm
+    -Wl,--wrap=_ZN5limma12sudo_channel13receivePacketEiRNS0_6PacketE)
 add_test(NAME sudo-client COMMAND sudo-client-tests)
 add_executable(sudo-mapping-tests mapping-tests.cpp)
 target_link_libraries(sudo-mapping-tests PRIVATE sudo-core PkgConfig::SYSTEMD)
@@ -76,16 +76,16 @@ add_executable(sudo-core-tests tests.cpp)
 target_link_libraries(sudo-core-tests PRIVATE sudo-core)
 target_compile_options(sudo-core-tests PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
 add_test(NAME sudo-core COMMAND sudo-core-tests)
-add_library(pam_emaki_sudo_test MODULE pam.cpp pam-tests.cpp)
-set_target_properties(pam_emaki_sudo_test PROPERTIES PREFIX "")
-target_compile_definitions(pam_emaki_sudo_test PRIVATE EMAKI_PAM_TEST)
-target_link_libraries(pam_emaki_sudo_test PRIVATE sudo-core ${PAM_LIBRARY})
-target_compile_options(pam_emaki_sudo_test PRIVATE -Wall -Wextra -Wpedantic -Werror)
+add_library(pam_limma_sudo_test MODULE pam.cpp pam-tests.cpp)
+set_target_properties(pam_limma_sudo_test PROPERTIES PREFIX "")
+target_compile_definitions(pam_limma_sudo_test PRIVATE LIMMA_PAM_TEST)
+target_link_libraries(pam_limma_sudo_test PRIVATE sudo-core ${PAM_LIBRARY})
+target_compile_options(pam_limma_sudo_test PRIVATE -Wall -Wextra -Wpedantic -Werror)
 add_executable(sudo-pam-tests pam-control-tests.cpp)
 target_link_libraries(sudo-pam-tests PRIVATE ${PAM_LIBRARY} ${CMAKE_DL_LIBS})
 target_compile_options(sudo-pam-tests PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
-add_test(NAME sudo-pam COMMAND sudo-pam-tests $<TARGET_FILE:pam_emaki_sudo_test>
-    "${CMAKE_CURRENT_BINARY_DIR}/emaki-sudo-pam" "${EMAKI_PAM_MODULE}")
+add_test(NAME sudo-pam COMMAND sudo-pam-tests $<TARGET_FILE:pam_limma_sudo_test>
+    "${CMAKE_CURRENT_BINARY_DIR}/limma-sudo-pam" "${LIMMA_PAM_MODULE}")
 add_executable(sudo-arguments-tests arguments-tests.cpp)
 target_compile_options(sudo-arguments-tests PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
 add_test(NAME sudo-arguments COMMAND sudo-arguments-tests)

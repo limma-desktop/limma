@@ -17,10 +17,10 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / 'i18n'
 DOMAINS = ('shell', 'programs', 'notes', 'cli')
-SHELL_SCRIPTS = ('emaki-machine-settings', 'emaki-settings-about', 'emaki-settings-apps',
-                 'emaki-settings-network', 'emaki-settings-power', 'emaki-settings-privacy',
-                 'emaki-settings-users', 'emaki-settings-wallpaper')
-WRAPPERS = {'notes': 'notes/emaki-notes', 'programs': 'update-manager/limma-store'}
+SHELL_SCRIPTS = ('limma-machine-settings', 'limma-settings-about', 'limma-settings-apps',
+                 'limma-settings-network', 'limma-settings-power', 'limma-settings-privacy',
+                 'limma-settings-users', 'limma-settings-wallpaper')
+WRAPPERS = {'notes': 'notes/limma-notes', 'programs': 'update-manager/limma-store'}
 HEADER = 'Copyright (C) 2026 Artur Yakymenko\nSPDX-License-Identifier: GPL-3.0-or-later'
 ENGLISH_NUMERUS = {
     'This install can no longer be taken back as it was. %1 need(s) what it added.': (
@@ -50,7 +50,7 @@ def pseudo(text):
 
 def source_files(domain, suffixes):
     directories = {'shell': ['shell'], 'programs': ['update-manager'],
-                   'notes': ['notes'], 'cli': ['crates/emaki-cli/src']}[domain]
+                   'notes': ['notes'], 'cli': ['crates/limma-cli/src']}[domain]
     result = []
     for directory in directories:
         for path in (ROOT / directory).rglob('*'):
@@ -158,7 +158,7 @@ def rust_messages():
         text = path.read_text().split('#[cfg(test)]')[0]
         for match in re.finditer(r'\b(?:tr|format_text)\s*\(\s*(' + literal + ')', text):
             messages[decode(match[1])] = None
-        if 'emaki-cli' in path.parts:
+        if 'limma-cli' in path.parts:
             for match in re.finditer(r'const (?:HELP|INTERNAL_HELP|NIRI_HELP):\s*&str\s*=\s*(' + literal + ')', text):
                 messages[decode(match[1])] = None
     return messages
@@ -167,7 +167,7 @@ def rust_messages():
 def po_bytes(messages, language, pseudo_locale=False, template=False):
     lines = ['# ' + line for line in HEADER.split('\n')]
     lines += ['msgid ""', 'msgstr ""']
-    for field in ('Project-Id-Version: Emaki\n', 'MIME-Version: 1.0\n',
+    for field in ('Project-Id-Version: LIMMA\n', 'MIME-Version: 1.0\n',
                   'Content-Type: text/plain; charset=UTF-8\n', 'Content-Transfer-Encoding: 8bit\n',
                   'Language: ' + language + '\n', 'Plural-Forms: nplurals=2; plural=(n != 1);\n'):
         lines.append(json.dumps(field, ensure_ascii=False))
@@ -192,7 +192,7 @@ def po_bytes(messages, language, pseudo_locale=False, template=False):
 
 def generate():
     outputs = {}
-    with tempfile.TemporaryDirectory(prefix='emaki-catalogues-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='limma-catalogues-') as tmp:
         temporary = Path(tmp)
         for domain in DOMAINS:
             qt = qt_catalogue(domain, temporary)

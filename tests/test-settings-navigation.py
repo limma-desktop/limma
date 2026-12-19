@@ -12,7 +12,7 @@ import reaper
 from runtime_fixture import runtime_path
 
 reaper.guard()
-ROOT = Path(os.environ.get('EMAKI_SETTINGS_SOURCE', Path(__file__).resolve().parents[1]))
+ROOT = Path(os.environ.get('LIMMA_SETTINGS_SOURCE', Path(__file__).resolve().parents[1]))
 with tempfile.TemporaryDirectory(prefix='settings-navigation-') as temporary:
     base = Path(temporary)
     shutil.copytree(ROOT / 'shell', base / 'shell')

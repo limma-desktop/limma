@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 msgid ""
-msgstr "Project-Id-Version: Emaki\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nLanguage: fr\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
+msgstr "Project-Id-Version: LIMMA\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nLanguage: fr\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #,  python-format
 msgid "%(path)s: the folder is a broken symbolic link."
@@ -113,8 +113,8 @@ msgstr "Note sans titre"
 msgid "Usage: backend.py {serve|remind|snapshot}"
 msgstr "Utilisation : backend.py {serve|remind|snapshot}"
 
-msgid "Usage: emaki-notes [--note ID]"
-msgstr "Utilisation : emaki-notes [--note ID]"
+msgid "Usage: limma-notes [--note ID]"
+msgstr "Utilisation : limma-notes [--note ID]"
 
 msgid "not an object"
 msgstr "ce n’est pas un objet"

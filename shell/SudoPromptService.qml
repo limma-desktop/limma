@@ -5,7 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Emaki.Sudo 1.0
+import LIMMA.Sudo 1.0
 
 Scope {
     id: service
@@ -39,7 +39,7 @@ Scope {
         visible: !!service.outputs.activeScene && !service.locked && SudoKeySupport.keys.length > 0
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.namespace: "emaki-sudo-key-status"
+        WlrLayershell.namespace: "limma-sudo-key-status"
         WlrLayershell.layer: WlrLayer.Top
         anchors {
             top: true

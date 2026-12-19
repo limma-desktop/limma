@@ -17,7 +17,7 @@ Column {
             batteries: []
         })
     property string error: ""
-    property var command: ["emaki-settings-power", "status", "--json"]
+    property var command: ["limma-settings-power", "status", "--json"]
     property bool received: false
     property bool readingStatus: true
     readonly property var delays: [
@@ -128,7 +128,7 @@ Column {
         error = "";
         readingStatus = args[0] === "status";
         received = false;
-        command = ["emaki-settings-power"].concat(args, ["--json"]);
+        command = ["limma-settings-power"].concat(args, ["--json"]);
         process.running = true;
     }
     function set(key, value) {

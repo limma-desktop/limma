@@ -24,7 +24,7 @@ Scope {
         launchRecorded = true;
         captureLimit.stop();
         if (controller.handoffMarker)
-            console.log("EMAKI_SESSION_COVER " + JSON.stringify({
+            console.log("LIMMA_SESSION_COVER " + JSON.stringify({
                 phase: "greeter-frozen",
                 handoffAtMs: JSON.parse(controller.handoffMarker).createdMs,
                 atMs: Date.now()
@@ -54,7 +54,7 @@ Scope {
         value: memory.lookRows
     }
     readonly property string cursorPreference: AppearanceLogic.setting(SettingsBridge.values, "appearance.cursor", "automatic")
-    readonly property string cursorTheme: cursorPreference === "dark" || (cursorPreference !== "white" && Appearance.dark) ? "Emaki-Dark" : "Emaki-White"
+    readonly property string cursorTheme: cursorPreference === "dark" || (cursorPreference !== "white" && Appearance.dark) ? "LIMMA-Dark" : "LIMMA-White"
     property bool cursorPending: true
     onCursorThemeChanged: cursorPending = true
     Timer {
@@ -135,7 +135,7 @@ Scope {
         started: root.selectionLoaded
         secure: true
         active: lockEnvironment.outputsActive
-        reducedMotion: Quickshell.env("EMAKI_LOCK_REDUCED_MOTION") === "1"
+        reducedMotion: Quickshell.env("LIMMA_LOCK_REDUCED_MOTION") === "1"
         onHandoffRequested: {
             if (!lockSession.authenticated || lockSession.phase !== "handoff" || root.launching)
                 return;
@@ -187,7 +187,7 @@ Scope {
         interval: 3500
         onTriggered: {
             // Warning level: field logs keep it where debug lines are filtered out.
-            console.warn("EMAKI_SESSION_COVER " + JSON.stringify({
+            console.warn("LIMMA_SESSION_COVER " + JSON.stringify({
                 phase: "capture-timeout",
                 atMs: Date.now()
             }));
@@ -197,7 +197,7 @@ Scope {
     }
     Process {
         id: quitCompositor
-        command: ["emaki-greeter-run", "--success"]
+        command: ["limma-greeter-run", "--success"]
         // Keep QS and its surface alive until the compositor itself exits.
         // IPC EOF during compositor teardown is expected; do not unmap the plate.
     }
@@ -250,7 +250,7 @@ Scope {
             }
             color: "black"
             exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.namespace: "emaki-greeter"
+            WlrLayershell.namespace: "limma-greeter"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
             // ProxyWindowContentItem has no QML engine. Capture this QML scene,

@@ -1,19 +1,19 @@
 # The wrapper starts the compositor with exec so Type=notify tracks the same PID.
 [Unit]
-Description=A scrollable-tiling Wayland compositor (Emaki build)
+Description=A scrollable-tiling Wayland compositor (LIMMA build)
 BindsTo=graphical-session.target
 Before=graphical-session.target
 Wants=graphical-session-pre.target
 After=graphical-session-pre.target
 
-Wants=xdg-desktop-autostart.target emaki-wallet-start.service emaki-wallet-migrate.service
+Wants=xdg-desktop-autostart.target limma-wallet-start.service limma-wallet-migrate.service
 Before=xdg-desktop-autostart.target
 
 [Service]
 Slice=session.slice
 Type=notify
-ExecStartPre=-@EMAKI_BINDIR@/emaki-wallet-start --prepare
+ExecStartPre=-@LIMMA_BINDIR@/limma-wallet-start --prepare
 TimeoutStartSec=150
-ExecStart=@EMAKI_BINDIR@/lili-session --compositor
-ExecStopPost=-@EMAKI_BINDIR@/emaki-wallet-start --stop
+ExecStart=@LIMMA_BINDIR@/lili-session --compositor
+ExecStopPost=-@LIMMA_BINDIR@/limma-wallet-start --stop
 ExecStopPost=-systemctl --user unset-environment PAM_KWALLET5_LOGIN

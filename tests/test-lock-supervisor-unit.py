@@ -25,7 +25,7 @@ sys.dont_write_bytecode = True
 os.environ.pop('NIRI_SOCKET', None)
 
 ROOT = Path(__file__).resolve().parent.parent
-loader = importlib.machinery.SourceFileLoader('lock_supervisor', str(ROOT / 'scripts/emaki-lock'))
+loader = importlib.machinery.SourceFileLoader('lock_supervisor', str(ROOT / 'scripts/limma-lock'))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 lock = importlib.util.module_from_spec(spec); loader.exec_module(lock)
 
@@ -73,7 +73,7 @@ raise SystemExit(lock.main())
 '''
     popen = subprocess.Popen
     def fixture_spawn(argv, **kwargs):
-        return popen([sys.executable, '-B', '-c', fixture, str(ROOT / 'scripts/emaki-lock'), str(directory)], **kwargs)
+        return popen([sys.executable, '-B', '-c', fixture, str(ROOT / 'scripts/limma-lock'), str(directory)], **kwargs)
     read_fd, write_fd = os.pipe()
     saved_stderr = os.dup(2)
     child = None
@@ -200,7 +200,7 @@ def run():
         with patch.object(lock.subprocess, 'Popen', hung_shell):
             started = time.monotonic()
             s.cancel_authentication()
-            assert time.monotonic() - started < .5 and calls == [['emaki-shell', 'call', 'authentication', 'lock']]
+            assert time.monotonic() - started < .5 and calls == [['limma-shell', 'call', 'authentication', 'lock']]
             worker = s.cancel_worker
             s.reap_cancel()
             assert worker.poll() is None and s.cancel_worker is worker, 'reaped before its second'
@@ -413,7 +413,7 @@ def run():
                     ('locked', True, True, 0), ('locked', True, False, 1),
                     ('locked', False, True, 1), ('lock_failed', False, False, 1),
                     ('invalid_request', False, False, 1)):
-                with patch.object(sys, 'argv', ['emaki-lock', mode]), \
+                with patch.object(sys, 'argv', ['limma-lock', mode]), \
                         patch.object(lock, 'runtime_directory', return_value=directory), \
                         patch.object(lock, 'client', return_value=dict(state=state, secure=secure, poured=poured)) as client:
                     assert lock.main() == expected
@@ -458,7 +458,7 @@ def run():
         assert replies == [dict(state='lock_failed', secure=False, poured=False)]
         assert not s.connections[public]['wait'], 'fallback retry must not wait for a new primary cycle'
         public.close(); peer.close(); s.selector.close()
-        with patch.object(sys, 'argv', ['emaki-lock', '--fallback', '--wait']), \
+        with patch.object(sys, 'argv', ['limma-lock', '--fallback', '--wait']), \
                 patch.object(lock, 'runtime_directory', return_value=directory), \
                 patch.object(lock, 'client', return_value=dict(state='locked', secure=True, poured=True)) as client:
             assert lock.main() == 0
@@ -510,16 +510,16 @@ def run():
                 assert lock.runtime_directory() != first
         captured = []
         def fake_spawn(*args, **kwargs): captured.append(kwargs['env']); return Child()
-        with patch.dict(os.environ, LC_ALL='ru_RU.UTF-8', LANG='ru_RU.UTF-8', LC_CTYPE='ru_RU.UTF-8', WAYLAND_DEBUG='1', MALLOC_CONF='thp:always', EMAKI_LANGUAGE='', LANGUAGE=''):
+        with patch.dict(os.environ, LC_ALL='ru_RU.UTF-8', LANG='ru_RU.UTF-8', LC_CTYPE='ru_RU.UTF-8', WAYLAND_DEBUG='1', MALLOC_CONF='thp:always', LIMMA_LANGUAGE='', LANGUAGE=''):
             with patch.object(lock.subprocess, 'Popen', fake_spawn), patch.object(lock, 'process_identity', return_value={'start': 'fixture', 'boot': 'fixture'}):
                 lock.Supervisor(directory).spawn()
         assert captured[0]['LC_MESSAGES'] == 'C' and 'LC_ALL' not in captured[0]
-        assert captured[0]['EMAKI_LANGUAGE'] == 'ru_RU.UTF-8'
+        assert captured[0]['LIMMA_LANGUAGE'] == 'ru_RU.UTF-8'
         assert captured[0]['LC_CTYPE'] == 'ru_RU.UTF-8' and captured[0]['LANG'] == 'ru_RU.UTF-8'
         assert 'WAYLAND_DEBUG' not in captured[0]
         assert captured[0]['MALLOC_CONF'] == 'thp:always'
         print('PASS per-compositor namespaces; stable PAM messages retain Unicode locale and disable trace')
-        service = (ROOT / 'systemd/emaki-shell.service').read_text()
+        service = (ROOT / 'systemd/limma-shell.service').read_text()
         assert 'Environment=MALLOC_CONF=' not in service
         for original in (None, '', 'thp:always,dirty_decay_ms:123'):
             environment = dict(os.environ)
@@ -533,7 +533,7 @@ def run():
             assert captured[0]['MALLOC_CONF'] == (original or 'thp:never')
         print('PASS lock launch defaults unset/empty allocator config and preserves user tuning; unit does not override it')
         # Mod+L, the idle policy and the power menu start the locker from niri's
-        # environment, the session menu from emaki-shell's (which exports the variable).
+        # environment, the session menu from limma-shell's (which exports the variable).
         for inherited in (None, '1'):
             environment = dict(os.environ)
             environment.pop('QS_DISABLE_CRASH_HANDLER', None)
@@ -652,12 +652,12 @@ def run():
         assert replies == [dict(state='refused', secure=False, poured=False)]
         public.close(); peer.close()
         for state in ('refused', 'recovering', 'stopping'):
-            with patch.object(sys, 'argv', ['emaki-lock']), patch.object(lock, 'runtime_directory', return_value=directory):
+            with patch.object(sys, 'argv', ['limma-lock']), patch.object(lock, 'runtime_directory', return_value=directory):
                 with patch.object(lock, 'client', return_value=dict(state=state, secure=False, poured=False)):
                     assert lock.main() == 1
         print('PASS confirmed fallback unlock, markerless refusal and recovery have distinct public results')
         captured = []
-        with patch.dict(os.environ, EMAKI_LOCK_REDUCED_MOTION='1'):
+        with patch.dict(os.environ, LIMMA_LOCK_REDUCED_MOTION='1'):
             with patch.object(lock.subprocess, 'Popen', lambda argv, **kwargs: captured.append((argv, kwargs))):
                 lock.launch_supervisor(directory)
         argv, kwargs = captured[0]
@@ -665,7 +665,7 @@ def run():
         assert '--slice=app.slice' in argv and '--supervise' == argv[-1]
         assert '--property=TimeoutStopSec=5s' in argv
         assert kwargs['stderr'] == subprocess.DEVNULL
-        assert kwargs['env']['EMAKI_LOCK_REDUCED_MOTION'] == '1'
+        assert kwargs['env']['LIMMA_LOCK_REDUCED_MOTION'] == '1'
         print('PASS isolated scope launch explicitly preserves reduced-motion setting')
         previous = signal.getsignal(signal.SIGTERM)
         observed = []
@@ -677,7 +677,7 @@ def run():
                 supervisor.tick()
             observed.append((supervisor.stopping, supervisor.finished, supervisor.phase))
         try:
-            with patch.object(sys, 'argv', ['emaki-lock', '--supervise']), patch.object(lock, 'runtime_directory', return_value=directory):
+            with patch.object(sys, 'argv', ['limma-lock', '--supervise']), patch.object(lock, 'runtime_directory', return_value=directory):
                 with patch.object(lock.Supervisor, 'run', observe_stop):
                     assert lock.main() == 0
             assert observed == [(True, True, 'stopping')]

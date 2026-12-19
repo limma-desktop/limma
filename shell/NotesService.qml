@@ -7,7 +7,7 @@ import Quickshell.Io
 
 QtObject {
     id: service
-    property string helper: Quickshell.env("EMAKI_NOTES_HELPER") || Platform.libexecDir + "/notes-backend"
+    property string helper: Quickshell.env("LIMMA_NOTES_HELPER") || Platform.libexecDir + "/notes-backend"
     property bool active: true
     property var notes: []
     property var events: []

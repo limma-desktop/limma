@@ -48,7 +48,7 @@ def ordered(text, *tokens):
 
 def packaging():
     rules = (ROOT / 'niri/fork-rules.kdl').read_text()
-    require(re.search(r'layer-rule\s*\{\s*match namespace="\^emaki-auth-prompt\$"\s*'
+    require(re.search(r'layer-rule\s*\{\s*match namespace="\^limma-auth-prompt\$"\s*'
                       r'block-out-from "screen-capture"\s*\}', rules),
             'trusted prompt needs exclusion from external screenshots and recordings')
     pkg = (PACKAGE / 'PKGBUILD').read_text()

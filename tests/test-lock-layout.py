@@ -57,14 +57,14 @@ class LayoutTests(unittest.TestCase):
             self.server = Server(self.work / 'niri.sock')
         except PermissionError:
             self.directory.cleanup()
-            if os.environ.get('EMAKI_TEST_SANDBOX') == '1':
+            if os.environ.get('LIMMA_TEST_SANDBOX') == '1':
                 self.skipTest('sandbox prohibits Unix listener; fake request tests run separately')
             raise
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
         self.children = []
         self.env = dict(os.environ, NIRI_SOCKET=str(self.work / 'niri.sock'),
-                        EMAKI_XKB_RULES=str(self.rules), PYTHONDONTWRITEBYTECODE='1')
+                        LIMMA_XKB_RULES=str(self.rules), PYTHONDONTWRITEBYTECODE='1')
 
     def tearDown(self):
         for child in self.children:
@@ -172,7 +172,7 @@ class LayoutTests(unittest.TestCase):
         qml = self.work / 'qml'
         (qml / 'helpers').mkdir(parents=True)
         shutil.copy(HELPER, qml / 'helpers/lock-environment.py')
-        shutil.copy(ROOT / 'shell/helpers/emaki_paths.py', qml / 'helpers/emaki_paths.py')
+        shutil.copy(ROOT / 'shell/helpers/limma_paths.py', qml / 'helpers/limma_paths.py')
         shutil.copy(ROOT / 'shell/LockEnvironment.qml', qml / 'LockEnvironment.qml')
         shutil.copy(ROOT / 'tests/fixtures/LockLayoutTest.qml', qml / 'check.qml')
         with self.server.lock:
@@ -330,7 +330,7 @@ class LeaseTests(unittest.TestCase):
                 self.assertTrue(Events.stream.closed)
 
     def test_installer_lists_stay_in_sync(self):
-        installer = module(ROOT / 'installer/emaki_installer/latin_layouts.py')
+        installer = module(ROOT / 'installer/limma_installer/latin_layouts.py')
         self.assertEqual(self.helper.LATIN_LAYOUTS, installer.LATIN_LAYOUTS)
         self.assertEqual(self.helper.LATIN_VARIANTS, installer.LATIN_VARIANTS)
 

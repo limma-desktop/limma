@@ -42,8 +42,8 @@ with tempfile.TemporaryDirectory(prefix='dock-region-', dir=ROOT / '.cache/evide
     (apps / 'fixture-editor.desktop').write_text('[Desktop Entry]\nType=Application\nName=Editor\nExec=/usr/bin/true\nTerminal=false\n')
     env = dict(os.environ, QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
                QT_SCALE_FACTOR='1', QML_DISABLE_DISK_CACHE='1',
-               EMAKI_BIN='', EMAKI_SETTINGS_PROFILE='', EMAKI_TEST_SYSTEM='0', EMAKI_TEST_MPRIS='0',
-               EMAKI_SHELL_NOTIFICATIONS='0', EMAKI_SHELL_TRAY='0', NIRI_SOCKET='',
+               LIMMA_BIN='', LIMMA_SETTINGS_PROFILE='', LIMMA_TEST_SYSTEM='0', LIMMA_TEST_MPRIS='0',
+               LIMMA_SHELL_NOTIFICATIONS='0', LIMMA_SHELL_TRAY='0', NIRI_SOCKET='',
                XDG_RUNTIME_DIR=str(runtime_path(profile)), XDG_CACHE_HOME=str(profile / 'cache'),
                XDG_CONFIG_HOME=str(profile / 'config'), XDG_STATE_HOME=str(profile / 'state'),
                XDG_DATA_HOME=str(profile / 'data'), XDG_DATA_DIRS=str(profile / 'data'),

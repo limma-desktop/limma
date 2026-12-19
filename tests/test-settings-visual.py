@@ -12,12 +12,12 @@ import shutil
 import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT = Path(os.environ.get('EMAKI_SETTINGS_VISUAL_OUTPUT', ROOT / '.cache/evidence/settings-visual'))
+OUTPUT = Path(os.environ.get('LIMMA_SETTINGS_VISUAL_OUTPUT', ROOT / '.cache/evidence/settings-visual'))
 spec = importlib.util.spec_from_file_location('render_shell', ROOT / 'tests/render-shell.py')
 renderer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(renderer)
 OUTPUT.mkdir(parents=True, exist_ok=True)
-account = dict(state='ready', name='Emaki Test User', login='emaki', administrator=True)
+account = dict(state='ready', name='LIMMA Test User', login='limma', administrator=True)
 with tempfile.TemporaryDirectory(prefix='settings-visual-') as temporary:
     profile = Path(temporary)
     config = profile / 'config' / 'wpaperd'
@@ -32,24 +32,24 @@ with tempfile.TemporaryDirectory(prefix='settings-visual-') as temporary:
     shutil.copyfile(ROOT / 'tests/fixtures/SettingsVisualTest.qml', qml / 'SettingsVisualTest.qml')
     # Exercise the real page's asynchronous helper protocol with stable details.
     details = dict(version='0.5.0', label='Preview', channel='preview',
-                   computer='Emaki Test Computer', processor='Eight-core processor',
+                   computer='LIMMA Test Computer', processor='Eight-core processor',
                    graphics='Integrated graphics', memory='16 GiB',
                    disk='512 GiB total, 320 GiB free', firmware='UEFI 1.2',
                    kernel='6.12.0', window_manager='niri 25.05')
     binaries = profile / 'bin'
     binaries.mkdir()
-    helper = binaries / 'emaki-settings-about'
+    helper = binaries / 'limma-settings-about'
     helper.write_text('#!' + sys.executable + '\nprint(' + repr(json.dumps(
         dict(schema_version=1, status='ready', details=details))) + ')\n')
     helper.chmod(0o755)
     # The isolated renderer has no installed icon theme; use the shipped asset.
     about = qml / 'SettingsAboutPage.qml'
     about.write_text(about.read_text().replace(
-        'Quickshell.iconPath("emaki-welcome")',
+        'Quickshell.iconPath("limma-welcome")',
         json.dumps((ROOT / 'art/logo/mark.svg').as_uri())))
     platform = qml / 'Platform.qml'
     platform.write_text(platform.read_text().replace(
-        'readonly property string dataDir: "/usr/share/emaki"',
+        'readonly property string dataDir: "/usr/share/limma"',
         'readonly property string dataDir: ' + json.dumps(str(ROOT))))
     for page in ('appearance', 'displays', 'keyboard', 'wifi', 'about', 'wallpaper', 'panel', 'windows'):
         stats = OUTPUT / (page + '.json')
@@ -59,9 +59,9 @@ with tempfile.TemporaryDirectory(prefix='settings-visual-') as temporary:
                               warmup=700, milliseconds=100, ready_property='ready',
                               shader_dir=ROOT / '.cache/shell-shaders',
                               extra_env={'PATH': str(binaries) + os.pathsep + os.environ['PATH'],
-                                         'EMAKI_FIXTURE_WALLPAPER': wallpaper['texture'],
-                                         'EMAKI_FIXTURE_ACCOUNT': json.dumps(account),
-                                         'EMAKI_FIXTURE_PICTURE': str(ROOT / 'art/wallpaper/fallback.png'),
+                                         'LIMMA_FIXTURE_WALLPAPER': wallpaper['texture'],
+                                         'LIMMA_FIXTURE_ACCOUNT': json.dumps(account),
+                                         'LIMMA_FIXTURE_PICTURE': str(ROOT / 'art/wallpaper/fallback.png'),
                                          'QT_QUICK_CONTROLS_STYLE': 'Basic'})
         (OUTPUT / (page + '.log')).write_text(log)
         for error in ('ReferenceError', 'TypeError', 'Binding loop', 'Unable to assign',

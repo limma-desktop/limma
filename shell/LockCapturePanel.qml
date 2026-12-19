@@ -65,7 +65,7 @@ PanelWindow {
     visible: true
     color: "transparent"
     exclusiveZone: 0
-    WlrLayershell.namespace: "emaki-lock-capture"
+    WlrLayershell.namespace: "limma-lock-capture"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     anchors {
         top: true

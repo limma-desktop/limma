@@ -82,7 +82,7 @@ QtObject {
     Component.onDestruction: close()
     property Process worker: Process {
         id: workerObject
-        command: [Quickshell.env("EMAKI_PYTHON") || "python3", "-B", root.helper]
+        command: [Quickshell.env("LIMMA_PYTHON") || "python3", "-B", root.helper]
         running: true
         stdinEnabled: true
         stdout: SplitParser {

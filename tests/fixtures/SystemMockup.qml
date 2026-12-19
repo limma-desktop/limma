@@ -53,7 +53,7 @@ SystemBackend {
             enabled: true,
             discovering: false,
             discoverable: true,
-            name: "emaki"
+            name: "limma"
         })
     devices: [["buds", "Pixel Buds Pro", "audio-headphones", true, 80], ["k2", "Keychron K2", "input-keyboard", false, -1], ["pixel", "Phone", "phone", false, -1]].map(d => ({
                 key: "/org/bluez/hci0/dev_" + d[0],

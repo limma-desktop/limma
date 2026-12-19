@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""
-"Project-Id-Version: Emaki\n"
+"Project-Id-Version: LIMMA\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -168,10 +168,10 @@ msgstr ""
 msgid "Display settings could not be saved. Check the available space and try again."
 msgstr ""
 
-msgid "Emaki landscape"
+msgid "LIMMA landscape"
 msgstr ""
 
-msgid "Emaki problem report"
+msgid "LIMMA problem report"
 msgstr ""
 
 msgid "Emoji"
@@ -245,11 +245,11 @@ msgid "Installation"
 msgstr ""
 
 #, python-brace-format
-msgid "Installed with Emaki {value1}; current release matches"
+msgid "Installed with LIMMA {value1}; current release matches"
 msgstr ""
 
 #, python-brace-format
-msgid "Installed with Emaki {value1}; now on {value2}"
+msgid "Installed with LIMMA {value1}; now on {value2}"
 msgstr ""
 
 msgid "Invalid alarm identifier"
@@ -701,7 +701,7 @@ msgstr ""
 msgid "Video player"
 msgstr ""
 
-msgid "Welcome to Emaki"
+msgid "Welcome to LIMMA"
 msgstr ""
 
 msgid "Wi-Fi and VPN"
@@ -722,7 +722,7 @@ msgstr ""
 msgid "an installed UTF-8 locale for numbers, dates, money, units and paper; empty follows the language"
 msgstr ""
 
-msgid "emaki-settings-wallpaper: wallpaper apply or verification failed"
+msgid "limma-settings-wallpaper: wallpaper apply or verification failed"
 msgstr ""
 
 msgid "invalid block tree"
@@ -732,7 +732,7 @@ msgid "missing or unsafe runtime directory"
 msgstr ""
 
 #, python-brace-format
-msgid "read the machine: emaki-machine-settings get {value1} --json"
+msgid "read the machine: limma-machine-settings get {value1} --json"
 msgstr ""
 
 msgid "set the before value again to go back once that read shows the change; do not repeat the change blindly"

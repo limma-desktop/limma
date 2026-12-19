@@ -14,7 +14,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
-COMMAND = Path(os.environ.get('NETWORK_SETTINGS_COMMAND', ROOT / 'scripts/emaki-settings-network'))
+COMMAND = Path(os.environ.get('NETWORK_SETTINGS_COMMAND', ROOT / 'scripts/limma-settings-network'))
 UUID = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
 WIFI = '11111111-2222-3333-4444-555555555555'
 loader = importlib.machinery.SourceFileLoader('settings_network', str(COMMAND))

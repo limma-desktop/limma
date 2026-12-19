@@ -197,7 +197,7 @@ class LookupRecovery(unittest.TestCase):
             self.assertEqual(len(discoveries), 2)
 
     def test_avatar_files_have_license_headers(self):
-        reference = (ROOT / 'scripts/emaki-settings-users').read_text().splitlines()[1:3]
+        reference = (ROOT / 'scripts/limma-settings-users').read_text().splitlines()[1:3]
         for name in ('shell/AccountPicture.qml', 'shell/helpers/account-picture.py',
                      'tests/fixtures/lock/LockAvatarTest.qml', 'tests/test-lock-avatar.py'):
             with self.subTest(path=name):
@@ -366,7 +366,7 @@ def helper_rules(work):
 
 
 def private_bus(work, name=None):
-    name = name or 'emaki-avatar-test-' + os.urandom(8).hex()
+    name = name or 'limma-avatar-test-' + os.urandom(8).hex()
     config = work / 'bus.conf'
     config.write_text(f'''<busconfig><type>session</type><listen>unix:abstract={name}</listen>
 <auth>EXTERNAL</auth><policy context="default"><allow send_destination="*" eavesdrop="true"/>

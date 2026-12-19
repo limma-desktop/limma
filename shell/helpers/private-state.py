@@ -13,7 +13,7 @@ import sys
 from clipboard_store import directory
 
 
-# The only files written here, in $XDG_STATE_HOME/emaki (0700); each is 0600.
+# The only files written here, in $XDG_STATE_HOME/limma (0700); each is 0600.
 FILES = ('notifications.json', 'emoji-recent.json')
 
 
@@ -35,7 +35,7 @@ def repair_file(folder, name):
 def save(text, name='notifications.json'):
     if name not in FILES:
         raise ValueError('unknown state file')
-    root = Path(os.environ.get('XDG_STATE_HOME') or Path.home() / '.local/state') / 'emaki'
+    root = Path(os.environ.get('XDG_STATE_HOME') or Path.home() / '.local/state') / 'limma'
     try:
         folder = directory(root, create=text is not None)
     except FileNotFoundError:

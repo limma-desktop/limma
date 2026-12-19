@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
-spec = importlib.util.spec_from_file_location('session_arch', ROOT / 'scripts/emaki_session_arch.py')
+spec = importlib.util.spec_from_file_location('session_arch', ROOT / 'scripts/limma_session_arch.py')
 arch = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(arch)
 # The Arch transaction reader and the session-neutral identity module it builds on.
@@ -55,7 +55,7 @@ class SessionState(unittest.TestCase):
                 'handle = open(sys.argv[1]) if sys.argv[2] == "hold" else None; '
                 'print("ready", flush=True); sys.stdin.read()')
         child = subprocess.Popen([sys.executable, '-IB', '-c', code, str(self.lock),
-                                  'hold' if hold else 'command', 'emaki-boot-refresh'],
+                                  'hold' if hold else 'command', 'limma-boot-refresh'],
                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         def stop():
             if child.poll() is None:
@@ -85,12 +85,12 @@ class SessionState(unittest.TestCase):
         self.assertFalse(arch.transaction_running())
 
     def test_old_boot_token_ignores_live_holder(self):
-        self.lock.write_text('emaki-boot-refresh:22222222-2222-4222-8222-222222222222')
+        self.lock.write_text('limma-boot-refresh:22222222-2222-4222-8222-222222222222')
         self.child(hold=True)
         self.assertFalse(arch.transaction_running())
 
     def test_current_boot_token_and_live_command(self):
-        self.lock.write_text('emaki-boot-refresh:11111111-1111-4111-8111-111111111111')
+        self.lock.write_text('limma-boot-refresh:11111111-1111-4111-8111-111111111111')
         child = self.child()
         self.assertTrue(arch.transaction_running())
         child.terminate()
@@ -98,7 +98,7 @@ class SessionState(unittest.TestCase):
         self.assertFalse(arch.transaction_running())
 
     def test_readonly_snapshot_does_not_inspect_processes_or_wait(self):
-        self.lock.write_text('emaki-boot-refresh:11111111-1111-4111-8111-111111111111')
+        self.lock.write_text('limma-boot-refresh:11111111-1111-4111-8111-111111111111')
         self.child(hold=True)
         stat = type('Stat', (), {'f_flag': os.ST_RDONLY})()
         with patch.object(state.os, 'statvfs', return_value=stat), \
@@ -157,9 +157,9 @@ class SessionState(unittest.TestCase):
     def test_only_exact_refresh_tokens_can_override_a_live_holder(self):
         self.lock.write_text('')
         self.child(hold=True)
-        for token in ('emaki-boot-refresh:old',
-                      'emaki-boot-refresh:22222222-2222-4222-8222-222222222222\n',
-                      'emaki-boot-refresh:22222222-2222-4222-8222-222222222222:extra'):
+        for token in ('limma-boot-refresh:old',
+                      'limma-boot-refresh:22222222-2222-4222-8222-222222222222\n',
+                      'limma-boot-refresh:22222222-2222-4222-8222-222222222222:extra'):
             with self.subTest(token=token):
                 self.lock.write_text(token)
                 self.assertTrue(arch.transaction_running())

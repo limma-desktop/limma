@@ -19,7 +19,7 @@ spec.loader.exec_module(shared)
 
 
 def run(name, args):
-    return shared.run([os.environ.get('EMAKI_' + name.upper().replace('-', '_'), name), *args], limit=16384).decode('utf-8', 'replace').strip()
+    return shared.run([os.environ.get('LIMMA_' + name.upper().replace('-', '_'), name), *args], limit=16384).decode('utf-8', 'replace').strip()
 
 
 UUID = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
@@ -28,7 +28,7 @@ NMCLI_STATES = {3: 'timeout', 4: 'activation_failed', 5: 'deactivation_failed', 
 
 def nmcli(args, timeout=30):
     """nmcli exit codes (man nmcli) become states; stderr is never returned to the shell."""
-    argv = [os.environ.get('EMAKI_NMCLI', 'nmcli'), *args]
+    argv = [os.environ.get('LIMMA_NMCLI', 'nmcli'), *args]
     try:
         done = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout, start_new_session=True, env=dict(os.environ, LC_ALL='C'))
     except subprocess.TimeoutExpired:
@@ -147,9 +147,9 @@ PORTAL_URL = 'http://nmcheck.gnome.org/'
 
 def lock(prepare_sleep=False):
     """Wait for compositor lock acknowledgement and full pour; process liveness is insufficient."""
-    if Path('/etc/emaki-live/greetd.toml').is_file():
+    if Path('/etc/limma-live/greetd.toml').is_file():
         return dict(state='unavailable')
-    argv = [os.environ.get('EMAKI_LOCK', 'emaki-lock'), '--wait' if prepare_sleep else '--confirm']
+    argv = [os.environ.get('LIMMA_LOCK', 'limma-lock'), '--wait' if prepare_sleep else '--confirm']
     try:
         # The locker applies its own qs default; its supervisor and hyprlock
         # fallback must retain the session's allocator configuration.
@@ -170,24 +170,24 @@ def brightness():
     return dict(state='ready', percent=percent)
 
 
-# The names emaki-sleep-guard writes: its policies, and end-session-failed when
+# The names limma-sleep-guard writes: its policies, and end-session-failed when
 # end-session could not end the session.
 SLEEP_LOCK_POLICIES = ('sleep', 'sleep-relock', 'end-session', 'end-session-failed', 'stay-awake')
 
 
 def sleep_lock_flags(session_start):
-    """Take the flags emaki-sleep-guard leaves when it could not confirm the lock before
+    """Take the flags limma-sleep-guard leaves when it could not confirm the lock before
     sleep; each holds the guard's policy name and is read once, then deleted. The
     persistent flag (end-session) belongs to the next login, so only a starting shell
     takes it, and only when it runs in another session than the one the flag names (the
     guard records the boot and niri's socket): a shell restarted within the same session
     leaves it. A flag without them (an older guard) is taken at any start."""
     runtime = os.environ.get('XDG_RUNTIME_DIR')
-    paths = [Path(runtime) / 'emaki-sleep-lock-failed'] if runtime else []
+    paths = [Path(runtime) / 'limma-sleep-lock-failed'] if runtime else []
     persistent = None
     if session_start:
         state = os.environ.get('XDG_STATE_HOME') or os.path.join(os.environ.get('HOME', '/'), '.local/state')
-        persistent = Path(state) / 'emaki' / 'sleep-lock-failed'
+        persistent = Path(state) / 'limma' / 'sleep-lock-failed'
         paths.insert(0, persistent)
     try:
         boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
@@ -275,7 +275,7 @@ def operation(r):
     if op == 'lock': return lock()
     if op == 'night-light-check':
         # Presence only; the shell starts wlsunset itself (long-lived, guarded by its stdin).
-        return dict(state='ready', installed=shutil.which(os.environ.get('EMAKI_WLSUNSET') or 'wlsunset') is not None)
+        return dict(state='ready', installed=shutil.which(os.environ.get('LIMMA_WLSUNSET') or 'wlsunset') is not None)
     if op == 'hibernate-read': return dict(state='ready', available=can_hibernate())
     if op == 'sleep-lock-flags':
         if type(r.get('session_start')) is not bool: return dict(state='invalid_request')
@@ -284,13 +284,13 @@ def operation(r):
         value = r.get('value')
         if value not in ('reboot', 'poweroff', 'suspend', 'logout', 'hibernate') or r.get('confirmed') is not True: return dict(state='confirmation_required')
         if value == 'hibernate' and not can_hibernate(): return dict(state='hibernate_unavailable')
-        if value in ('suspend', 'hibernate') and not Path('/etc/emaki-live/greetd.toml').is_file():
+        if value in ('suspend', 'hibernate') and not Path('/etc/limma-live/greetd.toml').is_file():
             # Never sleep before the compositor confirms the lock and the pour completes.
             locked = lock(prepare_sleep=True)
             if locked['state'] != 'locked': return locked
         if value in ('logout', 'reboot', 'poweroff'):
             try:
-                run('timeout', ['--kill-after=1s', '3s', os.environ.get('EMAKI_EMAKI_WALLET_START', 'emaki-wallet-start'), '--flush'])
+                run('timeout', ['--kill-after=1s', '3s', os.environ.get('LIMMA_LIMMA_WALLET_START', 'limma-wallet-start'), '--flush'])
             except (shared.Refused, OSError, subprocess.TimeoutExpired):
                 pass
         if value == 'logout':

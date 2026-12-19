@@ -6,7 +6,7 @@ import QtQuick.Controls as C
 import QtTest
 import Quickshell
 import ".." as UI
-import "file:@EMAKI_DATADIR@/shell" as Shell
+import "file:@LIMMA_DATADIR@/shell" as Shell
 
 ShellRoot {
     id: test
@@ -68,15 +68,15 @@ ShellRoot {
                 test.check(address.text === "https://second.example", "failed Add keeps input for retry");
             } else if (scenario === "guidance") {
                 test.check(!!test.label("Links to other sites open in this app too. Point at the top edge or press Ctrl+L to see the address."), "website explains address reveal");
-                test.check(!!test.label("When you press Add, Emaki loads the page and its icon to read the site name and save its icon."), "fetch guidance names explicit consent");
+                test.check(!!test.label("When you press Add, LIMMA loads the page and its icon to read the site name and save its icon."), "fetch guidance names explicit consent");
                 view.navigate("development"); input.wait(30);
                 test.check(!!test.label("Members of the Docker group can control this computer as root."), "Docker risk appears beside opt-in");
             } else if (scenario === "style") {
-                test.check(address.implicitHeight === 40 && address.font.family === "Noto Sans" && address.font.pixelSize === 14 && address.background.radius === 12, "website fields match Emaki field metrics");
+                test.check(address.implicitHeight === 40 && address.font.family === "Noto Sans" && address.font.pixelSize === 14 && address.background.radius === 12, "website fields match LIMMA field metrics");
                 view.navigate("development"); input.wait(30);
                 const access = test.label("Allow Docker without an administrator password");
-                test.check(access.indicator.radius === 5 && access.indicator.implicitWidth === 18, "Docker checkbox uses Emaki indicator");
-                test.check(test.named("development-progress-fill"), "kit progress uses Emaki progress track");
+                test.check(access.indicator.radius === 5 && access.indicator.implicitWidth === 18, "Docker checkbox uses LIMMA indicator");
+                test.check(test.named("development-progress-fill"), "kit progress uses LIMMA progress track");
             } else if (scenario === "loading") {
                 programs.websiteApps = []; programs.websitesLoaded = true; input.wait(30);
                 test.check(!!test.label("No website apps yet."), "empty website list is explained");

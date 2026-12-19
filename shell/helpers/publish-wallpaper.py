@@ -31,9 +31,9 @@ import warnings
 
 from wallpaper import MAX_CONFIG, MAX_IMAGE, MAX_PIXELS, PUBLISHED_FORMATS, WallpaperPending, compositor_wallpaper, current_wallpaper_config, bounded_descriptor, bounded_no_symlinks, open_no_symlinks, reduced_strip, publication_geometry
 
-PUBLISH_ROOT = Path('/var/lib/emaki-greeter/users')
+PUBLISH_ROOT = Path('/var/lib/limma-greeter/users')
 PENDING_FALLBACK = 10
-IMAGE_DAEMON = ['emaki-autostart', 'wallpaper', 'emaki-session-wallpaper', '--spawn']
+IMAGE_DAEMON = ['limma-autostart', 'wallpaper', 'limma-session-wallpaper', '--spawn']
 MAX_SECTIONS = 32
 MAX_TOTAL = 64 * 1024 * 1024
 USER_NAME = re.compile(r'[A-Za-z_][A-Za-z0-9_.-]{0,63}\$?\Z')
@@ -67,7 +67,7 @@ def paths():
 
 def settings_path():
     config_root = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config')
-    return config_root / 'emaki/settings.toml'
+    return config_root / 'limma/settings.toml'
 
 
 def look_bytes(settings):
@@ -408,7 +408,7 @@ def start_image_daemon():
 
 
 def watch_paths(config_path):
-    candidates = {Path(config_path), Path(config_path).parent.parent / 'emaki/settings.toml'}
+    candidates = {Path(config_path), Path(config_path).parent.parent / 'limma/settings.toml'}
     try:
         config = read_config(config_path)
         candidates.update(image_path(options['path']) for options in config.values() if 'path' in options)

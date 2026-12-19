@@ -19,16 +19,16 @@ BUILD = runpy.run_path(str(ROOT / "scripts/build-wallpaper-fallback"))["build"]
 class WallpaperFallback(unittest.TestCase):
     def test_default_uses_bounded_fallback(self):
         config = tomllib.loads((ROOT / "etc-skel/.config/wpaperd/config.toml").read_text())["any"]
-        self.assertEqual(config["path"], "/usr/share/emaki/wallpaper/fallback.png")
+        self.assertEqual(config["path"], "/usr/share/limma/wallpaper/fallback.png")
         self.assertEqual(config["mode"], "center")
         with Image.open(ROOT / "art/wallpaper/fallback.png") as fallback:
             self.assertEqual(fallback.size, (3840, 2160))
             self.assertEqual(fallback.mode, "RGB")
             self.assertLessEqual(max(fallback.size), 4096)
 
-    @unittest.skipUnless(os.environ.get("EMAKI_CUBE_STRIP"), "external cube source not supplied")
+    @unittest.skipUnless(os.environ.get("LIMMA_CUBE_STRIP"), "external cube source not supplied")
     def test_shipped_pixels_are_the_exact_cube_centre(self):
-        with Image.open(os.environ["EMAKI_CUBE_STRIP"]) as strip, Image.open(
+        with Image.open(os.environ["LIMMA_CUBE_STRIP"]) as strip, Image.open(
             ROOT / "art/wallpaper/fallback.png"
         ) as fallback:
             self.assertEqual(strip.height, 2160)

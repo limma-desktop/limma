@@ -20,7 +20,7 @@
 #include <thread>
 #include <unistd.h>
 #include <vector>
-namespace emaki::sudo_channel {
+namespace limma::sudo_channel {
 namespace {
 using Clock = std::chrono::steady_clock;
 constexpr std::size_t MaxParents = 256, MaxKeys = 64, MaxJobs = 4096;
@@ -652,4 +652,4 @@ bool TimestampCleanup::drain(std::chrono::milliseconds timeout) {
                state_->jobs.size());
   return false;
 }
-} // namespace emaki::sudo_channel
+} // namespace limma::sudo_channel

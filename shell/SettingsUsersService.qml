@@ -55,7 +55,7 @@ Scope {
         message = (args[0] === "add" || args[0] === "set-password") && args[args.length - 1] === "--terminal" ? qsTranslate("SettingsUsersService", "Enter the new password in the terminal window.") : "";
         reply = "";
         operation = args[0];
-        worker.command = ["emaki-settings-users"].concat(args, ["--json"]);
+        worker.command = ["limma-settings-users"].concat(args, ["--json"]);
         worker.completed = false;
         pending = true;
         worker.running = true;
@@ -71,7 +71,7 @@ Scope {
             op: "account-picture-choose"
         });
     }
-    // The portal hands over a path; emaki-settings-users decodes it and gives AccountsService a copy.
+    // The portal hands over a path; limma-settings-users decodes it and gives AccountsService a copy.
     PrivateJob {
         id: pictureChooserObject
         timeoutMs: 130000
@@ -167,7 +167,7 @@ Scope {
                 });
         }
         property string result: ""
-        command: ["emaki-terminal", "--change-password", "--json"]
+        command: ["limma-terminal", "--change-password", "--json"]
         stdout: StdioCollector {
             onStreamFinished: passwordProcess.result = text
         }

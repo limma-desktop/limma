@@ -29,11 +29,11 @@ def module(name):
 
 class Power(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='emaki-power-')
+        self.temp = tempfile.TemporaryDirectory(prefix='limma-power-')
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.power = module('emaki-settings-power')
-        self.charge = module('emaki-charge-limit')
+        self.power = module('limma-settings-power')
+        self.charge = module('limma-charge-limit')
         self.power.SUPPLIES = self.charge.SUPPLIES = self.root / 'supplies'
         self.power.SUPPLIES.mkdir()
         self.charge.STATE = self.root / 'state/charge-limits.json'
@@ -121,9 +121,9 @@ class Power(unittest.TestCase):
             result = self.power.set_value('blank_ac', '600')
             self.assertEqual(result['values']['blank_ac'], 600)
             self.assertEqual(call.call_args_list[0].args[0],
-                             ['systemctl', '--user', 'enable', 'emaki-idle.service'])
+                             ['systemctl', '--user', 'enable', 'limma-idle.service'])
             self.assertEqual(call.call_args_list[2].args[0],
-                             ['systemctl', '--user', 'is-active', '--quiet', 'emaki-idle.service'])
+                             ['systemctl', '--user', 'is-active', '--quiet', 'limma-idle.service'])
             self.power.set_value('blank_ac', self.power.DEFAULTS['blank_ac'])
             self.assertEqual(self.power.read_settings()['blank_ac'], 0)
         with patch.object(self.power, 'call', side_effect=RuntimeError('failed')):
@@ -176,7 +176,7 @@ class Power(unittest.TestCase):
             self.assertEqual(self.power.status()['values']['lock_delay'], 0)
 
     def test_cli_invalid_command_is_json(self):
-        result = subprocess.run(['python3', str(ROOT / 'scripts/emaki-settings-power'),
+        result = subprocess.run(['python3', str(ROOT / 'scripts/limma-settings-power'),
                                  'set', 'lid', 'suspend', '--json'], capture_output=True, text=True)
         self.assertEqual(result.returncode, 1)
         self.assertEqual(json.loads(result.stdout)['state'], 'error')
@@ -200,8 +200,8 @@ class Power(unittest.TestCase):
                 patch.object(select, 'select', side_effect=[None, Done]):
             with self.assertRaises(Done):
                 self.power.run()
-        self.assertEqual(calls[0][1]['env']['EMAKI_IDLE_OFF'], '60')
-        self.assertEqual(calls[1][1]['env']['EMAKI_IDLE_OFF'], '900')
+        self.assertEqual(calls[0][1]['env']['LIMMA_IDLE_OFF'], '60')
+        self.assertEqual(calls[1][1]['env']['LIMMA_IDLE_OFF'], '900')
         self.assertFalse(any('--what=handle-lid-switch' in command for command, _ in calls))
         self.assertFalse(any('suspend' in word for call in calls for word in call[0]))
 
@@ -250,7 +250,7 @@ class Power(unittest.TestCase):
 
 class IdleCadence(unittest.TestCase):
     def test_policy_rereads_at_most_twice_per_minute(self):
-        power = module('emaki-settings-power')
+        power = module('limma-settings-power')
         elapsed = 0
         reads = []
         class Done(Exception): pass
@@ -275,7 +275,7 @@ class IdleCadence(unittest.TestCase):
         self.assertLessEqual(recurring, 2)
 
     def test_child_exit_and_stop_wake_policy_wait(self):
-        power = module('emaki-settings-power')
+        power = module('limma-settings-power')
         handlers = {}
         waits = []
         class Done(Exception): pass
@@ -310,7 +310,7 @@ class IdleCadence(unittest.TestCase):
     def test_restore_inventory_runs_at_most_once_per_five_minutes(self):
         import configparser
         timer = configparser.ConfigParser()
-        timer.read(ROOT / 'update-manager/emaki-restore-index.timer')
+        timer.read(ROOT / 'update-manager/limma-restore-index.timer')
         value = timer['Timer']['OnUnitInactiveSec']
         seconds = float(value[:-3]) * 60 if value.endswith('min') else float(value[:-1])
         print(f'Restore inventory scheduled activations per idle minute: {60 / seconds:g}')
@@ -410,7 +410,7 @@ ShellRoot {
 ''')
             bindir = base / 'bin'
             bindir.mkdir()
-            helper = bindir / 'emaki-settings-power'
+            helper = bindir / 'limma-settings-power'
             helper.write_text('''#!/bin/sh
 if [ "$1" = set ]; then
     printf '%s\\n' '{"schema_version":1,"state":"error","message":"Fixture apply failure."}'
@@ -439,7 +439,7 @@ printf '%s\\n' '{"schema_version":1,"state":"ready","values":{"blank_ac":330,"bl
             # Resolve the runner before restricting subprocess lookup to the empty bin.
             runner = shutil.which('qs', path=env['PATH'])
             env['PATH'] = str(bindir)
-            self.assertIsNone(shutil.which('emaki-settings-power', path=env['PATH']))
+            self.assertIsNone(shutil.which('limma-settings-power', path=env['PATH']))
             (base / 'shell.qml').write_text('''import QtQuick
 import Quickshell
 ShellRoot {

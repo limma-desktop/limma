@@ -16,7 +16,7 @@ def runtime_db():
     info = root.lstat()
     if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
         raise PermissionError('unsafe runtime directory')
-    db = root / 'emaki-cliphist.db'
+    db = root / 'limma-cliphist.db'
     try:
         info = db.lstat()
     except FileNotFoundError:
@@ -62,7 +62,7 @@ def prepare():
 
 
 def retire_legacy_database():
-    state = Path(os.environ.get('XDG_STATE_HOME') or Path.home() / '.local/state') / 'emaki'
+    state = Path(os.environ.get('XDG_STATE_HOME') or Path.home() / '.local/state') / 'limma'
     fd = directory(state, create=True)
     try:
         # Serialize both the niri and optional shell recorder startup.
@@ -88,7 +88,7 @@ def retire_legacy_database():
                     except FileNotFoundError:
                         pass
                     else:
-                        # Unlink only the regular database Emaki's old watcher created.
+                        # Unlink only the regular database LIMMA's old watcher created.
                         if stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid() and info.st_nlink == 1:
                             os.unlink('db', dir_fd=old)
                         else:

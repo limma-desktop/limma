@@ -9,9 +9,9 @@ import Quickshell.Io
 // the visible transition; a failed helper cannot keep shell animation disabled.
 Scope {
     id: startup
-    property string token: Quickshell.env("EMAKI_SESSION_START")
+    property string token: Quickshell.env("LIMMA_SESSION_START")
     readonly property bool enabled: /^[0-9a-f]{32}$/.test(token)
-    readonly property bool skipIntro: enabled && Quickshell.env("EMAKI_SESSION_SKIP_INTRO") === "1" && !_finished
+    readonly property bool skipIntro: enabled && Quickshell.env("LIMMA_SESSION_SKIP_INTRO") === "1" && !_finished
     readonly property bool coverActive: enabled && !_finished
     property bool modelsReady: false
     property string modelRevision: ""

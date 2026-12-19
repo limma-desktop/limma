@@ -77,9 +77,9 @@ class Protocol(unittest.TestCase):
                     backend.restore(operation, TOKEN if operation == '--restore' else None)
                 args = opening.call_args.args[0]
                 if operation == '--restore-points':
-                    self.assertEqual(args, [str(ROOT / 'update-manager/emaki-update-restore'), 'list'])
+                    self.assertEqual(args, [str(ROOT / 'update-manager/limma-update-restore'), 'list'])
                 else:
-                    self.assertEqual(args, ['pkexec', str(ROOT / 'update-manager/emaki-update-restore'), 'restore', TOKEN])
+                    self.assertEqual(args, ['pkexec', str(ROOT / 'update-manager/limma-update-restore'), 'restore', TOKEN])
                 self.assertEqual(emit.call_args.kwargs.get('restorePending', emit.call_args.kwargs.get('restart')), pending)
                 self.assertNotIn('shell', opening.call_args.kwargs)
 
@@ -103,13 +103,13 @@ class Protocol(unittest.TestCase):
         self.assertFalse(state['reminder'])
 
     def test_restore_policy_uses_distinct_authentication_without_retained_permission(self):
-        action = ET.parse(ROOT / 'update-manager/org.emaki.update.restore.policy').getroot().find('action')
-        self.assertEqual(action.attrib['id'], 'org.emaki.update.restore')
+        action = ET.parse(ROOT / 'update-manager/org.limma.update.restore.policy').getroot().find('action')
+        self.assertEqual(action.attrib['id'], 'org.limma.update.restore')
         self.assertEqual(action.findtext('defaults/allow_active'), 'auth_admin')
         self.assertEqual(action.findtext('defaults/allow_inactive'), 'no')
         self.assertEqual(action.findtext('defaults/allow_any'), 'no')
         annotations = {item.attrib['key']: item.text for item in action.findall('annotate')}
-        self.assertEqual(annotations['org.freedesktop.policykit.exec.path'], '@EMAKI_LIBEXECDIR@/emaki-update-restore')
+        self.assertEqual(annotations['org.freedesktop.policykit.exec.path'], '@LIMMA_LIBEXECDIR@/limma-update-restore')
         self.assertEqual(annotations['org.freedesktop.policykit.exec.argv1'], 'restore')
         self.assertIn('restore the system', action.findtext('message'))
         self.assertNotIn('read or', action.findtext('message'))

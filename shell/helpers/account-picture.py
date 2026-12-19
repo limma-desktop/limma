@@ -32,7 +32,7 @@ MAX_PIXELS = 4096 * 4096  # PNG and WebP decode at full size.
 MAX_JPEG_PIXELS = 40_000_000  # JPEG decodes at a reduced scale (draft()).
 SIDE = 384  # The 96 px drop at a scale of 4.
 INTERVAL = 1.5
-DIRECTORY = 'emaki-account-picture'
+DIRECTORY = 'limma-account-picture'
 COPY = re.compile(r'\.?(\d+)-[0-9a-f]{32}\.png\Z')  # a leading dot: a write in progress
 
 

@@ -130,7 +130,7 @@ Item {
     // Where this item's top left is on the output, and the output's logical size.
     property point screenOrigin: Qt.point(0, 0)
     property size screenSize: Qt.size(width, height)
-    readonly property string shaderDir: Quickshell.env("EMAKI_SHELL_SHADER_DIR") || Quickshell.shellPath("shaders")
+    readonly property string shaderDir: Quickshell.env("LIMMA_SHELL_SHADER_DIR") || Quickshell.shellPath("shaders")
     readonly property bool glassReady: backdrop !== null && backdrop.ready && GraphicsInfo.api !== GraphicsInfo.Software
     readonly property vector4d cover: backdrop ? backdrop.coverFor(screenOrigin) : Qt.vector4d(screenOrigin.x / Math.max(1, screenSize.width), screenOrigin.y / Math.max(1, screenSize.height), 1 / Math.max(1, screenSize.width), 1 / Math.max(1, screenSize.height))
 
@@ -1342,7 +1342,7 @@ Item {
                         anchors.fill: parent
                         sourceSize.width: 88
                         sourceSize.height: 88
-                        source: (icon.item?.entry?.icon ?? "") === "limma-store" ? SystemIcons.programsSvg(ShellPalette.accent, ShellPalette.accentStrong, ShellPalette.accentSoft, ShellPalette.accentShade, ShellPalette.managerIconInk) : (icon.item?.entry?.icon ?? "") === "emaki-notes" ? SystemIcons.notesSvg(ShellPalette.accent, ShellPalette.accentStrong, ShellPalette.accentSoft, ShellPalette.accentShade, ShellPalette.managerIconInk) : (icon.item?.entry?.icon ?? "") === "emaki-welcome" ? SystemIcons.welcomeSvg(ShellPalette.accent, ShellPalette.accentStrong, ShellPalette.accentSoft, ShellPalette.managerIconInk) : (icon.item?.icon ?? "")
+                        source: (icon.item?.entry?.icon ?? "") === "limma-store" ? SystemIcons.programsSvg(ShellPalette.accent, ShellPalette.accentStrong, ShellPalette.accentSoft, ShellPalette.accentShade, ShellPalette.managerIconInk) : (icon.item?.entry?.icon ?? "") === "limma-notes" ? SystemIcons.notesSvg(ShellPalette.accent, ShellPalette.accentStrong, ShellPalette.accentSoft, ShellPalette.accentShade, ShellPalette.managerIconInk) : (icon.item?.entry?.icon ?? "") === "limma-welcome" ? SystemIcons.welcomeSvg(ShellPalette.accent, ShellPalette.accentStrong, ShellPalette.accentSoft, ShellPalette.managerIconInk) : (icon.item?.icon ?? "")
                         smooth: true
                         mipmap: true
                     }

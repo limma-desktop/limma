@@ -96,7 +96,7 @@ class PaletteTests(unittest.TestCase):
         self.assertRegex(source, r'SettingsCatalog\s*\{\s*active:\s*false\s*\}')
 
     def test_runtime_palette_switch(self):
-        with tempfile.TemporaryDirectory(prefix='emaki-palette-') as temporary:
+        with tempfile.TemporaryDirectory(prefix='limma-palette-') as temporary:
             base = Path(temporary)
             for name in ('ShellPalette.qml', 'LiquidPalette.qml', 'Appearance.qml', 'AppearanceLogic.js', 'SettingsBridge.qml'):
                 shutil.copyfile(ROOT / 'shell' / name, base / name)

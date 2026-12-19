@@ -10,7 +10,7 @@ import "LockWordmarkData.js" as Data
 import "SystemIcons.js" as SystemIcons
 import "Keyboard.js" as Keyboard
 
-// "Welcome to Emaki": a short first-run tour on the Settings material (SettingsGlass, the
+// "Welcome to LIMMA": a short first-run tour on the Settings material (SettingsGlass, the
 // Settings cards, buttons and type). One idea per page: a live picture, a big title, a line
 // or two. Left and Right turn the pages, Enter goes on, Esc closes; Tab, Up and Down walk
 // the buttons.
@@ -24,7 +24,7 @@ FocusScope {
     property var pages: Content.pages()
     property string heading: qsTranslate("Welcome", "Getting started")
     property string closeLabel: qsTranslate("Welcome", "Close welcome")
-    property string doneLabel: qsTranslate("Welcome", "Start using Emaki")
+    property string doneLabel: qsTranslate("Welcome", "Start using LIMMA")
     property bool showShortcuts: true
     property string actionLabel: ""
     property real artworkHeight: 0
@@ -203,7 +203,7 @@ FocusScope {
         property real age: 0
         objectName: "welcome-wordmark"
         Accessible.role: Accessible.Graphic
-        Accessible.name: "Emaki"
+        Accessible.name: "LIMMA"
         function restart(): void {
             started = Date.now();
             age = 0;
@@ -389,7 +389,7 @@ FocusScope {
         }
     }
 
-    // A small Emaki screen: windows side by side on a strip that scrolls, a second workspace
+    // A small LIMMA screen: windows side by side on a strip that scrolls, a second workspace
     // below, then the overview with both. The focused window has the accent border, as in niri.
     component StripPicture: Item {
         id: strip

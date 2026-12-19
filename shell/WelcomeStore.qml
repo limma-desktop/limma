@@ -8,7 +8,7 @@ import Quickshell.Io
 Scope {
     id: store
     readonly property string stateRoot: (Quickshell.env("XDG_STATE_HOME") || "").startsWith("/") ? Quickshell.env("XDG_STATE_HOME") : Quickshell.env("HOME") + "/.local/state"
-    readonly property string statePath: stateRoot + "/emaki/welcome.json"
+    readonly property string statePath: stateRoot + "/limma/welcome.json"
     property bool restored: false
     property bool seen: false
     property bool saveFailed: false

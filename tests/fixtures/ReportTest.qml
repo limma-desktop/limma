@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Drives the real report controller and window offscreen against a stub emaki-report.
+// Drives the real report controller and window offscreen against a stub limma-report.
 // Never match on display prefixes such as "[PLACEHOLDER]": only stable substrings and objectNames.
 ShellRoot {
     id: root
@@ -113,7 +113,7 @@ ShellRoot {
     function sentIsSnapshot() {
         check(urlCount() === urlsBefore, "Send ran the helper again instead of using the shown preview: " + urlsBefore + " -> " + urlCount());
         const url = openedText().trim();
-        check(url.startsWith("https://github.com/emakish/emaki/issues/new?"), "browser got the issue address: " + url);
+        check(url.startsWith("https://github.com/limma-desktop/limma/issues/new?"), "browser got the issue address: " + url);
         const title = query(url, "title"), body = query(url, "body"), cut = snapshot.indexOf("\n\n");
         if (title)
             check(cut >= 0 && snapshot.slice(0, cut).endsWith(title) && snapshot.slice(cut + 2) === body, "sent title and body equal the shown preview");
@@ -150,7 +150,7 @@ ShellRoot {
             el("report-preview").clicked();
         } else if (s === 2) {
             const text = el("report-preview-text").text;
-            check(text.indexOf("Emaki 0.8.0") >= 0 && /x{10000}/.test(text), "huge preview shows the body: " + text.slice(0, 200));
+            check(text.indexOf("LIMMA 0.8.0") >= 0 && /x{10000}/.test(text), "huge preview shows the body: " + text.slice(0, 200));
             const inputs = lines(stdins);
             check(inputs.length > 0 && inputs.every(i => i.stdin > 150000), "the document reached the helper on stdin: " + JSON.stringify(inputs));
             check(inputs.every(i => i.argv_max <= 4096 && i.parent_argv_max <= 4096), "the document is not in argv: " + JSON.stringify(inputs));
@@ -185,7 +185,7 @@ ShellRoot {
             asksAgain("Send with the preview never opened opens it instead of sending");
         } else if (s === 2) {
             nothingSent("nothing left before the preview was seen");
-            check(el("report-preview-text").text.indexOf("Emaki 0.8.0") >= 0, "preview refreshed");
+            check(el("report-preview-text").text.indexOf("LIMMA 0.8.0") >= 0, "preview refreshed");
             pressSend();
         } else if (s === 3) {
             sentIsSnapshot();
@@ -217,7 +217,7 @@ ShellRoot {
         if (s === 1) {
             check(report.state === "ready", "composed: " + report.state + " " + report.message);
             check(report.items.length === 4, "items listed");
-            check(report.chosenIds().join(",") === "emaki,kernel,logs", "defaults ticked as given: " + report.chosenIds());
+            check(report.chosenIds().join(",") === "limma,kernel,logs", "defaults ticked as given: " + report.chosenIds());
             const removed = el("report-removed");
             check(removed && removed.text.indexOf("2 user names, 1 computer name, 1 IP address, 1 password or token") >= 0, "removed line: " + (removed ? removed.text : ""));
             const privacyNotice = "Known kinds of sensitive information are removed. Review the preview before sending.";
@@ -237,7 +237,7 @@ ShellRoot {
         } else if (s === 3 && root.mode === "badurl") {
             pressSend();
         } else if (s === 2) {
-            check(report.chosenIds().join(",") === "emaki,kernel,hardware,logs", "hardware ticked");
+            check(report.chosenIds().join(",") === "limma,kernel,hardware,logs", "hardware ticked");
             check(report.what === "It froze while updating", "what stored");
             const preview = el("report-preview-text");
             check(preview && preview.visible, "preview visible");
@@ -252,7 +252,7 @@ ShellRoot {
             const preview = el("report-preview-text");
             check(preview.text.indexOf("line one") < 0 && preview.text.indexOf("CPU: Example") >= 0, "unticked item left the preview");
             const urls = root.callList().filter(c => c[0] === "url");
-            check(urls.length >= 2 && urls[urls.length - 1].join(" ") === "url --what It froze while updating --items emaki,kernel,hardware", "url args: " + JSON.stringify(urls));
+            check(urls.length >= 2 && urls[urls.length - 1].join(" ") === "url --what It froze while updating --items limma,kernel,hardware", "url args: " + JSON.stringify(urls));
             check(root.openedText() === "", "still nothing opened");
             pressSend();
         } else if (s === 4) {

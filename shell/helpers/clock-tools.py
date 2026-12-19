@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo, available_timezones
 # The packaged helper has a sibling translation module; the source tree uses scripts.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
-from emaki_i18n import translation
+from limma_i18n import translation
 _ = translation('shell').gettext
 
 # Exceptions carry stable codes; only the protocol's display message is translated.
@@ -447,7 +447,7 @@ def main():
     parser.add_argument("--serve", action="store_true")
     parser.add_argument("--recover", action="store_true")
     args = parser.parse_args()
-    path = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "emaki/clock-tools.json"
+    path = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "limma/clock-tools.json"
     lock = None
     try:
         if args.serve or args.recover:

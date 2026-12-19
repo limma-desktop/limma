@@ -8,11 +8,11 @@ from pathlib import Path as _I18nPath
 _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
 _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[2] / 'scripts'))
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
-    import emaki_paths as _i18n_paths
+    import limma_paths as _i18n_paths
     _i18n_sys.path.insert(0, _i18n_paths.LIBEXECDIR)
-    from emaki_i18n import translation
+    from limma_i18n import translation
 gettext = translation('shell').gettext
 
 import copy
@@ -363,8 +363,8 @@ def atomic(path, contents):
 
 class Displays:
     def __init__(self):
-        self.path = xdg('XDG_CONFIG_HOME', '.config') / 'emaki/displays.kdl'
-        self.state_dir = xdg('XDG_STATE_HOME', '.local/state') / 'emaki'
+        self.path = xdg('XDG_CONFIG_HOME', '.config') / 'limma/displays.kdl'
+        self.state_dir = xdg('XDG_STATE_HOME', '.local/state') / 'limma'
         self.journal = self.state_dir / 'displays-pending.json'
         self.lock = None
         self.pending = None

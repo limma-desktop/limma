@@ -40,7 +40,7 @@ import wallpaper
 spec = importlib.util.spec_from_file_location('publish_wallpaper', ROOT / 'shell/helpers/publish-wallpaper.py')
 publisher = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(publisher)
-provision_spec = importlib.util.spec_from_loader('greeter_provision', SourceFileLoader('greeter_provision', str(ROOT / 'scripts/emaki-greeter-provision')))
+provision_spec = importlib.util.spec_from_loader('greeter_provision', SourceFileLoader('greeter_provision', str(ROOT / 'scripts/limma-greeter-provision')))
 provisioner = importlib.util.module_from_spec(provision_spec)
 provision_spec.loader.exec_module(provisioner)
 
@@ -78,7 +78,7 @@ def purge_checks(base):
             else:
                 assert accepted
     offline = base / 'purge-root'
-    published_base = offline / 'var/lib/emaki-greeter'
+    published_base = offline / 'var/lib/limma-greeter'
     users = published_base / 'users'
     output = users / 'fixture'
     (output / 'wpaperd').mkdir(parents=True)
@@ -230,18 +230,18 @@ def uninstall_recipe_checks(base):
     stubs = fixture / 'stubs'
     stubs.mkdir(parents=True)
     installed = (
-        'usr/bin/emaki', 'usr/bin/emaki-greeter-provision',
-        'usr/share/emaki/shell/greeter.qml',
-        'usr/lib/systemd/system/greetd.service.d/emaki.conf',
-        'usr/lib/systemd/user/emaki-shell.service',
-        'usr/lib/systemd/user/emaki-greeter-wallpaper.path',
-        'usr/lib/systemd/user/emaki-greeter-wallpaper.service',
-        'usr/lib/systemd/user/emaki-greeter-wallpaper-watch.service',
-        'usr/lib/tmpfiles.d/emaki-greeter.conf', 'usr/lib/pam.d/emaki-greetd',
-        'usr/lib/pam.d/emaki-greetd-auth',
+        'usr/bin/limma', 'usr/bin/limma-greeter-provision',
+        'usr/share/limma/shell/greeter.qml',
+        'usr/lib/systemd/system/greetd.service.d/limma.conf',
+        'usr/lib/systemd/user/limma-shell.service',
+        'usr/lib/systemd/user/limma-greeter-wallpaper.path',
+        'usr/lib/systemd/user/limma-greeter-wallpaper.service',
+        'usr/lib/systemd/user/limma-greeter-wallpaper-watch.service',
+        'usr/lib/tmpfiles.d/limma-greeter.conf', 'usr/lib/pam.d/limma-greetd',
+        'usr/lib/pam.d/limma-greetd-auth',
         'etc/xdg/hypr/hyprlock.conf', 'etc/niri/config.kdl', 'etc/skel/.config/kitty/kitty.conf',
         # The fork session (install-lili): its wrapper reads the fork configs under share.
-        'usr/bin/lili-session', 'usr/share/emaki/niri/fork.kdl',
+        'usr/bin/lili-session', 'usr/share/limma/niri/fork.kdl',
         'usr/lib/systemd/user/lili.service', 'usr/share/wayland-sessions/lili.desktop',
     )
     for name in installed:
@@ -251,7 +251,7 @@ def uninstall_recipe_checks(base):
     # The recipe removes an /etc default only when cmp says it equals the shipped source, read
     # relative to the working directory: give the fixture shipped copies equal to the staged ones.
     for source in ('hypr/hyprlock.conf', 'niri/system.kdl', 'etc-skel/.config/kitty/kitty.conf',
-                   'packaging/emaki-config/kdeglobals'):
+                   'packaging/limma-config/kdeglobals'):
         (fixture / source).parent.mkdir(parents=True, exist_ok=True)
         (fixture / source).write_text('staged installation fixture')
     # Like the real file, the niri entry carries the marker the recipe recognises it by.
@@ -264,9 +264,9 @@ def uninstall_recipe_checks(base):
     edited.write_text('staged installation fixture\nedited by the administrator\n')
     wants = stage / 'usr/lib/systemd/user/graphical-session.target.wants'
     wants.mkdir()
-    for name in ('emaki-greeter-wallpaper.path', 'emaki-greeter-wallpaper-watch.service'):
+    for name in ('limma-greeter-wallpaper.path', 'limma-greeter-wallpaper-watch.service'):
         (wants / name).symlink_to('../' + name)
-    greeter_root = stage / 'var/lib/emaki-greeter'
+    greeter_root = stage / 'var/lib/limma-greeter'
     published = greeter_root / 'users/fixture/photo'
     published.parent.mkdir(parents=True)
     published.write_bytes(b'retained after simulated bounded purge failure')
@@ -296,8 +296,8 @@ if name == 'python3':
     if arguments == ['scripts/render-paths', '--text', 'niri/system.kdl']:
         print(Path('niri/system.kdl').read_text(), end='')
         sys.exit(0)
-    assert arguments == ['-I', 'scripts/emaki-greeter-provision', '--root', str(stage), '--purge-published']
-    base = bounded(stage / 'var/lib/emaki-greeter')
+    assert arguments == ['-I', 'scripts/limma-greeter-provision', '--root', str(stage), '--purge-published']
+    base = bounded(stage / 'var/lib/limma-greeter')
     quarantine = base / ('.purge-published-' + 'a' * 32)
     quarantine.mkdir(mode=0o700)
     (base / 'users').rename(quarantine / 'users')
@@ -305,7 +305,7 @@ if name == 'python3':
     sys.exit(1)
 elif name == 'bash':
     # make uninstall points the staged /etc/os-release back at Arch's file first.
-    assert arguments == ['os-release/emaki-os-release', '--restore', str(stage)], arguments
+    assert arguments == ['os-release/limma-os-release', '--restore', str(stage)], arguments
 elif name == 'rm':
     for value in arguments:
         if value.startswith('-'):
@@ -352,21 +352,21 @@ else:
         command.write_text(stub)
         command.chmod(0o700)
     makefile = (ROOT / 'Makefile').read_text()
-    recipe = makefile.split('\nuninstall:\n', 1)[1].split('\n# The emaki CLI binary', 1)[0]
+    recipe = makefile.split('\nuninstall:\n', 1)[1].split('\n# The limma CLI binary', 1)[0]
     harness = fixture / 'fixture.mk'
     # Every variable the recipe uses must be defined here: an undefined one expands to ''
     # and turns a staged path into a root path, which the stubs reject.
     mark = next(line for line in makefile.splitlines() if line.startswith('NIRI_ETC_MARK = '))
     harness.write_text('''PREFIX = /usr
-LIBEXECDIR = $(PREFIX)/libexec/emaki
+LIBEXECDIR = $(PREFIX)/libexec/limma
 BIN = $(DESTDIR)$(PREFIX)/bin
-SHARE = $(DESTDIR)$(PREFIX)/share/emaki
+SHARE = $(DESTDIR)$(PREFIX)/share/limma
 ICONS = $(DESTDIR)$(PREFIX)/share/icons
 XDG = $(DESTDIR)/etc/xdg
 SYSTEMD = $(DESTDIR)$(PREFIX)/lib/systemd
 PAMDIR = $(DESTDIR)/usr/lib/pam.d
 NIRI_ETC = $(DESTDIR)/etc/niri/config.kdl
-BOOTLIB = $(DESTDIR)$(PREFIX)/lib/emaki/boot/emaki_boot
+BOOTLIB = $(DESTDIR)$(PREFIX)/lib/limma/boot/limma_boot
 BOOT_SHARED = boot errors grub_screen
 BOOT_ARTWORK =
 ''' + mark + '''
@@ -403,17 +403,17 @@ fixture-cleanup:
 
 
 def package_removal_checks(base):
-    """emaki-config's scriptlet purges published copies on removal only, and never fails it.
+    """limma-config's scriptlet purges published copies on removal only, and never fails it.
 
     Runs a copy of the scriptlet whose provisioner path points at a fixture command; the real
     provisioner then purges a fixture root as a simulated root. Nothing here runs as root or
     touches anything outside this temporary directory.
     """
-    package = ROOT / 'packaging/emaki-config'
-    assert 'install=emaki-config.install' in (package / 'PKGBUILD').read_text().splitlines(), \
-        'emaki-config has no removal scriptlet'
-    scriptlet = package / 'emaki-config.install'
-    provisioner_path = '/usr/bin/emaki-greeter-provision'
+    package = ROOT / 'packaging/limma-config'
+    assert 'install=limma-config.install' in (package / 'PKGBUILD').read_text().splitlines(), \
+        'limma-config has no removal scriptlet'
+    scriptlet = package / 'limma-config.install'
+    provisioner_path = '/usr/bin/limma-greeter-provision'
     # The packaged path: pacman's environment fixes no PATH for scriptlets.
     assert provisioner_path in (package / 'expected-files.list').read_text().splitlines()
     assert scriptlet.read_text().count(provisioner_path) == 1
@@ -435,13 +435,13 @@ with open(os.environ['SYSTEMCTL_LOG'], 'a') as stream:
     systemctl.chmod(0o700)
     log = fixture / 'calls.jsonl'
     command = fixture / 'provisioner'
-    copy = fixture / 'emaki-config.install'
+    copy = fixture / 'limma-config.install'
     # Host runtime state must never enable a real cleanup helper in this fixture.
     copy.write_text(scriptlet.read_text().replace(provisioner_path, str(command))
-                    .replace('/run/emaki-sudo', str(fixture / 'absent-runtime'))
-                    .replace('/usr/libexec/emaki/emaki-sudo-broker', str(fixture / 'absent-broker')))
+                    .replace('/run/limma-sudo', str(fixture / 'absent-runtime'))
+                    .replace('/usr/libexec/limma/limma-sudo-broker', str(fixture / 'absent-broker')))
     environment = {'PATH': str(empty_path), 'FIXTURE_LOG': str(log), 'SYSTEMCTL_LOG': str(systemctl_log),
-                   'FIXTURE_PROVISIONER': str(ROOT / 'scripts/emaki-greeter-provision')}
+                   'FIXTURE_PROVISIONER': str(ROOT / 'scripts/limma-greeter-provision')}
 
     def calls():
         lines = log.read_text().splitlines() if log.exists() else []
@@ -459,7 +459,7 @@ with open(os.environ['SYSTEMCTL_LOG'], 'a') as stream:
     assert listed.stdout.splitlines() == ['declare -f post_install', 'declare -f post_upgrade',
                                       'declare -f pre_remove', 'declare -f pre_upgrade'], listed.stdout
     assert calls() == []
-    warning = ('emaki-config: published wallpaper copies remain in /var/lib/emaki-greeter; '
+    warning = ('limma-config: published wallpaper copies remain in /var/lib/limma-greeter; '
                'an administrator can remove them\n')
     # A failed or missing purge is named but never fails the removal. No other command runs:
     # PATH holds only the systemctl stub, so any other would fail with "command not found" on stderr.
@@ -476,7 +476,7 @@ sys.exit(int(os.environ['FIXTURE_EXIT']))
         assert calls() == [['--root', '/', '--purge-published']]
         stops = [json.loads(line) for line in systemctl_log.read_text().splitlines()]
         systemctl_log.unlink()
-        assert stops == [['stop', 'emaki-sudo.service', 'emaki-sudo-cleanup.timer', 'emaki-sudo-cleanup.service']], stops
+        assert stops == [['stop', 'limma-sudo.service', 'limma-sudo-cleanup.timer', 'limma-sudo-cleanup.service']], stops
     command.unlink()
     result = scriptlet_run('pre_remove "$2"')
     assert result.returncode == 0 and result.stderr.endswith(warning), result
@@ -524,7 +524,7 @@ with patch.object(provisioner.os, 'getuid', return_value=0), patch.object(provis
         return entries
 
     root = fixture / 'root'
-    greeter = root / 'var/lib/emaki-greeter'
+    greeter = root / 'var/lib/limma-greeter'
     person = root / 'home/fixture'
     (person / 'Pictures').mkdir(parents=True, mode=0o700)
     (person / 'Pictures/PRIVATE_WALLPAPER.png').write_bytes(png('red'))
@@ -552,7 +552,7 @@ with patch.object(provisioner.os, 'getuid', return_value=0), patch.object(provis
     after = tree(root)
     # Exactly the published tree went; the person's files and greeter state are unchanged.
     expected = {path: entry for path, entry in before.items()
-                if path != 'var/lib/emaki-greeter/users' and not path.startswith('var/lib/emaki-greeter/users/')}
+                if path != 'var/lib/limma-greeter/users' and not path.startswith('var/lib/limma-greeter/users/')}
     assert after == expected, (set(expected) ^ set(after), [path for path in after if after[path] != expected.get(path)])
     # Idempotent: a repeated removal finds nothing and changes nothing.
     second = scriptlet_run('pre_remove "$2"', FIXTURE_ROOT=str(root))
@@ -564,8 +564,8 @@ with patch.object(provisioner.os, 'getuid', return_value=0), patch.object(provis
         other = fixture / name
         (other / 'var/lib').mkdir(parents=True)
         if name == 'unsafe-users':
-            (other / 'var/lib/emaki-greeter').mkdir()
-            (other / 'var/lib/emaki-greeter/users').write_text('not a directory')
+            (other / 'var/lib/limma-greeter').mkdir()
+            (other / 'var/lib/limma-greeter/users').write_text('not a directory')
         before = tree(other)
         result = scriptlet_run('pre_remove "$2"', FIXTURE_ROOT=str(other))
         assert result.returncode == 0 and tree(other) == before, result
@@ -578,7 +578,7 @@ def default_config_checks(base):
     runs this publisher with the default wpaperd config. Its picture passes both sides."""
     assert 'install -Dm644 -t $(SHARE)/wallpaper art/wallpaper/ring.png' in (ROOT / 'Makefile').read_text()
     skel = (ROOT / 'etc-skel/.config/wpaperd/config.toml').read_text()
-    installed = '"/usr/share/emaki/wallpaper/'
+    installed = '"/usr/share/limma/wallpaper/'
     assert installed in skel
     config_home = base / 'default-config'
     config = config_home / 'wpaperd/config.toml'
@@ -594,7 +594,7 @@ def default_config_checks(base):
     image = Path(next(iter(published.values()))['path'])
     assert image.parent == destination
     assert image.read_bytes() == (ROOT / 'art/wallpaper/fallback.png').read_bytes()
-    with patch.dict(os.environ, EMAKI_GREETER_WALLPAPER_ROOT=str(destination), XDG_CACHE_HOME=str(base / 'default-cache'),
+    with patch.dict(os.environ, LIMMA_GREETER_WALLPAPER_ROOT=str(destination), XDG_CACHE_HOME=str(base / 'default-cache'),
                     XDG_CONFIG_HOME='/home/DO_NOT_READ/config', HOME='/home/DO_NOT_READ'):
         assert wallpaper.texture(80, 50, 1, 'Fixture', 'sharp')['state'] == 'ready'
 
@@ -607,7 +607,7 @@ def look_publication_checks(base):
     reader = importlib.util.module_from_spec(state_spec)
     state_spec.loader.exec_module(reader)
     home = base / 'look-home'
-    settings = home / 'emaki/settings.toml'
+    settings = home / 'limma/settings.toml'
     settings.parent.mkdir(parents=True)
     destination = base / 'look-users/person'
     destination.mkdir(parents=True, mode=0o750)
@@ -630,7 +630,7 @@ def look_publication_checks(base):
     assert 'PRIVATE' not in copy.read_text() and 'gaps' not in copy.read_text()
     look = dict(theme='light', accent='teal', light_time='06:30', dark_time='20:15', cursor='dark')
     assert json.loads(copy.read_text()) == dict(look, version=1) and seen() == look
-    for cursor in ('automatic', 'white', 'dark', 'emaki', 'custom'):
+    for cursor in ('automatic', 'white', 'dark', 'limma', 'custom'):
         settings.write_text('schema_version = 1\n[appearance]\ncursor = "' + cursor + '"\n')
         assert publisher.publish_look(settings, destination) == {'state': 'published'}
         assert seen() == ({'cursor': cursor} if cursor in ('automatic', 'white', 'dark') else {})
@@ -645,7 +645,7 @@ def look_publication_checks(base):
     settings.write_text('schema_version = 2\n[appearance]\ntheme = "light"\n')
     assert publisher.look_attempt(settings, destination)['state'] == 'refused'
     assert seen() == dict(theme='dark', accent='rose')
-    linked = home / 'linked/emaki'
+    linked = home / 'linked/limma'
     linked.parent.mkdir()
     linked.symlink_to(settings.parent, target_is_directory=True)
     assert publisher.look_attempt(linked / 'settings.toml', destination)['state'] == 'refused'
@@ -678,17 +678,17 @@ def look_publication_checks(base):
     finally:
         watcher.terminate()
         watcher.communicate(timeout=5)
-    unit = (ROOT / 'systemd/emaki-greeter-wallpaper.path').read_text()
-    assert 'PathChanged=%h/.config/emaki/settings.toml' in unit
+    unit = (ROOT / 'systemd/limma-greeter-wallpaper.path').read_text()
+    assert 'PathChanged=%h/.config/limma/settings.toml' in unit
 
 
 def legacy_toggle_migration_checks():
     root = ROOT
-    path = root / 'scripts/emaki-migrate-installer-config'
+    path = root / 'scripts/limma-migrate-installer-config'
     spec = importlib.util.spec_from_loader('legacy_migration', SourceFileLoader('legacy_migration', str(path)))
     tool = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(tool)
-    original = b'include "/usr/share/emaki/niri/default.kdl"\n\ninput {\n    keyboard {\n        xkb {\n            layout "us,ru"\n            options "grp:win_space_toggle"\n        }\n    }\n}\n\noutput "eDP-1" {\n    scale 1.25\n}\n'
+    original = b'include "/usr/share/limma/niri/default.kdl"\n\ninput {\n    keyboard {\n        xkb {\n            layout "us,ru"\n            options "grp:win_space_toggle"\n        }\n    }\n}\n\noutput "eDP-1" {\n    scale 1.25\n}\n'
     with tempfile.TemporaryDirectory() as temp:
         config = Path(temp) / '.config/niri/config.kdl'
         config.parent.mkdir(parents=True)
@@ -714,8 +714,8 @@ def legacy_toggle_migration_checks():
 
 def pam_account_provision_checks():
     root = ROOT
-    assert 'session    optional    pam_exec.so quiet /usr/bin/python3 -I /usr/bin/emaki-greeter-provision --pam-session' in (root / 'greetd/pam').read_text()
-    path = root / 'scripts/emaki-greeter-provision'
+    assert 'session    optional    pam_exec.so quiet /usr/bin/python3 -I /usr/bin/limma-greeter-provision --pam-session' in (root / 'greetd/pam').read_text()
+    path = root / 'scripts/limma-greeter-provision'
     spec = importlib.util.spec_from_loader('login_provision', SourceFileLoader('login_provision', str(path)))
     tool = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(tool)
@@ -747,10 +747,10 @@ def current_selection_checks(base):
     connection = MagicMock()
     connection.__enter__.return_value = connection
     def response():
-        connection.recv.return_value = (json.dumps({'Ok': {'EmakiWallpaper': status}}) + '\n').encode()
+        connection.recv.return_value = (json.dumps({'Ok': {'LIMMAWallpaper': status}}) + '\n').encode()
     response()
     environment = dict(XDG_CONFIG_HOME=str(source), XDG_CACHE_HOME=str(source / 'cache'), HOME=str(source),
-                       NIRI_SOCKET=str(source / 'socket'), EMAKI_GREETER_WALLPAPER_ROOT='')
+                       NIRI_SOCKET=str(source / 'socket'), LIMMA_GREETER_WALLPAPER_ROOT='')
     with patch.dict(os.environ, environment), patch.object(wallpaper.socket, 'socket', return_value=connection):
         destination.mkdir(mode=0o2750)
         destination.chmod(0o2750)
@@ -825,11 +825,11 @@ def current_selection_checks(base):
         assert started.call_count == 2, 'one image daemon start per ring failure, never a loop'
         with patch.dict(os.environ, {'NIRI_SOCKET': ''}):
             assert publisher.ring_failed() is None
-        for outcome in (MagicMock(returncode=0), FileNotFoundError(), subprocess.TimeoutExpired('emaki-autostart', 5)):
+        for outcome in (MagicMock(returncode=0), FileNotFoundError(), subprocess.TimeoutExpired('limma-autostart', 5)):
             with patch.object(publisher.subprocess, 'run', side_effect=[outcome]) as run:
                 publisher.start_image_daemon()
             # The login opt-out of the wallpaper is honoured; the compositor owns the daemon.
-            assert run.call_args.args[0] == ['emaki-autostart', 'wallpaper', 'emaki-session-wallpaper', '--spawn']
+            assert run.call_args.args[0] == ['limma-autostart', 'wallpaper', 'limma-session-wallpaper', '--spawn']
         status['load_state'] = 'failed'
         response()
         assert list(publisher.prepare_publication(config, destination)[0].values()) == [stale.read_bytes()], 'failed assets retain the image daemon fallback'
@@ -847,7 +847,7 @@ def current_selection_checks(base):
         assert result['state'] == 'ready'
         assert Image.open(Path(unquote(urlparse(result['texture']).path))).getpixel((12, 8)) == (0, 0, 255)
         assert ring in publisher.watch_paths(config)
-        settings = source / 'emaki/settings.toml'
+        settings = source / 'limma/settings.toml'
         settings.parent.mkdir()
         settings.write_text('schema_version = 1\n[appearance]\nwallpaper = ' + json.dumps(str(managed)))
         assert settings in publisher.watch_paths(config)
@@ -864,7 +864,7 @@ def current_selection_checks(base):
         assert wallpaper.current_wallpaper_config(source) is None
         assert publisher.attempt(config, destination) == {'state': 'pending'}
         connection.reset_mock()
-        with patch.dict(os.environ, EMAKI_GREETER_WALLPAPER_ROOT=str(source)):
+        with patch.dict(os.environ, LIMMA_GREETER_WALLPAPER_ROOT=str(source)):
             assert wallpaper.texture(24, 16, 1, 'Fixture', 'sharp')['state'] == 'ready'
             connection.connect.assert_not_called()
     assert config.read_bytes() == original, 'selection never rewrites personal configuration'
@@ -889,7 +889,7 @@ def main():
         destination.chmod(0o2750)
         published_config = destination / 'wpaperd/config.toml'
         cache = base / 'cache'
-        environment = dict(os.environ, EMAKI_GREETER_WALLPAPER_ROOT=str(destination),
+        environment = dict(os.environ, LIMMA_GREETER_WALLPAPER_ROOT=str(destination),
                            XDG_CONFIG_HOME='/home/DO_NOT_READ/config', HOME='/home/DO_NOT_READ',
                            XDG_CACHE_HOME=str(cache))
 
@@ -1066,7 +1066,7 @@ def main():
         (destination / 'wpaperd').unlink()
         original_directory.rename(destination / 'wpaperd')
         published_config.chmod(0o640)
-        with patch.dict(os.environ, environment | {'EMAKI_GREETER_WALLPAPER_ROOT': str(destination_link)}):
+        with patch.dict(os.environ, environment | {'LIMMA_GREETER_WALLPAPER_ROOT': str(destination_link)}):
             assert wallpaper.texture(80, 50, 1, 'Fixture', 'sharp')['state'] == 'config_invalid'
 
         # Absolute paths and .. cannot cause even an attempted read outside root.
@@ -1114,7 +1114,7 @@ def main():
         users_gate.chmod(0o111)
         try:
             assert publisher.publish(config, gated_destination)['state'] == 'published'
-            with patch.dict(os.environ, environment | {'EMAKI_GREETER_WALLPAPER_ROOT': str(gated_destination)}):
+            with patch.dict(os.environ, environment | {'LIMMA_GREETER_WALLPAPER_ROOT': str(gated_destination)}):
                 assert wallpaper.texture(80, 50, 1, 'Fixture', 'sharp')['state'] == 'ready'
         finally:
             users_gate.chmod(0o700)
@@ -1238,16 +1238,16 @@ Scope {
                                QML_DISABLE_DISK_CACHE='1', HOME=str(qml_home),
                                XDG_RUNTIME_DIR=str(runtime_path(qml_home)), XDG_CACHE_HOME=str(qml_home / 'cache'),
                                XDG_CONFIG_HOME=str(qml_home / 'config'), XDG_DATA_HOME=str(qml_home / 'data'),
-                               XDG_STATE_HOME=str(qml_home / 'state'), EMAKI_PYTHON=sys.executable,
+                               XDG_STATE_HOME=str(qml_home / 'state'), LIMMA_PYTHON=sys.executable,
                                PYTHONPATH=str(injection))
         for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'DBUS_SESSION_BUS_ADDRESS',
-                    'EMAKI_GREETER_WALLPAPER_ROOT'):
+                    'LIMMA_GREETER_WALLPAPER_ROOT'):
             qml_environment.pop(key, None)
         qml = subprocess.run([shutil.which('qs'), '-p', str(qml_home / 'test.qml'), '--no-color'],
                              env=qml_environment, capture_output=True, text=True, timeout=8)
         assert qml.returncode == 0, qml.stdout + qml.stderr
         assert 'PUBLISHED_WALLPAPER_READY' in qml.stdout + qml.stderr, qml.stdout + qml.stderr
-        assert list((qml_home / 'cache/emaki/wallpaper-sharp').glob('*.png'))
+        assert list((qml_home / 'cache/limma/wallpaper-sharp').glob('*.png'))
         assert str(source) not in qml.stdout + qml.stderr
         assert not injection_marker.exists(), 'greeter helper must ignore Python user/import environment'
         disabled_marker = qml_home / 'disabled-helper-was-run'
@@ -1278,12 +1278,12 @@ Scope {
 }
 ''')
         disabled_result = subprocess.run([shutil.which('qs'), '-p', str(qml_home / 'disabled.qml'), '--no-color'],
-                                        env=qml_environment | {'EMAKI_PYTHON': str(unused_python)}, capture_output=True,
+                                        env=qml_environment | {'LIMMA_PYTHON': str(unused_python)}, capture_output=True,
                                         text=True, timeout=8)
         assert disabled_result.returncode == 0, disabled_result.stdout + disabled_result.stderr
         assert not disabled_marker.exists(), 'disabled greeter source must never launch a helper'
-        assert (ROOT / 'systemd/emaki-greeter-wallpaper.path').read_text().find('PathChanged=%h/.config/wpaperd/config.toml') >= 0
-        assert '--watch' in (ROOT / 'systemd/emaki-greeter-wallpaper-watch.service').read_text()
+        assert (ROOT / 'systemd/limma-greeter-wallpaper.path').read_text().find('PathChanged=%h/.config/wpaperd/config.toml') >= 0
+        assert '--watch' in (ROOT / 'systemd/limma-greeter-wallpaper-watch.service').read_text()
         # Provisioning refuses nonroot before reading any account/user paths.
         with patch.object(provisioner, 'account_ids') as account_reads:
             try:
@@ -1307,8 +1307,8 @@ Scope {
             with patch.object(provisioner.os, 'getuid', return_value=0), patch.object(provisioner.os, 'geteuid', return_value=0), \
                     patch.object(provisioner, 'ensure_directory', side_effect=record_directory):
                 assert provisioner.provision(offline, no_user) is None
-            assert [entry[0] for entry in created] == ['emaki-greeter', 'handoff', 'users', 'home', 'state', 'cache', 'config', 'data']
-            assert created[:3] == [('emaki-greeter', 0o755, 0, 0), ('handoff', 0o711, 947, 947), ('users', 0o711, 0, 0)]
+            assert [entry[0] for entry in created] == ['limma-greeter', 'handoff', 'users', 'home', 'state', 'cache', 'config', 'data']
+            assert created[:3] == [('limma-greeter', 0o755, 0, 0), ('handoff', 0o711, 947, 947), ('users', 0o711, 0, 0)]
             assert all(entry[1:] == (0o700, 947, 947) for entry in created[3:])
         (offline / 'etc/passwd').unlink()
         (offline / 'etc/passwd').symlink_to(config)
@@ -1322,7 +1322,7 @@ Scope {
         assert 'rmdir --ignore-fail-on-non-empty $(SYSTEMD)/user/graphical-session.target.wants' in makefile
         uninstall = makefile.split('uninstall:\n', 1)[1]
         assert uninstall.index('--purge-published') < uninstall.index('rm -f $(BIN)')
-        assert 'python3 -I scripts/emaki-greeter-provision' in uninstall
+        assert 'python3 -I scripts/limma-greeter-provision' in uninstall
         for user, expects_hint in ((None, False), ('fixture', True)):
             hint = io.StringIO()
             with patch.object(provisioner, 'provision', return_value=user), \
@@ -1335,10 +1335,10 @@ Scope {
         default_config_checks(base)
         current_selection_checks(base)
         look_publication_checks(base)
-        watcher_unit =(ROOT / 'systemd/emaki-greeter-wallpaper-watch.service').read_text()
+        watcher_unit =(ROOT / 'systemd/limma-greeter-wallpaper-watch.service').read_text()
         assert 'StartLimitIntervalSec=60' in watcher_unit and 'StartLimitBurst=5' in watcher_unit
         # Started before the compositor, a publisher has no NIRI_SOCKET and keeps the old photo.
-        for unit in ('emaki-greeter-wallpaper-watch.service', 'emaki-greeter-wallpaper.service'):
+        for unit in ('limma-greeter-wallpaper-watch.service', 'limma-greeter-wallpaper.service'):
             assert 'After=niri.service lili.service' in (ROOT / 'systemd' / unit).read_text(), unit
     print('Greeter wallpaper: safe publication/removal/purge, PNG/JPEG/WebP-only/no Ghostscript, bounds/symlinks/races, private roots, inotify, isolated QS helpers, optional provisioning/hints, private refusal codes: PASS')
 

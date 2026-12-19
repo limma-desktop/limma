@@ -8,13 +8,13 @@ helper can build exactly what the person reviewed or refuse.
 """
 
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
     import sys as _i18n_sys
     from pathlib import Path as _I18nPath
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[1] / 'scripts'))
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
-    from emaki_i18n import translation
+    from limma_i18n import translation
 
 _ = translation('programs').gettext
 
@@ -44,7 +44,7 @@ NAME = re.compile(r'[a-z0-9@_+][a-z0-9@._+-]{0,127}\Z')
 # Package names are lower case; a dependency can also name a library a package provides (libFLAC.so).
 DEPENDENCY = re.compile(r'(?P<name>[A-Za-z0-9@_+][A-Za-z0-9@._+-]{0,127})(?:(?:<=|>=|<|>|=)[^\s<>=]{1,256})?\Z')
 COMMIT = re.compile(r'[0-9a-f]{40}\Z')
-# Emaki installs neither by default; makepkg needs both. They are build-only.
+# LIMMA installs neither by default; makepkg needs both. They are build-only.
 BUILD_TOOLS = ('base-devel', 'git')
 # Exact name and the upstream binary repackaging are the same program;
 # development snapshots (-git and the like) are their own entries.
@@ -70,7 +70,7 @@ class Refused(ValueError):
 # Consent -------------------------------------------------------------------
 
 def consent_path(config_home):
-    return Path(config_home) / 'emaki' / 'programs-aur.json'
+    return Path(config_home) / 'limma' / 'programs-aur.json'
 
 
 def consent(path):
@@ -201,7 +201,7 @@ def fetch_json(url, opener=urlopen):
     """A fresh, bounded RPC read: a plan must never rest on a cached version."""
     if not url.startswith(RPC):
         raise ValueError(_('Not an AUR RPC address'))
-    request = Request(url, headers={'User-Agent': 'Emaki-programs', 'Accept': 'application/json'})
+    request = Request(url, headers={'User-Agent': 'LIMMA-programs', 'Accept': 'application/json'})
     with opener(request, timeout=20) as response:
         if not response.url.startswith(ORIGIN):
             raise ValueError(_('The AUR redirected an RPC request'))
@@ -274,7 +274,7 @@ def popular(stream, count=POPULAR):
 
 def fetch_meta(opener=urlopen):
     """The AUR's metadata archive (about 10 MB), read whole and bounded."""
-    request = Request(META, headers={'User-Agent': 'Emaki-programs'})
+    request = Request(META, headers={'User-Agent': 'LIMMA-programs'})
     with opener(request, timeout=60) as response:
         if not response.url.startswith(ORIGIN):
             raise ValueError(_('The AUR redirected the metadata archive'))
@@ -378,7 +378,7 @@ def parse_refs(raw):
 def head_commit(base, opener=urlopen):
     """The exact recipe commit, read without Git installed (smart HTTP, protocol v0)."""
     url = ORIGIN + quote(valid_name(base), safe='') + '.git/info/refs?service=git-upload-pack'
-    request = Request(url, headers={'User-Agent': 'Emaki-programs'})
+    request = Request(url, headers={'User-Agent': 'LIMMA-programs'})
     with opener(request, timeout=20) as response:
         if not response.url.startswith(ORIGIN):
             raise ValueError(_('The AUR redirected the recipe address'))

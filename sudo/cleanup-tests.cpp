@@ -14,7 +14,7 @@
 #include <sys/stat.h>
 #include <thread>
 #include <unistd.h>
-using namespace emaki::sudo_channel;
+using namespace limma::sudo_channel;
 using namespace std::chrono_literals;
 namespace fs = std::filesystem;
 extern "C" int __real_fstat(int, struct stat *);
@@ -26,7 +26,7 @@ extern "C" int __wrap_fstat(int fd, struct stat *s) {
     s->st_uid = 0;
   return result;
 }
-namespace emaki::sudo_channel {
+namespace limma::sudo_channel {
 bool disableTimestampBatch(const char *directory, uid_t uid,
                            const std::vector<TimestampParent> &parents,
                            TimestampBatch &batch,
@@ -75,12 +75,12 @@ bool disableTimestampBatch(const char *directory, uid_t uid,
   out << parents.size() << '\n';
   return out.good();
 }
-} // namespace emaki::sudo_channel
+} // namespace limma::sudo_channel
 struct Fixture {
   fs::path root;
   Fixture() {
     std::string pattern =
-        (fs::temp_directory_path() / "emaki-cleanup-XXXXXX").string();
+        (fs::temp_directory_path() / "limma-cleanup-XXXXXX").string();
     char *name = mkdtemp(pattern.data());
     assert(name);
     root = name;

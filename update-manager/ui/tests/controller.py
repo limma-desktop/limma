@@ -114,7 +114,7 @@ def rendered_window():
         backend.parent.mkdir(parents=True)
         backend.write_text(BACKEND.format(python=sys.executable))
         backend.chmod(0o700)
-        programs = root / 'emaki-programs'
+        programs = root / 'limma-programs'
         programs.write_text('#!' + sys.executable + '\nimport json, sys\n'
                             'if sys.argv[1] == "list": print(json.dumps(dict(ok=True, programs=[])))\n'
                             'else:\n'
@@ -181,12 +181,12 @@ def run(scenario):
         backend = root / 'backend'
         backend.write_text(BACKEND.format(python=sys.executable))
         backend.chmod(0o700)
-        controller = (UI / 'UpdateController.qml').read_text().replace('interval: 10000', 'interval: 50').replace('@EMAKI_DATADIR@', str(ROOT))
+        controller = (UI / 'UpdateController.qml').read_text().replace('interval: 10000', 'interval: 50').replace('@LIMMA_DATADIR@', str(ROOT))
         command = 'Shell.Platform.libexecDir + "/update-manager-backend"'
         assert controller.count(command) == 4
         (root / 'UpdateController.qml').write_text(controller.replace(command, json.dumps(str(backend))))
         shutil.copyfile(UI / 'tests/ControllerTest.qml', root / 'ControllerTest.qml')
-        (root / 'ManagerLogic.js').write_text((UI / 'ManagerLogic.js').read_text().replace('@EMAKI_DATADIR@', str(ROOT)))
+        (root / 'ManagerLogic.js').write_text((UI / 'ManagerLogic.js').read_text().replace('@LIMMA_DATADIR@', str(ROOT)))
         env = dict(os.environ, QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1', QS_DISABLE_CRASH_HANDLER='1', TEST_SCENARIO=scenario, TEST_CALLS=str(root / 'calls'))
         for name in ('runtime', 'cache', 'config', 'data', 'state'):
             (root / name).mkdir(mode=0o700)

@@ -40,17 +40,17 @@ class ApplicationEnvironmentTests(unittest.TestCase):
                            LD_LIBRARY_PATH=str(base / 'personal-libraries'),
                            LD_PRELOAD='', MALLOC_CONF='personal-malloc',
                            SESSION_ONLY='kept', WAYLAND_SOCKET='77',
-                           EMAKI_SHELL_PROCESS_ID='private',
-                           EMAKI_SHELL_ORIGINAL_MALLOC_CONF='private',
-                           EMAKI_SHELL_SESSION_ENV='must not escape')
+                           LIMMA_SHELL_PROCESS_ID='private',
+                           LIMMA_SHELL_ORIGINAL_MALLOC_CONF='private',
+                           LIMMA_SHELL_SESSION_ENV='must not escape')
             for mode in ('scope', 'fail'):
                 with self.subTest(mode=mode):
                     output = base / (mode + '.json')
                     session['SCOPE_MODE'] = mode
                     with patch.dict(os.environ, {}, clear=True):
-                        trusted = runpy.run_path(str(ROOT / 'scripts/emaki-shell-trusted'))
+                        trusted = runpy.run_path(str(ROOT / 'scripts/limma-shell-trusted'))
                     restricted = trusted['environment'](base / 'generation',
-                        dict(session, EMAKI_SHELL_SESSION_ENV=json.dumps(session)))
+                        dict(session, LIMMA_SHELL_SESSION_ENV=json.dumps(session)))
                     restricted['WAYLAND_SOCKET'] = '91'
                     restricted['SHELL_ONLY'] = 'must not escape'
                     self.assertNotEqual(restricted['PATH'], session['PATH'])
@@ -73,7 +73,7 @@ class ApplicationEnvironmentTests(unittest.TestCase):
 
     def test_direct_trusted_launch_captures_environment_before_filtering(self):
         with patch.dict(os.environ, {}, clear=True):
-            trusted = runpy.run_path(str(ROOT / 'scripts/emaki-shell-trusted'))
+            trusted = runpy.run_path(str(ROOT / 'scripts/limma-shell-trusted'))
         for malloc in ({}, {'MALLOC_CONF': ''}, {'MALLOC_CONF': 'personal'}):
             session = dict(PATH='personal-path', QT_QPA_PLATFORMTHEME='qt6ct',
                            QT_DISABLE_SHADER_DISK_CACHE='0', QSG_RHI_DISABLE_SHADER_DISK_CACHE='0',

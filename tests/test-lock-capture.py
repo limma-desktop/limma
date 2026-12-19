@@ -68,7 +68,7 @@ def main():
                        DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(profile / 'no-session'),
                        DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(profile / 'no-system'),
                        LOCK_CAPTURE_FIXTURE=mode,
-                       EMAKI_SHELL_SHADER_DIR=str(profile / 'missing-shaders'))
+                       LIMMA_SHELL_SHADER_DIR=str(profile / 'missing-shaders'))
             for name in ('DISPLAY', 'WAYLAND_DISPLAY', 'QT_LOGGING_RULES', 'QT_SCALE_FACTOR'):
                 env.pop(name, None)
             # Shipped marks and cursor previews are inputs, not saved captures.

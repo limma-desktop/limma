@@ -1,0 +1,15 @@
+[Unit]
+Description=Publish a private wallpaper copy for the LIMMA Login screen
+PartOf=graphical-session.target
+# NIRI_SOCKET: see limma-greeter-wallpaper-watch.service.
+After=niri.service lili.service
+ConditionUser=!root
+ConditionPathIsDirectory=/var/lib/limma-greeter/users/%u
+
+[Service]
+Type=oneshot
+ExecStart=python3 -B @LIMMA_DATADIR@/shell/helpers/publish-wallpaper.py
+UMask=0027
+NoNewPrivileges=yes
+TimeoutStartSec=20
+Slice=session.slice

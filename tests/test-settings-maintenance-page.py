@@ -33,7 +33,7 @@ name = Path(sys.argv[0]).name
 base = Path(os.environ['FIXTURE_ROOT'])
 with (base / 'calls.jsonl').open('a') as stream:
     stream.write(json.dumps([name, *sys.argv[1:]]) + '\\n')
-if name == 'emaki-terminal':
+if name == 'limma-terminal':
     assert sys.argv[1:] == ['--change-password', '--json']
     marker = base / 'password-attempts'
     attempt = int(marker.read_text()) if marker.exists() else 0
@@ -43,15 +43,15 @@ if name == 'emaki-terminal':
     state, message = outcomes[min(attempt, 2)]
     print(json.dumps({'schema_version': 1, 'status': state, 'message': message}))
     sys.exit(0)
-if name == 'emaki-settings-power':
+if name == 'limma-settings-power':
     print(json.dumps({'state': 'ready', 'values': {}, 'defaults': {}, 'batteries': []}))
     sys.exit(0)
-if name == 'emaki-update-channel':
+if name == 'limma-update-channel':
     assert sys.argv[1:] == ['status', '--json']
     print(json.dumps({'schema_version': 1, 'status': 'read', 'editable': True, 'channel': 'stable'}))
     sys.exit(0)
 assert name == 'pkexec'
-assert Path(sys.argv[1]).name == 'emaki-update-channel'
+assert Path(sys.argv[1]).name == 'limma-update-channel'
 assert sys.argv[2] == 'set' and sys.argv[4:] == ['--json']
 value = sys.argv[3]
 marker = base / 'testing-seen'
@@ -62,7 +62,7 @@ if value == 'testing':
     marker.touch()
 print(json.dumps({'schema_version': 1, 'status': 'applied', 'editable': True, 'channel': value}))
 '''
-    for command in ('emaki-update-channel', 'pkexec', 'emaki-terminal', 'emaki-settings-power'):
+    for command in ('limma-update-channel', 'pkexec', 'limma-terminal', 'limma-settings-power'):
         helper = base / 'bin' / command
         helper.write_text(helper_source)
         helper.chmod(0o700)
@@ -85,23 +85,23 @@ print(json.dumps({'schema_version': 1, 'status': 'applied', 'editable': True, 'c
     for error in ('ReferenceError', 'TypeError', 'Binding loop', 'Unable to assign', 'Cannot assign'):
         assert error not in output, output
     calls = [json.loads(line) for line in (base / 'calls.jsonl').read_text().splitlines()]
-    assert [call for call in calls if call[0] == 'emaki-terminal'] == [
-        ['emaki-terminal', '--change-password', '--json']] * 3, calls
-    assert [call for call in calls if call[0] == 'emaki-update-channel'] == [
-        ['emaki-update-channel', 'status', '--json']], calls
+    assert [call for call in calls if call[0] == 'limma-terminal'] == [
+        ['limma-terminal', '--change-password', '--json']] * 3, calls
+    assert [call for call in calls if call[0] == 'limma-update-channel'] == [
+        ['limma-update-channel', 'status', '--json']], calls
     privileged = [call for call in calls if call[0] == 'pkexec']
     assert len(privileged) == 3, calls
     target = privileged[0][1]
-    assert Path(target).is_absolute() and Path(target).name == 'emaki-update-channel', calls
+    assert Path(target).is_absolute() and Path(target).name == 'limma-update-channel', calls
     assert privileged == [['pkexec', target, 'set', value, '--json']
                           for value in ('testing', 'stable', 'testing')], calls
-    assert [call for call in calls if call[0] == 'emaki-settings-power'] == [
-        ['emaki-settings-power', 'status', '--json']], calls
+    assert [call for call in calls if call[0] == 'limma-settings-power'] == [
+        ['limma-settings-power', 'status', '--json']], calls
     # Restrict lookup to the fixture executables for missing-command cases.
     # The interpreter symlink is the only additional executable they need.
     (base / 'bin/python3').symlink_to(shutil.which('python3'))
-    for mode, command in (('missing-channel', 'emaki-update-channel'),
-                          ('missing-terminal', 'emaki-terminal')):
+    for mode, command in (('missing-channel', 'limma-update-channel'),
+                          ('missing-terminal', 'limma-terminal')):
         helper = base / 'bin' / command
         helper.rename(helper.with_suffix('.disabled'))
         missing_env = dict(env, PATH=str(base / 'bin'), MAINTENANCE_FIXTURE_MODE=mode)

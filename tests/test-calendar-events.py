@@ -42,7 +42,7 @@ if args.evidence:
     with tempfile.TemporaryDirectory(prefix='calendar-render-') as temporary:
         home = Path(temporary) / 'home'
         home.mkdir(mode=0o700)
-        render_env = {'HOME': str(home), 'EMAKI_NOTES_HELPER': str(home / 'absent-helper')}
+        render_env = {'HOME': str(home), 'LIMMA_NOTES_HELPER': str(home / 'absent-helper')}
         target = Path(temporary) / 'shell'
         shutil.copytree(ROOT / 'shell', target)
         shutil.copyfile(ROOT / 'tests/fixtures/CalendarEventsRender.qml', target / 'fixture.qml')

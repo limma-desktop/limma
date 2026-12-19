@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Artur Yakymenko
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import "file:@EMAKI_DATADIR@/shell" as Shell
+import "file:@LIMMA_DATADIR@/shell" as Shell
 import QtQuick.Layouts
 
 Text {

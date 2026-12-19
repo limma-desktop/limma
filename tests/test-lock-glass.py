@@ -34,7 +34,7 @@ def main():
                    TMPDIR=str(profile / 'tmp'), PYTHONDONTWRITEBYTECODE='1', NIRI_SOCKET='',
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(profile / 'no-session'),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(profile / 'no-system'),
-                   EMAKI_SHELL_SHADER_DIR=str(profile / 'missing-shaders'))
+                   LIMMA_SHELL_SHADER_DIR=str(profile / 'missing-shaders'))
         for name in ('DISPLAY', 'WAYLAND_DISPLAY', 'QT_LOGGING_RULES'):
             env.pop(name, None)
         for fixture, marker in [('LockGlassTest.qml', 'LOCK_GLASS_COMPLETE'),

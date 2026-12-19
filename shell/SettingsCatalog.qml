@@ -11,7 +11,7 @@ Scope {
     property var notificationStore: null
     // A client outside the shell directory (the manager's own qs) names the installed helper.
     property string helper: Quickshell.shellPath("helpers/launcher-tools.py")
-    readonly property string profile: Quickshell.env("EMAKI_SETTINGS_PROFILE")
+    readonly property string profile: Quickshell.env("LIMMA_SETTINGS_PROFILE")
     readonly property var values: SettingsBridge.values
     property var history: []
     property var defaults: []
@@ -52,7 +52,7 @@ Scope {
         if (wallpaperChooserError)
             return;
         wallpaperChooserError = qsTr("Could not choose a picture. Your wallpaper has not changed.");
-        notificationStore?.local("Emaki", wallpaperChooserError, "");
+        notificationStore?.local("LIMMA", wallpaperChooserError, "");
     }
     PrivateJob {
         id: wallpaperChooserJob
@@ -93,7 +93,7 @@ Scope {
         if (overviewChooserError)
             return;
         overviewChooserError = message;
-        notificationStore?.local("Emaki", overviewChooserError, "");
+        notificationStore?.local("LIMMA", overviewChooserError, "");
     }
     PrivateJob {
         id: overviewChooserJob
@@ -136,7 +136,7 @@ Scope {
         const message = qsTr("The change could not be confirmed. Check the current value before trying again.");
         if (currentChoice === "wallpaper") {
             wallpaperChooserError = message;
-            notificationStore?.local("Emaki", message, "");
+            notificationStore?.local("LIMMA", message, "");
         } else {
             overviewChoiceFailed(message);
         }
@@ -164,7 +164,7 @@ Scope {
                 action: next.action,
                 args: next.args,
                 profile: profile,
-                binary: Quickshell.env("EMAKI_BIN")
+                binary: Quickshell.env("LIMMA_BIN")
             });
         }
     }
@@ -224,7 +224,7 @@ Scope {
     // Start from the durable store without opening a settings page.
     Component.onCompleted: send("list", [])
     // Atomic source replacement is the durable commit notification. The root
-    // watch also catches creation of the emaki directory on the first change.
+    // watch also catches creation of the limma directory on the first change.
     readonly property string configRoot: profile ? profile + "/config" : (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config")
     FileView {
         path: settings.configRoot + "/."
@@ -239,7 +239,7 @@ Scope {
     }
     FileView {
         id: source
-        path: settings.configRoot + "/emaki/settings.toml"
+        path: settings.configRoot + "/limma/settings.toml"
         preload: false
         watchChanges: true
         printErrors: false

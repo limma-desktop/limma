@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Wayland
 
 // What the window switcher cuts its live pictures from: one capture of its output while the
-// switcher is open, none otherwise. Emaki's niri leaves the shell's own surfaces out of the
+// switcher is open, none otherwise. LIMMA's niri leaves the shell's own surfaces out of the
 // shell's capture, so the windows under the panel are in it. A fresh capture each opening (a
 // reused one waits for damage that a still screen never makes, GOTCHAS "copy_with_damage"),
 // used two frames after its first content (GOTCHAS "A fresh screencopy's first frame").

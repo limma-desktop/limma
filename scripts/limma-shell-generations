@@ -1,0 +1,29 @@
+#!/usr/bin/python3 -IB
+# Copyright (C) 2026 Artur Yakymenko
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Create and prune protected shell generations after a package install or upgrade."""
+import os
+from pathlib import Path
+import sys
+
+sys.path.insert(0, '@LIMMA_LIBEXECDIR@')
+from limma_shell_tree import publish
+
+
+def main():
+    if os.geteuid() != 0 or sys.argv[1:] != ['install']:
+        raise ValueError('root package installation is required')
+    os.umask(0o022)
+    os.environ['PATH'] = '@LIMMA_TRUSTED_PATH@'
+    publish(Path('@LIMMA_DATADIR@/shell'), Path('@LIMMA_BINDIR@/limma'),
+            Path('@LIMMA_BINDIR@/limma-session-files'),
+            [Path('@LIMMA_LIBEXECDIR@') / name
+             for name in ('limma_session_state.py', 'limma_paths.py')])
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, ValueError) as error:
+        print(f'limma-shell-generations: {error}', file=sys.stderr)
+        sys.exit(1)

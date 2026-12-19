@@ -1,0 +1,20 @@
+[package]
+name = "limma-cli"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "limma"
+path = "src/main.rs"
+
+[features]
+test-hooks = ["limma-core/test-hooks"]
+
+[dependencies]
+limma-core = { path = "../limma-core" }
+serde_json = "1"
+
+[lints]
+workspace = true

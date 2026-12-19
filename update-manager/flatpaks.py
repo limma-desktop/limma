@@ -3,13 +3,13 @@
 """Optional Flatpak discovery and updates, kept behind the update backend."""
 
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
     import sys as _i18n_sys
     from pathlib import Path as _I18nPath
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[1] / 'scripts'))
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
-    from emaki_i18n import translation
+    from limma_i18n import translation
 
 _ = translation('programs').gettext
 
@@ -91,7 +91,7 @@ def update(command, emit):
     for scope in scopes:
         emit('progress', phase='flatpak', message=_('Updating Flatpak applications ({scope})…').format(scope=scope))
         output = command(['systemd-inhibit', '--what=shutdown:sleep:handle-lid-switch', '--mode=block',
-                          '--who=Emaki updates', '--why=' + _('Updating Emaki'),
+                          '--who=LIMMA updates', '--why=' + _('Updating LIMMA'),
                           'flatpak', 'update', scope_option(scope), '--noninteractive', '--assumeyes'],
                          timeout=7200)
         if output.strip():

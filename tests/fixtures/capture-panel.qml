@@ -7,9 +7,9 @@ import "CaptureText.js" as CaptureText
 
 ShellRoot {
     id: fixture
-    readonly property int viewportWidth: Number(Quickshell.env("EMAKI_CAPTURE_TEST_WIDTH")) || 800
-    readonly property int viewportHeight: Number(Quickshell.env("EMAKI_CAPTURE_TEST_HEIGHT")) || 600
-    readonly property string destination: Quickshell.env("EMAKI_CAPTURE_TEST_OUTPUT")
+    readonly property int viewportWidth: Number(Quickshell.env("LIMMA_CAPTURE_TEST_WIDTH")) || 800
+    readonly property int viewportHeight: Number(Quickshell.env("LIMMA_CAPTURE_TEST_HEIGHT")) || 600
+    readonly property string destination: Quickshell.env("LIMMA_CAPTURE_TEST_OUTPUT")
     property int stage: 0
     property bool failed: false
     function check(value, message) {
@@ -55,7 +55,7 @@ ShellRoot {
         check(controller.area.x === before + 1, label + " keyboard area movement");
     }
     function exerciseArea() {
-        if (["es", "pt_BR"].indexOf(Quickshell.env("EMAKI_LANGUAGE")) >= 0)
+        if (["es", "pt_BR"].indexOf(Quickshell.env("LIMMA_LANGUAGE")) >= 0)
             check(CaptureText.text() !== "Text" && CaptureText.qr() !== "QR code", "recognition labels use compiled translations");
         controller.opened = true;
         controller.ready = true;

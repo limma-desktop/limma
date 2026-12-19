@@ -103,7 +103,7 @@ with tempfile.TemporaryDirectory(prefix="notification-store-", dir="/tmp") as te
             if name == "state" and mode == "fresh-missing-parent":
                 continue
             (work / name).mkdir(mode=0o700)
-        state = work / "state/emaki/notifications.json"
+        state = work / "state/limma/notifications.json"
         if mode not in ("fresh-home", "fresh-missing-parent", "fresh-save"):
             state.parent.mkdir(mode=0o755)
             state.parent.chmod(0o755)

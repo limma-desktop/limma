@@ -9,7 +9,7 @@
 #define main brokerProductionMain
 #include "broker.cpp"
 #undef main
-using namespace emaki::sudo_channel;
+using namespace limma::sudo_channel;
 
 namespace {
 unsigned effectiveCapabilities() {
@@ -52,7 +52,7 @@ int main() {
   const gid_t gid = account->pw_gid;
   const gid_t root = 0;
   assert(setgroups(1, &root) == 0);
-  char pattern[] = "/tmp/emaki-filesystem-XXXXXX";
+  char pattern[] = "/tmp/limma-filesystem-XXXXXX";
   const char *created = mkdtemp(pattern);
   assert(created);
   const std::string base(created), runtime = base + "/runtime", secret = base + "/secret";

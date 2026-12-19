@@ -43,7 +43,7 @@ if args[:3] == ['msg', 'action', 'focus-monitor']:
     (root / 'focus').write_text(args[3]); sys.exit(0)
 if args == ['msg', 'action', 'load-config-file']:
     state = json.loads((root / 'inherited').read_text())
-    managed = Path(os.environ['XDG_CONFIG_HOME']) / 'emaki' / 'displays.kdl'
+    managed = Path(os.environ['XDG_CONFIG_HOME']) / 'limma' / 'displays.kdl'
     document = {'outputs': {}}
     if managed.exists():
         marker = '// Display preferences: '

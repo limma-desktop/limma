@@ -10,7 +10,7 @@ import Quickshell.Wayland
 Scope {
     id: root
     readonly property bool translationsReady: Translation.initialize()
-    readonly property string token: Quickshell.env("EMAKI_SESSION_START")
+    readonly property string token: Quickshell.env("LIMMA_SESSION_START")
     readonly property bool valid: /^[0-9a-f]{32}$/.test(token)
     property var context: ({})
     property var observation: ({})
@@ -23,7 +23,7 @@ Scope {
     signal revealing
     signal completed
     function event(phase: string, detail: var): void {
-        console.info("EMAKI_SESSION_COVER " + JSON.stringify(Object.assign({
+        console.info("LIMMA_SESSION_COVER " + JSON.stringify(Object.assign({
             phase: phase,
             handoffAtMs: root.context.visual?.createdMs || 0,
             atMs: Date.now(),
@@ -59,7 +59,7 @@ Scope {
         // Warning level: the session filters debug lines, and a login without its pour-down
         // must be visible in a field log (G9: no log could say why one was missing).
         if (!drained)
-            console.warn("EMAKI_SESSION_COVER " + JSON.stringify({
+            console.warn("LIMMA_SESSION_COVER " + JSON.stringify({
                 phase: "no-drain",
                 loaded: context.active === true,
                 atMs: Date.now()
@@ -169,7 +169,7 @@ Scope {
     }
     Process {
         id: release
-        command: ["lili", "msg", "action", "emaki-startup-cover-release"]
+        command: ["lili", "msg", "action", "limma-startup-cover-release"]
         onExited: (code, status) => {
             if (code === 0 && status === 0 && !root.closed)
                 transition.beginDrain();
@@ -198,7 +198,7 @@ Scope {
             }
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.namespace: "emaki-session-cover"
+            WlrLayershell.namespace: "limma-session-cover"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             mask: Region {}

@@ -45,8 +45,8 @@ class KittyLook(unittest.TestCase):
             conf = base / 'kitty.conf'
             # /etc/skel's kitty.conf, pointed at the repository's theme, plus a person's lines.
             skel = (ROOT / 'etc-skel/.config/kitty/kitty.conf').read_text()
-            self.assertIn('include /usr/share/emaki/kitty/theme.conf', skel)
-            conf.write_text(skel.replace('/usr/share/emaki/kitty/theme.conf', str(ROOT / 'kitty/theme.conf'))
+            self.assertIn('include /usr/share/limma/kitty/theme.conf', skel)
+            conf.write_text(skel.replace('/usr/share/limma/kitty/theme.conf', str(ROOT / 'kitty/theme.conf'))
                             + personal_lines)
             env = {'HOME': str(base / 'home'), 'XDG_CONFIG_HOME': str(base / 'config'),
                    'KITTY_CONFIG_DIRECTORY': str(base / 'config'), 'XDG_RUNTIME_DIR': str(base / 'runtime'),
@@ -68,7 +68,7 @@ class KittyLook(unittest.TestCase):
         self.assertEqual(look['background_opacity'], 0.75)
         self.assertEqual(look['background_opacity'], TOKENS['opacity']['terminal'])
         self.assertIs(look['dynamic_background_opacity'], True)
-        # The colour theme stays: the opacity applies to Emaki's own background.
+        # The colour theme stays: the opacity applies to LIMMA's own background.
         self.assertEqual(look['background'], TOKENS['color']['background'])
 
     def test_personal_lines_after_the_include_win(self):

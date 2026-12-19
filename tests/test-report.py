@@ -21,8 +21,8 @@ from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = 'https://github.com/emakish/emaki/issues/new'
-IDS = ['emaki', 'channel', 'kernel', 'hardware', 'logs']
+TARGET = 'https://github.com/limma-desktop/limma/issues/new'
+IDS = ['limma', 'channel', 'kernel', 'hardware', 'logs']
 INFO = dict(version='0.8.0', label='alpha', channel='testing', kernel='6.17-fixture',
             processor='Fixture CPU', graphics='Fixture GPU', memory='16 GiB',
             computer='Fixture computer', firmware='Fixture firmware',
@@ -34,14 +34,14 @@ class Report(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        paths = types.ModuleType('emaki_paths')
-        paths.LIBDIR = str(self.root / 'lib/emaki')
-        paths.DATADIR = str(self.root / 'share/emaki')
+        paths = types.ModuleType('limma_paths')
+        paths.LIBDIR = str(self.root / 'lib/limma')
+        paths.DATADIR = str(self.root / 'share/limma')
         paths.LOCALSTATEDIR = str(self.root / 'state')
-        loader = importlib.machinery.SourceFileLoader('report_test_helper', str(ROOT / 'scripts/emaki-report'))
+        loader = importlib.machinery.SourceFileLoader('report_test_helper', str(ROOT / 'scripts/limma-report'))
         spec = importlib.util.spec_from_loader(loader.name, loader)
         self.report = importlib.util.module_from_spec(spec)
-        with patch.dict(sys.modules, emaki_paths=paths):
+        with patch.dict(sys.modules, limma_paths=paths):
             loader.exec_module(self.report)
         self.stack = contextlib.ExitStack()
         self.addCleanup(self.stack.close)
@@ -77,9 +77,9 @@ class Report(unittest.TestCase):
         self.assertIn(['lsblk', '-dn', '-o', 'TYPE,ROTA,TRAN'], self.calls)
 
     def test_part_specific_current_boot_logs(self):
-        expected = {'shell': {'emaki-shell.service', 'lili.service'},
-                    'update': {'emaki-update.service'},
-                    'install': {'emaki-programs-install.service'}}
+        expected = {'shell': {'limma-shell.service', 'lili.service'},
+                    'update': {'limma-update.service'},
+                    'install': {'limma-programs-install.service'}}
         for part, units in expected.items():
             with self.subTest(part=part):
                 self.calls.clear()
@@ -98,7 +98,7 @@ class Report(unittest.TestCase):
                     self.assertEqual(args[args.index('-n') + 1], '200')
                     self.assertEqual('--user' in args, part == 'shell')
                 if part != 'shell':
-                    identifier = 'limma-store' if part == 'update' else 'emaki-programs-engine'
+                    identifier = 'limma-store' if part == 'update' else 'limma-programs-engine'
                     self.assertIn('SYSLOG_IDENTIFIER=' + identifier, journals[0])
                     self.assertIn('+', journals[0])
 
@@ -364,24 +364,24 @@ class Report(unittest.TestCase):
         for item in document['items']:
             item['text'] = 'UNIQUE_' + item['id']
         what = '  Failure & context\nUnicode: café # %\n'
-        result = self.report.url(document, what, 'logs,emaki')
+        result = self.report.url(document, what, 'logs,limma')
         parsed = urlsplit(result['url'])
         self.assertEqual(parsed.scheme + '://' + parsed.netloc + parsed.path, TARGET)
         body = parse_qs(parsed.query)['body'][0]
         self.assertIn(what, body)
-        self.assertLess(body.index('UNIQUE_emaki'), body.index('UNIQUE_logs'))
+        self.assertLess(body.index('UNIQUE_limma'), body.index('UNIQUE_logs'))
         for item in document['items']:
-            self.assertEqual(item['text'] in body, item['id'] in ('emaki', 'logs'))
+            self.assertEqual(item['text'] in body, item['id'] in ('limma', 'logs'))
         empty = parse_qs(urlsplit(self.report.url(document, what, '')['url']).query)['body'][0]
         self.assertIn(what, empty)
         self.assertNotIn('UNIQUE_', empty)
 
     def test_invalid_selection_and_documents(self):
-        for items in ('unknown', 'emaki,emaki', 'emaki,', ',kernel'):
+        for items in ('unknown', 'limma,limma', 'limma,', ',kernel'):
             with self.subTest(items=items), self.assertRaises(ValueError):
                 self.report.url(self.document(), '', items)
         for document in ({}, [], {'version': 2, 'part': 'shell', 'items': []},
-                         dict(self.document(), items=[{'id': 'emaki'}])):
+                         dict(self.document(), items=[{'id': 'limma'}])):
             with self.subTest(document=document), self.assertRaises(ValueError):
                 self.report.url(document, '', '')
         with patch.object(self.report.about, 'issue_target', return_value=None), self.assertRaises(ValueError):
@@ -404,9 +404,9 @@ class Report(unittest.TestCase):
 
     def test_main_json_and_errors(self):
         for args, stdin, succeeds in ((['compose', '--part', 'shell', '--since-boot'], '', True),
-                                      (['url', '--what', 'A failure', '--items', 'emaki'], json.dumps(self.document()), True),
+                                      (['url', '--what', 'A failure', '--items', 'limma'], json.dumps(self.document()), True),
                                       (['url', '--what', '--example', '--items', ''], json.dumps(self.document()), True),
-                                      (['url', '--what', 'Failure', '--items', 'emaki'], '{', False),
+                                      (['url', '--what', 'Failure', '--items', 'limma'], '{', False),
                                       (['compose', '--part', 'invalid'], '', False),
                                       (['upload'], '', False)):
             with self.subTest(args=args), contextlib.redirect_stdout(io.StringIO()) as output, \
@@ -432,7 +432,7 @@ class Report(unittest.TestCase):
         return dict(version=1, part='other', items=[
             dict(id=name, label=label, text=text, default=True)
             for name, label, text in (
-                ('emaki', 'Emaki version', '0.8.0 x'),
+                ('limma', 'LIMMA version', '0.8.0 x'),
                 ('channel', 'Update channel', 'testing'),
                 ('kernel', 'Linux kernel', '6.0'),
                 ('hardware', 'Hardware', 'CPU: x'),
@@ -493,7 +493,7 @@ class Report(unittest.TestCase):
         self.assertTrue(all(set(item) == {'id', 'label', 'text', 'default'} for item in payload['items']))
         self.assertEqual(set(payload['removed']), {'user', 'host', 'email', 'ip', 'mac', 'serial', 'secret', 'lines'})
         small = dict(version=1, part='shell', items=[
-            dict(id='emaki', label='Emaki version', text='', default=True)])
+            dict(id='limma', label='LIMMA version', text='', default=True)])
         base = len((TARGET + '?' + urlencode({'body': '### What happened\n\n\n'}, quote_via=quote)).encode())
         for size, document in ((8000 - base, small), (8001 - base, small), (9000, self.cli_document())):
             with self.subTest(size=size):
@@ -509,7 +509,7 @@ class Report(unittest.TestCase):
 
     def test_cli_sparse_document_contract(self):
         document = dict(version=1, part='shell', items=[
-            dict(id='emaki', label='Emaki version', text='0.8.0 x', default=True),
+            dict(id='limma', label='LIMMA version', text='0.8.0 x', default=True),
             dict(id='logs', label='Recent logs of the shell', text='a ``` b\nline2', default=True),
             dict(id='kernel', label='Linux kernel', text='7.2', default=True)])
         raw = json.dumps(document)
@@ -518,9 +518,9 @@ class Report(unittest.TestCase):
             ['--help'], ['compose', '--help'], ['compose'], ['url', '--what', 'x'],
             ['url', '--items', ''], ['upload'], ['compose', '--part', 'shell', 'extra'])]
         failures.extend((base + [selection], raw, 'invalid_items')
-                        for selection in ('emaki,', 'hardware'))
+                        for selection in ('limma,', 'hardware'))
         failures.extend((base + [''], json.dumps(invalid), 'invalid_report') for invalid in (
-            dict(document, items=[{'id': 'emaki'}]), dict(document, part='nope'),
+            dict(document, items=[{'id': 'limma'}]), dict(document, part='nope'),
             dict(document, version=True)))
         failures.extend((base + [''], text, error) for text, error in (
             (' ' * (32 * 1024 * 1024 + 1), 'report_too_large'),
@@ -530,8 +530,8 @@ class Report(unittest.TestCase):
             with self.subTest(args=args, error=error, input_length=len(stdin)):
                 self.assertEqual(self.invoke(args, stdin), (2, {'error': error}))
         for what, selection, expected in (
-            ('Boom -x', 'logs,emaki', '### What happened\n\nBoom -x\n\n'
-             '### Emaki version\n\n```\n0.8.0 x\n```\n\n'
+            ('Boom -x', 'logs,limma', '### What happened\n\nBoom -x\n\n'
+             '### LIMMA version\n\n```\n0.8.0 x\n```\n\n'
              '### Recent logs of the shell\n\n````\na ``` b\nline2\n````\n'),
             ('', '', '### What happened\n\n\n')):
             with self.subTest(what=what, selection=selection):
@@ -545,14 +545,14 @@ class CommandLine(unittest.TestCase):
     def test_isolated_executables_no_network_or_writes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in ('emaki-report', 'emaki-settings-about', 'emaki_report_redact.py', 'emaki_i18n.py'):
+            for name in ('limma-report', 'limma-settings-about', 'limma_report_redact.py', 'limma_i18n.py'):
                 shutil.copy(ROOT / 'scripts' / name, root / name)
-            library = root / 'lib/emaki'
+            library = root / 'lib/limma'
             library.mkdir(parents=True)
             (library / 'os-release').write_text(
-                'VARIANT_ID=emaki\nBUG_REPORT_URL="https://github.com/emakish/emaki/issues"\n')
-            (library.parent / 'emaki-release').write_text('VERSION=0.8.0\nCHANNEL=testing\n')
-            (root / 'emaki_paths.py').write_text(
+                'VARIANT_ID=limma\nBUG_REPORT_URL="https://github.com/limma-desktop/limma/issues"\n')
+            (library.parent / 'limma-release').write_text('VERSION=0.8.0\nCHANNEL=testing\n')
+            (root / 'limma_paths.py').write_text(
                 f'LIBDIR = {str(library)!r}\nLOCALSTATEDIR = {str(root / "state")!r}\nDATADIR = {str(root / "data")!r}\n')
             fake = """import os, sys
 name = os.path.basename(sys.argv[0])
@@ -561,9 +561,9 @@ if name == 'journalctl':
     assert '-b' in args and '--no-pager' in args and '-p' not in args
     if '--user' in args:
         print('SHELL_FIXTURE')
-    elif '_SYSTEMD_UNIT=emaki-update.service' in args:
+    elif '_SYSTEMD_UNIT=limma-update.service' in args:
         print('UPDATE_FIXTURE')
-    elif '_SYSTEMD_UNIT=emaki-programs-install.service' in args:
+    elif '_SYSTEMD_UNIT=limma-programs-install.service' in args:
         print('INSTALL_FIXTURE')
     else:
         raise SystemExit(2)
@@ -598,7 +598,7 @@ def audit(event, args):
     if event == 'subprocess.Popen' and args[0] not in ('journalctl', 'lsblk', 'lspci', 'niri'):
         raise AssertionError('Unexpected command')
 sys.addaudithook(audit)
-helper = os.path.join(os.path.dirname(__file__), 'emaki-report')
+helper = os.path.join(os.path.dirname(__file__), 'limma-report')
 sys.argv = [helper] + sys.argv[1:]
 runpy.run_path(helper, run_name='__main__')
 """)

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The Users backend: account rules, refusals and read-back, then the real D-Bus client.
 
-The rule tests drive scripts/emaki-settings-users with an in-process fake of AccountsService and
+The rule tests drive scripts/limma-settings-users with an in-process fake of AccountsService and
 logind. The bus tests inject a private connection into the client against synthetic services
 (tests/fixtures/fake-accounts-service.py) on a private dbus-daemon: no system bus, no root, no
 account of this computer is read or changed.
@@ -32,7 +32,7 @@ import zlib
 from PIL import Image, JpegImagePlugin
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = Path(os.environ.get('EMAKI_USERS_UNDER_TEST', ROOT / 'scripts/emaki-settings-users'))
+SCRIPT = Path(os.environ.get('LIMMA_USERS_UNDER_TEST', ROOT / 'scripts/limma-settings-users'))
 loader = importlib.machinery.SourceFileLoader('settings_users', str(SCRIPT))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 users = importlib.util.module_from_spec(spec)
@@ -214,7 +214,7 @@ def account(uid, login, administrator=False, locked=False, name='', system=False
 
 class RootLock(unittest.TestCase):
     def setUp(self):
-        self.directory = tempfile.TemporaryDirectory(prefix='emaki-users-lock-')
+        self.directory = tempfile.TemporaryDirectory(prefix='limma-users-lock-')
         self.addCleanup(self.directory.cleanup)
         self.path = Path(self.directory.name) / 'users.lock'
         for name, value in (('LOCK', str(self.path)), ('LOCK_OWNER', os.getuid()), ('LOCK_WAIT', 0.05)):
@@ -278,15 +278,15 @@ class RootLock(unittest.TestCase):
                 with users.lock():
                     pass
             self.assertTrue(self.path.is_file())
-            self.assertTrue((Path(self.directory.name) / 'emaki-settings-users-profile.lock').is_file())
+            self.assertTrue((Path(self.directory.name) / 'limma-settings-users-profile.lock').is_file())
 
 
 class ProfileLock(unittest.TestCase):
     def setUp(self):
-        self.directory = tempfile.TemporaryDirectory(prefix='emaki-users-profile-')
+        self.directory = tempfile.TemporaryDirectory(prefix='limma-users-profile-')
         self.addCleanup(self.directory.cleanup)
         self.runtime = Path(self.directory.name)
-        self.path = self.runtime / 'emaki-settings-users-profile.lock'
+        self.path = self.runtime / 'limma-settings-users-profile.lock'
         self.default_lock_wait = users.LOCK_WAIT
         for patch in (mock.patch.dict(os.environ, {'XDG_RUNTIME_DIR': str(self.runtime)}),
                       mock.patch.object(users, 'LOCK_WAIT', 0.05)):
@@ -356,7 +356,7 @@ except module['Refusal'] as error:
             self.skipTest('unix sockets are unavailable')
         with held:
             try:
-                held.bind(f'\0emaki-settings-users-profile-{os.getuid()}')
+                held.bind(f'\0limma-settings-users-profile-{os.getuid()}')
             except OSError:
                 self.skipTest('obsolete abstract address is unavailable')
             with self.acquire():
@@ -812,7 +812,7 @@ class Rules(Machine):
     def test_one_change_at_a_time(self):
         self.lock_patch.stop()
         real_lock = users.lock
-        with tempfile.TemporaryDirectory(prefix='emaki-users-rule-') as directory, \
+        with tempfile.TemporaryDirectory(prefix='limma-users-rule-') as directory, \
                 mock.patch.dict(os.environ, {'XDG_RUNTIME_DIR': directory}), \
                 mock.patch.object(users, 'LOCK_WAIT', 0.05), \
                 mock.patch.object(users, 'lock', side_effect=lambda **kwargs: real_lock(profile_uid=os.getuid())):
@@ -1113,20 +1113,20 @@ class PrivateClient(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('users_client_fixture', path)
         fixture = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(fixture)
-        env = {'EMAKI_USERS_BUS_ADDRESS': 'unix:abstract=private-users-test',
-               'EMAKI_USERS_PASSWD': '/fixture/passwd', 'EMAKI_USERS_GROUP': '/fixture/group',
-               'EMAKI_USERS_LOGIN_DEFS': '/fixture/login.defs', 'EMAKI_USERS_TEST_UID': '1001'}
+        env = {'LIMMA_USERS_BUS_ADDRESS': 'unix:abstract=private-users-test',
+               'LIMMA_USERS_PASSWD': '/fixture/passwd', 'LIMMA_USERS_GROUP': '/fixture/group',
+               'LIMMA_USERS_LOGIN_DEFS': '/fixture/login.defs', 'LIMMA_USERS_TEST_UID': '1001'}
         with mock.patch.dict(os.environ, env), mock.patch.object(sys, 'argv', [str(path), 'status']), \
                 mock.patch.object(fixture.users, 'Accounts') as accounts, \
                 mock.patch.object(fixture.users, 'main', return_value=0) as main:
             self.assertEqual(fixture.main(), 0)
-        accounts.assert_called_once_with(env['EMAKI_USERS_BUS_ADDRESS'])
+        accounts.assert_called_once_with(env['LIMMA_USERS_BUS_ADDRESS'])
         self.assertEqual(Path(fixture.users.__file__), path)
         self.assertEqual(main.call_args.args, (['status'],))
         injected = main.call_args.kwargs
         self.assertIs(injected['accounts'], accounts.return_value)
         self.assertEqual(injected['uid'], 1001)
-        self.assertEqual(injected['system'].passwd, env['EMAKI_USERS_PASSWD'])
+        self.assertEqual(injected['system'].passwd, env['LIMMA_USERS_PASSWD'])
         with mock.patch.object(os.path, 'lexists', side_effect=AssertionError('host home access')):
             self.assertFalse(injected['system'].home_exists('/home/cy'))
             self.assertIsNone(injected['system'].retain_home({'home': '/home/cy', 'uid': 1002}))
@@ -1140,7 +1140,7 @@ class Bus(unittest.TestCase):
         base = Path(self.temporary.name)
         # An abstract socket name: dbus-daemon refuses socket paths near the length limit, and a
         # checkout (or the export check's TMPDIR) can be that deep (GOTCHAS: socket path limit).
-        name = 'emaki-users-test-' + os.urandom(8).hex()
+        name = 'limma-users-test-' + os.urandom(8).hex()
         try:
             with socket.socket(socket.AF_UNIX) as probe:
                 probe.bind('\0' + name + '-probe')
@@ -1201,14 +1201,14 @@ class Bus(unittest.TestCase):
     def program(self, *argv, stdin='', uid=None, typed=None, extra=None):
         """Run the program; `typed` is what the person types in the fake managed terminal."""
         base = Path(self.temporary.name)
-        terminal = base / 'bin/emaki-terminal'
+        terminal = base / 'bin/limma-terminal'
         terminal.parent.mkdir(exist_ok=True)
         terminal.write_text(FAKE_TERMINAL)
         terminal.chmod(0o755)
         (base / 'typed').write_text(typed if typed is not None else '')
-        env = dict(os.environ, EMAKI_USERS_BUS_ADDRESS=self.address, EMAKI_USERS_PASSWD=str(self.passwd),
-                   EMAKI_USERS_GROUP=str(self.group), EMAKI_USERS_LOGIN_DEFS=str(self.defs),
-                   EMAKI_USERS_TEST_UID=str(os.getuid() if uid is None else uid),
+        env = dict(os.environ, LIMMA_USERS_BUS_ADDRESS=self.address, LIMMA_USERS_PASSWD=str(self.passwd),
+                   LIMMA_USERS_GROUP=str(self.group), LIMMA_USERS_LOGIN_DEFS=str(self.defs),
+                   LIMMA_USERS_TEST_UID=str(os.getuid() if uid is None else uid),
                    FAKE_TERMINAL_DIR=str(base), FAKE_TERMINAL_OPEN='1' if typed is not None else '0',
                    PATH=str(terminal.parent) + ':' + os.environ['PATH'], **(extra or {}))
         result = subprocess.run([sys.executable, '-B', str(ROOT / 'tests/fixtures/users-client.py'),
@@ -1331,7 +1331,7 @@ class Bus(unittest.TestCase):
                          ('SetIconFile', '/org/freedesktop/Accounts/User1000', True))
         self.assertTrue(call['args'][0].startswith(str(runtime) + '/'))
         self.assertEqual([path.name for path in runtime.iterdir()],
-                         ['emaki-settings-users-profile.lock'])
+                         ['limma-settings-users-profile.lock'])
         code, reply = self.program('picture', '--clear', uid=1000, extra=extra)
         self.assertEqual((code, reply['status']), (0, 'applied'), reply)
         self.assertFalse(reply['users'][0]['picture'])

@@ -30,9 +30,9 @@ CACHE = ROOT / '.cache' / 'render-shell'
 
 
 def build_plugin(output_root=None):
-    """Return the import directory containing the compiled EmakiRender module."""
+    """Return the import directory containing the compiled LIMMARender module."""
     output_root = Path(output_root or CACHE / 'plugin')
-    module = output_root / 'EmakiRender'
+    module = output_root / 'LIMMARender'
     module.mkdir(parents=True, exist_ok=True)
     with (module / 'build.lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -54,14 +54,14 @@ def _build_plugin(output_root, module):
         # Qt's includedir is /usr/include/qt6, while the module directory is QtCore.
         moc_dir = subprocess.check_output(['pkg-config', '--variable=libexecdir', 'Qt6Core'], text=True).strip()
         moc = str(Path(moc_dir) / 'moc') if moc_dir else '/usr/lib/qt6/moc'
-        subprocess.run([moc, '-DEMAKI_RENDER_PLUGIN', str(source), '-o', str(module / 'render-shell.moc')], check=True)
+        subprocess.run([moc, '-DLIMMA_RENDER_PLUGIN', str(source), '-o', str(module / 'render-shell.moc')], check=True)
         flags = shlex.split(subprocess.check_output(['pkg-config', '--cflags', '--libs', 'Qt6Quick', 'Qt6OpenGL', 'Qt6Gui', 'egl', 'glesv2'], text=True))
         temporary_library = module / 'librendershell-next.so'
-        subprocess.run([os.environ.get('CXX', 'c++'), '-std=c++17', '-shared', '-fPIC', '-DEMAKI_RENDER_PLUGIN', str(source),
+        subprocess.run([os.environ.get('CXX', 'c++'), '-std=c++17', '-shared', '-fPIC', '-DLIMMA_RENDER_PLUGIN', str(source),
                         '-o', str(temporary_library), '-I' + str(module), *includes, *flags], check=True)
         temporary_library.replace(library)
         stamp.write_text(fingerprint)
-    (module / 'qmldir').write_text('module EmakiRender\nplugin rendershell\n')
+    (module / 'qmldir').write_text('module LIMMARender\nplugin rendershell\n')
     return output_root.resolve()
 
 
@@ -126,7 +126,7 @@ def render(qml, png=None, stats=None, properties=None, width=640, height=480, sc
         entry = target / '__render_entry.qml'
         entry.write_text('''import QtQuick
 import Quickshell
-import EmakiRender
+import LIMMARender
 ShellRoot {
     Loader {
         id: fixture
@@ -157,7 +157,7 @@ ShellRoot {
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(profile / 'none-session-bus'),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(profile / 'none-system-bus'))
         if shader_dir:
-            env['EMAKI_SHELL_SHADER_DIR'] = str(Path(shader_dir).resolve())
+            env['LIMMA_SHELL_SHADER_DIR'] = str(Path(shader_dir).resolve())
         if extra_env:
             env.update(extra_env)
         # --scale sets only the redirected target's DPR; --screen-scale sets the

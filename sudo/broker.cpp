@@ -36,10 +36,10 @@
 #include <systemd/sd-bus.h>
 #include <systemd/sd-login.h>
 #include <unistd.h>
-#ifndef EMAKI_PAM_MODULE
-#error EMAKI_PAM_MODULE must name the installed PAM module
+#ifndef LIMMA_PAM_MODULE
+#error LIMMA_PAM_MODULE must name the installed PAM module
 #endif
-using namespace emaki::sudo_channel;
+using namespace limma::sudo_channel;
 namespace {
 volatile sig_atomic_t stopping = 0;
 // A self-pipe wakes a poll that has no timeout: a signal landing between the
@@ -79,7 +79,7 @@ int earlierTimeout(int timeout, long long remaining) {
 std::string basename(const std::string &p) {
   return p.substr(p.rfind('/') == std::string::npos ? 0 : p.rfind('/') + 1);
 }
-bool marker() { return safeRootFile(EMAKI_SUDO_KEY_MARKER); }
+bool marker() { return safeRootFile(LIMMA_SUDO_KEY_MARKER); }
 // New prompts require an active login. Existing keys retain their live login
 // through lock, suspend and temporary inactivity, but never logout.
 // User-manager processes use
@@ -154,7 +154,7 @@ bool moduleMapped(const Process &process) {
     std::istringstream fields(line);
     std::string range, perms, offset, device, inode, path, suffix;
     if (!(fields >> range >> perms >> offset >> device >> inode >> path) ||
-        fields >> suffix || path != EMAKI_PAM_MODULE || perms != "r-xp")
+        fields >> suffix || path != LIMMA_PAM_MODULE || perms != "r-xp")
       continue;
     if (secureMappedFile(process.pid, range, path))
       return true;
@@ -162,7 +162,7 @@ bool moduleMapped(const Process &process) {
   return false;
 }
 bool pluginMappings(pid_t pid, const std::string &maps) {
-  constexpr std::string_view filename = "libemakisudoplugin.so";
+  constexpr std::string_view filename = "liblimmasudoplugin.so";
   bool found = false;
   std::istringstream input(maps);
   std::string line;
@@ -173,8 +173,8 @@ bool pluginMappings(pid_t pid, const std::string &maps) {
     std::string range, perms, offset, device, inode, path, suffix;
     if (!(fields >> range >> perms >> offset >> device >> inode >> path) ||
         fields >> suffix || basename(path) != filename ||
-        !(path.starts_with(std::string(EMAKI_SHELL_PATH) + "/") ||
-          path.starts_with("/var/lib/emaki/shell-generations/")) ||
+        !(path.starts_with(std::string(LIMMA_SHELL_PATH) + "/") ||
+          path.starts_with("/var/lib/limma/shell-generations/")) ||
         !secureMappedFile(pid, range, path))
       return false;
     found = true;
@@ -186,7 +186,7 @@ bool pluginMapped(const Process &process) {
   return !maps.empty() && pluginMappings(process.pid, maps);
 }
 bool installedCommand(const Process &process, const std::string &name) {
-  const auto path = std::string(EMAKI_COMMAND_BINDIR) + "/" + name;
+  const auto path = std::string(LIMMA_COMMAND_BINDIR) + "/" + name;
   char *resolved = realpath(path.c_str(), nullptr);
   if (!resolved)
     return false;
@@ -204,9 +204,9 @@ bool wrapper(const Process &process) {
 std::string pinnedRequesterLabel(const Process &process) {
   // These optional, administrator-provided entry points must resolve to the
   // pinned executable. Never infer the owner from a display name or argv.
-  if (installedCommand(process, "emaki-sudo-requester"))
+  if (installedCommand(process, "limma-sudo-requester"))
     return "Requester";
-  if (installedCommand(process, "emaki-sudo-client"))
+  if (installedCommand(process, "limma-sudo-client"))
     return "Client";
   return {};
 }
@@ -234,13 +234,13 @@ bool boundary(const std::string &name) {
                                                "niri",
                                                "qs",
                                                "quickshell",
-                                               "emaki-sudo-broker"};
+                                               "limma-sudo-broker"};
   return values.contains(name);
 }
 std::unique_ptr<Identity> identify(const std::shared_ptr<Process> &sudo,
                                    uid_t uid) {
   if (!sudo || !privilegedPamPeer(0, sudo->euid, sudo->tty,
-                                  trustedExecutable(*sudo, EMAKI_SUDO_PATH),
+                                  trustedExecutable(*sudo, LIMMA_SUDO_PATH),
                                   moduleMapped(*sudo)))
     return {};
   auto identity = std::make_unique<Identity>();
@@ -292,7 +292,7 @@ struct Controller {
 };
 enum class IdentityResult { Trusted, Refused, LockUnknown };
 
-#ifndef EMAKI_SUDO_LIFECYCLE_TEST
+#ifndef LIMMA_SUDO_LIFECYCLE_TEST
 std::optional<std::string> controllerState(const std::string &login) {
   if (login.empty() || login.size() > 255 ||
       login.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -578,15 +578,15 @@ bool validUiProcess(const Process &p, uid_t uid,
   if (!parent || login.empty() || p.uid != uid || p.euid != uid ||
       parent->uid != uid || parent->euid != uid || p.ppid != parent->pid ||
       !sameProcess(p) || !sameProcess(*parent) ||
-      !trustedExecutable(p, EMAKI_QUICKSHELL_PATH) ||
+      !trustedExecutable(p, LIMMA_QUICKSHELL_PATH) ||
       !validUiArguments(processArguments(p.pid)) || !pluginMapped(p) ||
-      !trustedRunningExecutable(*parent, EMAKI_NIRI_PATH))
+      !trustedRunningExecutable(*parent, LIMMA_NIRI_PATH))
     return false;
   if ((!controller.resolved &&
        !resolveSessionController(uid, login, controller)) ||
       !controller.process ||
       controllerState(login) != std::optional<std::string>(controller.name) ||
-      !trustedRunningExecutable(*controller.process, EMAKI_NIRI_PATH) ||
+      !trustedRunningExecutable(*controller.process, LIMMA_NIRI_PATH) ||
       !samePinnedProcess(*parent, *controller.process) ||
       session(parent->pid, uid) != login || session(p.pid, uid) != login)
     return false;
@@ -679,7 +679,7 @@ struct Key {
   std::uint32_t remainingTurns = 0;
 };
 class Broker {
-#ifdef EMAKI_SUDO_LIFECYCLE_TEST
+#ifdef LIMMA_SUDO_LIFECYCLE_TEST
   friend struct BrokerFixture;
 #endif
   static constexpr int MaxKeys = 64;
@@ -703,7 +703,7 @@ class Broker {
   std::map<pid_t, std::string> identityChildren;
 
 public:
-#ifdef EMAKI_SUDO_LIFECYCLE_TEST
+#ifdef LIMMA_SUDO_LIFECYCLE_TEST
   Broker() = default;
 #else
   Broker() {
@@ -858,7 +858,7 @@ public:
       if (syscall(SYS_close_range, first, ~0U, 0))
         _exit(1);
       char answer = 'R';
-#ifndef EMAKI_SUDO_LIFECYCLE_TEST
+#ifndef LIMMA_SUDO_LIFECYCLE_TEST
       SessionFilesystem credentials(provider.uid);
       if (!credentials)
         _exit(1);

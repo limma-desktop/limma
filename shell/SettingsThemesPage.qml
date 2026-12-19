@@ -16,7 +16,7 @@ Column {
     }
     function styleName(style): string {
         const names = {
-            "emaki": "Emaki",
+            "limma": "LIMMA",
             "01-rose-light": qsTr("Rose Light"),
             "02-orange-light": qsTr("Orange Light"),
             "03-coral-light": qsTr("Coral Light"),

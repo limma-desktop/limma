@@ -8,18 +8,18 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const template = fs.readFileSync(new URL('../update-manager/00-emaki-programs.rules', import.meta.url), 'utf8');
-for (const prefix of ['/opt/emaki/libexec', '/nix/store/example-emaki/libexec/emaki']) {
+const template = fs.readFileSync(new URL('../update-manager/00-limma-programs.rules', import.meta.url), 'utf8');
+for (const prefix of ['/opt/limma/libexec', '/nix/store/example-limma/libexec/limma']) {
     let rule;
-    vm.runInNewContext(template.replaceAll('@EMAKI_LIBEXECDIR@', prefix), {
+    vm.runInNewContext(template.replaceAll('@LIMMA_LIBEXECDIR@', prefix), {
         polkit: {Result: {NO: 'no'}, addRule: callback => { rule = callback; }},
     });
-    function decision(operation, command, program = `${prefix}/emaki-programs-${operation}`) {
+    function decision(operation, command, program = `${prefix}/limma-programs-${operation}`) {
         const details = {command_line: command, program};
-        return rule({id: `org.emaki.programs.${operation}`, lookup: key => details[key]}, {});
+        return rule({id: `org.limma.programs.${operation}`, lookup: key => details[key]}, {});
     }
     for (const operation of ['install', 'remove']) {
-        const helper = `${prefix}/emaki-programs-${operation}`;
+        const helper = `${prefix}/limma-programs-${operation}`;
         const target = operation === 'install' ? 'extra/example-program' : 'example-program';
         const token = operation === 'install' ? 'a'.repeat(64) : 'example-library,example-program';
         const command = `${helper} ${target} ${token}`;
@@ -35,9 +35,9 @@ for (const prefix of ['/opt/emaki/libexec', '/nix/store/example-emaki/libexec/em
             assert.equal(decision(operation, `${helper} ${target}${unsafe} ${token}`), 'no');
             assert.equal(decision(operation, `${command}${unsafe}`), 'no');
         }
-        const policyName = operation === 'install' ? 'org.emaki.programs.install.policy' : 'org.emaki.programs.policy';
+        const policyName = operation === 'install' ? 'org.limma.programs.install.policy' : 'org.limma.programs.policy';
         const policy = fs.readFileSync(new URL(`../update-manager/${policyName}`, import.meta.url), 'utf8')
-            .replaceAll('@EMAKI_LIBEXECDIR@', prefix);
+            .replaceAll('@LIMMA_LIBEXECDIR@', prefix);
         assert.ok(policy.includes(`<annotate key="org.freedesktop.policykit.exec.path">${helper}</annotate>`));
         assert.ok(policy.includes('<allow_active>auth_admin</allow_active>'));
         assert.ok(!policy.includes('auth_admin_keep'));
@@ -52,9 +52,9 @@ for (const prefix of ['/opt/emaki/libexec', '/nix/store/example-emaki/libexec/em
         assert.equal(expanded, message, 'command details cannot change MESSAGE');
         assert.ok(!expanded.includes(longTarget));
     }
-    const flatpakHelper = `${prefix}/emaki-programs-flatpak`;
-    const flatpakPolicy = fs.readFileSync(new URL('../update-manager/org.emaki.programs.flatpak.policy', import.meta.url), 'utf8')
-        .replaceAll('@EMAKI_LIBEXECDIR@', prefix);
+    const flatpakHelper = `${prefix}/limma-programs-flatpak`;
+    const flatpakPolicy = fs.readFileSync(new URL('../update-manager/org.limma.programs.flatpak.policy', import.meta.url), 'utf8')
+        .replaceAll('@LIMMA_LIBEXECDIR@', prefix);
     for (const operation of ['install', 'remove']) {
         const appRef = 'app/org.example.Program/x86_64/stable';
         const token = 'a'.repeat(64);
@@ -79,7 +79,7 @@ for (const prefix of ['/opt/emaki/libexec', '/nix/store/example-emaki/libexec/em
             assert.equal(flatpakDecision(command.replace(appRef, appRef + unsafe)), 'no');
             assert.equal(flatpakDecision(command + unsafe), 'no');
         }
-        const action = flatpakPolicy.match(new RegExp(`<action id="org\\.emaki\\.programs\\.flatpak\\.${operation}">([\\s\\S]*?)</action>`))[1];
+        const action = flatpakPolicy.match(new RegExp(`<action id="org\\.limma\\.programs\\.flatpak\\.${operation}">([\\s\\S]*?)</action>`))[1];
         assert.ok(action.includes(`<annotate key="org.freedesktop.policykit.exec.path">${flatpakHelper}</annotate>`));
         assert.ok(action.includes(`<annotate key="org.freedesktop.policykit.exec.argv1">${operation}</annotate>`));
         assert.ok(action.includes('<allow_any>no</allow_any>'));
@@ -96,13 +96,13 @@ for (const prefix of ['/opt/emaki/libexec', '/nix/store/example-emaki/libexec/em
         undoCommand.replace(' undo ', ' remove '), undoCommand.replace(receipt, '../' + receipt),
         undoCommand.replace(` ${receipt}`, ''), undoCommand + ' extra', undoCommand.replace(receipt, receipt + '\n'),
     ]) assert.equal(decision('flatpak.undo', invalid, flatpakHelper), 'no', invalid);
-    const undoAction = flatpakPolicy.match(/<action id="org\.emaki\.programs\.flatpak\.undo">([\s\S]*?)<\/action>/)[1];
+    const undoAction = flatpakPolicy.match(/<action id="org\.limma\.programs\.flatpak\.undo">([\s\S]*?)<\/action>/)[1];
     assert.ok(undoAction.includes('<annotate key="org.freedesktop.policykit.exec.argv1">undo</annotate>'));
     assert.ok(undoAction.includes('<allow_active>auth_admin</allow_active>') && !undoAction.includes('auth_admin_keep'));
     assert.ok(!undoAction.match(/<message>([^<]+)<\/message>/)[1].includes('$('));
     // AUR builds and native undo: one package (and receipt) and a reviewed digest only.
     for (const [operation, middle] of [['aur', 'example-program'], ['undo', `${receipt} example-program`]]) {
-        const helper = `${prefix}/emaki-programs-${operation}`;
+        const helper = `${prefix}/limma-programs-${operation}`;
         const command = `${helper} ${middle} ${'a'.repeat(64)}`;
         assert.equal(decision(operation, command), undefined, `${operation} retains auth_admin`);
         assert.equal(decision(operation, command, '/tmp/other-helper'), 'no');
@@ -114,8 +114,8 @@ for (const prefix of ['/opt/emaki/libexec', '/nix/store/example-emaki/libexec/em
             command.replace('example-program', '-example'),
         ]) assert.equal(decision(operation, invalid), 'no', invalid);
         for (const unsafe of ['\n', '\t', '\0', '‮', '​']) assert.equal(decision(operation, command + unsafe), 'no');
-        const policy = fs.readFileSync(new URL(`../update-manager/org.emaki.programs.${operation}.policy`, import.meta.url), 'utf8')
-            .replaceAll('@EMAKI_LIBEXECDIR@', prefix);
+        const policy = fs.readFileSync(new URL(`../update-manager/org.limma.programs.${operation}.policy`, import.meta.url), 'utf8')
+            .replaceAll('@LIMMA_LIBEXECDIR@', prefix);
         assert.ok(policy.includes(`<annotate key="org.freedesktop.policykit.exec.path">${helper}</annotate>`));
         assert.ok(policy.includes('<allow_active>auth_admin</allow_active>') && !policy.includes('auth_admin_keep'));
         assert.ok(!policy.match(/<message>([^<]+)<\/message>/)[1].includes('$('));
@@ -149,6 +149,6 @@ for module, target, token in [(install, 'extra/example-program', 'a' * 64),
          contextlib.redirect_stdout(io.StringIO()):
         assert module.main([target, token]) == 1
 `;
-const result = spawnSync(process.env.EMAKI_PYTHON || 'python3', ['-B', '-c', python], {cwd: root, encoding: 'utf8'});
+const result = spawnSync(process.env.LIMMA_PYTHON || 'python3', ['-B', '-c', python], {cwd: root, encoding: 'utf8'});
 assert.equal(result.status, 0, result.stderr || result.error?.message);
 console.log('Program authentication rules, messages and helper refusals passed.');

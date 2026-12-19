@@ -26,14 +26,14 @@ def main():
     qs = shutil.which('qs')
     assert qs, 'qs is required'
     source = (ROOT / 'shell/PolkitPromptSurface.qml').read_text()
-    assert 'PanelWindow {' in source and 'emaki-auth-prompt' in source, \
+    assert 'PanelWindow {' in source and 'limma-auth-prompt' in source, \
         'Authentication must retain the reserved compositor surface and its input isolation'
     if DEST.exists():
         shutil.rmtree(DEST)
     for part in ('cache', 'config', 'state', 'data', 'tmp', 'shots', 'runtime'):
         (DEST / part).mkdir(parents=True, mode=0o700)
     shutil.copytree(ROOT / 'shell', DEST / 'qml')
-    baseline = os.environ.get('EMAKI_PROMPT_BASELINE_FILES', '')
+    baseline = os.environ.get('LIMMA_PROMPT_BASELINE_FILES', '')
     for name in filter(None, baseline.split(',')):
         assert name in ('PolkitPromptSurface.qml', 'PolkitPromptBody.qml',
                         'PolkitPromptCard.qml', 'ShellScene.qml')
@@ -60,10 +60,10 @@ def main():
     shutil.copyfile(ROOT / 'tests/fixtures/PromptMorphTest.qml', DEST / 'qml/shell.qml')
     env = dict(os.environ, HOME=str(DEST), QT_QPA_PLATFORM='offscreen',
                QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1', QT_SCALE_FACTOR='1',
-               EMAKI_SHELL_TRAY='0', EMAKI_TEST_SYSTEM='0', EMAKI_BIN='', EMAKI_SETTINGS_PROFILE='',
-               EMAKI_TEST_MPRIS='0', EMAKI_SHELL_NOTIFICATIONS='0', EMAKI_SHELL_GLASS_RENDERER='canvas',
-               EMAKI_FIXTURE_WALLPAPER='', EMAKI_SESSION_START='', EMAKI_SESSION_SKIP_INTRO='',
-               EMAKI_REDUCED_MOTION='0', EMAKI_LOCK_REDUCED_MOTION='0',
+               LIMMA_SHELL_TRAY='0', LIMMA_TEST_SYSTEM='0', LIMMA_BIN='', LIMMA_SETTINGS_PROFILE='',
+               LIMMA_TEST_MPRIS='0', LIMMA_SHELL_NOTIFICATIONS='0', LIMMA_SHELL_GLASS_RENDERER='canvas',
+               LIMMA_FIXTURE_WALLPAPER='', LIMMA_SESSION_START='', LIMMA_SESSION_SKIP_INTRO='',
+               LIMMA_REDUCED_MOTION='0', LIMMA_LOCK_REDUCED_MOTION='0',
                PROMPT_MORPH_SHOTS=str(DEST / 'shots'), XDG_RUNTIME_DIR=str(DEST / 'runtime'),
                TMPDIR=str(ROOT / '.cache/tmp'), NIRI_SOCKET='', QT_LOGGING_RULES='*.debug=false',
                DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(DEST / 'no-session'),

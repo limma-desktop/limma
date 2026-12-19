@@ -14,7 +14,7 @@ reaper.guard()  # nothing this test starts outlives it
 
 ROOT = Path(__file__).resolve().parent.parent
 source = (ROOT / 'scripts/lili-session').read_text()
-start = source.index('emaki-session-import-environment\n')
+start = source.index('limma-session-import-environment\n')
 end = source.index('systemctl --user set-environment', start)
 with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp)
@@ -26,8 +26,8 @@ with tempfile.TemporaryDirectory() as tmp:
                     'print(json.dumps(values))\n')
     stub.chmod(0o700)
     exports = dict(DEBUGINFOD_URLS='https://fixture.invalid', VSSCRIPT_PATH='/profile/scripts',
-                   EMAKI_LOGIN_HANDOFF='fixture-token', QT_TEST='a\nb $`literal`', GTK_TEST='', XCURSOR_THEME='test', EDITOR='test editor')
-    (path / 'emaki-session-import-environment').symlink_to(ROOT / 'scripts/emaki-session-import-environment')
+                   LIMMA_LOGIN_HANDOFF='fixture-token', QT_TEST='a\nb $`literal`', GTK_TEST='', XCURSOR_THEME='test', EDITOR='test editor')
+    (path / 'limma-session-import-environment').symlink_to(ROOT / 'scripts/limma-session-import-environment')
     env = dict(exports, BAD_UTF8='invalid\udcff', PATH=tmp, PWD='/ignored', OLDPWD='/ignored', SHLVL='5', TERM='xterm',
                MAIL='/ignored', MOTD_SHOWN='pam', _='/ignored')
     result = subprocess.run(['/bin/bash', '-c', source[start:end]], env=env,
@@ -37,7 +37,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert not set(observed) & {'_', 'PWD', 'OLDPWD', 'SHLVL', 'TERM', 'MAIL', 'MOTD_SHOWN'}, observed
     assert observed['PATH'] == tmp
     assert 'BAD_UTF8' not in observed
-    assert observed['EMAKI_LOGIN_HANDOFF'] == 'fixture-token'
+    assert observed['LIMMA_LOGIN_HANDOFF'] == 'fixture-token'
 print('PASS explicit import preserves arbitrary exports and excludes shell/tty locals')
 
 # Run the real compositor wrapper with only installed helper/binary paths redirected.
@@ -46,8 +46,8 @@ with tempfile.TemporaryDirectory() as tmp:
     helper = base / 'prepare.py'
     helper.write_text('import os\nprint(os.environ.get("FIXTURE_PNG", ""))\n')
     wrapper = base / 'session'
-    wrapper.write_text(source.replace('$EMAKI_DATADIR/shell/helpers/session-start.py', str(helper)))
-    (base / 'paths').write_text('EMAKI_DATADIR=/fixture/data\n')
+    wrapper.write_text(source.replace('$LIMMA_DATADIR/shell/helpers/session-start.py', str(helper)))
+    (base / 'paths').write_text('LIMMA_DATADIR=/fixture/data\n')
     unrelated = base / '.config/niri/config.kdl'
     unrelated.parent.mkdir(parents=True)
     unrelated.write_text('unrelated-setting\n')
@@ -57,22 +57,22 @@ with tempfile.TemporaryDirectory() as tmp:
     compositor.write_text('#!/usr/bin/python3\nimport json,os,sys\nfrom pathlib import Path\n'
                           'Path(os.environ["RESULT"] + ".args").write_text(json.dumps(sys.argv[1:]))\n'
                           'assert "NIRI_CONFIG" not in os.environ\n'
-                          'Path(os.environ["RESULT"]).write_text(json.dumps({k:v for k,v in os.environ.items() if k.startswith("EMAKI_")}))\n')
+                          'Path(os.environ["RESULT"]).write_text(json.dumps({k:v for k,v in os.environ.items() if k.startswith("LIMMA_")}))\n')
     compositor.chmod(0o700)
     logger = base / 'systemd-cat'
     logger.write_text('#!/bin/sh\n/bin/cat >/dev/null\n')
     logger.chmod(0o700)
     for marker, png in (('', ''), ('stale', ''), ('fresh', '/fixture/frame.png')):
         env = dict(PATH=str(base), HOME=str(base), RESULT=str(base / 'result'),
-                   NIRI_CONFIG=str(unrelated), EMAKI_LOGIN_HANDOFF=marker, FIXTURE_PNG=png,
-                   EMAKI_SESSION_TAKEOVER='stale', EMAKI_STARTUP_COVER='stale')
+                   NIRI_CONFIG=str(unrelated), LIMMA_LOGIN_HANDOFF=marker, FIXTURE_PNG=png,
+                   LIMMA_SESSION_TAKEOVER='stale', LIMMA_STARTUP_COVER='stale')
         subprocess.run(['/bin/bash', str(wrapper), '--compositor'], env=env, check=True, timeout=3)
         args = json.loads((base / 'result.args').read_text())
         assert args == ['--session', '-c', '/fixture/data/niri/fork.kdl'], args
         assert unrelated.read_text() == 'unrelated-setting\n'
         actual = json.loads((base / 'result').read_text())
-        assert actual.get('EMAKI_SESSION_TAKEOVER') == ('1' if png else None), actual
-        assert actual.get('EMAKI_STARTUP_COVER') == (png or None), actual
+        assert actual.get('LIMMA_SESSION_TAKEOVER') == ('1' if png else None), actual
+        assert actual.get('LIMMA_STARTUP_COVER') == (png or None), actual
     # Exercise both the direct fallback and the entry used by managed settings.
     if binary := shutil.which('lili'):
         for config in (ROOT / 'niri').glob('*.kdl'):
@@ -91,11 +91,11 @@ print('PASS TTY/invalid handoff leaves takeover unset; prepared fresh handoff en
 xdg_start = source.index('# Packaged autostart overrides')
 xdg_end = source.index('\n# Config selection.', xdg_start)
 for state in ('', '/fixture/state', 'relative-state'):
-    for value in ('', '/etc/xdg', '/custom:/etc/xdg', '/usr/share/emaki/xdg:/etc/xdg'):
+    for value in ('', '/etc/xdg', '/custom:/etc/xdg', '/usr/share/limma/xdg:/etc/xdg'):
         env = {'PATH': '/usr/bin', 'HOME': '/fixture/home',
-               'XDG_CONFIG_DIRS': value, 'XDG_STATE_HOME': state, 'EMAKI_DATADIR': '/usr/share/emaki'}
-        managed = (state if state.startswith('/') else '/fixture/home/.local/state') + '/emaki/defaults'
-        inherited = value if value.startswith('/usr/share/emaki/xdg:') else '/usr/share/emaki/xdg:' + (value or '/etc/xdg')
+               'XDG_CONFIG_DIRS': value, 'XDG_STATE_HOME': state, 'LIMMA_DATADIR': '/usr/share/limma'}
+        managed = (state if state.startswith('/') else '/fixture/home/.local/state') + '/limma/defaults'
+        inherited = value if value.startswith('/usr/share/limma/xdg:') else '/usr/share/limma/xdg:' + (value or '/etc/xdg')
         expected = managed + ':' + inherited
         for _ in range(2):
             result = subprocess.run(['/bin/bash', '-c', source[xdg_start:xdg_end] + '\nprintf %s "$XDG_CONFIG_DIRS"'],

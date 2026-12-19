@@ -1,5 +1,5 @@
 GIMP Palette
-Name: Emaki wallpaper
+Name: LIMMA wallpaper
 Columns: 8
 # 64 colours taken from the ring by k-means in OKLab (pixelize.py), dark to light.
 # A colour's index is its place among the colour lines, from 0; palette cycling and touchup.py rely on it.

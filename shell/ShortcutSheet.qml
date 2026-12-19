@@ -85,7 +85,7 @@ FocusScope {
         x: 24
         y: heading.y + heading.height + 8
         width: parent.width - 48
-        text: qsTranslate("ShortcutSheet", "Emaki defaults · Personal changes may differ.")
+        text: qsTranslate("ShortcutSheet", "LIMMA defaults · Personal changes may differ.")
         font.family: ShellPalette.uiFont
         font.pixelSize: 13
         color: LiquidPalette.plateDim
@@ -241,7 +241,7 @@ FocusScope {
             else
                 deadline.stop();
         }
-        command: [Quickshell.env("EMAKI_PYTHON") || "python3", "-B", Quickshell.shellPath("helpers/shortcuts.py")]
+        command: [Quickshell.env("LIMMA_PYTHON") || "python3", "-B", Quickshell.shellPath("helpers/shortcuts.py")]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {

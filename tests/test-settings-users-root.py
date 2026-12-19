@@ -28,8 +28,8 @@ def load(name, path):
 rules = load('users_rules', ROOT / 'tests/test-settings-users.py')
 users = rules.users
 paths = types.SimpleNamespace(BINDIR='/packaged/bin', LIBEXECDIR='/packaged/libexec', TRUSTED_PATH='/trusted/bin')
-with mock.patch.dict(sys.modules, emaki_paths=paths):
-    helper = load('users_root', ROOT / 'scripts/emaki-settings-users-root')
+with mock.patch.dict(sys.modules, limma_paths=paths):
+    helper = load('users_root', ROOT / 'scripts/limma-settings-users-root')
 
 
 class Authorization(unittest.TestCase):
@@ -53,14 +53,14 @@ class Authorization(unittest.TestCase):
     def test_every_invocation_uses_fixed_helper_and_only_stdin_contains_hash(self):
         reply = {'schema_version': 1, 'status': 'applied', 'action': 'set-password', 'login': 'bo'}
         result = types.SimpleNamespace(returncode=0, stdout=json.dumps(reply))
-        with mock.patch.dict(sys.modules, emaki_paths=paths), \
+        with mock.patch.dict(sys.modules, limma_paths=paths), \
                 mock.patch.object(users.subprocess, 'run', return_value=result) as invoke:
             for _ in range(2):
                 answer, code = users.authorized_change(['set-password', 'bo'], self.client, io.StringIO(rules.PASSWORD))
                 self.assertEqual((answer, code), (reply, 0))
             self.assertEqual(invoke.call_count, 2)
             args, kwargs = invoke.call_args
-            self.assertEqual(args[0], ['pkexec', '/packaged/libexec/emaki-settings-users-root', 'apply', 'set-password', 'bo'])
+            self.assertEqual(args[0], ['pkexec', '/packaged/libexec/limma-settings-users-root', 'apply', 'set-password', 'bo'])
             self.assertNotIn(rules.PASSWORD, str(args) + str(kwargs))
             self.assertTrue(rules.verify(rules.PASSWORD, kwargs['input'].rstrip('\n')))
             self.assertNotIn('env', kwargs)
@@ -69,7 +69,7 @@ class Authorization(unittest.TestCase):
         for result, expected in ((types.SimpleNamespace(returncode=126, stdout=''), (1, 'rejected')),
                                  (types.SimpleNamespace(returncode=127, stdout=''), (1, 'rejected')),
                                  (types.SimpleNamespace(returncode=0, stdout=''), (3, 'uncertain'))):
-            with mock.patch.dict(sys.modules, emaki_paths=paths), mock.patch.object(users.subprocess, 'run', return_value=result):
+            with mock.patch.dict(sys.modules, limma_paths=paths), mock.patch.object(users.subprocess, 'run', return_value=result):
                 reply, code = users.authorized_change(['set-name', 'bo', 'Bo'], self.client, io.StringIO())
             self.assertEqual((code, reply['status']), expected)
 
@@ -78,24 +78,24 @@ class Authorization(unittest.TestCase):
                              (['set-name', 'missing', 'Name'], 'user_not_found'),
                              (['add', 'bo', 'Bo', '--administrator', 'no'], 'login_taken'),
                              (['add', 'BadLogin', 'Bo', '--administrator', 'no'], 'invalid_login')):
-            with mock.patch.dict(sys.modules, emaki_paths=paths), mock.patch.object(users.subprocess, 'run') as invoke:
+            with mock.patch.dict(sys.modules, limma_paths=paths), mock.patch.object(users.subprocess, 'run') as invoke:
                 with self.assertRaises(users.Refusal) as failure:
                     users.authorized_change(args, self.client, io.StringIO(rules.PASSWORD))
                 self.assertEqual(failure.exception.reason, reason)
                 invoke.assert_not_called()
 
     def test_policy_never_retains_authentication_and_binds_argv(self):
-        policy = ET.parse(ROOT / 'polkit/org.emaki.settings-users.policy')
-        action = policy.find("action[@id='org.emaki.settings-users']")
+        policy = ET.parse(ROOT / 'polkit/org.limma.settings-users.policy')
+        action = policy.find("action[@id='org.limma.settings-users']")
         self.assertIsNotNone(action)
         self.assertEqual([entry.text for entry in action.find('defaults')], ['auth_admin'] * 3)
         annotations = {entry.attrib['key']: entry.text for entry in action.findall('annotate')}
         self.assertEqual(annotations['org.freedesktop.policykit.exec.argv1'], 'apply')
-        self.assertEqual(annotations['org.freedesktop.policykit.exec.path'], '@EMAKI_LIBEXECDIR@/emaki-settings-users-root')
+        self.assertEqual(annotations['org.freedesktop.policykit.exec.path'], '@LIMMA_LIBEXECDIR@/limma-settings-users-root')
 
     def invoke_root(self, argv, uid=0, caller='1000'):
         out = io.StringIO()
-        env = {'PKEXEC_UID': caller, 'EMAKI_USERS_BUS_ADDRESS': 'untrusted', 'EMAKI_USERS_PASSWD': 'untrusted',
+        env = {'PKEXEC_UID': caller, 'LIMMA_USERS_BUS_ADDRESS': 'untrusted', 'LIMMA_USERS_PASSWD': 'untrusted',
                'PATH': '/untrusted', 'PYTHONPATH': '/untrusted'}
         with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(helper.os, 'geteuid', return_value=uid), \
                 mock.patch.object(helper, 'backend', return_value=users), mock.patch('sys.stdout', out), \

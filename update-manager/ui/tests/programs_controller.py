@@ -23,7 +23,7 @@ reaper.guard()
 LAUNCHER = r'''#!PYTHON
 import json, os, signal, sys, time
 from pathlib import Path
-root = Path(os.environ['EMAKI_SCOPE_FIXTURE'])
+root = Path(os.environ['LIMMA_SCOPE_FIXTURE'])
 (root / 'launch-args').write_text(json.dumps(sys.argv[1:]))
 if os.environ['TEST_SCENARIO'] == 'launch-nonzero': sys.exit(7)
 parent = os.getpid()
@@ -34,7 +34,7 @@ signal.signal(signal.SIGPIPE, signal.SIG_DFL)
 os.write(2, b'Late application warning\n')
 os.write(1, b'Late application output\n')
 (root / 'application').write_text(json.dumps(dict(pid=os.getpid(),
-    scope=os.environ.get('EMAKI_TEST_SCOPE'),
+    scope=os.environ.get('LIMMA_TEST_SCOPE'),
     fds=[os.readlink('/proc/self/fd/' + str(fd)) for fd in (1, 2)])))
 time.sleep(30)
 '''
@@ -173,7 +173,7 @@ for line in sys.stdin:
         if scenario == 'presentation' and params.get('refresh'):
             package_installed = external.exists()
         protected = row('arch', 'org.example.Protected', 'arch:protected')
-        protected.update(installed=True, package='emaki-config')
+        protected.update(installed=True, package='limma-config')
         rows = [row('flatpak'), row('arch', 'org.example.Editor.desktop'), row('arch', 'org.example.Other', 'arch:other'), protected]
         limit = 2
         if scenario == 'large':
@@ -255,8 +255,8 @@ LARGE_ROWS = 6000
 
 
 def replay_rows():
-    """Programs in a catalog dumped from a real system (EMAKI_PROGRAMS_REPLAY: pages.jsonl, list.json)."""
-    pages = Path(os.environ['EMAKI_PROGRAMS_REPLAY'], 'pages.jsonl').read_text().splitlines()
+    """Programs in a catalog dumped from a real system (LIMMA_PROGRAMS_REPLAY: pages.jsonl, list.json)."""
+    pages = Path(os.environ['LIMMA_PROGRAMS_REPLAY'], 'pages.jsonl').read_text().splitlines()
     return sum(len(json.loads(page)['programs']) for page in pages)
 
 
@@ -273,7 +273,7 @@ def run(scenario):
         shutil.copytree(ROOT / 'shell', shell)
         (shell / 'Platform.qml').write_text(renderer['modules'](values)[2])
         controller = renderer['substitute'](controller, values)
-        controller = controller.replace('"emaki-programs"', json.dumps(str(backend)))
+        controller = controller.replace('"limma-programs"', json.dumps(str(backend)))
         if scenario == 'inventory-missing':
             controller = controller.replace('command: [' + json.dumps(str(backend)) + ', "list"', 'command: ["/missing-inventory-service", "list"')
         if scenario == 'missing-preview':
@@ -287,10 +287,10 @@ def run(scenario):
         (root / 'test.qml').write_text(renderer['substitute'](fixture, values))
         env = dict(os.environ, QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
                    QML_DISABLE_DISK_CACHE='1', QS_DISABLE_CRASH_HANDLER='1',
-                   QML_IMPORT_PATH=str(ROOT / '.cache/i18n-native/qml'), EMAKI_LOCALE_DIR=str(ROOT / 'i18n/locale'),
+                   QML_IMPORT_PATH=str(ROOT / '.cache/i18n-native/qml'), LIMMA_LOCALE_DIR=str(ROOT / 'i18n/locale'),
                    TEST_SCENARIO=scenario, TEST_CALLS=str(root / 'calls'), TEST_BACKEND=str(backend),
                    TEST_ROWS=str(replay_rows() if scenario == 'replay' else LARGE_ROWS),
-                   TEST_REPLAY=os.environ.get('EMAKI_PROGRAMS_REPLAY', ''))
+                   TEST_REPLAY=os.environ.get('LIMMA_PROGRAMS_REPLAY', ''))
         (root / 'home').mkdir()
         env['HOME'] = str(root / 'home')
         for name in ('cache', 'config', 'data', 'state'):
@@ -301,11 +301,11 @@ def run(scenario):
         (applications / 'local-editor.desktop').write_text('[Desktop Entry]\nType=Application\nName=Local editor\nIcon=editor-icon\nExec=true\n')
         (applications / 'hidden-editor.desktop').write_text('[Desktop Entry]\nType=Application\nName=Hidden editor\nNoDisplay=true\nExec=true\n')
         env['XDG_DATA_DIRS'] = str(root / 'data')
-        env['EMAKI_GTK_LAUNCH'] = str(root / 'missing-launcher')
-        env['EMAKI_PYTHON'] = sys.executable
+        env['LIMMA_GTK_LAUNCH'] = str(root / 'missing-launcher')
+        env['LIMMA_PYTHON'] = sys.executable
         install(root, env)
         (root / 'report-bin').mkdir()
-        report_shell = root / 'report-bin/emaki-shell'
+        report_shell = root / 'report-bin/limma-shell'
         report_shell.write_text(REPORT_SHELL.replace('PYTHON', sys.executable, 1))
         report_shell.chmod(0o700)
         env.update(PATH=str(root / 'report-bin') + os.pathsep + env['PATH'], TEST_REPORTS=str(root / 'reports'))
@@ -313,11 +313,11 @@ def run(scenario):
             launcher = root / 'gtk-launch'
             launcher.write_text(LAUNCHER.replace('PYTHON', sys.executable, 1))
             launcher.chmod(0o700)
-            env['EMAKI_GTK_LAUNCH'] = str(launcher)
+            env['LIMMA_GTK_LAUNCH'] = str(launcher)
         if scenario == 'launch-fallback':
             (root / 'scope-mode').write_text('fail')
         for name in ('DISPLAY', 'WAYLAND_DISPLAY', 'DBUS_SESSION_BUS_ADDRESS', 'NIRI_SOCKET', 'QT_QPA_PLATFORMTHEME',
-                     'EMAKI_SHELL_SESSION_ENV', 'EMAKI_SHELL_ORIGINAL_MALLOC_CONF', 'EMAKI_SHELL_PROCESS_ID'):
+                     'LIMMA_SHELL_SESSION_ENV', 'LIMMA_SHELL_ORIGINAL_MALLOC_CONF', 'LIMMA_SHELL_PROCESS_ID'):
             env.pop(name, None)
         with tempfile.TemporaryDirectory(prefix='', dir=ROOT / '.cache') as runtime:
             env['XDG_RUNTIME_DIR'] = runtime
@@ -420,6 +420,6 @@ def run(scenario):
 
 if __name__ == '__main__':
     # A real catalog replays only where one was dumped (pages.jsonl and list.json of the engine).
-    replay = ('replay',) if os.environ.get('EMAKI_PROGRAMS_REPLAY') else ()
+    replay = ('replay',) if os.environ.get('LIMMA_PROGRAMS_REPLAY') else ()
     for scenario in replay + ('development-websites', 'large', 'plan-refused', 'plan-refresh', 'plan-disconnect', 'plan-malformed', 'launch-output', 'launch-fallback', 'launch-nonzero', 'presentation', 'packages', 'aur', 'aur-install', 'success', 'changed', 'disconnect', 'malformed', 'missing-preview', 'missing-remove', 'missing-launcher', 'inventory-failed', 'inventory-malformed', 'inventory-missing', 'inventory-empty', 'inventory-permanent', 'failed', 'not-authorized', 'metadata-unavailable'):
         run(scenario)

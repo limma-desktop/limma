@@ -4,7 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "file:@EMAKI_DATADIR@/shell" as Shell
+import "file:@LIMMA_DATADIR@/shell" as Shell
 import "ManagerLogic.js" as Logic
 
 Item {
@@ -73,7 +73,7 @@ Item {
     // The full install's programs, offered on Browse only after a minimal install. Sent by the engine
     // with the catalog as {minimal, programs}; until it is, nothing is offered.
     property var essentials: ({minimal: false, programs: []})
-    // Emaki's own optional packages for this computer (update-manager/emaki-shelf.json, read by the engine).
+    // LIMMA's own optional packages for this computer (update-manager/limma-shelf.json, read by the engine).
     property var shelf: []
     property var developmentKits: []
     property var websiteApps: []
@@ -170,8 +170,8 @@ Item {
         if (params.key && params.key.startsWith("legacy:")) {
             const packageName = params.key.slice(7);
             legacyOperation.command = method === "plan"
-                ? ["emaki-programs", "preview", packageName, "--json"]
-                : ["emaki-programs", "remove", packageName, params.token, "--json"];
+                ? ["limma-programs", "preview", packageName, "--json"]
+                : ["limma-programs", "remove", packageName, params.token, "--json"];
             legacyOperation.requestId = pending.id;
             legacyOperation.completed = false;
             legacyStartWatch.restart();
@@ -315,7 +315,7 @@ Item {
         const entry = selectedLauncher;
         if (!entry) { messageIsError = true; message = qsTranslate("ProgramsController", "This program cannot be opened from here."); return; }
         launcher.command = [Shell.Platform.python, "-B", Shell.Platform.dataDir + "/shell/helpers/app_scope.py",
-                            "--exec", entry.id, Quickshell.env("EMAKI_GTK_LAUNCH") || "gtk-launch", "--", entry.id + ".desktop"];
+                            "--exec", entry.id, Quickshell.env("LIMMA_GTK_LAUNCH") || "gtk-launch", "--", entry.id + ".desktop"];
         launcher.completed = false;
         launchStartWatch.restart();
         launcher.running = true;
@@ -499,7 +499,7 @@ Item {
         "recipe-unavailable", "too-large"]
     // Offer, never send, a problem report; the shell's answer changes nothing here.
     function offerReport(): void { if (!reportOffer.running) reportOffer.running = true; }
-    Process { id: reportOffer; command: ["emaki-shell", "call", "report", "offer", "install"] }
+    Process { id: reportOffer; command: ["limma-shell", "call", "report", "offer", "install"] }
     Timer { interval: 5000; running: reportOffer.running; onTriggered: reportOffer.running = false }
     Timer {
         id: searchDelay
@@ -539,7 +539,7 @@ Item {
     }
     Process {
         id: service
-        command: ["emaki-programs", "serve", "--json"]
+        command: ["limma-programs", "serve", "--json"]
         stdinEnabled: true
         onStarted: {
             root.ready = true; startWatch.stop();
@@ -578,7 +578,7 @@ Item {
         id: installedList
         property string reply: ""
         property bool completed: false
-        command: ["emaki-programs", "list", "--json"]
+        command: ["limma-programs", "list", "--json"]
         onStarted: inventoryStartWatch.stop()
         onRunningChanged: if (!running) Qt.callLater(() => {
             if (!installedList.running && !installedList.completed && root.inventoryLoading)

@@ -8,11 +8,11 @@ from pathlib import Path as _I18nPath
 _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
 _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[2] / 'scripts'))
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
-    import emaki_paths as _i18n_paths
+    import limma_paths as _i18n_paths
     _i18n_sys.path.insert(0, _i18n_paths.LIBEXECDIR)
-    from emaki_i18n import translation
+    from limma_i18n import translation
 gettext = translation('shell').gettext
 
 import fcntl
@@ -30,7 +30,7 @@ import time
 from urllib.parse import quote, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import emaki_paths
+import limma_paths
 import app_scope
 import clipboard_store
 
@@ -95,7 +95,7 @@ def clip(request):
         if request['op']=='clip-list': return dict(state='ready', entries=[])
         if request['op']=='clip-clear': return dict(state='deleted')
         raise Refused('clipboard_missing')
-    prefix = [os.environ.get('EMAKI_CLIPHIST','cliphist'), '-config-path', '/dev/null', '-db-path', str(db), '-preview-width', '512']
+    prefix = [os.environ.get('LIMMA_CLIPHIST','cliphist'), '-config-path', '/dev/null', '-db-path', str(db), '-preview-width', '512']
     op = request['op']
     if op=='clip-clear':
         run(prefix+['wipe']); return dict(state='deleted')
@@ -114,7 +114,7 @@ def clip(request):
     payload=run(prefix+['decode'],data)
     if not payload: raise Refused('clipboard_missing')
     mime='image/png' if payload.startswith(b'\x89PNG\r\n\x1a\n') else 'image/jpeg' if payload.startswith(b'\xff\xd8\xff') else None
-    args=[os.environ.get('EMAKI_WL_COPY','wl-copy')]
+    args=[os.environ.get('LIMMA_WL_COPY','wl-copy')]
     if mime: args+=['--type',mime]
     if not app_scope.copy(args, payload): raise Refused('copy_failed')
     return dict(state='copied')
@@ -139,7 +139,7 @@ def terminal(request):
     key=GLib.KeyFile(); key.load_from_file(app.get_filename(),GLib.KeyFileFlags.NONE)
     if not key.get_boolean('Desktop Entry','Terminal'): raise Refused('not_terminal_app')
     command=key.get_string('Desktop Entry','Exec')
-    executable=request.get('terminal','emaki-terminal')
+    executable=request.get('terminal','limma-terminal')
     if not isinstance(executable,str) or not executable or '\x00' in executable: raise Refused('terminal_missing')
     import shutil
     if not shutil.which(executable): raise Refused('terminal_missing')
@@ -147,7 +147,7 @@ def terminal(request):
     # The in-memory clone has no filename: preserve %k explicitly, leaving %%k literal.
     command=re.sub(r'%%|%k', lambda m: '%%' if m[0]=='%%' else desktop_quote(app.get_filename()), command)
     # The wrapper resolves defaults.terminal from the managed settings store.
-    separator = ' -- ' if Path(executable).name == 'emaki-terminal' else ' -e '
+    separator = ' -- ' if Path(executable).name == 'limma-terminal' else ' -e '
     key.set_string('Desktop Entry','Exec',desktop_quote(executable)+separator+command)
     key.set_boolean('Desktop Entry','Terminal',False)
     key.set_boolean('Desktop Entry','DBusActivatable',False)
@@ -158,7 +158,7 @@ def terminal(request):
 def frequent(request):
     root=Path(os.environ.get('XDG_STATE_HOME') or Path.home()/'.local/state')
     if not root.is_absolute(): raise Refused('invalid_state_home')
-    folder=root/'emaki'; path=folder/'frequent.json'
+    folder=root/'limma'; path=folder/'frequent.json'
     def read():
         if not path.exists(): return {}
         fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
@@ -194,10 +194,10 @@ RECENT_KINDS=('app','file','page','window','clip')
 def recent(request):
     # What was last opened through the launcher, newest first, one entry per (kind, ref):
     # app = desktop id, file = path, page = settings page, window = app id (never a title),
-    # clip = cliphist id. $XDG_STATE_HOME/emaki/recent.json, at most 64 entries.
+    # clip = cliphist id. $XDG_STATE_HOME/limma/recent.json, at most 64 entries.
     root=Path(os.environ.get('XDG_STATE_HOME') or Path.home()/'.local/state')
     if not root.is_absolute(): raise Refused('invalid_state_home')
-    folder=root/'emaki'; path=folder/'recent.json'
+    folder=root/'limma'; path=folder/'recent.json'
     def valid(entry):
         return (isinstance(entry,dict) and entry.get('kind') in RECENT_KINDS and isinstance(entry.get('ref'),str)
                 and 0<len(entry['ref'])<=4096 and '\n' not in entry['ref'] and type(entry.get('t')) is int and 0<=entry['t']<=2**53)
@@ -247,7 +247,7 @@ def handle(request):
         action=request.get('action'); args=request.get('args',[])
         if action not in ('list','get','history','undo','set','reset') or not isinstance(args,list) or not all(isinstance(a,str) for a in args): raise Refused('invalid_request')
         env = dict(os.environ)
-        command = [request.get('binary') or 'emaki', 'settings', action, *args, '--json']
+        command = [request.get('binary') or 'limma', 'settings', action, *args, '--json']
         if profile:
             env.update(XDG_CONFIG_HOME=profile+'/config', XDG_STATE_HOME=profile+'/state', XDG_RUNTIME_DIR=profile+'/runtime')
             command += ['--profile-root', profile]
@@ -272,7 +272,7 @@ def handle(request):
         return dict(state='ready',entries=values)
     if op=='xkb-layouts':
         # `! layout` of the installed XKB rules list: code and human name, as the core validates.
-        rules=Path(os.environ.get('EMAKI_XKB_RULES') or emaki_paths.XKB_RULES)
+        rules=Path(os.environ.get('LIMMA_XKB_RULES') or limma_paths.XKB_RULES)
         if not rules.is_file(): raise Refused('xkb_rules_missing')
         with open(rules,'rb') as f: raw=f.read(1024*1024+1)
         if len(raw)>1024*1024: raise Refused('xkb_rules_missing')
@@ -293,21 +293,21 @@ def handle(request):
         import wallpaper_chooser
         return wallpaper_chooser.choose()
     if op=='account-picture-choose':
-        # Settings > Users hands the chosen path to emaki-settings-users, which decodes it.
+        # Settings > Users hands the chosen path to limma-settings-users, which decodes it.
         import wallpaper_chooser
         return wallpaper_chooser.choose(title=gettext('Choose your picture'),
                                        mime_types=('image/png', 'image/jpeg', 'image/webp'))
     if op=='wallpapers':
-        # Candidate pictures for the page: the packaged/user Emaki wallpaper folders only.
+        # Candidate pictures for the page: the packaged/user LIMMA wallpaper folders only.
         roots=[Path(os.environ.get('XDG_DATA_HOME') or Path.home()/'.local/share')]
-        roots+=[Path(p) for p in (os.environ.get('XDG_DATA_DIRS') or emaki_paths.XDG_DATA_DIRS_DEFAULT).split(':') if p]
+        roots+=[Path(p) for p in (os.environ.get('XDG_DATA_DIRS') or limma_paths.XDG_DATA_DIRS_DEFAULT).split(':') if p]
         rows=[]; seen=set()
-        shipped=Path(emaki_paths.DATADIR)/'wallpaper/ring.png'
+        shipped=Path(limma_paths.DATADIR)/'wallpaper/ring.png'
         if shipped.is_file():
-            rows.append(dict(path=str(shipped),name=gettext('Emaki landscape')))
+            rows.append(dict(path=str(shipped),name=gettext('LIMMA landscape')))
             seen.add(shipped.name)
         for root in roots:
-            folder=root/'emaki/wallpapers'
+            folder=root/'limma/wallpapers'
             if not folder.is_dir(): continue
             for path in sorted(folder.iterdir()):
                 if path.suffix.lower() in ('.png','.jpg','.jpeg','.webp') and path.is_file() and path.name not in seen and len(rows)<64:

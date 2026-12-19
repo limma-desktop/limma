@@ -103,7 +103,7 @@ public:
     InstallerLanguage(QQmlEngine *engine, std::vector<std::unique_ptr<QTranslator>> *translators)
         : engine(engine), translators(translators) {}
     Q_INVOKABLE bool setLanguage(const QString &locale) {
-        if (qEnvironmentVariable("EMAKI_INSTALLER_UI") != QStringLiteral("1") || !engine)
+        if (qEnvironmentVariable("LIMMA_INSTALLER_UI") != QStringLiteral("1") || !engine)
             return false;
         QString language;
         if (locale == QStringLiteral("en_US.UTF-8")) language = QStringLiteral("en");
@@ -113,7 +113,7 @@ public:
         else if (locale == QStringLiteral("fr_FR.UTF-8")) language = QStringLiteral("fr");
         else if (locale == QStringLiteral("ru_RU.UTF-8")) language = QStringLiteral("ru");
         else return false;
-        const auto directory = qEnvironmentVariable("EMAKI_LOCALE_DIR", QStringLiteral(EMAKI_LOCALE_DIR));
+        const auto directory = qEnvironmentVariable("LIMMA_LOCALE_DIR", QStringLiteral(LIMMA_LOCALE_DIR));
         std::vector<std::unique_ptr<QTranslator>> replacement;
         for (const auto *domain : {"shell", "programs", "installer", "notes"}) {
             const auto base = QString::fromLatin1(domain) + '_';
@@ -221,8 +221,8 @@ public:
         qmlRegisterModule(uri, 1, 0);
     }
     void initializeEngine(QQmlEngine *engine, const char *) override {
-        const auto directory = qEnvironmentVariable("EMAKI_LOCALE_DIR", QStringLiteral(EMAKI_LOCALE_DIR));
-        const auto explicitLanguage = qEnvironmentVariable("EMAKI_LANGUAGE");
+        const auto directory = qEnvironmentVariable("LIMMA_LOCALE_DIR", QStringLiteral(LIMMA_LOCALE_DIR));
+        const auto explicitLanguage = qEnvironmentVariable("LIMMA_LANGUAGE");
         auto locale = qEnvironmentVariable("LC_ALL");
         if (locale.isEmpty()) locale = qEnvironmentVariable("LC_MESSAGES");
         if (locale.isEmpty()) locale = qEnvironmentVariable("LANG", "C");

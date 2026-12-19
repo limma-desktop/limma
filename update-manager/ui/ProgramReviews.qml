@@ -3,20 +3,20 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "ManagerLogic.js" as Logic
-import "file:@EMAKI_DATADIR@/shell" as Shell
+import "file:@LIMMA_DATADIR@/shell" as Shell
 import QtQuick.Layouts
 import QtQuick.Controls as C
 import Quickshell.Io
 
 // Stars and reviews on a program page. Catalog programs read the shared open ratings
-// service (ODRS) through `emaki-programs reviews`, in a process of its own, so a slow
+// service (ODRS) through `limma-programs reviews`, in a process of its own, so a slow
 // or absent network never holds the store. AUR packages show the AUR's votes instead.
 ColumnLayout {
     id: reviews
     readonly property bool translationsReady: Shell.Translation.initialize()
     property var program: ({})
     // The engine command; tests point it at a recorded service.
-    property var command: ["emaki-programs"]
+    property var command: ["limma-programs"]
     // AUR packages show their votes here unless the page already lists them.
     property bool aurVotes: true
     readonly property bool aur: program?.kind === "aur"

@@ -12,7 +12,7 @@ import reaper
 
 reaper.guard()
 ROOT = Path(__file__).resolve().parent.parent
-with tempfile.TemporaryDirectory(prefix='emaki-overview-video-') as temporary:
+with tempfile.TemporaryDirectory(prefix='limma-overview-video-') as temporary:
     base = Path(temporary)
     for name in ('home', 'config', 'data', 'cache', 'state'):
         (base / name).mkdir(mode=0o700)
@@ -49,7 +49,7 @@ QtObject {
                XDG_CACHE_HOME=str(base / 'cache'), XDG_STATE_HOME=str(base / 'state'),
                XDG_RUNTIME_DIR=str(runtime_path(base)), QT_QPA_PLATFORM='offscreen',
                QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',
-               QT_FFMPEG_DECODING_HW_DEVICE_TYPES=',', EMAKI_TEST_VIDEO=str(video), EMAKI_TEST_STILL=str(still),
+               QT_FFMPEG_DECODING_HW_DEVICE_TYPES=',', LIMMA_TEST_VIDEO=str(video), LIMMA_TEST_STILL=str(still),
                DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
                DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
     for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'WAYLAND_SOCKET', 'NIRI_SOCKET', 'QT_QPA_PLATFORMTHEME'):

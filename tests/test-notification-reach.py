@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 with tempfile.TemporaryDirectory(prefix='notification-reach-') as temporary:
     base = Path(temporary)
     shutil.copytree(ROOT / 'shell', base / 'shell')
-    override = os.environ.get('EMAKI_TEST_CLOCK_SOURCE')
+    override = os.environ.get('LIMMA_TEST_CLOCK_SOURCE')
     if override:
         shutil.copyfile(override, base / 'shell/ClockBody.qml')
     shutil.copyfile(ROOT / 'tests/fixtures/NotificationReachTest.qml', base / 'shell/test.qml')

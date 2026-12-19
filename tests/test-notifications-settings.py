@@ -19,7 +19,7 @@ args = parser.parse_args()
 screenshot = ROOT / '.cache/evidence/s3/notifications.png'
 if args.screenshot:
     screenshot.parent.mkdir(parents=True, exist_ok=True)
-with tempfile.TemporaryDirectory(prefix='emaki-notification-settings-') as temporary:
+with tempfile.TemporaryDirectory(prefix='limma-notification-settings-') as temporary:
     base = Path(temporary)
     shutil.copytree(ROOT / 'shell/settings', base / 'shell/settings')
     for name in ('ShellPalette.qml', 'Appearance.qml', 'AppearanceLogic.js', 'SettingsBridge.qml'):

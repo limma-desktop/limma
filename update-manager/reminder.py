@@ -10,13 +10,13 @@ that relationship. Package logs are read by this backend, never by the window.
 """
 
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
     import sys as _i18n_sys
     from pathlib import Path as _I18nPath
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[1] / 'scripts'))
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
-    from emaki_i18n import translation
+    from limma_i18n import translation
 
 _ = translation('programs').gettext
 
@@ -225,7 +225,7 @@ def notify_completed():
 def offer_report(part):
     """Ask the shell to offer (never send) a problem report; its result changes nothing."""
     try:
-        subprocess.run(['emaki-shell', 'call', 'report', 'offer', part], stdin=subprocess.DEVNULL,
+        subprocess.run(['limma-shell', 'call', 'report', 'offer', part], stdin=subprocess.DEVNULL,
                        capture_output=True, timeout=5, check=False)
     except (OSError, subprocess.SubprocessError):
         pass

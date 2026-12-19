@@ -42,10 +42,10 @@ _ipc_limit_reported = False
 def checked_output(output):
     """Permit only the unavailable optional IPC listener in restricted tests."""
     global _ipc_limit_reported
-    if os.environ.get('EMAKI_TEST_SANDBOX') == '1':
+    if os.environ.get('LIMMA_TEST_SANDBOX') == '1':
         try:
             with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as probe:
-                probe.bind('\0emaki-auth-' + str(os.getpid()))
+                probe.bind('\0limma-auth-' + str(os.getpid()))
         except PermissionError:
             if not _ipc_limit_reported:
                 print('BLOCKED: Quickshell IPC listener denied; file-transport assertions run, IPC remains unproven')
@@ -78,18 +78,18 @@ def production_path():
                                 env=env, text=True, capture_output=True, timeout=10,
                                 preexec_fn=core_limit)
         assert result.returncode == 0, result.stdout + result.stderr
-        assert 'LOCK_PAM_PRODUCTION_PATH /etc/pam.d/emaki-lock' in result.stdout + result.stderr
+        assert 'LOCK_PAM_PRODUCTION_PATH /etc/pam.d/limma-lock' in result.stdout + result.stderr
     make = (ROOT / 'Makefile').read_text()
     recipes = '\n'.join(line for line in make.splitlines() if line.startswith('\t'))
-    assert 'pam.d/emaki-lock' not in recipes and 'PAM_ETC_DIR' not in make
-    source = ROOT / 'packaging/emaki-desktop/emaki-lock.pam'
+    assert 'pam.d/limma-lock' not in recipes and 'PAM_ETC_DIR' not in make
+    source = ROOT / 'packaging/limma-desktop/limma-lock.pam'
     assert source.is_file() and not source.is_symlink()
     assert not (ROOT / 'lock/pam').exists()
-    package = (ROOT / 'packaging/emaki-desktop/PKGBUILD').read_text()
-    assert "backup=('etc/pam.d/emaki-lock')" in package
-    assert '"$pkgdir/etc/pam.d/emaki-lock"' in package
+    package = (ROOT / 'packaging/limma-desktop/PKGBUILD').read_text()
+    assert "backup=('etc/pam.d/limma-lock')" in package
+    assert '"$pkgdir/etc/pam.d/limma-lock"' in package
     assert hashlib.sha256(source.read_bytes()).hexdigest() in package
-    print('PASS: unchanged production PamContext default /etc/pam.d/emaki-lock agrees with its sole owner: the pacman package and backup')
+    print('PASS: unchanged production PamContext default /etc/pam.d/limma-lock agrees with its sole owner: the pacman package and backup')
 
 
 production_path()
@@ -107,10 +107,10 @@ def harness(service=None):
     shutil.copy(ROOT / 'tests/fixtures/lock/LockAuthTest.qml', shell / 'lock-auth.qml')
     if service:
         source = (ROOT / 'shell/LockPam.qml').read_text()
-        assert source.count('config: "emaki-lock"') == 1
+        assert source.count('config: "limma-lock"') == 1
         assert 'configDirectory:' not in source
         # Fixture-only separate PamContext, with production signal mapping.
-        source = source.replace('config: "emaki-lock"',
+        source = source.replace('config: "limma-lock"',
                                 f'config: "fixture"\n        configDirectory: {json.dumps(str(profile / "pam"))}')
         (shell / 'LockPam.qml').write_text(source)
         (profile / 'pam/fixture').write_text(f'auth required {service}\n')
@@ -121,7 +121,7 @@ def harness(service=None):
                QML_DISABLE_DISK_CACHE='1', XDG_RUNTIME_DIR=str(runtime_path(profile)),
                XDG_CACHE_HOME=str(profile / 'cache'), XDG_CONFIG_HOME=str(profile / 'config'),
                XDG_DATA_HOME=str(profile / 'data'), XDG_STATE_HOME=str(profile / 'state'),
-               TMPDIR=str(profile / 'tmp'), LC_ALL='C', USER='emaki-lock-not-a-user', LOGNAME='emaki-lock-not-a-user', EMAKI_AUTH_FIXTURE=str(profile))
+               TMPDIR=str(profile / 'tmp'), LC_ALL='C', USER='limma-lock-not-a-user', LOGNAME='limma-lock-not-a-user', LIMMA_AUTH_FIXTURE=str(profile))
     for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'DBUS_SESSION_BUS_ADDRESS'):
         env.pop(key, None)
     log_path = profile / 'qs.log'
@@ -344,9 +344,9 @@ try:
     audit.close()
 except PermissionError:
     audit_available = False
-    if os.environ.get('EMAKI_TEST_SANDBOX') != '1':
+    if os.environ.get('LIMMA_TEST_SANDBOX') != '1':
         raise AssertionError('NETLINK_AUDIT denied: real permit/deny not exercised. '
-                             'EMAKI_TEST_SANDBOX=1 explicitly permits the restricted subset; '
+                             'LIMMA_TEST_SANDBOX=1 explicitly permits the restricted subset; '
                              'it is not the full acceptance gate.')
 for module, kind in [('pam_permit.so', ''), ('pam_deny.so', 'wrong'),
                      ('/definitely-missing-lock-test-module.so', 'technical')]:

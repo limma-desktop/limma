@@ -119,11 +119,11 @@ record = PROFILE / 'opened.json'
 recorder.write_text('import json,sys\nfrom pathlib import Path\n'
     f'Path({str(record)!r}).write_text(json.dumps(sys.argv[1:]))\n'
     'print("PRIVATE CHILD STDOUT")\nprint("PRIVATE CHILD STDERR", file=sys.stderr)\n')
-desktop = PROFILE / 'data/applications/emaki-file-test.desktop'
+desktop = PROFILE / 'data/applications/limma-file-test.desktop'
 desktop.write_text('[Desktop Entry]\nType=Application\nName=File test\n'
     f'Exec={sys.executable} -B {recorder} %f\nTerminal=false\nMimeType=text/plain;application/octet-stream;\n')
 (PROFILE / 'config/mimeapps.list').write_text('[Default Applications]\n'
-    'text/plain=emaki-file-test.desktop\napplication/octet-stream=emaki-file-test.desktop\n')
+    'text/plain=limma-file-test.desktop\napplication/octet-stream=limma-file-test.desktop\n')
 data_before = {str(p): p.read_bytes() for p in (PROFILE / 'data').rglob('*') if p.is_file()}
 assert call('open', file)['state'] == 'requested'
 deadline = time.monotonic() + 3
@@ -139,4 +139,4 @@ file.unlink()
 assert call('open', file, code=1)['state'] == 'file_missing'
 assert [entry['path'] for entry in call()['entries']] == [str(older)]
 print(f'Recent files: bounded XBEL, local existing files, no handler/missing file, real GIO literal launch, no writes/leaks OK; {PROFILE.relative_to(ROOT)}')
-launches(PROFILE, ['emaki-file-test'])
+launches(PROFILE, ['limma-file-test'])

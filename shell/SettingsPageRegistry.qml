@@ -248,9 +248,9 @@ QtObject {
             pageId: "wallpaper"
             keys: ["appearance.wallpaper", "appearance.overview_video", "appearance.overview_still"]
             resetKeys: ["appearance.wallpaper", "appearance.overview_background"]
-            description: qsTranslate("SettingsPageRegistry", "Choose an Emaki wallpaper or your own picture.")
+            description: qsTranslate("SettingsPageRegistry", "Choose an LIMMA wallpaper or your own picture.")
             searchAnchors: ({
-                    "wallpaper-emaki-wallpapers": "appearance.wallpaper"
+                    "wallpaper-limma-wallpapers": "appearance.wallpaper"
                 })
             component: Component {
                 SettingsWallpaperPage {
@@ -317,10 +317,10 @@ QtObject {
         },
         SettingsPageDefinition {
             pageId: "about"
-            description: qsTranslate("SettingsPageRegistry", "Your Emaki version and this computer.")
+            description: qsTranslate("SettingsPageRegistry", "Your LIMMA version and this computer.")
             searchAnchors: ({
                     "about-hardware": "settings-about-hardware",
-                    "about-emaki-version": "settings-about-version",
+                    "about-limma-version": "settings-about-version",
                     "about-report-a-problem": "settings-report-problem",
                     "about-diagnostics-file": "settings-diagnostics-file"
                 })
@@ -335,7 +335,7 @@ QtObject {
             description: qsTranslate("SettingsPageRegistry", "Choose the release channel for future updates.")
             searchAnchors: ({
                     "updates-update-channel": "settings-update-channel",
-                    "updates-reset-emaki-settings": "settings-reset-emaki"
+                    "updates-reset-limma-settings": "settings-reset-limma"
                 })
             component: Component {
                 SettingsMaintenancePage {

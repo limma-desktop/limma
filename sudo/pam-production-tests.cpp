@@ -29,7 +29,7 @@ int main(int argc, char **argv) {
   assert(terminal == (strcmp(argv[4], "tty") == 0));
   pam_conv conv{conversation, nullptr};
   pam_handle_t *handle = nullptr;
-  assert(pam_start_confdir("emaki-sudo", argv[2], &conv, argv[1], &handle) ==
+  assert(pam_start_confdir("limma-sudo", argv[2], &conv, argv[1], &handle) ==
          PAM_SUCCESS);
   int result = pam_authenticate(handle, 0);
   int expected = strcmp(argv[3], "permit") == 0 ? PAM_SUCCESS : PAM_AUTH_ERR;

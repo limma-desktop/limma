@@ -80,7 +80,7 @@ class DevelopmentEngineTests(unittest.TestCase):
             self.assertTrue(self.manager.development_execute('docker', 'install', token, Mock())['ok'])
             args = authorize.call_args.args[0]
             self.assertEqual(args[0], 'pkexec')
-            self.assertTrue(args[1].endswith('/emaki-programs-install'))
+            self.assertTrue(args[1].endswith('/limma-programs-install'))
             self.assertEqual(args[2:], ['development/docker', 'a' * 64])
 
     def test_auth_cancel_never_runs_user_setup(self):

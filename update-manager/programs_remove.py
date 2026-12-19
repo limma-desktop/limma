@@ -4,20 +4,20 @@
 """Remove one installed program or repository package and its reviewed dependencies.
 
 Run through pkexec with two arguments: the package and the preview token the
-person saw. The preview is computed again here; any difference, an Emaki
+person saw. The preview is computed again here; any difference, an LIMMA
 component, a protected system package or an ineligible target refuses the
 removal before pacman changes anything. Never a cascade (-c) or a dependency
 override (-d): pacman keeps everything another installed package requires.
 """
 
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
     import sys as _i18n_sys
     from pathlib import Path as _I18nPath
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[1] / 'scripts'))
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
-    from emaki_i18n import translation
+    from limma_i18n import translation
 
 _ = translation('programs').gettext
 
@@ -34,8 +34,8 @@ import tarfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import programs_catalog as catalog
 import programs_arch as arch
-import emaki_update_root
-import emaki_update_inhibit
+import limma_update_root
+import limma_update_inhibit
 
 ENV = {'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'}
 # The update window's lock: a removal and a full update never overlap.
@@ -75,7 +75,7 @@ def is_repository_package(name):
 
 def remove(name, expected):
     if catalog.is_protected(name):
-        return emit('emaki' if catalog.is_emaki(name) else 'system', blocked=[name])
+        return emit('limma' if catalog.is_limma(name) else 'system', blocked=[name])
     if not is_program(name) and not is_repository_package(name):
         return emit('not-installed' if pacman('-Q', name).returncode else 'not-program')
     check = pacman('-Rs', '--print', '--print-format', '%n', name)
@@ -94,7 +94,7 @@ def remove(name, expected):
     # ignore the signals a closing caller sends, and keep pacman out of its group.
     for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGPIPE):
         signal.signal(signum, signal.SIG_IGN)
-    with emaki_update_inhibit.inhibit() as descriptor:
+    with limma_update_inhibit.inhibit() as descriptor:
         with subprocess.Popen(['/usr/bin/pacman', '-Rn', '--noconfirm', *answer['packages']], stdin=subprocess.DEVNULL,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=ENV, cwd='/',
                               start_new_session=True, pass_fds=() if descriptor is None else (descriptor,)) as process:
@@ -132,12 +132,12 @@ def main(argv):
                 return 1
             try:
                 # A pending restore discards this root at restart, with the removal in it.
-                emaki_update_root.require_update_root(run_status, 'restart', 'failed')
+                limma_update_root.require_update_root(run_status, 'restart', 'failed')
             except RuntimeError as refusal:
                 emit(str(refusal))
                 return 1
             remove(argv[0], argv[1])
-    except emaki_update_inhibit.AcquisitionError:
+    except limma_update_inhibit.AcquisitionError:
         emit('protection-unavailable')
         return 1
     except (OSError, RuntimeError, subprocess.SubprocessError):

@@ -18,7 +18,7 @@ LANGUAGES = ('en', 'es', 'pt_BR', 'de', 'fr', 'ru')
 QML = '''import QtQuick
 import Quickshell
 import QtTest
-import Emaki.I18n
+import LIMMA.I18n
 ShellRoot {
  Window {
   id: window
@@ -35,7 +35,7 @@ ShellRoot {
   SystemService {
    id: service
    live: false; helpersEnabled: false
-   account: ({state: "ready", name: "Emaki", administrator: true})
+   account: ({state: "ready", name: "LIMMA", administrator: true})
   }
   NiriService { id: niri; binary: "" }
   SettingsView {
@@ -63,19 +63,19 @@ ShellRoot {
    }
    function test_profile(data) {
     window.width = data.w; window.height = data.h;
-    service.account = {state: "ready", name: "Emaki", administrator: data.admin};
+    service.account = {state: "ready", name: "LIMMA", administrator: data.admin};
     tryCompare(view, "width", data.w);
     verify(waitForPolish(window));
     const expected = data.admin ? qsTranslate("SettingsView", "Administrator · this computer")
                                 : qsTranslate("SettingsView", "This computer");
     const label = findText(view, expected);
     verify(label !== null, "The full catalogue text must be present");
-    if (Quickshell.env("EMAKI_LANGUAGE") !== "en")
+    if (Quickshell.env("LIMMA_LANGUAGE") !== "en")
      verify(expected !== (data.admin ? "Administrator · this computer" : "This computer"), "Compiled catalogue must be loaded");
     const row = findChild(view, "settings-account-row").parent;
     const origin = label.mapToItem(row, 0, 0);
     const search = view.search.mapToItem(row.parent, 0, 0);
-    console.log("PROFILE_GEOMETRY " + JSON.stringify({language: Quickshell.env("EMAKI_LANGUAGE"),
+    console.log("PROFILE_GEOMETRY " + JSON.stringify({language: Quickshell.env("LIMMA_LANGUAGE"),
       tag: data.tag, text: label.text, truncated: label.truncated, width: label.width,
       height: label.height, contentWidth: label.contentWidth, contentHeight: label.contentHeight,
       rowHeight: row.height, searchGap: search.y - row.y - row.height}));
@@ -84,7 +84,7 @@ ShellRoot {
     verify(label.contentHeight <= label.height + 0.5, "All text must fit vertically");
     verify(origin.x >= 42 && origin.x + label.width <= row.width + 0.5, "Description must clear avatar and fit row");
     verify(origin.y >= 0 && origin.y + label.height <= row.height + 0.5, "Description must fit clickable account row");
-    const name = findText(row, "Emaki");
+    const name = findText(row, "LIMMA");
     verify(name.mapToItem(row, 0, 0).y + name.height <= origin.y, "Name and description must not overlap");
     verify(row.y + row.height < search.y, "Account row must not overlap search field");
    }
@@ -105,8 +105,8 @@ def main():
         # Keep production UI and geometry; prevent all helper processes in the copy.
         for path in shell.rglob('*.qml'):
             text = path.read_text()
-            text = re.sub(r'(?m)^(\s*)command: (?!\[).+$', r'\1command: ["/nonexistent-emaki-fixture-command"]', text)
-            text = re.sub(r'command: \[', 'command: ["/nonexistent-emaki-fixture-command", ', text)
+            text = re.sub(r'(?m)^(\s*)command: (?!\[).+$', r'\1command: ["/nonexistent-limma-fixture-command"]', text)
+            text = re.sub(r'command: \[', 'command: ["/nonexistent-limma-fixture-command", ', text)
             path.write_text(text)
         fixture = shell / 'ProfileTest.qml'
         fixture.write_text(QML)
@@ -118,14 +118,14 @@ def main():
                    QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
                    QML_DISABLE_DISK_CACHE='1', QS_DISABLE_CRASH_HANDLER='1',
                    QML_IMPORT_PATH=str(ROOT / '.cache/i18n-native/qml'),
-                   EMAKI_LOCALE_DIR=str(ROOT / 'i18n/locale'),
+                   LIMMA_LOCALE_DIR=str(ROOT / 'i18n/locale'),
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-session-bus'),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
         for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'WAYLAND_SOCKET', 'NIRI_SOCKET', 'QT_QPA_PLATFORMTHEME'):
             env.pop(key, None)
         for language in LANGUAGES:
             result = subprocess.run(['qs', '-p', str(fixture), '--no-color'],
-                                    env=dict(env, EMAKI_LANGUAGE=language),
+                                    env=dict(env, LIMMA_LANGUAGE=language),
                                     capture_output=True, text=True, timeout=30)
             output = result.stdout + result.stderr
             print('\n'.join(line for line in output.splitlines()

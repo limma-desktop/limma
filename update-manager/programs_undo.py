@@ -11,13 +11,13 @@ removal (-s) or a dependency override (-d).
 """
 
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
     import sys as _i18n_sys
     from pathlib import Path as _I18nPath
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[1] / 'scripts'))
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
-    from emaki_i18n import translation
+    from limma_i18n import translation
 
 _ = translation('programs').gettext
 
@@ -32,8 +32,8 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import programs_catalog as catalog
 import programs_receipts as receipts
-import emaki_update_root
-import emaki_update_inhibit
+import limma_update_root
+import limma_update_inhibit
 import restore
 
 ENV = {'PATH': os.defpath, 'LC_ALL': 'C'}
@@ -95,7 +95,7 @@ def undo(identity, package, expected):
     # A started removal finishes even when the window closes.
     for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGPIPE):
         signal.signal(signum, signal.SIG_IGN)
-    with emaki_update_inhibit.inhibit() as descriptor:
+    with limma_update_inhibit.inhibit() as descriptor:
         with subprocess.Popen(['pacman', '-Rn', '--noconfirm', '--', *plan['remove']], stdin=subprocess.DEVNULL,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=ENV, cwd='/',
                               start_new_session=True, pass_fds=() if descriptor is None else (descriptor,)) as process:
@@ -130,13 +130,13 @@ def main(argv):
                 return emit('busy')
             try:
                 # A pending restore discards this root at restart, with the undo in it.
-                emaki_update_root.require_update_root(
+                limma_update_root.require_update_root(
                     lambda command: subprocess.run(command, capture_output=True, text=True, env=ENV,
                                                    cwd='/', timeout=20), 'restart', 'failed')
             except RuntimeError as refusal:
                 return emit(str(refusal))
             return undo(*argv)
-    except emaki_update_inhibit.AcquisitionError:
+    except limma_update_inhibit.AcquisitionError:
         return emit('protection-unavailable')
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
         return emit('unknown')

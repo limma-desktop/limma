@@ -12,7 +12,7 @@
 #include <sys/wait.h>
 #include <thread>
 #include <unistd.h>
-using namespace emaki::sudo_channel;
+using namespace limma::sudo_channel;
 using namespace std::chrono_literals;
 namespace {
 bool normalize = false;
@@ -85,7 +85,7 @@ extern "C" int __wrap_fstatat(int fd, const char *path, struct stat *st,
 }
 int main() {
   auto pattern =
-      (std::filesystem::temp_directory_path() / "emaki-timestamps-XXXXXX")
+      (std::filesystem::temp_directory_path() / "limma-timestamps-XXXXXX")
           .string();
   assert(mkdtemp(pattern.data()));
   const auto fixture = pattern;

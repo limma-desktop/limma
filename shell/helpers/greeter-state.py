@@ -7,11 +7,11 @@ from pathlib import Path as _I18nPath
 _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
 _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[2] / 'scripts'))
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
-    import emaki_paths as _i18n_paths
+    import limma_paths as _i18n_paths
     _i18n_sys.path.insert(0, _i18n_paths.LIBEXECDIR)
-    from emaki_i18n import translation
+    from limma_i18n import translation
 gettext = translation('shell').gettext
 
 import configparser
@@ -32,7 +32,7 @@ import time
 import tomllib
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import emaki_paths
+import limma_paths
 
 MAX_FILE = 65536
 NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_.-]{0,62}\$?\Z")
@@ -52,8 +52,8 @@ LOOK_FIELDS = {
 
 @dataclass(frozen=True)
 class Paths:
-    state: Path = Path('/var/lib/emaki-greeter/state')
-    users: Path = Path('/var/lib/emaki-greeter/users')
+    state: Path = Path('/var/lib/limma-greeter/state')
+    users: Path = Path('/var/lib/limma-greeter/users')
     passwd: Path = Path('/etc/passwd')
     login_defs: Path = Path('/etc/login.defs')
     sessions: Path | None = None
@@ -411,7 +411,7 @@ def session_catalog(paths):
     result = {}
     roots = [paths.sessions] if paths.sessions is not None else [
         Path(root) / 'wayland-sessions'
-        for root in (os.environ.get('XDG_DATA_DIRS') or emaki_paths.XDG_DATA_DIRS_DEFAULT).split(':')
+        for root in (os.environ.get('XDG_DATA_DIRS') or limma_paths.XDG_DATA_DIRS_DEFAULT).split(':')
         if root and Path(root).is_absolute()]
     for root in roots:
         try:
@@ -537,7 +537,7 @@ def operate(request, paths=Paths(), now=None):
             entry = state['users'].setdefault(user, dict(last_session=result['sessionId'], failed_session=''))
             if result['sessionId'] == 'niri.desktop' and entry['failed_session'] == 'lili.desktop':
                 # Consume exactly one authenticated fallback login without
-                # replacing the user's remembered Emaki session.
+                # replacing the user's remembered LIMMA session.
                 entry['failed_session'] = ''
             else:
                 entry['last_session'] = result['sessionId']

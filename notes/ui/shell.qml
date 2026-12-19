@@ -1,17 +1,17 @@
 // Copyright (C) 2026 Artur Yakymenko
 // SPDX-License-Identifier: GPL-3.0-or-later
 //@ pragma UseQApplication
-//@ pragma AppId emaki-notes
+//@ pragma AppId limma-notes
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "file:@EMAKI_DATADIR@/shell" as Shell
+import "file:@LIMMA_DATADIR@/shell" as Shell
 
 ShellRoot {
     id: root
     readonly property bool translationsReady: Shell.Translation.initialize()
-    property string initialNote: Quickshell.env("EMAKI_NOTES_ID") || ""
+    property string initialNote: Quickshell.env("LIMMA_NOTES_ID") || ""
     Component.onCompleted: Quickshell.watchFiles = false
     Shell.SettingsCatalog { active: false; helper: Shell.Platform.dataDir + "/shell/helpers/launcher-tools.py" }
     FloatingWindow {

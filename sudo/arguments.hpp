@@ -4,7 +4,7 @@
 #include <string>
 #include <string_view>
 #include <vector>
-namespace emaki::sudo_channel {
+namespace limma::sudo_channel {
 struct SudoArguments {
   bool valid = false, standardInput = false, askpass = false;
   std::string command;
@@ -135,4 +135,4 @@ inline SudoArguments parseSudoArguments(const std::vector<std::string> &args) {
     result.command = basename(args[index]);
   return result;
 }
-} // namespace emaki::sudo_channel
+} // namespace limma::sudo_channel

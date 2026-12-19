@@ -19,7 +19,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-import emaki_storage as storage
+import limma_storage as storage
 
 
 class Storage(unittest.TestCase):
@@ -252,14 +252,14 @@ class Storage(unittest.TestCase):
             self.assertEqual(json.loads(output.getvalue())['status'], 'error')
 
     def test_installed_import_does_not_add_source_backend_path(self):
-        installed = self.base / 'libexec' / 'emaki'
+        installed = self.base / 'libexec' / 'limma'
         installed.mkdir(parents=True)
-        (installed / 'emaki_storage.py').write_text((ROOT / 'scripts/emaki_storage.py').read_text())
-        for name, content in [('emaki_paths.py', ''), ('storage_arch.py', ''),
-                              ('emaki_update_space.py', 'mount_details = None\n')]:
+        (installed / 'limma_storage.py').write_text((ROOT / 'scripts/limma_storage.py').read_text())
+        for name, content in [('limma_paths.py', ''), ('storage_arch.py', ''),
+                              ('limma_update_space.py', 'mount_details = None\n')]:
             (installed / name).write_text(content)
         code = ('import sys; sys.path.insert(0, ' + repr(str(installed)) + '); '
-                'import emaki_storage; assert ' + repr(str(installed.parent / 'update-manager'))
+                'import limma_storage; assert ' + repr(str(installed.parent / 'update-manager'))
                 + ' not in sys.path')
         subprocess.run([sys.executable, '-I', '-c', code], check=True, capture_output=True, text=True)
 

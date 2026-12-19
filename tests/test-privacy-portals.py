@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location(
-    'privacy_portals', Path(__file__).resolve().parents[1] / 'scripts/emaki_privacy_portals.py')
+    'privacy_portals', Path(__file__).resolve().parents[1] / 'scripts/limma_privacy_portals.py')
 portal = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(portal)
 

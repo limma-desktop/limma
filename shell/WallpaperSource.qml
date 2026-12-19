@@ -35,7 +35,7 @@ Scope {
     onIsolateHelperChanged: reload()
     onEnabledChanged: reload()
     function helperCommand(): var {
-        const command = [Quickshell.env("EMAKI_PYTHON") || "python3"];
+        const command = [Quickshell.env("LIMMA_PYTHON") || "python3"];
         if (isolateHelper || publishedRoot !== "")
             command.push("-I");
         command.push("-B", helperPath, String(outputWidth), String(outputHeight), String(outputScale), outputName, variant);
@@ -45,7 +45,7 @@ Scope {
         if (publishedRoot === "")
             return {};
         return {
-            "EMAKI_GREETER_WALLPAPER_ROOT": publishedRoot,
+            "LIMMA_GREETER_WALLPAPER_ROOT": publishedRoot,
             "XDG_CONFIG_HOME": publishedRoot
         };
     }
@@ -80,7 +80,7 @@ Scope {
     }
     FileView {
         id: managed
-        path: wallpaper.watchManaged ? wallpaper.configRoot + "/emaki/settings.toml" : ""
+        path: wallpaper.watchManaged ? wallpaper.configRoot + "/limma/settings.toml" : ""
         preload: false
         watchChanges: wallpaper.watchManaged
         printErrors: false

@@ -22,7 +22,7 @@ args = parser.parse_args()
 SHOTS = ROOT / '.cache/clock-tools'
 SHOTS.mkdir(parents=True, exist_ok=True)
 
-with tempfile.TemporaryDirectory(prefix='emaki-clock-tools-ui-') as temporary:
+with tempfile.TemporaryDirectory(prefix='limma-clock-tools-ui-') as temporary:
     base = Path(temporary)
     shutil.copytree(ROOT / 'shell', base / 'shell')
     subprocess.run(['python3', str(ROOT / 'scripts/render-paths'), '--source', str(base)], check=True)
@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory(prefix='emaki-clock-tools-ui-') as temporary:
         shutil.copyfile(ROOT / f'tests/fixtures/{name}.qml', base / f'shell/{name}.qml')
     for name in ('home', 'config', 'state', 'data', 'cache', 'runtime', 'bin'):
         (base / name).mkdir(mode=0o700)
-    stub = base / 'bin/emaki-shell-health'
+    stub = base / 'bin/limma-shell-health'
     stub.write_text('#!/bin/sh\nexit 0\n')
     stub.chmod(0o755)
     env = dict(os.environ, HOME=str(base / 'home'),
@@ -40,9 +40,9 @@ with tempfile.TemporaryDirectory(prefix='emaki-clock-tools-ui-') as temporary:
                XDG_DATA_DIRS=str(base / 'data'), XDG_CACHE_HOME=str(base / 'cache'),
                XDG_RUNTIME_DIR=str(runtime_path(base)), QT_QPA_PLATFORM='offscreen',
                QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',
-               EMAKI_BIN='', EMAKI_SETTINGS_PROFILE='', EMAKI_SHELL_NOTIFICATIONS='0',
-               EMAKI_SHELL_TRAY='0', EMAKI_SHELL_CLIPBOARD_RECORDER='0',
-               EMAKI_NOTES_HELPER=str(base / 'absent-helper'),
+               LIMMA_BIN='', LIMMA_SETTINGS_PROFILE='', LIMMA_SHELL_NOTIFICATIONS='0',
+               LIMMA_SHELL_TRAY='0', LIMMA_SHELL_CLIPBOARD_RECORDER='0',
+               LIMMA_NOTES_HELPER=str(base / 'absent-helper'),
                DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
                DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
     for name in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'QT_SCALE_FACTOR', 'QT_QPA_PLATFORMTHEME'):
@@ -66,8 +66,8 @@ with tempfile.TemporaryDirectory(prefix='emaki-clock-tools-ui-') as temporary:
             output = renderer.render(base / 'shell/ClockToolsRender.qml', png=path,
                                      properties={'dark': theme == 'dark', 'view': view, 'integrated': view in ('shade', 'calendar')},
                                      width=560, height=720, warmup=350, milliseconds=1,
-                                     extra_env={'HOME': str(base / 'home'), 'EMAKI_BIN': '',
-                                                'EMAKI_SETTINGS_PROFILE': ''})
+                                     extra_env={'HOME': str(base / 'home'), 'LIMMA_BIN': '',
+                                                'LIMMA_SETTINGS_PROFILE': ''})
             (args.evidence / f'{view}-{theme}.log').write_text(output)
             assert path.stat().st_size > 0
             assert not any(error in output for error in ('TypeError:', 'ReferenceError:', 'Binding loop')), output

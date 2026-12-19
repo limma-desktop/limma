@@ -5,7 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// History and DND survive restarts in $XDG_STATE_HOME/emaki/notifications.json.
+// History and DND survive restarts in $XDG_STATE_HOME/limma/notifications.json.
 // Only text is stored; restored entries are inert (no actions). Never returned in IPC diagnostics.
 Scope {
     id: store
@@ -134,7 +134,7 @@ Scope {
     onApplicationsChanged: if (restored)
         saveTimer.restart()
     property var entries: []
-    readonly property string statePath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/emaki/notifications.json"
+    readonly property string statePath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/limma/notifications.json"
     property bool restored: false
     // A file written by a newer shell (it outlives a system rollback in /home): its format is
     // unknown here, so it is neither read nor overwritten during this run.
@@ -197,7 +197,7 @@ Scope {
         property bool pending: false
         property var nextText: null
         property var activeText: null
-        command: [Quickshell.env("EMAKI_PYTHON") || "python3", decodeURIComponent(Qt.resolvedUrl("helpers/private-state.py").toString().replace(/^file:\/\//, ""))]
+        command: [Quickshell.env("LIMMA_PYTHON") || "python3", decodeURIComponent(Qt.resolvedUrl("helpers/private-state.py").toString().replace(/^file:\/\//, ""))]
         stdinEnabled: true
         function submit(text: var): void {
             nextText = text;
@@ -242,8 +242,8 @@ Scope {
     signal arrived(int id)
     function displayApp(app: string): string {
         switch (app) {
-        case "Emaki Calendar":
-            return qsTranslate("NotificationStore", "Emaki Calendar");
+        case "LIMMA Calendar":
+            return qsTranslate("NotificationStore", "LIMMA Calendar");
         case "Settings":
             return qsTranslate("NotificationStore", "Settings");
         case "Application":
@@ -350,7 +350,7 @@ Scope {
         n.tracked = true;
         // The transaction hook also reaches shells that predate the observer.
         // Both captured and installed-file panels have their own critical notice.
-        if ((Quickshell.env("EMAKI_SESSION_GENERATION") || (Quickshell.env("EMAKI_SESSION_SOURCE") && Quickshell.env("EMAKI_SESSION_WATCHER")) || Quickshell.env("EMAKI_LIVE_SESSION") === "1") && n.appName === "Desktop update" && n.summary === "Sign out and sign in again to finish updating the desktop.") {
+        if ((Quickshell.env("LIMMA_SESSION_GENERATION") || (Quickshell.env("LIMMA_SESSION_SOURCE") && Quickshell.env("LIMMA_SESSION_WATCHER")) || Quickshell.env("LIMMA_LIVE_SESSION") === "1") && n.appName === "Desktop update" && n.summary === "Sign out and sign in again to finish updating the desktop.") {
             n.dismiss();
             return;
         }
@@ -484,10 +484,10 @@ Scope {
     function systemBattery(percent: int): void {
         localNotice(percent <= 5 ? "Battery critical" : "Battery low", qsTranslate("NotificationStore", "%1% left — plug in soon.").arg(percent.toFixed(0)), "", true, false);
     }
-    // The sleep guard's policy names (scripts/emaki-sleep-guard). Only what the policy is
+    // The sleep guard's policy names (scripts/limma-sleep-guard). Only what the policy is
     // known to have done: the guard does not report whether its second attempt locked.
     function systemSleepLock(policy: string): void {
-        local("Screen lock", policy === "end-session" ? qsTranslate("NotificationStore", "Emaki could not lock the screen before sleep, so it ended the session.") : policy === "end-session-failed" ? qsTranslate("NotificationStore", "Emaki could not lock the screen before sleep and could not end the session.") : policy === "sleep-relock" ? qsTranslate("NotificationStore", "Emaki could not lock the screen before sleep. It tried again after waking.") : policy === "stay-awake" ? qsTranslate("NotificationStore", "Emaki could not lock the screen when sleep was requested.") : qsTranslate("NotificationStore", "Emaki could not lock the screen before sleep."), "");
+        local("Screen lock", policy === "end-session" ? qsTranslate("NotificationStore", "LIMMA could not lock the screen before sleep, so it ended the session.") : policy === "end-session-failed" ? qsTranslate("NotificationStore", "LIMMA could not lock the screen before sleep and could not end the session.") : policy === "sleep-relock" ? qsTranslate("NotificationStore", "LIMMA could not lock the screen before sleep. It tried again after waking.") : policy === "stay-awake" ? qsTranslate("NotificationStore", "LIMMA could not lock the screen when sleep was requested.") : qsTranslate("NotificationStore", "LIMMA could not lock the screen before sleep."), "");
     }
     function dismiss(ids: var): void {
         const removed = entries.filter(e => ids.includes(e.id));

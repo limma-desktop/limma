@@ -17,7 +17,7 @@ import reaper
 reaper.guard()  # nothing this test starts outlives it
 
 ROOT = Path(__file__).resolve().parent.parent
-assert len(sys.argv) == 2, 'Pass the freshly built emaki binary'
+assert len(sys.argv) == 2, 'Pass the freshly built limma binary'
 BINARY = Path(sys.argv[1]).resolve(strict=True)
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / 'tests/fixtures'))
@@ -33,12 +33,12 @@ apps.mkdir()
 for name in ('Browser', 'Editor', 'Files'):
     (apps / f'fixture-{name.lower()}.desktop').write_text(
         f'[Desktop Entry]\nType=Application\nName={name}\nExec=/usr/bin/true\nTerminal=false\n')
-# The default pins' desktop IDs, as Firefox, kitty, Dolphin and Emaki install them.
+# The default pins' desktop IDs, as Firefox, kitty, Dolphin and LIMMA install them.
 for desktop_id, name in (('firefox', 'Firefox'), ('kitty', 'kitty'), ('org.kde.dolphin', 'Dolphin'), ('limma-store', 'LIMMA Store')):
     (apps / f'{desktop_id}.desktop').write_text(
         f'[Desktop Entry]\nType=Application\nName={name}\nExec=/usr/bin/true\nTerminal=false\n')
-(apps / 'emaki-report.desktop').write_text(
-    '[Desktop Entry]\nType=Application\nName=Report a problem\nExec=emaki-report\nTerminal=false\n')
+(apps / 'limma-report.desktop').write_text(
+    '[Desktop Entry]\nType=Application\nName=Report a problem\nExec=limma-report\nTerminal=false\n')
 # An ID that itself ends in ".desktop" (org.telegram.desktop): gtk-launch must get the full file name.
 (apps / 'org.fixture.desktop.desktop').write_text(
     '[Desktop Entry]\nType=Application\nName=Dotted\nExec=/usr/bin/true\nTerminal=false\n')
@@ -52,19 +52,19 @@ for desktop_id, name in (('firefox', 'Firefox'), ('kitty', 'kitty'), ('org.kde.d
 launcher = profile / 'bin/gtk-launch'
 # "slow" takes a moment (the icon pulses meanwhile); "fail" exits 2 with a stderr line like gtk-launch.
 launcher.write_text("#!/usr/bin/env python3\nimport json,os,sys,time\nfrom pathlib import Path\n"
-                    "Path(os.environ['EMAKI_SHELL_FIXTURE'], 'launch.json').write_text(json.dumps(sys.argv[1:]))\n"
+                    "Path(os.environ['LIMMA_SHELL_FIXTURE'], 'launch.json').write_text(json.dumps(sys.argv[1:]))\n"
                     "if 'slow' in sys.argv[-1]: time.sleep(0.8)\n"
                     "if 'fail' in sys.argv[-1]:\n    print('gtk-launch: no such application ' + sys.argv[-1], file=sys.stderr); sys.exit(2)\n")
 for name in ('slow', 'fail'):
     (apps / f'fixture-{name}.desktop').write_text(
         f'[Desktop Entry]\nType=Application\nName={name.title()}\nExec=/usr/bin/true\nTerminal=false\n')
 launcher.chmod(0o700)
-env = dict(os.environ, EMAKI_BIN=str(BINARY), NIRI_SOCKET=str(runtime_path(profile) / 'n.sock'),
-           EMAKI_GTK_LAUNCH=str(launcher), EMAKI_SHELL_FIXTURE=str(profile),
-           EMAKI_SHELL_DIR=str(profile / "qml"), PATH=str(ROOT / "scripts") + os.pathsep + os.environ["PATH"],
+env = dict(os.environ, LIMMA_BIN=str(BINARY), NIRI_SOCKET=str(runtime_path(profile) / 'n.sock'),
+           LIMMA_GTK_LAUNCH=str(launcher), LIMMA_SHELL_FIXTURE=str(profile),
+           LIMMA_SHELL_DIR=str(profile / "qml"), PATH=str(ROOT / "scripts") + os.pathsep + os.environ["PATH"],
            QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QT_SCALE_FACTOR='1',
-           QML_DISABLE_DISK_CACHE='1', PYTHONDONTWRITEBYTECODE='1', EMAKI_SETTINGS_PROFILE='',
-           EMAKI_SHELL_NOTIFICATIONS='0', EMAKI_SHELL_TRAY='0', EMAKI_TEST_MPRIS='0',
+           QML_DISABLE_DISK_CACHE='1', PYTHONDONTWRITEBYTECODE='1', LIMMA_SETTINGS_PROFILE='',
+           LIMMA_SHELL_NOTIFICATIONS='0', LIMMA_SHELL_TRAY='0', LIMMA_TEST_MPRIS='0',
            XDG_CONFIG_HOME=str(profile / 'config'), XDG_STATE_HOME=str(profile / 'state'),
            XDG_DATA_HOME=str(profile / 'data'), XDG_DATA_DIRS=str(profile / 'data'),
            XDG_CACHE_HOME=str(profile / 'cache'), XDG_RUNTIME_DIR=str(runtime_path(profile)),
@@ -154,8 +154,8 @@ def first(call, state, wait, center):
     s = wait(lambda s: s['dock_keys'] == ['fixture-files', 'sep', 'fixture-browser', 'app:PRIVATE_UNKNOWN_APP', 'fixture-editor'])
     assert s['dock']['entries'][0] == dict(id='fixture-files', pinned=True, source='', windows=0)
     assert s['dock']['pinned'] == ['fixture-files']
-    wait(lambda s: json.loads((profile / 'state/emaki/dock.json').read_text()).get('pinned') == ['fixture-files'], 3)
-    saved = json.loads((profile / 'state/emaki/dock.json').read_text())
+    wait(lambda s: json.loads((profile / 'state/limma/dock.json').read_text()).get('pinned') == ['fixture-files'], 3)
+    saved = json.loads((profile / 'state/limma/dock.json').read_text())
     assert saved == dict(version=1, on=True, auto_hide=True, pinned=['fixture-files'], pins_chosen=True), saved
     # Pinned dock: reserve 77, centered, 11 px above the bottom edge (the 84 px bubble clears it by 2 px).
     call('dock', 'autoHide', 'false')
@@ -325,7 +325,7 @@ def first(call, state, wait, center):
     wait(lambda s: s['dock']['on'])
     call('dock', 'autoHide', 'false')
     wait(lambda s: s['dock']['visible'])
-    wait(lambda s: json.loads((profile / 'state/emaki/dock.json').read_text()) == dict(version=1, on=True, auto_hide=False, pinned=['fixture-browser', 'fixture-editor'], pins_chosen=True), 3)
+    wait(lambda s: json.loads((profile / 'state/limma/dock.json').read_text()) == dict(version=1, on=True, auto_hide=False, pinned=['fixture-browser', 'fixture-editor'], pins_chosen=True), 3)
 
 
 def second(call, state, wait, center):
@@ -351,7 +351,7 @@ def third(call, state, wait, center):
         call('dock', 'unpin', pinned)
     s = wait(lambda s: s['dock_keys'] == ['fixture-browser', 'app:PRIVATE_UNKNOWN_APP', 'fixture-game', 'fixture-suite'])
     assert [e['source'] for e in s['dock']['entries']] == ['exact', '', 'guess', 'guess'], s['dock']['entries']
-    assert s['dock']['learned'] == 0 and not (profile / 'state/emaki/apps.json').exists()
+    assert s['dock']['learned'] == 0 and not (profile / 'state/limma/apps.json').exists()
     # A guessed app can be pinned like any other; a guess offers "Not this app…".
     call('test', 'rightClick', *center(s, 'fixture-game'))
     s = wait(lambda s: s['dock']['popup'] == 'menu' and s['dock']['popup_ready'])
@@ -370,8 +370,8 @@ def third(call, state, wait, center):
     s = wait(lambda s: s['launcher'] == 'closed' and s['dock_keys'] == ['fixture-browser', 'fixture-editor', 'fixture-game', 'fixture-suite'])
     assert s['dock']['entries'][1]['source'] == 'learned' and s['dock']['learned'] == 1 and not s['search']['assigning']
     assert json.loads((profile / 'launch.json').read_text()) == ['--', 'fixture-slow.desktop'], 'assigning must not launch'
-    wait(lambda s: (profile / 'state/emaki/apps.json').exists(), 3)
-    assert json.loads((profile / 'state/emaki/apps.json').read_text()) == dict(version=1, map={'PRIVATE_UNKNOWN_APP': 'fixture-editor'})
+    wait(lambda s: (profile / 'state/limma/apps.json').exists(), 3)
+    assert json.loads((profile / 'state/limma/apps.json').read_text()) == dict(version=1, map={'PRIVATE_UNKNOWN_APP': 'fixture-editor'})
     assert json.loads(call('dock', 'apps')) == {'PRIVATE_UNKNOWN_APP': 'fixture-editor'}
     assert 'PRIVATE' not in call('dock', 'status')
     # A learned match offers "Not this app…" and can be forgotten from the terminal.
@@ -384,7 +384,7 @@ def third(call, state, wait, center):
     assert call('dock', 'assign', 'PRIVATE_UNKNOWN_APP', 'no-such-app') == 'false'
     assert call('dock', 'assign', 'PRIVATE_UNKNOWN_APP', 'fixture-editor') == 'true'
     wait(lambda s: s['dock_keys'][1] == 'fixture-editor')
-    # Launch learning: an app started from Emaki whose first window names nothing is that app.
+    # Launch learning: an app started from LIMMA whose first window names nothing is that app.
     assert call('dock', 'pin', 'fixture-files') == 'true'
     s = wait(lambda s: s['dock_keys'][0] == 'fixture-files')
     call('test', 'click', *center(s, 'fixture-files'))
@@ -406,8 +406,8 @@ def third(call, state, wait, center):
     call('test', 'close')
     s = wait(lambda s: s['launcher'] == 'closed')
     assert not s['search']['assigning'] and s['dock']['learned'] == 2
-    wait(lambda s: json.loads((profile / 'state/emaki/apps.json').read_text()).get('map', {}).get('PRIVATE_NEW_APP') == 'fixture-files', 3)
-    wait(lambda s: json.loads((profile / 'state/emaki/dock.json').read_text()).get('pinned') == ['fixture-files'], 3)
+    wait(lambda s: json.loads((profile / 'state/limma/apps.json').read_text()).get('map', {}).get('PRIVATE_NEW_APP') == 'fixture-files', 3)
+    wait(lambda s: json.loads((profile / 'state/limma/dock.json').read_text()).get('pinned') == ['fixture-files'], 3)
 
 
 def fourth(call, state, wait, center):
@@ -427,29 +427,29 @@ def report_window(call, state, wait, center):
         window(90, 101, False, 'org.quickshell', 'Report a problem', **TILE),
         window(91, 101, False, 'org.quickshell', 'Report a problem elsewhere', **TILE),
         window(92, 101, False, 'fixture-other-report', 'Report a problem', **TILE),
-        window(93, 101, False, 'emaki-report', 'Translated report title', **TILE),
+        window(93, 101, False, 'limma-report', 'Translated report title', **TILE),
     ])
 
     def report_entries(s):
         return dict(zip((key for key in s['dock_keys'] if key != 'sep'), s['dock_windows']))
 
-    s = wait(lambda s: report_entries(s).get('emaki-report') == [90, 93]
+    s = wait(lambda s: report_entries(s).get('limma-report') == [90, 93]
              and report_entries(s).get('app:org.quickshell') == [91]
              and report_entries(s).get('app:fixture-other-report') == [92])
-    assert s['dock_keys'].count('emaki-report') == 1, s['dock_keys']
-    assert 'emaki-report' not in s['dock']['pinned']
-    assert call('dock', 'pin', 'emaki-report') == 'true'
-    s = wait(lambda s: s['dock']['pinned'] == original_pins + ['emaki-report'])
-    assert s['dock_keys'].count('emaki-report') == 1, s['dock_keys']
-    index = [key for key in s['dock_keys'] if key != 'sep'].index('emaki-report')
-    assert s['dock']['entries'][index] == dict(id='emaki-report', pinned=True, source='exact', windows=2)
-    assert report_entries(s)['emaki-report'] == [90, 93]
+    assert s['dock_keys'].count('limma-report') == 1, s['dock_keys']
+    assert 'limma-report' not in s['dock']['pinned']
+    assert call('dock', 'pin', 'limma-report') == 'true'
+    s = wait(lambda s: s['dock']['pinned'] == original_pins + ['limma-report'])
+    assert s['dock_keys'].count('limma-report') == 1, s['dock_keys']
+    index = [key for key in s['dock_keys'] if key != 'sep'].index('limma-report')
+    assert s['dock']['entries'][index] == dict(id='limma-report', pinned=True, source='exact', windows=2)
+    assert report_entries(s)['limma-report'] == [90, 93]
     assert report_entries(s)['app:org.quickshell'] == [91]
     assert report_entries(s)['app:fixture-other-report'] == [92]
-    assert call('dock', 'unpin', 'emaki-report') == 'true'
+    assert call('dock', 'unpin', 'limma-report') == 'true'
     wait(lambda s: s['dock']['pinned'] == original_pins and saved()['pinned'] == original_pins, 3)
     server.set_windows(original_windows)
-    wait(lambda s: 'emaki-report' not in s['dock_keys'] and 'app:org.quickshell' not in s['dock_keys']
+    wait(lambda s: 'limma-report' not in s['dock_keys'] and 'app:org.quickshell' not in s['dock_keys']
          and 'app:fixture-other-report' not in s['dock_keys'])
 
 
@@ -464,12 +464,12 @@ def newer(call, state, wait, center):
     assert call('dock', 'pin', 'fixture-files') == 'true' and call('dock', 'assign', 'PRIVATE_UNKNOWN_APP', 'fixture-editor') == 'true'
     wait(lambda s: s['dock']['pinned'] == DEFAULT_PINS + ['fixture-files'] and s['dock']['learned'] == 1)
     time.sleep(.9)  # past the 500 ms save timers
-    assert (profile / 'state/emaki/dock.json').read_text() == NEWER_DOCK
-    assert (profile / 'state/emaki/apps.json').read_text() == NEWER_APPS
+    assert (profile / 'state/limma/dock.json').read_text() == NEWER_DOCK
+    assert (profile / 'state/limma/apps.json').read_text() == NEWER_APPS
 
 
 DEFAULT_PINS = ['firefox', 'kitty', 'org.kde.dolphin', 'limma-store']
-DOCK_FILE = profile / 'state/emaki/dock.json'
+DOCK_FILE = profile / 'state/limma/dock.json'
 
 
 def saved():
@@ -568,15 +568,15 @@ try:
     run(third)
     run(fourth)
     run(report_window)
-    (profile / 'state/emaki/dock.json').write_text('{broken')
+    (profile / 'state/limma/dock.json').write_text('{broken')
     run(lambda call, state, wait, center: wait(lambda s: s['dock']['labels'] == 'ready' and s['dock']['pinned'] == DEFAULT_PINS and not s['dock']['auto_hide']))
-    (profile / 'state/emaki/dock.json').write_text(NEWER_DOCK)
-    (profile / 'state/emaki/apps.json').write_text(NEWER_APPS)
+    (profile / 'state/limma/dock.json').write_text(NEWER_DOCK)
+    (profile / 'state/limma/apps.json').write_text(NEWER_APPS)
     run(newer)
     contents = log_path.read_text()
     assert not any(w in contents for w in ('WARN', 'ERROR', 'FAIL!', 'PRIVATE', 'ReferenceError', 'TypeError')), contents
     assert not server.errors, server.errors
-    written = sorted(p.name for p in (profile / 'state/emaki').iterdir() if p.is_file())
+    written = sorted(p.name for p in (profile / 'state/limma').iterdir() if p.is_file())
     # notifications.json: the failed-launch notice from fixture-fail lives in the drawer history.
     assert written == ['apps.json', 'dock.json', 'frequent.json', 'frequent.lock', 'helper.lock', 'notifications.json', 'settings.lock'], written
 finally:

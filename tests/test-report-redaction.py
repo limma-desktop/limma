@@ -13,7 +13,7 @@ from unittest import mock
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
-from emaki_report_redact import CATEGORIES, Redactor
+from limma_report_redact import CATEGORIES, Redactor
 
 
 # A grid of credential keys x separators x quoting x glued suffixes (the RF6 and
@@ -159,9 +159,9 @@ class RedactionTests(unittest.TestCase):
         sources.extend(str(path.relative_to(shell)) for path in shell.rglob('*')
                        if path.suffix in ('.qml', '.js'))
         for name in sources:
-            for location in ('file:///opt/emaki/shell/' + name + ':42:5',
-                             '@/opt/emaki/shell/' + name + '[42:5]',
-                             'file:///opt/emaki/shell/' + name + ':10'):
+            for location in ('file:///opt/limma/shell/' + name + ':42:5',
+                             '@/opt/limma/shell/' + name + '[42:5]',
+                             'file:///opt/limma/shell/' + name + ':10'):
                 source = 'WARN scene: ' + location + ': TypeError: Cannot read property of null'
                 with self.subTest(location=location):
                     redactor, result = self.redact(source)
@@ -356,7 +356,7 @@ class RedactionTests(unittest.TestCase):
                 self.assertEqual(redactor.removed['lines'], sum(len(line.split('\n')) for line in lines))
 
     def test_innocent_keys_are_one_short_list_and_exempt_only_their_field(self):
-        from emaki_report_redact import _INNOCENT_KEYS
+        from limma_report_redact import _INNOCENT_KEYS
         self.assertEqual(_INNOCENT_KEYS, {'first_pass', 'second_pass', 'render_pass', 'pass_count',
                                           'pw_backend', 'pw_node'})
         for source in ('FIRST_PASS=done', 'first-pass=done', 'render_pass: shadow', '"pw_node": "alsa_output"',
@@ -374,7 +374,7 @@ class RedactionTests(unittest.TestCase):
         self.assertEqual(self.redact('warning: libsecret: local (1-1) is newer than core (1-0) and more')[1], '')
 
     def test_credential_name_scan_is_linear(self):
-        from emaki_report_redact import _ARGUMENT, _ASSIGNMENT, _COLON_LABEL, _SETENV
+        from limma_report_redact import _ARGUMENT, _ASSIGNMENT, _COLON_LABEL, _SETENV
         for name, source in {'repeated word': 'pass' * 25000, 'components': 'a_' * 50000,
                              'key components': 'key_' * 12500, 'options': '--' + 'pw-' * 30000,
                              'setenv': 'setenv ' + 'pass' * 25000, 'quoted words': '--key ' + '"a"b' * 25000,
@@ -425,7 +425,7 @@ class RedactionTests(unittest.TestCase):
                 self.assertEqual(result, '')
                 self.assertEqual(redactor.removed['lines'], 1)
         # Each directory is judged alone; a removed user name leaves an empty one.
-        source = ('WARN qml: file:///home/testperson/Projects/EmakiShell2/Settings/Modules/'
+        source = ('WARN qml: file:///home/testperson/Projects/LIMMAShell2/Settings/Modules/'
                   'NotificationPopupWindow.qml:42:5: TypeError: x')
         redactor, result = self.redact(source)
         self.assertEqual(result, source.replace('testperson', '[redacted user]'))
@@ -491,7 +491,7 @@ class RedactionTests(unittest.TestCase):
                 self.assertEqual(redactor.removed["serial"], 1)
 
     def test_ordinary_logs_and_versions(self):
-        source = "Emaki 0.8 kernel 6.18.2-arch1-1 niri 26.04\n12:34:56 transaction failed with exit 1\nGPU Radeon RAM 16 GiB"
+        source = "LIMMA 0.8 kernel 6.18.2-arch1-1 niri 26.04\n12:34:56 transaction failed with exit 1\nGPU Radeon RAM 16 GiB"
         redactor, result = self.redact(source)
         self.assertEqual(result, source)
         self.assertFalse(any(redactor.removed.values()))

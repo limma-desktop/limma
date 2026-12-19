@@ -1715,7 +1715,7 @@ Item {
                     width: body.inner
                     spacing: 0
                     Round {
-                        visible: Quickshell.env("EMAKI_LIVE_SESSION") !== "1"
+                        visible: Quickshell.env("LIMMA_LIVE_SESSION") !== "1"
                         key: "act-lock"
                         kind: "lock"
                         text: qsTranslate("SystemBody", "Lock", "power row icon label")

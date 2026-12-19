@@ -8,7 +8,7 @@ import Quickshell.Io
 Scope {
     id: service
     readonly property var items: (receiver.item as TrayItems)?.items ?? []
-    readonly property bool requested: Quickshell.env("EMAKI_SHELL_TRAY") === "1"
+    readonly property bool requested: Quickshell.env("LIMMA_SHELL_TRAY") === "1"
     property string state: requested ? "checking" : "disabled"
     property bool verifying: false
     property bool finished: false

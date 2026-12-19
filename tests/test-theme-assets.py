@@ -23,12 +23,12 @@ loader.exec_module(assets)
 @unittest.skipUnless(shutil.which('ffmpeg'), 'ffmpeg is required for tiny media fixtures')
 class Staging(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(prefix='emaki-theme-assets-')
+        self.tmp = tempfile.TemporaryDirectory(prefix='limma-theme-assets-')
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
-        self.row = {'id': 'emaki', 'name': 'Emaki', 'accent': 'rose', 'mode': 'light',
-                    'wallpaper': 'emaki/wallpaper.png', 'overview_video': 'emaki/overview.mp4',
-                    'overview_still': 'emaki/overview.jpg', 'thumbnail': 'emaki/thumbnail.jpg'}
+        self.row = {'id': 'limma', 'name': 'LIMMA', 'accent': 'rose', 'mode': 'light',
+                    'wallpaper': 'limma/wallpaper.png', 'overview_video': 'limma/overview.mp4',
+                    'overview_still': 'limma/overview.jpg', 'thumbnail': 'limma/thumbnail.jpg'}
         self.catalog = self.root / 'catalog.json'
         self.catalog.write_text(json.dumps({'schema_version': 1, 'styles': [self.row]}))
         (self.root / 'renders').mkdir()
@@ -56,7 +56,7 @@ class Staging(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Preview videos'):
             assets.verify(self.args.output, release=True)
         record = json.loads((self.args.output / 'assets.json').read_text())
-        self.assertEqual(record['probe_themes'], ['emaki'])
+        self.assertEqual(record['probe_themes'], ['limma'])
 
     def test_final_is_preferred_and_tampering_rejected(self):
         shutil.copyfile(self.video, self.root / 'videos/final-fixed-ship.mp4')
@@ -64,7 +64,7 @@ class Staging(unittest.TestCase):
         assets.verify(self.args.output, release=True)
         with self.assertRaisesRegex(ValueError, 'already exists'):
             assets.stage(self.args)
-        (self.args.output / 'emaki/overview.mp4').write_bytes(b'changed')
+        (self.args.output / 'limma/overview.mp4').write_bytes(b'changed')
         with self.assertRaisesRegex(ValueError, 'changed staged asset'):
             assets.verify(self.args.output)
 
@@ -82,7 +82,7 @@ class Staging(unittest.TestCase):
     def test_variant_a_shipping_directory_is_accepted_unchanged(self):
         row = dict(self.row, id='17-silver', accent='silver')
         for field in assets.FIELDS:
-            row[field] = row[field].replace('emaki/', '17-silver/')
+            row[field] = row[field].replace('limma/', '17-silver/')
         self.catalog.write_text(json.dumps({'schema_version': 1, 'styles': [row]}))
         self.args.ribbons = self.root / 'ship-a-2160'
         self.args.ribbons.mkdir()
@@ -133,15 +133,15 @@ class Staging(unittest.TestCase):
         package = self.root / 'pkg'
         source.mkdir()
         package.mkdir()
-        env = dict(os.environ, EMAKI_THEME_STAGE=str(self.args.output),
-                   startdir=str(ROOT / 'packaging/emaki-themes'), srcdir=str(source),
+        env = dict(os.environ, LIMMA_THEME_STAGE=str(self.args.output),
+                   startdir=str(ROOT / 'packaging/limma-themes'), srcdir=str(source),
                    pkgdir=str(package))
         subprocess.run(['bash', '-euc', 'umask 077; source "$startdir/PKGBUILD"; prepare; check; package'],
                        env=env, check=True)
         self.assert_public_modes(source / 'themes')
-        media = package / 'usr/share/emaki/themes'
+        media = package / 'usr/share/limma/themes'
         self.assert_public_modes(media)
-        self.assertTrue((media / 'emaki/overview.mp4').is_file())
+        self.assertTrue((media / 'limma/overview.mp4').is_file())
         self.assertTrue((media / 'assets.json').is_file())
         self.assertFalse((media / 'catalog.json').exists())
 
@@ -149,17 +149,17 @@ class Staging(unittest.TestCase):
         recipe = self.root / 'standalone'
         recipe.mkdir()
         for name in ('PKGBUILD', 'expected-files.list'):
-            shutil.copyfile(ROOT / 'packaging/emaki-themes' / name, recipe / name)
+            shutil.copyfile(ROOT / 'packaging/limma-themes' / name, recipe / name)
         rebuilt = self.root / 'rebuilt'
         rebuilt.mkdir()
         env.update(startdir=str(recipe), pkgdir=str(rebuilt))
-        env.pop('EMAKI_THEME_STAGE')
+        env.pop('LIMMA_THEME_STAGE')
         shutil.rmtree(self.args.output)
         subprocess.run(['bash', '-euc', 'source "$startdir/PKGBUILD"; check; package'],
                        env=env, check=True)
         for row in json.loads((ROOT / 'themes/catalog.json').read_text())['styles']:
             for field in assets.FIELDS:
-                path = Path('usr/share/emaki/themes') / row[field]
+                path = Path('usr/share/limma/themes') / row[field]
                 self.assertEqual((rebuilt / path).read_bytes(), (package / path).read_bytes())
 
     def test_partial_stage_is_valid_for_development_but_not_the_package(self):
@@ -168,8 +168,8 @@ class Staging(unittest.TestCase):
         assets.verify(self.args.output, release=True)
         source = self.root / 'src'
         source.mkdir()
-        env = dict(os.environ, EMAKI_THEME_STAGE=str(self.args.output),
-                   startdir=str(ROOT / 'packaging/emaki-themes'), srcdir=str(source))
+        env = dict(os.environ, LIMMA_THEME_STAGE=str(self.args.output),
+                   startdir=str(ROOT / 'packaging/limma-themes'), srcdir=str(source))
         result = subprocess.run(['bash', '-euc', 'source "$startdir/PKGBUILD"; prepare; check'],
                                 env=env, capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
@@ -179,7 +179,7 @@ class Staging(unittest.TestCase):
         self.args.theme = ['missing']
         with self.assertRaisesRegex(ValueError, 'Unknown theme'):
             assets.stage(self.args)
-        for name in ('../outside', '/absolute', 'emaki/../../outside'):
+        for name in ('../outside', '/absolute', 'limma/../../outside'):
             with self.assertRaisesRegex(ValueError, 'Unsafe catalog asset path'):
                 assets.local_path(self.root, name)
         (self.root / 'escape').symlink_to('/tmp', target_is_directory=True)

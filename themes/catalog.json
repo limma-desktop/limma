@@ -4,14 +4,14 @@
   "schema_version": 1,
   "styles": [
     {
-      "id": "emaki",
-      "name": "Emaki",
+      "id": "limma",
+      "name": "LIMMA",
       "accent": "rose",
       "mode": "light",
-      "wallpaper": "emaki/wallpaper.png",
-      "overview_video": "emaki/overview.mp4",
-      "overview_still": "emaki/overview.jpg",
-      "thumbnail": "emaki/thumbnail.jpg"
+      "wallpaper": "limma/wallpaper.png",
+      "overview_video": "limma/overview.mp4",
+      "overview_still": "limma/overview.jpg",
+      "thumbnail": "limma/thumbnail.jpg"
     },
     {
       "id": "01-rose-light",

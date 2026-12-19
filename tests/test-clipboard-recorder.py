@@ -24,7 +24,7 @@ ShellRoot {
     property var a: ({name: "Laptop", width: 1280, height: 800, devicePixelRatio: 1})
     property var b: ({name: "External", width: 1440, height: 900, devicePixelRatio: 1})
     property int step: 0
-    readonly property bool owned: Quickshell.env("EMAKI_SHELL_CLIPBOARD_RECORDER") === "1"
+    readonly property bool owned: Quickshell.env("LIMMA_SHELL_CLIPBOARD_RECORDER") === "1"
     function check(value, message) {
         if (!value) { console.error("RECORDER_FAILED " + message); Qt.exit(1); throw new Error(message); }
     }
@@ -111,11 +111,11 @@ while True:
         paste.chmod(0o700)
         env = dict(os.environ, QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
                    QML_DISABLE_DISK_CACHE='1', QT_SCALE_FACTOR='1', HOME=str(profile),
-                   EMAKI_SHELL_TRAY='0', EMAKI_TEST_SYSTEM='0', EMAKI_BIN='', EMAKI_SETTINGS_PROFILE='',
-                   EMAKI_TEST_MPRIS='0', EMAKI_SHELL_NOTIFICATIONS='0', EMAKI_SHELL_GLASS_RENDERER='canvas',
-                   EMAKI_FIXTURE_WALLPAPER='', EMAKI_SESSION_START='', EMAKI_SESSION_SKIP_INTRO='',
-                   EMAKI_SHELL_CLIPBOARD_RECORDER=str(int(owned)), EMAKI_WL_PASTE=str(paste),
-                   EMAKI_PYTHON='/usr/bin/python3', RECORDER_EVENTS=str(events),
+                   LIMMA_SHELL_TRAY='0', LIMMA_TEST_SYSTEM='0', LIMMA_BIN='', LIMMA_SETTINGS_PROFILE='',
+                   LIMMA_TEST_MPRIS='0', LIMMA_SHELL_NOTIFICATIONS='0', LIMMA_SHELL_GLASS_RENDERER='canvas',
+                   LIMMA_FIXTURE_WALLPAPER='', LIMMA_SESSION_START='', LIMMA_SESSION_SKIP_INTRO='',
+                   LIMMA_SHELL_CLIPBOARD_RECORDER=str(int(owned)), LIMMA_WL_PASTE=str(paste),
+                   LIMMA_PYTHON='/usr/bin/python3', RECORDER_EVENTS=str(events),
                    XDG_RUNTIME_DIR=str(runtime_path(profile)), NIRI_SOCKET='',
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(profile / 'no-session'),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(profile / 'no-system'),

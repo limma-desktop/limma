@@ -1,0 +1,15 @@
+[Unit]
+Description=Publish wallpaper changes for the LIMMA Login screen
+PartOf=graphical-session.target
+# The target wants this unit; ordering after it would create a dependency cycle.
+ConditionUser=!root
+ConditionPathIsDirectory=/var/lib/limma-greeter/users/%u
+
+[Path]
+PathChanged=%h/.config/wpaperd/config.toml
+# The look (theme, accent) the login screen shows for this account.
+PathChanged=%h/.config/limma/settings.toml
+Unit=limma-greeter-wallpaper.service
+
+[Install]
+WantedBy=graphical-session.target

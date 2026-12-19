@@ -32,7 +32,7 @@ QtObject {
         finished(attemptId, outcome);
     }
     readonly property PamContext context: PamContext {
-        config: "emaki-lock"
+        config: "limma-lock"
         onPamMessage: {
             if (root._terminal)
                 return;

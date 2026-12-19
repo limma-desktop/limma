@@ -20,8 +20,8 @@ root=Path(tempfile.mkdtemp(prefix='bp-',dir=ROOT/'.cache'))
 for d in ('r','cache','config','state','data','tmp'): (root/d).mkdir(mode=0o700)
 q=root/'q';shutil.copytree(ROOT/'shell',q);shutil.copyfile(ROOT/'tests/fixtures/ClockTest.qml',q/'shell.qml')
 env=dict(os.environ,QT_QPA_PLATFORM='offscreen',QT_QUICK_BACKEND='software',QML_DISABLE_DISK_CACHE='1',PYTHONDONTWRITEBYTECODE='1',
-         EMAKI_BIN='',EMAKI_SETTINGS_PROFILE='',EMAKI_TEST_SYSTEM='0',EMAKI_TEST_MPRIS='0',EMAKI_SHELL_TRAY='0',EMAKI_SHELL_NOTIFICATIONS='0',
-         EMAKI_SHELL_BAR_AUTOHIDE='0',EMAKI_SHELL_OVERVIEW_WORKSPACES='1',
+         LIMMA_BIN='',LIMMA_SETTINGS_PROFILE='',LIMMA_TEST_SYSTEM='0',LIMMA_TEST_MPRIS='0',LIMMA_SHELL_TRAY='0',LIMMA_SHELL_NOTIFICATIONS='0',
+         LIMMA_SHELL_BAR_AUTOHIDE='0',LIMMA_SHELL_OVERVIEW_WORKSPACES='1',
          XDG_RUNTIME_DIR=str(runtime_path(root)),XDG_CACHE_HOME=str(root/'cache'),XDG_CONFIG_HOME=str(root/'config'),XDG_STATE_HOME=str(root/'state'),XDG_DATA_HOME=str(root/'data'),XDG_DATA_DIRS=str(root/'data'),TMPDIR=str(root/'tmp'),
          DBUS_SESSION_BUS_ADDRESS='unix:path='+str(root/'none'),DBUS_SYSTEM_BUS_ADDRESS='unix:path='+str(root/'none-system'),NIRI_SOCKET='')
 for k in ('DISPLAY','WAYLAND_DISPLAY','QT_SCALE_FACTOR','QT_LOGGING_RULES'):env.pop(k,None)
@@ -158,8 +158,8 @@ assert surf.count('FloatingWindow {')==4 and surf.count('        mask: ')==4,sur
 entry=(mq/'shell.qml').read_text()
 entry=entry[:entry.rfind('}')]+'    BarMaskDriver {\n        scene: root.scene\n        surfaces: root.surfaceWindows\n    }\n}\n'
 (mq/'check.qml').write_text(entry)
-menv=dict(env,EMAKI_SHELL_BORDER='soft',EMAKI_SHELL_HEADLESS='0',EMAKI_SHELL_TEST_WIDTH='1280',EMAKI_SHELL_TEST_HEIGHT='800',
-          EMAKI_SESSION_START='',EMAKI_SESSION_SKIP_INTRO='',HOME=str(m),EMAKI_PYTHON='/usr/bin/python3',
+menv=dict(env,LIMMA_SHELL_BORDER='soft',LIMMA_SHELL_HEADLESS='0',LIMMA_SHELL_TEST_WIDTH='1280',LIMMA_SHELL_TEST_HEIGHT='800',
+          LIMMA_SESSION_START='',LIMMA_SESSION_SKIP_INTRO='',HOME=str(m),LIMMA_PYTHON='/usr/bin/python3',
           XDG_RUNTIME_DIR=str(runtime_path(m)),XDG_CACHE_HOME=str(m/'cache'),XDG_CONFIG_HOME=str(m/'config'),XDG_STATE_HOME=str(m/'state'),
           XDG_DATA_HOME=str(m/'data'),XDG_DATA_DIRS=str(m/'data'),TMPDIR=str(m/'tmp'))
 menv['QML_IMPORT_PATH']=str(mq)

@@ -70,13 +70,13 @@ class UnitChecks:
         # The exit code stays 0 for a misspelt key; only the message tells. A non-zero
         # exit means the unit was not checked at all (no runtime directory, e.g. a CI
         # job running as root: "Failed to initialize manager"): never a silent pass.
-        with tempfile.TemporaryDirectory(prefix='emaki-unit-') as directory:
+        with tempfile.TemporaryDirectory(prefix='limma-unit-') as directory:
             unit = Path(directory) / self.UNIT.name
             # Check this checkout's payload, not whichever version is installed.
             prefix = Path(directory) / 'payload'
             bindir = prefix / 'bin'
             bindir.mkdir(parents=True)
-            for name in ('emaki-shell', 'emaki-shell-trusted', 'emaki-settings-power', 'emaki-sleep-guard'):
+            for name in ('limma-shell', 'limma-shell-trusted', 'limma-settings-power', 'limma-sleep-guard'):
                 shutil.copy2(ROOT / 'scripts' / name, bindir / name)
             unit.write_text(PATH_RENDERER['substitute'](
                 self.UNIT.read_text(), PATH_RENDERER['paths'](str(prefix))))
@@ -98,20 +98,20 @@ class UnitChecks:
             for name in ('run', 'cache', 'state', 'data', 'config'):
                 os.mkdir(os.path.join(private, name), 0o700)
             env = {key: value for key, value in os.environ.items()
-                   if key not in ('WAYLAND_DISPLAY', 'WAYLAND_SOCKET', 'DISPLAY', 'NIRI_SOCKET', 'EMAKI_LOGIN_HANDOFF')}
+                   if key not in ('WAYLAND_DISPLAY', 'WAYLAND_SOCKET', 'DISPLAY', 'NIRI_SOCKET', 'LIMMA_LOGIN_HANDOFF')}
             env.update(XDG_RUNTIME_DIR=runtime, XDG_CACHE_HOME=private + '/cache',
                        XDG_STATE_HOME=private + '/state', XDG_DATA_HOME=private + '/data',
                        XDG_CONFIG_HOME=private + '/config', QT_QPA_PLATFORM='offscreen',
                        QS_DISABLE_CRASH_HANDLER='1')
             env.update({key: value.replace('{private}', private) for key, value in environ.items()})
-            if self.SCRIPT.name == 'emaki-shell':
-                checker = Path(private, 'run/emaki-qt-check')
+            if self.SCRIPT.name == 'limma-shell':
+                checker = Path(private, 'run/limma-qt-check')
                 checker.write_text('#!/bin/sh\nexit 0\n')
                 checker.chmod(0o700)
                 env['PATH'] = private + '/run:' + env.get('PATH', '')
             if callable(argv):
                 argv = argv(private)
-            if self.SCRIPT.name == 'emaki-shell':
+            if self.SCRIPT.name == 'limma-shell':
                 wrapper = shell_wrapper(Path(private) / 'wrapper', env['PATH'])
                 argv = [sys.executable, '-I', str(wrapper), *argv[1:]]
             done = subprocess.run(argv, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
@@ -288,15 +288,15 @@ class FakeCompositor(threading.Thread):
         if self.how == 'protocol error':
             # wl_display.error(object, code, message); the connection stays open, as in a
             # compositor that goes on, until the client is gone.
-            send(1, 0, struct.pack('<II', registry, 0) + self.string('emaki test: protocol error'))
+            send(1, 0, struct.pack('<II', registry, 0) + self.string('limma test: protocol error'))
             deadline = time.monotonic() + 30
             while time.monotonic() < deadline:
                 receive(0.1)
 
 
 class SleepGuardRestart(UnitChecks, unittest.TestCase):
-    UNIT = ROOT / 'systemd/emaki-sleep-guard.service'
-    SCRIPT = ROOT / 'scripts/emaki-sleep-guard'
+    UNIT = ROOT / 'systemd/limma-sleep-guard.service'
+    SCRIPT = ROOT / 'scripts/limma-sleep-guard'
 
     def test_unit_is_restarted_without_a_start_limit(self):
         # Only 0 disables rate limiting; a missing key falls back to the manager default.
@@ -306,7 +306,7 @@ class SleepGuardRestart(UnitChecks, unittest.TestCase):
 
     def test_a_clean_exit_is_restarted_too(self):
         # The guard exits 0 on SIGTERM, which Restart=on-failure counts as success: one
-        # `systemctl --user kill emaki-sleep-guard` left the session without its sleep delay
+        # `systemctl --user kill limma-sleep-guard` left the session without its sleep delay
         # for good (VM check f6, 2026-10-05). A stop job is never restarted, whatever Restart=
         # says (systemd.service(5), Restart=): `systemctl --user stop` and the end of the
         # session through PartOf= still stop it.
@@ -404,8 +404,8 @@ class ShellRestart(UnitChecks, unittest.TestCase):
     # notifications until the next login, without a word (SH-07). A shell that can never
     # start was restarted about 3,000 times an hour, each start leaving its run directory
     # in /run/user and, on a signal, a core dump.
-    UNIT = ROOT / 'systemd/emaki-shell.service'
-    SCRIPT = ROOT / 'scripts/emaki-shell'
+    UNIT = ROOT / 'systemd/limma-shell.service'
+    SCRIPT = ROOT / 'scripts/limma-shell'
     BROKEN = 'import Quickshell\n\nShellRoot {\n    NoSuchType {}\n}\n'
 
     def test_a_crash_restarts_after_a_second(self):
@@ -420,7 +420,7 @@ class ShellRestart(UnitChecks, unittest.TestCase):
 
     def test_qs_missing_is_127(self):
         status, output = self.exit_status([str(self.SCRIPT)], PATH='{private}/run',
-                                          EMAKI_SHELL_DIR=str(ROOT / 'shell'))
+                                          LIMMA_SHELL_DIR=str(ROOT / 'shell'))
         self.assertEqual(status, 127, output)
         self.assertIn(str(status), self.prevented())
 
@@ -437,7 +437,7 @@ class ShellRestart(UnitChecks, unittest.TestCase):
         for name, argv, shell in (('QML type error', broken, '{private}/shell'),
                                   ('no shell directory', [str(self.SCRIPT)], '{private}/missing')):
             with self.subTest(name):
-                status, output = self.exit_status(argv, EMAKI_SHELL_DIR=shell)
+                status, output = self.exit_status(argv, LIMMA_SHELL_DIR=shell)
                 self.assertEqual(status, 255, output)
                 self.assertNotIn(str(status), self.prevented())
 
@@ -458,13 +458,13 @@ class ShellRestart(UnitChecks, unittest.TestCase):
                 self.assertNotIn(str(status), self.prevented())
 
     def lost_compositor(self, how):
-        """emaki-shell with a minimal shell on a fake compositor that, once the shell has
+        """limma-shell with a minimal shell on a fake compositor that, once the shell has
         loaded, posts a protocol error or hangs up. The exit status and the output."""
         # /tmp: the Wayland and qs IPC sockets must fit in sun_path (108 bytes).
-        with tempfile.TemporaryDirectory(prefix='emaki-wl-', dir='/tmp') as private:
+        with tempfile.TemporaryDirectory(prefix='limma-wl-', dir='/tmp') as private:
             for name in ('run', 'cache', 'state', 'data', 'config', 'shell'):
                 os.mkdir(os.path.join(private, name), 0o700)
-            checker = Path(private, 'run/emaki-qt-check')
+            checker = Path(private, 'run/limma-qt-check')
             checker.write_text('#!/bin/sh\nexit 0\n')
             checker.chmod(0o700)
             Path(private, 'shell/shell.qml').write_text('import Quickshell\n\nShellRoot {}\n')
@@ -472,11 +472,11 @@ class ShellRestart(UnitChecks, unittest.TestCase):
             compositor = FakeCompositor(os.path.join(private, 'run/wayland-test'), how, loaded)
             compositor.start()
             env = {key: value for key, value in os.environ.items()
-                   if key not in ('WAYLAND_SOCKET', 'DISPLAY', 'NIRI_SOCKET', 'EMAKI_LOGIN_HANDOFF',
+                   if key not in ('WAYLAND_SOCKET', 'DISPLAY', 'NIRI_SOCKET', 'LIMMA_LOGIN_HANDOFF',
                                   'QT_WAYLAND_RECONNECT', 'QT_QPA_PLATFORMTHEME')}
             env.update(XDG_RUNTIME_DIR=private + '/run', XDG_CACHE_HOME=private + '/cache',
                        XDG_STATE_HOME=private + '/state', XDG_DATA_HOME=private + '/data',
-                       XDG_CONFIG_HOME=private + '/config', EMAKI_SHELL_DIR=private + '/shell',
+                       XDG_CONFIG_HOME=private + '/config', LIMMA_SHELL_DIR=private + '/shell',
                        WAYLAND_DISPLAY='wayland-test', QT_QPA_PLATFORM='wayland',
                        QT_QUICK_BACKEND='software', PATH=private + '/run:' + env.get('PATH', ''))
             wrapper = shell_wrapper(Path(private) / 'wrapper', env['PATH'])
@@ -547,15 +547,15 @@ class ShellRestart(UnitChecks, unittest.TestCase):
 
     def test_a_terminal_opens_without_the_shell(self):
         # With the shell stopped the person still has Mod+T (a niri bind, not the shell) to
-        # read `journalctl --user -u emaki-shell` and run `emaki-shell restart`.
+        # read `journalctl --user -u limma-shell` and run `limma-shell restart`.
         # The helper resolves the selected terminal and falls back to kitty if removed.
         binds = (ROOT / 'niri/default.kdl').read_text()
-        self.assertRegex(binds, re.compile(r'^\s*Mod\+T [^{\n]*\{ spawn "emaki-terminal"; \}', re.M))
+        self.assertRegex(binds, re.compile(r'^\s*Mod\+T [^{\n]*\{ spawn "limma-terminal"; \}', re.M))
 
 
 class IdleRestart(UnitChecks, unittest.TestCase):
-    UNIT = ROOT / 'systemd/emaki-idle.service'
-    SCRIPT = ROOT / 'scripts/emaki-idle'
+    UNIT = ROOT / 'systemd/limma-idle.service'
+    SCRIPT = ROOT / 'scripts/limma-idle'
 
     def test_unit_is_restarted_without_a_start_limit(self):
         # The idle lock is protection: no start limit, as for the sleep guard.
@@ -574,10 +574,10 @@ class IdleRestart(UnitChecks, unittest.TestCase):
                 os.symlink(shutil.which('rm'), os.path.join(private, 'run', 'rm'))
                 return ['/bin/sh', str(self.SCRIPT), *arguments]
             return argv
-        for name, argv, environ in (('timing not a number', script(), {'EMAKI_IDLE_DIM': 'abc'}),
+        for name, argv, environ in (('timing not a number', script(), {'LIMMA_IDLE_DIM': 'abc'}),
                                     ('unknown argument', script('--bogus'), {}),
-                                    ('every step off', script(), {'EMAKI_IDLE_DIM': '0', 'EMAKI_IDLE_LOCK': '0',
-                                                                  'EMAKI_IDLE_OFF': '0'})):
+                                    ('every step off', script(), {'LIMMA_IDLE_DIM': '0', 'LIMMA_IDLE_LOCK': '0',
+                                                                  'LIMMA_IDLE_OFF': '0'})):
             with self.subTest(name):
                 status, output = self.exit_status(argv, PATH='{private}/run', **environ)
                 self.assertEqual(status, 2, output)
@@ -589,13 +589,13 @@ class IdleRestart(UnitChecks, unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('swayidle'), 'swayidle is not installed')
     def test_a_broken_swayidle_config_is_255(self):
-        # emaki-idle execs swayidle, which also reads the person's own swayidle config and
+        # limma-idle execs swayidle, which also reads the person's own swayidle config and
         # exits with -1 on an error in it, before it connects to anything (swayidle 1.9).
         def broken(private):
             Path(private, 'config/swayidle').mkdir()
             Path(private, 'config/swayidle/config').write_text('timeout abc true\n')
             return ['swayidle', '-w']
-        status, output = self.exit_status(broken, WAYLAND_DISPLAY='emaki-test-no-display')
+        status, output = self.exit_status(broken, WAYLAND_DISPLAY='limma-test-no-display')
         self.assertEqual(status, 255, output)
         self.assertIn(str(status), self.prevented())
 
@@ -605,10 +605,10 @@ class IdleRestart(UnitChecks, unittest.TestCase):
         # and config parsing (main.c: parse_args, the parse_* commands, load_config). A
         # compositor it cannot reach exits -3, one without ext-idle-notify -4, no seat -5.
         argv = ['swayidle', '-w', 'timeout', '300', 'true']
-        status, output = self.exit_status(argv, WAYLAND_DISPLAY='emaki-test-no-display')
+        status, output = self.exit_status(argv, WAYLAND_DISPLAY='limma-test-no-display')
         self.assertEqual(status, 253, output)
         self.assertNotIn(str(status), self.prevented())
-        with tempfile.TemporaryDirectory(prefix='emaki-wl-', dir='/tmp') as private:
+        with tempfile.TemporaryDirectory(prefix='limma-wl-', dir='/tmp') as private:
             done = threading.Event()
             compositor = FakeCompositor(private + '/wayland-test', 'connection lost', done)
             compositor.start()

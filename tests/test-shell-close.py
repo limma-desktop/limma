@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Actual QML mouse events + emaki watch + fake niri overview; never Wayland."""
+"""Actual QML mouse events + limma watch + fake niri overview; never Wayland."""
 from runtime_fixture import runtime_path
 import json
 import os
@@ -16,7 +16,7 @@ import reaper
 reaper.guard()  # nothing this test starts outlives it
 
 ROOT = Path(__file__).resolve().parent.parent
-assert len(sys.argv) == 2, 'Pass the freshly built emaki binary'
+assert len(sys.argv) == 2, 'Pass the freshly built limma binary'
 BINARY = Path(sys.argv[1]).resolve(strict=True)
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / 'tests/fixtures'))
@@ -34,9 +34,9 @@ for app_id, name in (('fixture-anki', 'Anki'), ('fixture-qvidcap', 'Qt V4L2 vide
 shutil.copytree(ROOT / 'shell', profile / 'qml')
 shutil.copyfile(ROOT / 'tests/fixtures/ShellCloseTest.qml', profile / 'qml/shell.qml')
 # The profile owns HOME, both configuration locations and the Notes backend: the host's
-# QT_QPA_PLATFORMTHEME=qt6ct would copy its selector into the profile before any Emaki code runs.
-env = dict(os.environ, EMAKI_BIN=str(BINARY), NIRI_SOCKET=str(runtime_path(profile) / 'n.sock'),
-           HOME=str(profile), EMAKI_NOTES_HELPER=str(ROOT / 'notes/backend.py'),
+# QT_QPA_PLATFORMTHEME=qt6ct would copy its selector into the profile before any LIMMA code runs.
+env = dict(os.environ, LIMMA_BIN=str(BINARY), NIRI_SOCKET=str(runtime_path(profile) / 'n.sock'),
+           HOME=str(profile), LIMMA_NOTES_HELPER=str(ROOT / 'notes/backend.py'),
            QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QT_SCALE_FACTOR='1',
            QML_DISABLE_DISK_CACHE='1', XDG_CONFIG_HOME=str(profile / 'config'),
            XDG_CONFIG_DIRS=str(profile / 'config'),
@@ -167,7 +167,7 @@ try:
     # Nothing in config. Notes creates only its two empty private directories (as in test-shell.py).
     assert not list((profile / 'config').rglob('*'))
     written = {str(p.relative_to(profile)) for part in ('state', 'data') for p in (profile / part).rglob('*')}
-    assert written == {'state/emaki', 'state/emaki/notes', 'data/emaki', 'data/emaki/calendar'}, written
+    assert written == {'state/limma', 'state/limma/notes', 'data/limma', 'data/limma/calendar'}, written
     assert all((profile / path).is_dir() for path in written), written
 finally:
     server.stop.set()

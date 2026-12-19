@@ -6,7 +6,7 @@
 #include <cstdio>
 #include <poll.h>
 #include <string_view>
-using namespace emaki::sudo_channel;
+using namespace limma::sudo_channel;
 static int unavailable() {
   puts("{\"promptAvailable\":false,\"keys\":[],\"error\":\"service-"
        "unavailable\"}");

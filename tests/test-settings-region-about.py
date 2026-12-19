@@ -32,7 +32,7 @@ def run(mutation=None, missing=False, browser_fails=False):
         report = base / 'problem.txt'
         report.write_text('Fixture report\n')
         scripts = {
-            'emaki-machine-settings': '''import json,sys
+            'limma-machine-settings': '''import json,sys
 args=sys.argv[1:]
 rows=[{'key':'locale.language','value':'en_US.UTF-8','editable':False,'source':'declared'}, {'key':'locale.formats','value':'','editable':True,'source':'machine'}, {'key':'time.zone','value':'UTC','editable':True,'source':'machine'}, {'key':'time.automatic','value':True,'editable':True,'source':'machine'}]
 reply={'schema_version':1,'status':'read','settings':rows}
@@ -42,7 +42,7 @@ if args[0]=='choices': reply={'schema_version':1,'status':'read','locales':['en_
 if args[0]=='busy': reply={'schema_version':1,'status':'rejected','reason':'machine_settings_busy'}
 print(json.dumps(reply))
 ''',
-            'emaki-settings-about': f'''import json,sys
+            'limma-settings-about': f'''import json,sys
 reply={{'schema_version':1,'status':'ready','details':{{'version':'0.5.0','channel':'testing'}}}}
 if sys.argv[1]=='report': reply.update(status='saved',path={str(report)!r})
 if sys.argv[1]=='bad': reply['schema_version']=99
@@ -145,7 +145,7 @@ Scope {
         if missing:
             for name in ('SettingsRegionPage.qml', 'SettingsAboutPage.qml'):
                 path = base / 'shell' / name
-                path.write_text(path.read_text().replace('"emaki-machine-settings"', '"emaki-fixture-missing-command"').replace('"emaki-settings-about"', '"emaki-fixture-missing-command"'))
+                path.write_text(path.read_text().replace('"limma-machine-settings"', '"limma-fixture-missing-command"').replace('"limma-settings-about"', '"limma-fixture-missing-command"'))
             test = HEADER + '''import QtQuick
 import Quickshell
 Scope {

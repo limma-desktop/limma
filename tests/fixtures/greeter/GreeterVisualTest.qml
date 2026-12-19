@@ -11,10 +11,10 @@ Scope {
     property bool capturing: false
     property bool selected: false
     property real rejectedAt: 0
-    readonly property bool rejection: Quickshell.env("EMAKI_VISUAL_REJECTION") === "1"
-    readonly property bool late: Quickshell.env("EMAKI_VISUAL_LATE") === "1"
+    readonly property bool rejection: Quickshell.env("LIMMA_VISUAL_REJECTION") === "1"
+    readonly property bool late: Quickshell.env("LIMMA_VISUAL_LATE") === "1"
     // Empty: nothing saved, as on the real login screen (it loads no settings).
-    readonly property string theme: Quickshell.env("EMAKI_VISUAL_THEME") ?? ""
+    readonly property string theme: Quickshell.env("LIMMA_VISUAL_THEME") ?? ""
     Component.onCompleted: SettingsBridge.values = root.theme ? [
         {
             key: "appearance.theme",
@@ -24,7 +24,7 @@ Scope {
     function capture(name: string): void {
         capturing = true;
         surface.grabToImage(result => {
-            if (!result.saveToFile(Quickshell.env("EMAKI_VISUAL_OUTPUT") + "/" + name + ".png"))
+            if (!result.saveToFile(Quickshell.env("LIMMA_VISUAL_OUTPUT") + "/" + name + ".png"))
                 Qt.exit(1);
             capturing = false;
             stage += 1;
@@ -57,7 +57,7 @@ Scope {
             environment: environment
             greeter: true
             wallpaperSelectionReady: root.selected
-            wallpaperRoot: Quickshell.env("EMAKI_VISUAL_OUTPUT")
+            wallpaperRoot: Quickshell.env("LIMMA_VISUAL_OUTPUT")
         }
     }
     Timer {

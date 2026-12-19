@@ -3,7 +3,7 @@
 import QtQuick
 import QtTest
 import Quickshell
-import Emaki.I18n
+import LIMMA.I18n
 
 Rectangle {
     id: root
@@ -64,7 +64,7 @@ Rectangle {
     DockBackdrop {
         id: backdrop
         mode: "wallpaper"
-        wallpaperTexture: Quickshell.env("EMAKI_FIXTURE_WALLPAPER")
+        wallpaperTexture: Quickshell.env("LIMMA_FIXTURE_WALLPAPER")
         screenWidth: root.width
         screenHeight: root.height
         dpr: Screen.devicePixelRatio || 1

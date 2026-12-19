@@ -63,7 +63,7 @@ class DesktopBindings(unittest.TestCase):
                 lib.xkb_keysym_get_name(lib.xkb_state_key_get_one_sym(state, code), buf, len(buf))
                 self.assertEqual(buf.value.decode(), expected)
             self.assertIn("toggle-overview;", self.binding("XF86LaunchA"))
-            self.assertIn('"emaki-shell" "call" "launcher" "toggle"', self.binding("XF86LaunchB"))
+            self.assertIn('"limma-shell" "call" "launcher" "toggle"', self.binding("XF86LaunchB"))
         finally:
             lib.xkb_state_unref(state)
             lib.xkb_keymap_unref(keymap)

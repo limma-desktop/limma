@@ -9,8 +9,8 @@ import QtTest
 
 ShellRoot {
     id: root
-    readonly property string destination: Quickshell.env("EMAKI_LAUNCH_SHOTS")
-    readonly property bool evidenceOnly: Quickshell.env("EMAKI_LAUNCH_EVIDENCE_ONLY") === "1"
+    readonly property string destination: Quickshell.env("LIMMA_LAUNCH_SHOTS")
+    readonly property bool evidenceOnly: Quickshell.env("LIMMA_LAUNCH_EVIDENCE_ONLY") === "1"
     NiriService {
         id: fixtureService
         binary: ""
@@ -127,13 +127,13 @@ ShellRoot {
                 frame.save(root.destination + "/" + name + ".png");
             }
             function releaseLaunch(code) {
-                gateWriter.command = [Platform.python, "-c", "import pathlib,sys; target=pathlib.Path(sys.argv[1]); temporary=target.with_suffix('.tmp'); temporary.write_text(sys.argv[2]); temporary.replace(target)", Quickshell.env("EMAKI_LAUNCH_GATE"), String(code)];
+                gateWriter.command = [Platform.python, "-c", "import pathlib,sys; target=pathlib.Path(sys.argv[1]); temporary=target.with_suffix('.tmp'); temporary.write_text(sys.argv[2]); temporary.replace(target)", Quickshell.env("LIMMA_LAUNCH_GATE"), String(code)];
                 gateWriter.running = true;
                 tryCompare(gateWriter, "running", false);
                 tryCompare(fixtureCatalog, "busy", false);
             }
             function releaseOpen(state) {
-                gateWriter.command = [Platform.python, "-c", "import pathlib,sys; target=pathlib.Path(sys.argv[1]); temporary=target.with_suffix('.tmp'); temporary.write_text(sys.argv[2]); temporary.replace(target)", Quickshell.env("EMAKI_OPEN_GATE"), state];
+                gateWriter.command = [Platform.python, "-c", "import pathlib,sys; target=pathlib.Path(sys.argv[1]); temporary=target.with_suffix('.tmp'); temporary.write_text(sys.argv[2]); temporary.replace(target)", Quickshell.env("LIMMA_OPEN_GATE"), state];
                 gateWriter.running = true;
                 tryCompare(gateWriter, "running", false);
             }

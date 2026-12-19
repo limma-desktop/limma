@@ -15,12 +15,12 @@ import unittest
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
-from emaki_lock_fallback import FallbackHeartbeat
+from limma_lock_fallback import FallbackHeartbeat
 
 
 class FallbackHeartbeatTests(unittest.TestCase):
     def setUp(self):
-        self.directory = tempfile.TemporaryDirectory(prefix='emaki-lock-heartbeat-test-', dir='/tmp')
+        self.directory = tempfile.TemporaryDirectory(prefix='limma-lock-heartbeat-test-', dir='/tmp')
         self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name)
         self.original = self.root / 'hyprlock.conf'
@@ -83,7 +83,7 @@ class FallbackHeartbeatTests(unittest.TestCase):
             created.append(Path(directory.name))
             return directory
 
-        with patch('emaki_lock_fallback.tempfile.TemporaryDirectory', side_effect=remember):
+        with patch('limma_lock_fallback.tempfile.TemporaryDirectory', side_effect=remember):
             with self.assertRaises(FileNotFoundError):
                 FallbackHeartbeat(self.root / 'absent.conf')
         self.assertEqual(len(created), 1)

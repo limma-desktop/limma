@@ -18,17 +18,17 @@ SPEC.loader.exec_module(SHORTCUTS)
 # switcher with pictures (a quick tap still goes to the previous window). Retain existing
 # combinations for screenshots and the searchable sheet. Unspecified combinations need a decision.
 REQUIRED = {
-    "Alt+Tab": ["spawn", "emaki-shell", "call", "switcher", "next"],
-    "Alt+Shift+Tab": ["spawn", "emaki-shell", "call", "switcher", "previous"],
-    "Alt+grave": ["spawn", "emaki-shell", "call", "switcher", "app"],
-    "Alt+Shift+grave": ["spawn", "emaki-shell", "call", "switcher", "appPrevious"],
+    "Alt+Tab": ["spawn", "limma-shell", "call", "switcher", "next"],
+    "Alt+Shift+Tab": ["spawn", "limma-shell", "call", "switcher", "previous"],
+    "Alt+grave": ["spawn", "limma-shell", "call", "switcher", "app"],
+    "Alt+Shift+grave": ["spawn", "limma-shell", "call", "switcher", "appPrevious"],
     "Mod+Shift+S": ["screenshot"],
     "Print": ["screenshot"],
-    "Mod+Slash": ["spawn", "emaki-shell", "call", "keyboard", "open", "shortcuts"],
-    "Mod+Period": ["spawn", "emaki-shell", "call", "keyboard", "open", "shortcuts"],
+    "Mod+Slash": ["spawn", "limma-shell", "call", "keyboard", "open", "shortcuts"],
+    "Mod+Period": ["spawn", "limma-shell", "call", "keyboard", "open", "shortcuts"],
     # The shortcuts of 2026-10-15 (the approved table, DECISIONS).
-    "Mod+T": ["spawn", "emaki-terminal"],
-    "Mod+Return": ["spawn", "emaki-terminal"],
+    "Mod+T": ["spawn", "limma-terminal"],
+    "Mod+Return": ["spawn", "limma-terminal"],
     "Mod+C": ["close-window"],
     "Mod+Q": ["close-window"],
     "Mod+E": ["spawn", "dolphin"],
@@ -41,9 +41,9 @@ REQUIRED = {
     "Mod+Ctrl+Shift+Right": ["move-column-to-monitor-right"],
     "Mod+Ctrl+Shift+Up": ["move-column-to-monitor-up"],
     "Mod+Ctrl+Shift+Down": ["move-column-to-monitor-down"],
-    "Mod+Alt+R": ["spawn", "emaki-shell", "call", "capture", "record"],
-    "Mod+Alt+T": ["spawn", "emaki-shell", "call", "capture", "text"],
-    "Mod+Alt+Q": ["spawn", "emaki-shell", "call", "capture", "qr"],
+    "Mod+Alt+R": ["spawn", "limma-shell", "call", "capture", "record"],
+    "Mod+Alt+T": ["spawn", "limma-shell", "call", "capture", "text"],
+    "Mod+Alt+Q": ["spawn", "limma-shell", "call", "capture", "qr"],
 }
 
 # Every one of them has a title for niri's hotkey overlay and the shortcut search.

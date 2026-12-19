@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""
-"Project-Id-Version: Emaki\n"
+"Project-Id-Version: LIMMA\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -35,7 +35,7 @@ msgid "Duration must be a positive number of minutes."
 msgstr "Длительность должна быть положительным числом минут."
 
 msgid "LIMMA Notes needs a user runtime directory"
-msgstr "Заметкам Emaki нужен пользовательский каталог среды выполнения"
+msgstr "Заметкам LIMMA нужен пользовательский каталог среды выполнения"
 
 msgid "Enter a date as YYYY-MM-DD."
 msgstr "Введите дату в формате YYYY-MM-DD."
@@ -118,8 +118,8 @@ msgstr "Заметка без названия"
 msgid "Usage: backend.py {serve|remind|snapshot}"
 msgstr "Использование: backend.py {serve|remind|snapshot}"
 
-msgid "Usage: emaki-notes [--note ID]"
-msgstr "Использование: emaki-notes [--note ID]"
+msgid "Usage: limma-notes [--note ID]"
+msgstr "Использование: limma-notes [--note ID]"
 
 msgid "not an object"
 msgstr "не является объектом"

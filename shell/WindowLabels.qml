@@ -16,8 +16,8 @@ Scope {
     // focused). Kept apart from `values`: focus moves often and must not rebuild the labels'
     // readers. The window switcher orders by it, most recent first.
     property var focusTimes: ({})
-    // Where each tiled window sits in its workspace view, as Emaki's niri reports it
-    // (`layout.emaki_tile_pos_in_view`): the switcher's live pictures. False vetoes crops
+    // Where each tiled window sits in its workspace view, as LIMMA's niri reports it
+    // (`layout.limma_tile_pos_in_view`): the switcher's live pictures. False vetoes crops
     // during transitions or with an older fork; null means safe with no private position.
     property var positions: ({})
     property string state: "closed"
@@ -30,9 +30,9 @@ Scope {
         return Number.isFinite(secs) && Number.isFinite(nanos) ? secs * 1000 + nanos / 1e6 : undefined;
     }
     function place(map: var, id: var, layout: var): void {
-        const at = layout?.emaki_tile_pos_in_view;
+        const at = layout?.limma_tile_pos_in_view;
         // False is an output-wide crop veto, including floating windows and old forks.
-        if (layout?.emaki_capture_safe !== true)
+        if (layout?.limma_capture_safe !== true)
             map[id] = false;
         else if (Array.isArray(at) && at.length === 2 && at.every(Number.isFinite))
             map[id] = [at[0], at[1]];

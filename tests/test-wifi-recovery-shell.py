@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
-COMMAND = '["pkexec", Platform.libDir + "/emaki-wifi-recover", "restart"]'
+COMMAND = '["pkexec", Platform.libDir + "/limma-wifi-recover", "restart"]'
 QML = '''import QtQuick
 import Quickshell
 ShellRoot {
@@ -132,10 +132,10 @@ def run(mutant=False, failure=None):
         env = dict(os.environ, QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',
                    XDG_RUNTIME_DIR=str(base/'runtime'), XDG_CONFIG_HOME=str(base/'config'), XDG_CACHE_HOME=str(base/'cache'),
                    XDG_STATE_HOME=str(base/'state'), XDG_DATA_HOME=str(base/'data'), XDG_DATA_DIRS=str(base/'data'),
-                   EMAKI_UDEVADM='/usr/bin/true', EMAKI_NMCLI='/usr/bin/true', EMAKI_SHELL_TRAY='0',
-                   EMAKI_SHELL_NOTIFICATIONS='0', DBUS_SYSTEM_BUS_ADDRESS='unix:path='+str(base/'missing'),
+                   LIMMA_UDEVADM='/usr/bin/true', LIMMA_NMCLI='/usr/bin/true', LIMMA_SHELL_TRAY='0',
+                   LIMMA_SHELL_NOTIFICATIONS='0', DBUS_SYSTEM_BUS_ADDRESS='unix:path='+str(base/'missing'),
                    DBUS_SESSION_BUS_ADDRESS='unix:path='+str(base/'missing-session'),
-                   PIPEWIRE_REMOTE='missing', NIRI_SOCKET='', EMAKI_SETTINGS_PROFILE='')
+                   PIPEWIRE_REMOTE='missing', NIRI_SOCKET='', LIMMA_SETTINGS_PROFILE='')
         for key in ('DISPLAY', 'WAYLAND_DISPLAY'):
             env.pop(key, None)
         result = subprocess.run(['qs', '-p', str(shell), '--no-color'], env=env,
@@ -148,7 +148,7 @@ def run(mutant=False, failure=None):
             if failure:
                 return
             assert [json.loads(line) for line in (base/'calls').read_text().splitlines()] == [
-                ['/usr/lib/emaki/emaki-wifi-recover', 'restart']] * 3
+                ['/usr/lib/limma/limma-wifi-recover', 'restart']] * 3
 
 
 if __name__ == '__main__':

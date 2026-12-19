@@ -7,7 +7,7 @@
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
-using namespace emaki::sudo_channel;
+using namespace limma::sudo_channel;
 namespace fs = std::filesystem;
 extern "C" int __real_fstat(int, struct stat *);
 // Some unprivileged test namespaces expose the host's root directories as the
@@ -28,7 +28,7 @@ int main() {
   struct stat filesystemRoot{};
   assert(stat("/", &filesystemRoot) == 0);
   fixtureRootOwner = filesystemRoot.st_uid;
-  std::string pattern = (fs::temp_directory_path() / "emaki-warning-XXXXXX").string();
+  std::string pattern = (fs::temp_directory_path() / "limma-warning-XXXXXX").string();
   assert(mkdtemp(pattern.data()));
   const fs::path root(pattern), state = root / "state", marker = root / "marker";
   assert(mkdir(state.c_str(), 0700) == 0);

@@ -1,4 +1,4 @@
-// Emaki shell — extends default.kdl with layout settings for the shell bar.
+// LIMMA Shell — extends default.kdl with layout settings for the shell bar.
 // Include AFTER default.kdl. The struts below assume the shell reserves
 // 8 + 36 + 8 = 52: with a different panel they would consume the gap to windows.
 
@@ -23,7 +23,7 @@ layout {
 
 // An expanded launcher over a window blurs the window itself (non-xray, experimental in niri 26.04).
 layer-rule {
-    match namespace="^emaki-(test-)?launcher$"
+    match namespace="^limma-(test-)?launcher$"
     background-effect {
         xray false
     }

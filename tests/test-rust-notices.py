@@ -186,7 +186,7 @@ checksum="abc"
     def test_own_crates_declare_workspace_gpl(self):
         workspace = notices.manifest(ROOT / 'Cargo.toml')['workspace']['package']
         self.assertEqual(workspace.get('license'), 'GPL-3.0-or-later')
-        for name in ('emaki-cli', 'emaki-core'):
+        for name in ('limma-cli', 'limma-core'):
             package = notices.manifest(ROOT / 'crates' / name / 'Cargo.toml')['package']
             self.assertEqual(package.get('license'), {'workspace': True})
 
@@ -212,19 +212,19 @@ checksum="abc"
     def test_rust_recipes_install_notice(self):
         recipes = [p for p in (ROOT / 'packaging').glob('*/PKGBUILD')
                    if 'cargo ' in p.read_text()]
-        self.assertEqual({p.parent.name for p in recipes}, {'emaki-config', 'lili'})
+        self.assertEqual({p.parent.name for p in recipes}, {'limma-config', 'lili'})
         for recipe in recipes:
             text = recipe.read_text()
-            if recipe.parent.name == 'emaki-config':
-                self.assertIn('_emaki_make prepare-core || return 1', text)
-                self.assertLess(text.index('_emaki_make prepare-core'), text.index('cargo metadata'))
+            if recipe.parent.name == 'limma-config':
+                self.assertIn('_limma_make prepare-core || return 1', text)
+                self.assertLess(text.index('_limma_make prepare-core'), text.index('cargo metadata'))
             self.assertIn('cargo metadata --locked --offline --filter-platform "$(rustc --print host-tuple)"', text)
             self.assertIn('--lock Cargo.lock --metadata "$srcdir/rust-metadata.json"', text)
             self.assertNotIn('cargo vendor', text)
             self.assertIn('"$pkgdir/usr/share/licenses/$pkgname/THIRD-PARTY-NOTICES"', text)
-        self.assertIn('/usr/share/licenses/emaki-config/THIRD-PARTY-NOTICES',
-                      (ROOT / 'packaging/emaki-config/expected-files.list').read_text())
-        self.assertIn("'OFL-1.1'", (ROOT / 'packaging/emaki-config/PKGBUILD').read_text())
+        self.assertIn('/usr/share/licenses/limma-config/THIRD-PARTY-NOTICES',
+                      (ROOT / 'packaging/limma-config/expected-files.list').read_text())
+        self.assertIn("'OFL-1.1'", (ROOT / 'packaging/limma-config/PKGBUILD').read_text())
 
 
 if __name__ == '__main__':

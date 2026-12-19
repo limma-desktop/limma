@@ -6,8 +6,8 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 
-const source = file => fs.readFileSync(process.env.EMAKI_POLICY_SOURCE
-    ? path.join(process.env.EMAKI_POLICY_SOURCE, file)
+const source = file => fs.readFileSync(process.env.LIMMA_POLICY_SOURCE
+    ? path.join(process.env.LIMMA_POLICY_SOURCE, file)
     : new URL('../shell/' + file, import.meta.url), 'utf8');
 
 function body(file, name) {

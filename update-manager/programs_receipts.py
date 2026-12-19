@@ -9,13 +9,13 @@ and a restart, preserving the complete prior package state.
 """
 
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
     import sys as _i18n_sys
     from pathlib import Path as _I18nPath
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[1] / 'scripts'))
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
-    from emaki_i18n import translation
+    from limma_i18n import translation
 
 _ = translation('programs').gettext
 
@@ -33,9 +33,9 @@ import programs_catalog as removal
 import restore
 
 try:
-    from emaki_paths import LOCALSTATEDIR
+    from limma_paths import LOCALSTATEDIR
 except ModuleNotFoundError:
-    LOCALSTATEDIR = '/var/lib/emaki'
+    LOCALSTATEDIR = '/var/lib/limma'
 DIRECTORY = Path(LOCALSTATEDIR) / 'programs' / 'installs'
 IDENTITY = re.compile(r'[0-9]{8}T[0-9]{12}Z-[0-9a-f]{32}\Z')
 TOKEN = re.compile(r'[0-9a-f]{64}\Z')
@@ -261,8 +261,8 @@ def undo_plan(value, pacman):
     for name in present:
         if removal.is_system(name):
             keep[name] = 'system'
-        elif removal.is_emaki(name) and name not in removal.OPTIONAL:
-            keep[name] = 'emaki'
+        elif removal.is_limma(name) and name not in removal.OPTIONAL:
+            keep[name] = 'limma'
         elif name != target and name not in kit_packages and reasons.get(name) == 'Explicitly installed':
             keep[name] = 'explicit'
     if target in keep:

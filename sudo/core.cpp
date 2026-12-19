@@ -21,7 +21,7 @@
 #include <sys/un.h>
 #include <time.h>
 #include <unistd.h>
-namespace emaki::sudo_channel {
+namespace limma::sudo_channel {
 Fd::~Fd() { reset(); }
 Fd::Fd(Fd &&o) noexcept : value_(o.release()) {}
 Fd &Fd::operator=(Fd &&o) noexcept {
@@ -217,7 +217,7 @@ bool authenticationBlocked(int runtime, uid_t uid, bool *unavailable) {
       break;
     }
     std::string_view filename(entry->d_name);
-    if (!filename.starts_with("emaki-lock-"))
+    if (!filename.starts_with("limma-lock-"))
       continue;
     Fd lock(
         openat(runtime, entry->d_name, O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC));
@@ -558,4 +558,4 @@ bool mayReuse(const KeyDecision &d) {
   return d.marker && d.warning && d.ownerAlive && d.ancestry && d.sameUid &&
          d.sameOwner && !d.retry && (!d.expires || d.now < d.expires);
 }
-} // namespace emaki::sudo_channel
+} // namespace limma::sudo_channel

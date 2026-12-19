@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def run_case(case, mutation=None, expected=None):
-    with tempfile.TemporaryDirectory(prefix='emaki-night-schedule-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='limma-night-schedule-') as temporary:
         base = Path(temporary)
         qml = base / 'shell'
         shutil.copytree(ROOT / 'shell', qml)
@@ -30,9 +30,9 @@ def run_case(case, mutation=None, expected=None):
             source = path.read_text()
             assert before in source
             path.write_text(source.replace(before, after, 1))
-        for name in ('home', 'config', 'state/emaki', 'cache', 'runtime', 'data'):
+        for name in ('home', 'config', 'state/limma', 'cache', 'runtime', 'data'):
             (base / name).mkdir(parents=True, mode=0o700)
-        statefile = base / 'state/emaki/night-light.json'
+        statefile = base / 'state/limma/night-light.json'
         events = base / 'events'
         fake = base / 'sun'
         fake.write_text('''#!/usr/bin/env python3
@@ -51,7 +51,7 @@ while True:
                    XDG_STATE_HOME=str(base / 'state'), XDG_CACHE_HOME=str(base / 'cache'),
                    XDG_RUNTIME_DIR=str(runtime_path(base)), XDG_DATA_HOME=str(base / 'data'),
                    QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',
-                   EMAKI_WLSUNSET=str(fake), NIGHT_FIXTURE=str(base),
+                   LIMMA_WLSUNSET=str(fake), NIGHT_FIXTURE=str(base),
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'))
         for name in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET'):
             env.pop(name, None)

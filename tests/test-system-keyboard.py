@@ -16,7 +16,7 @@ EVIDENCE = ROOT / '.cache/evidence/n6b'
 EVIDENCE.mkdir(parents=True, exist_ok=True)
 Rect = namedtuple('Rect', 'x y width height')
 def run_case(case_name, mutation=None, theme=None):
-    with tempfile.TemporaryDirectory(prefix='emaki-system-keys-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='limma-system-keys-') as temporary:
         base = Path(temporary)
         shutil.copytree(ROOT / 'shell', base / 'qml')
         if mutation:
@@ -77,18 +77,18 @@ def run_case(case_name, mutation=None, theme=None):
             definitions.write('\nSystemFixture 1.0 SystemFixture.qml\nMockMenuOpener 1.0 MockMenuOpener.qml\n')
         for name in ('home', 'config', 'state', 'cache', 'runtime', 'data'):
             (base / name).mkdir(mode=0o700)
-        env = dict(os.environ, EMAKI_TEST_EVIDENCE=str(base), HOME=str(base / 'home'),
+        env = dict(os.environ, LIMMA_TEST_EVIDENCE=str(base), HOME=str(base / 'home'),
                    XDG_CONFIG_HOME=str(base / 'config'), XDG_STATE_HOME=str(base / 'state'),
                    XDG_CACHE_HOME=str(base / 'cache'), XDG_RUNTIME_DIR=str(base / 'runtime'),
                    XDG_DATA_HOME=str(base / 'data'), QT_QPA_PLATFORM='offscreen',
                    QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',
-                   EMAKI_SHELL_TRAY='0', EMAKI_SHELL_NOTIFICATIONS='0',
+                   LIMMA_SHELL_TRAY='0', LIMMA_SHELL_NOTIFICATIONS='0',
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'missing-bus'),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'missing-system-bus'))
         for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'QT_LOGGING_RULES'):
             env.pop(key, None)
         if theme:
-            env['EMAKI_TEST_THEME'] = theme
+            env['LIMMA_TEST_THEME'] = theme
         try:
             result = subprocess.run(['qs', '-p', str(base / 'qml'), '--no-color'], env=env,
                                     text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,

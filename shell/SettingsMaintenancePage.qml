@@ -14,13 +14,13 @@ Column {
     property string message: ""
     property bool pending: false
     property string reply: ""
-    // Reset Emaki settings: the controller's SettingsReset (it keeps Undo after the page closes).
+    // Reset LIMMA settings: the controller's SettingsReset (it keeps Undo after the page closes).
     property var resetter: SettingsBridge.controller?.settingsReset ?? null
     property bool resetReview: false
     // A reset started on this page: its outcome shows here. Undo shows whenever the controller
     // holds an undoable reset, also on a page opened later (after a failed Undo, for example).
     property bool resetHere: false
-    // What the reset returns to defaults, and what it never touches (docs: Reset Emaki settings).
+    // What the reset returns to defaults, and what it never touches (docs: Reset LIMMA settings).
     readonly property var resetItems: [qsTranslate("SettingsMaintenancePage", "Theme, accent, wallpaper choice and window gaps"), qsTranslate("SettingsMaintenancePage", "Top bar, dock and when they hide"), qsTranslate("SettingsMaintenancePage", "Apps pinned to the dock"), qsTranslate("SettingsMaintenancePage", "Mouse, touchpad, key repeat and shortcuts"), qsTranslate("SettingsMaintenancePage", "Default apps"), qsTranslate("SettingsMaintenancePage", "Notification rules and Do Not Disturb"), qsTranslate("SettingsMaintenancePage", "System sounds and Night Light"), qsTranslate("SettingsMaintenancePage", "Screen blanking and lock delay")]
     readonly property var keptItems: [qsTranslate("SettingsMaintenancePage", "Your files, notes, pictures and wallpapers"), qsTranslate("SettingsMaintenancePage", "Settings inside your apps"), qsTranslate("SettingsMaintenancePage", "Your own niri configuration"), qsTranslate("SettingsMaintenancePage", "Displays, keyboard layouts, language and time zone"), qsTranslate("SettingsMaintenancePage", "Clipboard and notification history")]
     function reviewReset(): void {
@@ -57,7 +57,7 @@ Column {
     // The row's button (Reset… or Undo) takes the focus back from the closed review.
     function focusResetButton(): void {
         Qt.callLater(() => {
-            const row = root.findNamed("settings-reset-emaki", resetCard);
+            const row = root.findNamed("settings-reset-limma", resetCard);
             if (row?.controlItem?.enabled)
                 row.controlItem.forceActiveFocus(Qt.TabFocusReason);
         });
@@ -73,7 +73,7 @@ Column {
     function readChannel(): void {
         if (pending)
             return;
-        channelProcess.command = ["emaki-update-channel", "status", "--json"];
+        channelProcess.command = ["limma-update-channel", "status", "--json"];
         reply = "";
         pending = true;
         channelProcess.completed = false;
@@ -86,7 +86,7 @@ Column {
         reply = "";
         pending = true;
         channelProcess.completed = false;
-        channelProcess.command = ["pkexec", Platform.binDir + "/emaki-update-channel", "set", value, "--json"];
+        channelProcess.command = ["pkexec", Platform.binDir + "/limma-update-channel", "set", value, "--json"];
         channelProcess.running = true;
     }
     Component.onCompleted: {
@@ -145,7 +145,7 @@ Column {
                 });
         }
         property string result: ""
-        command: ["emaki-terminal", "--change-password", "--json"]
+        command: ["limma-terminal", "--change-password", "--json"]
         stdout: StdioCollector {
             onStreamFinished: passwordProcess.result = text
         }
@@ -204,10 +204,10 @@ Column {
         visible: root.page === "updates" && root.resetter !== null
         title: qsTranslate("SettingsMaintenancePage", "Reset")
         SettingsRow {
-            objectName: "settings-reset-emaki"
+            objectName: "settings-reset-limma"
             width: parent.width
-            title: qsTranslate("SettingsMaintenancePage", "Reset Emaki settings")
-            explanation: ((root.resetHere || root.resetter?.undoable) && root.resetter?.message) || qsTranslate("SettingsMaintenancePage", "Return Emaki's own settings to their defaults. Your files and app settings are not touched.")
+            title: qsTranslate("SettingsMaintenancePage", "Reset LIMMA settings")
+            explanation: ((root.resetHere || root.resetter?.undoable) && root.resetter?.message) || qsTranslate("SettingsMaintenancePage", "Return LIMMA's own settings to their defaults. Your files and app settings are not touched.")
             busy: root.resetter?.busy ?? false
             controlWidth: 150
             control: Component {
@@ -284,7 +284,7 @@ Column {
         }
         Text {
             width: parent.width
-            text: qsTranslate("SettingsMaintenancePage", "A copy of your current Emaki settings is kept, so you can undo the reset.")
+            text: qsTranslate("SettingsMaintenancePage", "A copy of your current LIMMA settings is kept, so you can undo the reset.")
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             color: SettingsTheme.dim

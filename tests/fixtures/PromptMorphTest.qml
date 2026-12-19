@@ -75,7 +75,7 @@ ShellRoot {
         backend: queue
         locked: false
         onStarted: outputs.closeAll()
-        onNotice: (title, body) => outputs.shared.notifications.local("Emaki", title, body)
+        onNotice: (title, body) => outputs.shared.notifications.local("LIMMA", title, body)
     }
     NiriService {
         id: niri

@@ -8,7 +8,7 @@ import Quickshell.Io
 Scope {
     id: service
     required property NotificationStore store
-    readonly property bool requested: Quickshell.env("EMAKI_SHELL_NOTIFICATIONS") === "1"
+    readonly property bool requested: Quickshell.env("LIMMA_SHELL_NOTIFICATIONS") === "1"
     property string state: requested ? "checking" : "disabled"
     property bool verifying: false
     property bool finished: false

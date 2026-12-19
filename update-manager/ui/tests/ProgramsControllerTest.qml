@@ -6,7 +6,7 @@ import QtTest
 import Quickshell
 import Quickshell.Io
 import "ManagerLogic.js" as Logic
-import "file:@EMAKI_DATADIR@/shell" as Shell
+import "file:@LIMMA_DATADIR@/shell" as Shell
 
 ShellRoot {
     id: test
@@ -397,7 +397,7 @@ ShellRoot {
             test.inventoryReady();
             test.check(controller.allRows.length === 4, "all catalog pages received");
             test.check(controller.allPrograms.length === 3, "source editions merged");
-            test.check(!controller.installedPrograms.some(row => row.package === "emaki-config"), "protected catalog programs do not become removable rows");
+            test.check(!controller.installedPrograms.some(row => row.package === "limma-config"), "protected catalog programs do not become removable rows");
             const scenario = Quickshell.env("TEST_SCENARIO");
             if (scenario === "development-websites") {
                 test.developmentWebsitesScenario();

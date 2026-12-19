@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Build the emaki CLI reproducibly, or check a built binary for builder paths."""
+"""Build the limma CLI reproducibly, or check a built binary for builder paths."""
 import argparse
 import os
 from pathlib import Path
@@ -31,7 +31,7 @@ def build():
     else:
         flags = env.get("RUSTFLAGS", "").split()
     paths = build_paths()
-    remaps = {str(path): f"/emaki-build/{name}"
+    remaps = {str(path): f"/limma-build/{name}"
               for name, original in paths.items() for path in (original, original.resolve())}
     # rustc uses the last matching prefix, so specific nested roots go last.
     for source, replacement in sorted(remaps.items(), key=lambda pair: len(pair[0])):
@@ -40,7 +40,7 @@ def build():
     env["CARGO_HOME"] = str(paths["cargo"])
     env["CARGO_TARGET_DIR"] = str(paths["target"])
     env["CARGO_ENCODED_RUSTFLAGS"] = "\x1f".join(flags)
-    subprocess.run(["cargo", "build", "--release", "--locked", "--offline", "-p", "emaki-cli"],
+    subprocess.run(["cargo", "build", "--release", "--locked", "--offline", "-p", "limma-cli"],
                    cwd=REPO, env=env, check=True)
 
 

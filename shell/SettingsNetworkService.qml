@@ -58,7 +58,7 @@ Scope {
     Component.onCompleted: refresh()
     Process {
         id: process
-        command: ["emaki-settings-network"].concat(root.arguments)
+        command: ["limma-settings-network"].concat(root.arguments)
         onRunningChanged: {
             if (!running) {
                 Qt.callLater(() => {

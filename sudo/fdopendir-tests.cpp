@@ -13,7 +13,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-using namespace emaki::sudo_channel;
+using namespace limma::sudo_channel;
 namespace {
 bool failDirectory = false;
 bool rootFixture = false;
@@ -84,7 +84,7 @@ int main(int argc, char **argv) {
   const std::string mode = argv[1];
   assert(mode == "authentication" || mode == "cleanup");
   std::string pattern =
-      (std::filesystem::temp_directory_path() / "emaki-fdopendir-XXXXXX").string();
+      (std::filesystem::temp_directory_path() / "limma-fdopendir-XXXXXX").string();
   char *created = mkdtemp(pattern.data());
   assert(created);
   const std::filesystem::path root(created);

@@ -7,7 +7,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-namespace emaki::sudo_channel {
+namespace limma::sudo_channel {
 constexpr std::size_t MaxProcessMaps = 8 * 1024 * 1024;
 
 inline bool validMappingRange(const std::string &range) {

@@ -63,8 +63,8 @@ int mappingFstat(int fd, struct stat *st) {
 #undef openat
 #undef fstat
 int main() {
-  const auto installed = std::string(EMAKI_SHELL_PATH) + "/Emaki/Sudo/libemakisudoplugin.so";
-  const std::string generation = "/var/lib/emaki/shell-generations/23/shell/Emaki/Sudo/libemakisudoplugin.so";
+  const auto installed = std::string(LIMMA_SHELL_PATH) + "/LIMMA/Sudo/liblimmasudoplugin.so";
+  const std::string generation = "/var/lib/limma/shell-generations/23/shell/LIMMA/Sudo/liblimmasudoplugin.so";
   auto mapping = [](const std::string &path, const std::string &device = "08:01",
                     const std::string &inode = "42") {
     return "1000-2000 r-xp 0 " + device + " " + inode + " " + path + "\n";
@@ -73,8 +73,8 @@ int main() {
   assert(pluginMappings(123, mapping(generation)));
   assert(pluginMappings(123, mapping(installed) + mapping(generation)));
   assert(!pluginMappings(123, ""));
-  assert(!pluginMappings(123, mapping("/tmp/libemakisudoplugin.so")));
-  assert(!pluginMappings(123, mapping(installed) + mapping("/tmp/libemakisudoplugin.so")));
+  assert(!pluginMappings(123, mapping("/tmp/liblimmasudoplugin.so")));
+  assert(!pluginMappings(123, mapping(installed) + mapping("/tmp/liblimmasudoplugin.so")));
   // maps uses the superblock device on btrfs; descriptor identity is decisive.
   assert(pluginMappings(123, mapping(installed, "00:1c")));
   for (mappedMutation = 1; mappedMutation <= 4; ++mappedMutation)
@@ -84,17 +84,17 @@ int main() {
                            "10000000000000000-20000000000000000"})
     assert(!secureMappedFile(123, range, installed));
   assert(!pluginMappings(123, mapping(installed + " (deleted)")));
-  assert(!pluginMappings(123, mapping(std::string(EMAKI_SHELL_PATH) + "/../libemakisudoplugin.so")));
+  assert(!pluginMappings(123, mapping(std::string(LIMMA_SHELL_PATH) + "/../liblimmasudoplugin.so")));
   for (const auto &path : {std::string("/"), std::string("/var"),
-                          std::string("/var/lib/emaki/shell-generations"), generation}) {
+                          std::string("/var/lib/limma/shell-generations"), generation}) {
     unsafePath = path;
     for (mutation = 0; mutation < 4; ++mutation)
       assert(!pluginMappings(123, mapping(generation)));
   }
   unsafePath.clear();
   // The PAM module uses the same descriptor comparison as the provider.
-  assert(secureMappedFile(123, "1000-2000", EMAKI_PAM_MODULE));
+  assert(secureMappedFile(123, "1000-2000", LIMMA_PAM_MODULE));
   mappedMutation = 2;
-  assert(!secureMappedFile(123, "1000-2000", EMAKI_PAM_MODULE));
+  assert(!secureMappedFile(123, "1000-2000", LIMMA_PAM_MODULE));
   puts("Provider and module mapping descriptor provenance checks passed");
 }

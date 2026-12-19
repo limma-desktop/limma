@@ -5,7 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// "Report a problem": composes a report locally with emaki-report, lets the person edit
+// "Report a problem": composes a report locally with limma-report, lets the person edit
 // and review it, and only on Send hands the prefilled issue address to the browser.
 // Nothing here posts anything; notices only offer to open this window.
 Scope {
@@ -97,7 +97,7 @@ Scope {
         previewer.again = false;
         previewer.running = false;
         composer.received = false;
-        composer.command = ["emaki-report", "compose", "--part", name];
+        composer.command = ["limma-report", "compose", "--part", name];
         composer.running = false;
         composer.running = true;
     }
@@ -147,7 +147,7 @@ Scope {
             items: items.filter(i => ids.includes(i.id))
         }));
         previewer.received = false;
-        previewer.command = ["emaki-report", "url", "--what", what, "--items", ids.join(",")];
+        previewer.command = ["limma-report", "url", "--what", what, "--items", ids.join(",")];
         previewer.stdinEnabled = true;
         previewer.running = true;
     }

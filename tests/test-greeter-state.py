@@ -91,26 +91,26 @@ class StateTests(unittest.TestCase):
             (binary / tool).symlink_to('/usr/bin/' + tool)
         journal = binary / 'systemd-cat'
         journal.write_text('#!/usr/bin/python3\nimport os,sys\nfrom pathlib import Path\n'
-                           'assert sys.argv[1:]==["-t","emaki-greeter"]\n'
+                           'assert sys.argv[1:]==["-t","limma-greeter"]\n'
                            'Path(os.environ["FIXTURE_JOURNAL"]).write_text(sys.stdin.read())\n')
         journal.chmod(0o755)
         for name in ('qs', 'regreet', 'lili'):
             executable = binary / name
             executable.write_text('#!/usr/bin/python3\nimport os,sys\nfrom pathlib import Path\n'
                                   'name=Path(sys.argv[0]).name\n'
-                                  'if name=="qs": assert os.environ["EMAKI_LANGUAGE"]=="en_XA"\n'
-                                  'if name=="regreet": assert os.environ["XDG_DATA_DIRS"].split(":")[0]=="/usr/share/emaki/greetd/data"\n'
+                                  'if name=="qs": assert os.environ["LIMMA_LANGUAGE"]=="en_XA"\n'
+                                  'if name=="regreet": assert os.environ["XDG_DATA_DIRS"].split(":")[0]=="/usr/share/limma/greetd/data"\n'
                                   'with open(os.environ["FIXTURE_COMMANDS"],"a") as f: f.write(name+"\\n")\n'
                                   'print(name+"-output"); print(name+"-error",file=sys.stderr)\n'
                                   'if name=="qs" and os.environ.get("FIXTURE_ACCEPTED")=="1":\n'
                                   ' import subprocess; subprocess.run([os.environ["FIXTURE_WRAPPER"],"--success"],check=True)\n'
-                                  'if name=="lili" and os.environ.get("FIXTURE_ACCEPTED")=="1": assert Path(os.environ["EMAKI_GREETER_SUCCESS_FILE"]).read_text()=="accepted\\n"\n'
+                                  'if name=="lili" and os.environ.get("FIXTURE_ACCEPTED")=="1": assert Path(os.environ["LIMMA_GREETER_SUCCESS_FILE"]).read_text()=="accepted\\n"\n'
                                   'sys.exit(int(os.environ["FIXTURE_QS_EXIT"]) if name=="qs" else 0)\n')
             executable.chmod(0o755)
-        command = str(ROOT / 'scripts/emaki-greeter-run')
+        command = str(ROOT / 'scripts/limma-greeter-run')
         env = dict(os.environ, PATH=str(binary), FIXTURE_JOURNAL=str(self.base / 'journal'),
                    FIXTURE_COMMANDS=str(self.base / 'commands'), XDG_RUNTIME_DIR=str(self.base),
-                   EMAKI_GREETER_COMPOSITOR='lili', FIXTURE_WRAPPER=command, EMAKI_LANGUAGE='en_XA')
+                   LIMMA_GREETER_COMPOSITOR='lili', FIXTURE_WRAPPER=command, LIMMA_LANGUAGE='en_XA')
         for logger in (True, False):
             if not logger:
                 journal.unlink()
@@ -140,13 +140,13 @@ class StateTests(unittest.TestCase):
                    XDG_RUNTIME_DIR=str(self.base / 'missing'))
         for code in (0, 1):
             (self.base / 'commands').write_text('')
-            subprocess.run(['/bin/bash', str(ROOT / 'scripts/emaki-greeter-run')],
+            subprocess.run(['/bin/bash', str(ROOT / 'scripts/limma-greeter-run')],
                            env=dict(env, QS_EXIT=str(code)), check=True, timeout=2)
             self.assertEqual((self.base / 'commands').read_text().splitlines(),
                              ['qs', 'regreet', 'niri'] if code else ['qs', 'niri'])
         # Even a failed success-marker write must still request compositor quit.
-        subprocess.run(['/bin/bash', str(ROOT / 'scripts/emaki-greeter-run'), '--success'],
-                       env=dict(env, EMAKI_GREETER_SUCCESS_FILE=str(self.base / 'missing/file')),
+        subprocess.run(['/bin/bash', str(ROOT / 'scripts/limma-greeter-run'), '--success'],
+                       env=dict(env, LIMMA_GREETER_SUCCESS_FILE=str(self.base / 'missing/file')),
                        check=True, capture_output=True, timeout=2)
         self.assertEqual((self.base / 'commands').read_text().splitlines()[-1], 'niri')
 
@@ -161,7 +161,7 @@ class StateTests(unittest.TestCase):
                         'os.execvp(sys.argv[1], sys.argv[1:])\n')
         dbus.chmod(0o700)
         compositor = ('#!/usr/bin/python3\nimport json,os,sys\nfrom pathlib import Path\n'
-                      'Path(os.environ["RESULT"]).write_text(json.dumps([sys.argv,os.environ.get("EMAKI_GREETER_KEEP_FRAME"),os.environ.get("EMAKI_GREETER_COMPOSITOR")]))\n'
+                      'Path(os.environ["RESULT"]).write_text(json.dumps([sys.argv,os.environ.get("LIMMA_GREETER_KEEP_FRAME"),os.environ.get("LIMMA_GREETER_COMPOSITOR")]))\n'
                       'print("compositor-output",flush=True); print("compositor-error",file=sys.stderr,flush=True)\n'
                       'print("x"*262144,flush=True)\n'
                       # A clean exit: an early non-zero exit is the graphics-failed path, covered
@@ -191,15 +191,15 @@ class StateTests(unittest.TestCase):
                                              'data=sys.stdin.read()\n'
                                              'Path(os.environ["JOURNAL"]).write_text(repr(sys.argv[1:])+"\\n"+data)\n'))
                         logger.chmod(0o700)
-                    result = subprocess.run([str(ROOT / 'scripts/emaki-greeter-compositor')],
+                    result = subprocess.run([str(ROOT / 'scripts/limma-greeter-compositor')],
                                             env=dict(PATH=str(binary), RESULT=str(self.base / 'result'),
-                                                     JOURNAL=str(log), EMAKI_GREETER_KEEP_FRAME='stale'),
+                                                     JOURNAL=str(log), LIMMA_GREETER_KEEP_FRAME='stale'),
                                             capture_output=True, text=True, timeout=5)
                     self.assertEqual((result.returncode, result.stdout, result.stderr), (0, '', ''))
                     argv, keep, selected = json.loads((self.base / 'result').read_text())
                     expected = 'lili' if installed else 'niri'
                     self.assertEqual(Path(argv[0]).name, expected)
-                    self.assertEqual(argv[1:], ['--config', '/usr/share/emaki/greetd/niri.kdl'])
+                    self.assertEqual(argv[1:], ['--config', '/usr/share/limma/greetd/niri.kdl'])
                     self.assertEqual(selected, expected)
                     self.assertEqual(keep, '1' if installed else None)
                     if mode == 'working':
@@ -207,7 +207,7 @@ class StateTests(unittest.TestCase):
                         while (not log.exists() or log.stat().st_size < 262144) and time.monotonic() < deadline:
                             time.sleep(.01)
                         logged = log.read_text()
-                        self.assertTrue(logged.startswith("['-t', 'emaki-greeter-compositor']\n"))
+                        self.assertTrue(logged.startswith("['-t', 'limma-greeter-compositor']\n"))
                         for message in ('dbus-output', 'dbus-error', 'compositor-output', 'compositor-error'):
                             self.assertIn(message, logged)
 
@@ -393,7 +393,7 @@ class StateTests(unittest.TestCase):
             wallpaper='/home/alice/Pictures/private.png', name='Alice')))
         self.assertEqual(self.op('load')['look'], dict(theme='light', accent='teal', light_time='06:30', dark_time='20:00', cursor='dark'))
         (published / 'look.json').write_text(json.dumps(dict(
-            version=1, theme='neon', accent='Rose!', light_time='25:00', dark_time=7, cursor='emaki')))
+            version=1, theme='neon', accent='Rose!', light_time='25:00', dark_time=7, cursor='limma')))
         self.assertEqual(self.op('load')['look'], {})
         (published / 'look.json').write_text(json.dumps(dict(version=2, theme='light')))
         self.assertEqual(self.op('load')['look'], {})
@@ -480,14 +480,14 @@ class StateTests(unittest.TestCase):
         self.write_state(state)
         self.assertEqual(self.op('load')['user'], 'alice')
 
-    def test_stock_default_when_emaki_missing_or_broken(self):
+    def test_stock_default_when_limma_missing_or_broken(self):
         self.paths.sessions.joinpath('lili.desktop').write_text('broken')
         self.assertEqual(self.op('load')['command'], ['niri-session'])
         self.paths.sessions.joinpath('niri.desktop').unlink()
         with self.assertRaises(ValueError):
             self.op('load')
 
-    def test_early_emaki_exit_uses_stock_next(self):
+    def test_early_limma_exit_uses_stock_next(self):
         self.launch()
         result = self.op('load', now=129.999)
         self.assertEqual(result['sessionId'], 'niri.desktop')
@@ -524,7 +524,7 @@ class StateTests(unittest.TestCase):
         self.assertEqual(self.op('load', now=600)['sessionId'], 'lili.desktop')
         self.assertEqual(self.state()['users']['alice']['failed_session'], '')
 
-    def test_short_stock_fallback_does_not_repeat_but_next_emaki_failure_does(self):
+    def test_short_stock_fallback_does_not_repeat_but_next_limma_failure_does(self):
         self.launch()
         self.assertEqual(self.op('load', now=101)['sessionId'], 'niri.desktop')
         self.launch('niri.desktop', now=102)
@@ -540,7 +540,7 @@ class StateTests(unittest.TestCase):
             self.op('launch', user='root', session='niri.desktop')
         self.assertIsNone(self.state()['pending_launch'])
 
-    def test_failed_emaki_without_stock_requires_external_fallback(self):
+    def test_failed_limma_without_stock_requires_external_fallback(self):
         self.launch()
         self.op('load', now=101)
         self.paths.sessions.joinpath('niri.desktop').unlink()
@@ -633,10 +633,10 @@ class StateTests(unittest.TestCase):
 
     def test_exec_preserves_argv_through_greetd_shell_join(self):
         path = self.paths.sessions / 'lili.desktop'
-        path.write_text('[Desktop Entry]\nType=Application\nName=Emaki session\nExec=/usr/bin/session "two words" "literal;code" "literal$HOME" %% %c %k %f\n')
+        path.write_text('[Desktop Entry]\nType=Application\nName=LIMMA session\nExec=/usr/bin/session "two words" "literal;code" "literal$HOME" %% %c %k %f\n')
         result = self.op('load')
         actual = shlex.split(' '.join(result['command']))
-        self.assertEqual(actual, ['/usr/bin/session', 'two words', 'literal;code', 'literal$HOME', '%', 'Emaki session', str(path)])
+        self.assertEqual(actual, ['/usr/bin/session', 'two words', 'literal;code', 'literal$HOME', '%', 'LIMMA session', str(path)])
         self.assertEqual(helper.exec_words('session ""'), ['session', ''])
 
     def test_unsafe_or_unsupported_exec_uses_stock(self):
@@ -690,7 +690,7 @@ print(json.dumps(value), flush=True)
         for mode, script in scripts.items():
             target.write_text(script)
             process = subprocess.run(['qs', '-p', str(base / 'qml/check.qml'), '--no-color'],
-                                     env=dict(env, EMAKI_GREETER_STATE_TEST=mode), text=True,
+                                     env=dict(env, LIMMA_GREETER_STATE_TEST=mode), text=True,
                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=12)
             assert process.returncode == 0 and 'GREETER_STATE_PASS' in process.stdout, process.stdout
             assert 'ReferenceError' not in process.stdout and 'TypeError' not in process.stdout, process.stdout

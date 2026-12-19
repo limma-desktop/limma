@@ -100,19 +100,19 @@ class RecognitionTests(unittest.TestCase):
             self.assertEqual(run.call_count, 1)
 
     def test_startup_removes_only_stale_private_recognition_directories(self):
-        stale = self.runtime / 'emaki-recognize-stale'
-        fresh = self.runtime / 'emaki-recognize-fresh'
-        other = self.runtime / 'emaki-capture-old'
-        shared = self.runtime / 'emaki-recognize-shared'
+        stale = self.runtime / 'limma-recognize-stale'
+        fresh = self.runtime / 'limma-recognize-fresh'
+        other = self.runtime / 'limma-capture-old'
+        shared = self.runtime / 'limma-recognize-shared'
         target = self.base / 'keep'
         for directory in (stale, fresh, other, shared, target):
             directory.mkdir(mode=0o700)
             (directory / 'image.png').write_bytes(b'private pixels')
         shared.chmod(0o755)
-        link = self.runtime / 'emaki-recognize-link'
+        link = self.runtime / 'limma-recognize-link'
         link.symlink_to(target, target_is_directory=True)
         (stale / 'link').symlink_to(target, target_is_directory=True)
-        plain = self.runtime / 'emaki-recognize-file'
+        plain = self.runtime / 'limma-recognize-file'
         plain.write_bytes(b'keep')
         for path in (stale, other, shared, link, plain):
             os.utime(path, (time.time() - 120,) * 2, follow_symlinks=False)
@@ -125,7 +125,7 @@ class RecognitionTests(unittest.TestCase):
             self.assertTrue(path.exists(), str(path))
 
     def test_startup_preserves_foreign_recognition_directory(self):
-        foreign = self.runtime / 'emaki-recognize-foreign'
+        foreign = self.runtime / 'limma-recognize-foreign'
         foreign.mkdir(mode=0o700)
         os.utime(foreign, (time.time() - 120,) * 2)
         original_stat = C.os.stat
@@ -259,11 +259,11 @@ class RecognitionTests(unittest.TestCase):
                          'Real decoders unavailable; mocked recognition tests cover both modes')
     def test_real_generated_text_and_barcode(self):
         text_image = Image.new('RGB', (800, 160), 'white')
-        ImageDraw.Draw(text_image).text((30, 40), 'Hello Emaki 123', fill='black', font=ImageFont.load_default(size=56))
+        ImageDraw.Draw(text_image).text((30, 40), 'Hello LIMMA 123', fill='black', font=ImageFont.load_default(size=56))
         text_path = self.base / 'text.png'
         text_image.save(text_path)
         with patch.dict(os.environ, LC_ALL='C'):
-            self.assertIn('Hello Emaki 123', C.recognize_image(text_path, 'text'))
+            self.assertIn('Hello LIMMA 123', C.recognize_image(text_path, 'text'))
         # Generate the EAN-13 4006381333931 using its standard left/right digit patterns.
         odd = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011']
         even = ['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111']

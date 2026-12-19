@@ -55,16 +55,16 @@ function redact(value) {
 // Some authorities may supply "program" and "command_line"; polkit 127 sends
 // only caller/subject pids. exec.path is an action annotation, not request metadata.
 // These remain display hints, never an authorization check.
-function emakiHelper(action, details, paths) {
+function limmaHelper(action, details, paths) {
     const helpers = {
-        "org.emaki.rollback": ["binDir", "emaki-rollback"],
-        "org.emaki.channel.change": ["binDir", "emaki-update-channel"],
-        "org.emaki.wifi-recovery": ["libDir", "emaki-wifi-recover"],
-        "org.emaki.wifi-password": ["libexecDir", "emaki-wifi-password"],
-        "org.emaki.charge-limit": ["libexecDir", "emaki-charge-limit"],
-        "org.emaki.update.apply": ["libexecDir", "emaki-update-apply"],
-        "org.emaki.update.restore": ["libexecDir", "emaki-update-restore"],
-        "org.emaki.programs.remove": ["libexecDir", "emaki-programs-remove"]
+        "org.limma.rollback": ["binDir", "limma-rollback"],
+        "org.limma.channel.change": ["binDir", "limma-update-channel"],
+        "org.limma.wifi-recovery": ["libDir", "limma-wifi-recover"],
+        "org.limma.wifi-password": ["libexecDir", "limma-wifi-password"],
+        "org.limma.charge-limit": ["libexecDir", "limma-charge-limit"],
+        "org.limma.update.apply": ["libexecDir", "limma-update-apply"],
+        "org.limma.update.restore": ["libexecDir", "limma-update-restore"],
+        "org.limma.programs.remove": ["libexecDir", "limma-programs-remove"]
     };
     if (!Object.prototype.hasOwnProperty.call(helpers, action) || !paths || !details)
         return false;
@@ -84,19 +84,19 @@ function programRequest(action, details, libexecDir) {
             || typeof libexecDir !== "string" || !libexecDir.startsWith("/"))
         return null;
     const operations = {
-        "org.emaki.programs.install": "install",
-        "org.emaki.programs.remove": "remove",
-        "org.emaki.programs.aur": "aur",
-        "org.emaki.programs.undo": "undo",
-        "org.emaki.programs.flatpak.install": "install",
-        "org.emaki.programs.flatpak.remove": "remove",
-        "org.emaki.programs.flatpak.undo": "undo"
+        "org.limma.programs.install": "install",
+        "org.limma.programs.remove": "remove",
+        "org.limma.programs.aur": "aur",
+        "org.limma.programs.undo": "undo",
+        "org.limma.programs.flatpak.install": "install",
+        "org.limma.programs.flatpak.remove": "remove",
+        "org.limma.programs.flatpak.undo": "undo"
     };
     if (!Object.prototype.hasOwnProperty.call(operations, action))
         return null;
     const operation = operations[action];
     const flatpak = action.indexOf(".flatpak.") >= 0;
-    const helper = libexecDir + "/emaki-programs-" + (flatpak ? "flatpak" : operation);
+    const helper = libexecDir + "/limma-programs-" + (flatpak ? "flatpak" : operation);
     const command = details.command_line;
     if (details.program !== helper || typeof command !== "string"
             || command.length > helper.length + 8706 || /[^\x20-\x7e]/.test(command))
@@ -169,7 +169,7 @@ function requestText(action, message, details, request, fallback) {
     if (request)
         return request.headline;
     // Own policies are plain sentences; never run secret heuristics over them.
-    if (typeof action === "string" && action.startsWith("org.emaki."))
+    if (typeof action === "string" && action.startsWith("org.limma."))
         return clean(message) || fallback;
     const fields = details && typeof details === "object" && !Array.isArray(details) ? details : {};
     if (action === "org.freedesktop.policykit.exec") {
@@ -201,7 +201,7 @@ function rows(action, message, details, requester, paths) {
         result.push({label: Copy.detailsLabel(), value: Copy.unavailable()});
         return result;
     }
-    const showArguments = emakiHelper(action, details, paths);
+    const showArguments = limmaHelper(action, details, paths);
     for (const key of Object.keys(details).sort().slice(0, 32)) {
         // Unclassified command fields stay hidden, even for a recognized helper.
         const argumentsField = /^(command_line|argv|arguments)$/.test(key);

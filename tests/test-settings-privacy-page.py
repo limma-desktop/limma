@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory(prefix='settings-privacy-page-') as temporary:
             stream.write('\nSettingsPrivacyPage 1.0 SettingsPrivacyPage.qml\n')
     for part in ('home', 'config', 'data', 'cache', 'state', 'bin'):
         (base / part).mkdir(mode=0o700)
-    helper = base / 'bin/emaki-settings-privacy'
+    helper = base / 'bin/limma-settings-privacy'
     helper.write_text('''#!/usr/bin/env python3
 import json, os, sys
 from pathlib import Path

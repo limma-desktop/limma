@@ -356,7 +356,7 @@ AuthController {
         const environment = ["XDG_SESSION_TYPE=wayland"];
         // Decoration is optional and never authenticates or blocks a session.
         if (handoffMarker.length)
-            environment.push("EMAKI_LOGIN_HANDOFF=" + handoffMarker);
+            environment.push("LIMMA_LOGIN_HANDOFF=" + handoffMarker);
         authWorker.write(JSON.stringify({
             op: "launch",
             cmd: sessionCommand,

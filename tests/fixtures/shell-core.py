@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 import time
 
-profile = Path(os.environ['EMAKI_SHELL_FIXTURE'])
+profile = Path(os.environ['LIMMA_SHELL_FIXTURE'])
 if sys.argv[1:] == ['niri', 'watch', '--json']:
     (profile / 'core.pid').write_text(str(os.getpid()))
     parent = os.getppid()

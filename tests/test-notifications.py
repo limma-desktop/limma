@@ -23,7 +23,7 @@ if '--inside' not in sys.argv:
     config.write_text(f'''<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
 <busconfig><type>session</type><listen>unix:path={runtime_path(profile)}/bus</listen><auth>EXTERNAL</auth><policy context="default"><allow send_destination="*"/><allow receive_sender="*"/><allow own="*"/></policy></busconfig>''')
     env=dict(os.environ, QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
-             QML_DISABLE_DISK_CACHE='1', PYTHONDONTWRITEBYTECODE='1', EMAKI_BIN='',
+             QML_DISABLE_DISK_CACHE='1', PYTHONDONTWRITEBYTECODE='1', LIMMA_BIN='',
              XDG_CONFIG_HOME=str(profile/'config'), XDG_STATE_HOME=str(profile/'state'),
              XDG_DATA_HOME=str(profile/'data'), XDG_DATA_DIRS=str(profile/'data'),
              XDG_CACHE_HOME=str(profile/'cache'), XDG_RUNTIME_DIR=str(runtime_path(profile)),
@@ -44,7 +44,7 @@ def start(name, enabled):
     shutil.copytree(ROOT/'shell',qml)
     shutil.copyfile(ROOT/'tests/fixtures/ClockTest.qml',qml/'shell.qml')
     log=(profile/(name+'.log')).open('w')
-    env=dict(os.environ,EMAKI_SHELL_NOTIFICATIONS='1' if enabled else '0')
+    env=dict(os.environ,LIMMA_SHELL_NOTIFICATIONS='1' if enabled else '0')
     p=subprocess.Popen(['qs','-p',str(qml),'--no-color'],env=env,stdout=log,stderr=subprocess.STDOUT)
     return p,qml,log
 def ipc(qml,method,*args):
@@ -163,9 +163,9 @@ try:
     assert not bus('NameHasOwner',['s','org.freedesktop.Notifications'])
     # Files written by a newer shell (kept in /home across a system rollback): not read, not
     # overwritten. Notifications, and Night Light, whose Warmth is stored even while it is off.
-    newer=profile/'state/emaki/notifications.json'
+    newer=profile/'state/limma/notifications.json'
     newer.write_text(json.dumps(dict(version=2,dnd=True,entries=[dict(app='Fixture',summary='Newer format',body='',time=1790200000000)],grouping='future')))
-    night=profile/'state/emaki/night-light.json'
+    night=profile/'state/limma/night-light.json'
     night.write_text(json.dumps(dict(version=2,on=True,warmth=80,schedule='future')))
     saved=newer.read_bytes(),night.read_bytes()
     p,q,log=start('newer',False);processes.append((p,q,log))

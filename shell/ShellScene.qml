@@ -408,7 +408,7 @@ Item {
         // Process still running then would drop the next open.
         onOpenRequested: noteId => {
             scene.closeAll();
-            Quickshell.execDetached(AppLaunch.command("emaki-notes", ["emaki-notes", "--note", noteId]));
+            Quickshell.execDetached(AppLaunch.command("limma-notes", ["limma-notes", "--note", noteId]));
         }
         // The last note was unpinned while the keyboard was in the island: give it to the bar.
         onVisibleChanged: if (!visible && scene.keyboardSurface === "notes" && !NotesService.pinnedNotes.length)
@@ -1446,7 +1446,7 @@ Item {
         hidePreviewBodies: scene.privacyCast
         store: scene.notes
         serverState: scene.notificationService.state
-        mediaEnabled: !scene.headless || Quickshell.env("EMAKI_TEST_MPRIS") === "1"
+        mediaEnabled: !scene.headless || Quickshell.env("LIMMA_TEST_MPRIS") === "1"
         today: barObject.dateTime
         time: barObject.clockTime
         openTime: barObject.clockOpenTime

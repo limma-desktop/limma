@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Reset Emaki's own layer of preferences, keeping a copy that undoes it.
+"""Reset LIMMA's own layer of preferences, keeping a copy that undoes it.
 
-Only Emaki's preference files are touched: the managed settings (through the core, so the
+Only LIMMA's preference files are touched: the managed settings (through the core, so the
 running session applies the defaults and History records one entry), the dock pins, Night
 Light and the blanking/lock delays. The person's own files, app settings, notes, wallpapers,
 clipboard, notification history and anything system-wide are never read or written here.
@@ -28,12 +28,12 @@ KEEP = 5
 BACKUP_ID = re.compile(r'^[0-9]{8}-[0-9]{6}(?:-[0-9]{1,3})?$')
 # name in the backup -> (XDG base, path below it). Only these files are ever written or removed.
 FILES = {
-    'dock.json': ('state', 'emaki/dock.json'),
-    'night-light.json': ('state', 'emaki/night-light.json'),
-    'power.json': ('config', 'emaki/power.json'),
+    'dock.json': ('state', 'limma/dock.json'),
+    'night-light.json': ('state', 'limma/night-light.json'),
+    'power.json': ('config', 'limma/power.json'),
 }
 # Copied for the record only: the core restores it by undoing its history entry.
-SETTINGS = ('config', 'emaki/settings.toml')
+SETTINGS = ('config', 'limma/settings.toml')
 
 
 class Refused(Exception):
@@ -56,7 +56,7 @@ def target(entry):
 
 
 def backups_root():
-    return base('state') / 'emaki/settings-backups'
+    return base('state') / 'limma/settings-backups'
 
 
 def regular(path):
@@ -125,7 +125,7 @@ TIMEOUT = 30
 
 
 def core(args):
-    binary = os.environ.get('EMAKI_BIN') or 'emaki'
+    binary = os.environ.get('LIMMA_BIN') or 'limma'
     try:
         result = subprocess.run([binary, 'settings', *args, '--json'], stdin=subprocess.DEVNULL,
                                 capture_output=True, text=True, timeout=TIMEOUT)

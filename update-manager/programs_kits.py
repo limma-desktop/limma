@@ -18,7 +18,7 @@ import programs_catalog as removal
 _ = arch._
 DATA = Path(__file__).with_name('development-kits.json')
 if not DATA.exists():
-    from emaki_paths import PREFIX
+    from limma_paths import PREFIX
     DATA = Path(PREFIX) / 'share/limma-store/development-kits.json'
 
 

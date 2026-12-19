@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[3]
 parser = argparse.ArgumentParser()
 parser.add_argument('--evidence', type=Path)
 args = parser.parse_args()
-with tempfile.TemporaryDirectory(prefix='emaki-notes-ui-') as temporary:
+with tempfile.TemporaryDirectory(prefix='limma-notes-ui-') as temporary:
     base = Path(temporary)
     shutil.copytree(ROOT / 'shell', base / 'shell')
     shutil.copyfile(Path(__file__).with_name('NotesTest.qml'), base / 'shell/test.qml')
@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory(prefix='emaki-notes-ui-') as temporary:
     module.write_text(text)
     env = dict(os.environ, QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
                QML_DISABLE_DISK_CACHE='1', HOME=str(base / 'home'), QS_DISABLE_CRASH_HANDLER='1',
-               EMAKI_NOTES_HELPER=str(ROOT / 'notes/backend.py'),
+               LIMMA_NOTES_HELPER=str(ROOT / 'notes/backend.py'),
                DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
                DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
     for name in ('home', 'config', 'data', 'state', 'cache', 'runtime'):
@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory(prefix='emaki-notes-ui-') as temporary:
     output = result.stdout + result.stderr
     assert result.returncode == 0 and 'NOTES_TEST_PASS' in output and 'NOTES_RESULT 2 0' in output, output
     assert not any(error in output for error in ('TypeError:', 'ReferenceError:', 'Binding loop')), output
-    app = (ROOT / 'notes/ui/shell.qml').read_text().replace('@EMAKI_DATADIR@', str(base))
+    app = (ROOT / 'notes/ui/shell.qml').read_text().replace('@LIMMA_DATADIR@', str(base))
     app = app.replace('id: root', 'id: root\n    Timer { interval: 500; running: true; onTriggered: Qt.quit() }', 1)
     (base / 'app.qml').write_text(app)
     result = subprocess.run(['qs', '-p', str(base / 'app.qml'), '--no-color'], env=env, capture_output=True, text=True, timeout=20)
@@ -71,6 +71,6 @@ if args.evidence:
                     png=args.evidence / (state + '-' + theme + '.png'),
                     properties={'dark': dark, 'selected': selected, 'empty': empty, 'width': width, 'height': 740},
                     width=width, height=740,
-                    extra_env={'HOME': str(home), 'EMAKI_NOTES_HELPER': str(home / 'absent-helper')})
+                    extra_env={'HOME': str(home), 'LIMMA_NOTES_HELPER': str(home / 'absent-helper')})
                 assert not any(error in output for error in ('TypeError:', 'ReferenceError:', 'Binding loop')), output
     print('PASS: Notes wide, narrow list/editor, minimum width and empty states rendered in light and dark')

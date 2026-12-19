@@ -15,7 +15,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import programs_engine as engine
 import programs_aur_build as helper
-import emaki_update_root as guard
+import limma_update_root as guard
 
 
 class SnapshotRefusal(unittest.TestCase):

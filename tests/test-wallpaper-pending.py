@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / 'shell/helpers'))
 import wallpaper
-import emaki_paths
+import limma_paths
 
 spec = importlib.util.spec_from_file_location('pending_publisher', ROOT / 'shell/helpers/publish-wallpaper.py')
 publisher = importlib.util.module_from_spec(spec)
@@ -36,7 +36,7 @@ class PendingWallpaper(unittest.TestCase):
         self.root = Path(temporary.name)
         self.config_root = self.root / 'config'
         self.config = self.config_root / 'wpaperd/config.toml'
-        self.settings = self.config_root / 'emaki/settings.toml'
+        self.settings = self.config_root / 'limma/settings.toml'
         self.settings.parent.mkdir(parents=True)
         self.destination = self.root / 'published'
         self.destination.mkdir()
@@ -154,7 +154,7 @@ class PendingWallpaper(unittest.TestCase):
         ring.write_bytes(self.new.read_bytes())
         self.settings.write_text('schema_version = 1\n[appearance]\nwallpaper = ' +
                                  json.dumps(str(data / 'wallpaper/fallback.png')))
-        with patch.object(emaki_paths, 'DATADIR', str(data)), patch.object(wallpaper, 'compositor_wallpaper', side_effect=TimeoutError()):
+        with patch.object(limma_paths, 'DATADIR', str(data)), patch.object(wallpaper, 'compositor_wallpaper', side_effect=TimeoutError()):
             self.assertEqual(publisher.attempt(self.config, self.destination, wait=False)['state'], 'published')
         self.assertEqual(self.published_image(), ring.read_bytes())
 

@@ -18,7 +18,7 @@ evidence.mkdir(parents=True, exist_ok=True)
 
 def run_case(name, watcher, checks, *, live=False, fallback=False, unmanaged=False, duration=800, setup=None, history=None):
     with tempfile.TemporaryDirectory(prefix='session-notice-', dir=evidence) as directory, \
-            tempfile.TemporaryDirectory(prefix='emaki-notice-', dir='/tmp') as runtime:
+            tempfile.TemporaryDirectory(prefix='limma-notice-', dir='/tmp') as runtime:
         base = Path(directory)
         for folder in ('home', 'config', 'state', 'cache', 'qml', 'generation'):
             (base / folder).mkdir(mode=0o700)
@@ -31,8 +31,8 @@ def run_case(name, watcher, checks, *, live=False, fallback=False, unmanaged=Fal
         for helper in ('private-state.py', 'clipboard_store.py'):
             shutil.copyfile(ROOT / 'shell/helpers' / helper, base / 'qml/helpers' / helper)
         if history is not None:
-            (base / 'state/emaki').mkdir(mode=0o700)
-            (base / 'state/emaki/notifications.json').write_text(json.dumps(dict(version=1, entries=history)))
+            (base / 'state/limma').mkdir(mode=0o700)
+            (base / 'state/limma/notifications.json').write_text(json.dumps(dict(version=1, entries=history)))
         (base / 'generation/watch.py').write_text(watcher)
         (base / 'qml/shell.qml').write_text('''import QtQuick
 import Quickshell
@@ -53,10 +53,10 @@ ShellRoot {
                    XDG_STATE_HOME=str(base / 'state'), XDG_CACHE_HOME=str(base / 'cache'),
                    XDG_RUNTIME_DIR=runtime, QT_QPA_PLATFORM='offscreen',
                    QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',
-                   EMAKI_SESSION_GENERATION='' if fallback or unmanaged else str(base / 'generation'),
-                   EMAKI_SESSION_SOURCE=str(base / 'qml') if fallback else '',
-                   EMAKI_SESSION_WATCHER=str(base / 'generation/watch.py') if fallback else '',
-                   EMAKI_LIVE_SESSION='1' if live else '0',
+                   LIMMA_SESSION_GENERATION='' if fallback or unmanaged else str(base / 'generation'),
+                   LIMMA_SESSION_SOURCE=str(base / 'qml') if fallback else '',
+                   LIMMA_SESSION_WATCHER=str(base / 'generation/watch.py') if fallback else '',
+                   LIMMA_LIVE_SESSION='1' if live else '0',
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + runtime + '/missing-bus',
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + runtime + '/missing-system-bus')
         for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'QT_LOGGING_RULES'):
@@ -73,7 +73,7 @@ ShellRoot {
         if history is not None:
             # Force a normal history save, then verify that current update notices remain
             # memory-only and the next startup cannot restore them as stale cards.
-            saved = json.loads((base / 'state/emaki/notifications.json').read_text())
+            saved = json.loads((base / 'state/limma/notifications.json').read_text())
             assert all(entry['app'] != 'Desktop update' for entry in saved['entries']), saved
             assert any(entry['summary'] == 'Keep this history' for entry in saved['entries']), saved
         started = (base / 'generation/started').exists()
@@ -161,7 +161,7 @@ assert notes[0]['deadline'] == 0, notes
 
 notes, _, _ = run_case('unmanaged-hook', '', '''
     Component.onCompleted: {
-        const hook = notes.snapshot({id: 21, appName: "Desktop update", appIcon: "", summary: "Sign out and sign in again to finish updating the desktop.", body: "Save your work first [Emaki].", actions: [], expireTimeout: 0}, Date.now());
+        const hook = notes.snapshot({id: 21, appName: "Desktop update", appIcon: "", summary: "Sign out and sign in again to finish updating the desktop.", body: "Save your work first [LIMMA].", actions: [], expireTimeout: 0}, Date.now());
         if (!hook.critical || hook.deadline !== 0) Qt.exit(9);
     }
 ''', unmanaged=True)
@@ -169,14 +169,14 @@ assert notes == [], notes
 print('PASS: installed-file observer, preserved startup gating, critical hook fallback and duplicate suppression')
 
 # The real observer against the desktop state command: the panel learns of an update only from
-# `emaki-session-update state`, never from the package manager. A fixture command answers.
+# `limma-session-update state`, never from the package manager. A fixture command answers.
 def backend_case(name, baseline, answer, *, history=None):
     def setup(base, runtime):
-        shutil.copyfile(ROOT / 'scripts/emaki-session-files', base / 'generation/watch.py')
-        shutil.copyfile(ROOT / 'scripts/emaki_session_state.py', base / 'generation/emaki_session_state.py')
-        # Same identity as emaki-session-files for a session without a compositor socket.
+        shutil.copyfile(ROOT / 'scripts/limma-session-files', base / 'generation/watch.py')
+        shutil.copyfile(ROOT / 'scripts/limma_session_state.py', base / 'generation/limma_session_state.py')
+        # Same identity as limma-session-files for a session without a compositor socket.
         identity = hashlib.sha256(('offscreen\0' + str(base / 'qml')).encode()).hexdigest()[:24]
-        session = Path(runtime) / 'emaki-session-files' / identity
+        session = Path(runtime) / 'limma-session-files' / identity
         session.mkdir(parents=True)
         (session / 'session.json').write_text(json.dumps(baseline))
         tools = base / 'bin'
@@ -185,9 +185,9 @@ def backend_case(name, baseline, answer, *, history=None):
         # fixture renders both command lookup and the installed binary directory.
         render = runpy.run_path(str(ROOT / 'scripts/render-paths'))
         values = render['paths'](prefix=str(base), system={'TRUSTED_PATH': str(tools) + ':/usr/bin'})
-        (base / 'generation/emaki_paths.py').write_text(render['modules'](values)[0])
+        (base / 'generation/limma_paths.py').write_text(render['modules'](values)[0])
         (base / 'state.json').write_text(json.dumps(answer))
-        command = tools / 'emaki-session-update'
+        command = tools / 'limma-session-update'
         command.write_text('#!/bin/sh\n: > ' + str(base / 'generation/started') + '\n'
                            '[ "$1" = state ] && exec cat ' + str(base / 'state.json') + '\nexit 2\n')
         command.chmod(0o700)
@@ -222,7 +222,7 @@ assert len(notes) == 1 and notes[0]['sessionUpdate'], notes
 print('PASS: notice from the desktop state command: new update, missing and stale records, busy system, changed desktop')
 
 legacy = [dict(app='Desktop update', summary='Sign out and sign in again to finish updating the desktop.',
-               body='Save your work first [Emaki].', time=1000)]
+               body='Save your work first [LIMMA].', time=1000)]
 for name, baseline, answer, pending in (
     ('history-updated-login', dict(desktop='desk-two', transaction='update-two'),
      dict(schema=1, busy=False, desktop='desk-two', update=update), False),

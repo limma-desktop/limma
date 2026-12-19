@@ -83,7 +83,7 @@ def main():
     parser.add_argument('--previews', type=Path)
     parser.add_argument('--catalog', type=Path, default=Path(__file__).resolve().parents[2] / 'themes/catalog.json')
     args = parser.parse_args()
-    rows = [row for row in json.loads(args.catalog.read_text())['styles'] if row['id'] != 'emaki']
+    rows = [row for row in json.loads(args.catalog.read_text())['styles'] if row['id'] != 'limma']
     inputs = [(row['id'], args.renders / f"s8k-{row['id']}-2160.png") for row in rows]
     if len(inputs) != 18 or not all(source.is_file() for _, source in inputs):
         raise ValueError('All eighteen catalog variant A sources are required')

@@ -24,11 +24,11 @@ TOKEN = re.compile(r'[0-9a-f]{32}\Z')
 ACCOUNT = re.compile(r'[A-Za-z_][A-Za-z0-9_.-]{0,63}\$?\Z')
 MAX_STATE = 8192
 MARKER_AGE_MS = 30000
-HANDOFF_ROOT = Path("/var/lib/emaki-greeter/handoff")
+HANDOFF_ROOT = Path("/var/lib/limma-greeter/handoff")
 
 
 def marker_from(environment, now_ms=None):
-    raw = environment.get('EMAKI_LOGIN_HANDOFF', '')
+    raw = environment.get('LIMMA_LOGIN_HANDOFF', '')
     if len(raw) > 1024:
         return None
     try:
@@ -67,10 +67,10 @@ def runtime_directory(environment, create=False):
             raise ValueError('unsafe runtime directory')
         if create:
             try:
-                os.mkdir('emaki-session-start', 0o700, dir_fd=fd)
+                os.mkdir('limma-session-start', 0o700, dir_fd=fd)
             except FileExistsError:
                 pass
-        child = os.open('emaki-session-start', os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+        child = os.open('limma-session-start', os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
                         dir_fd=fd)
         os.close(fd)
         fd = child
@@ -218,7 +218,7 @@ def cover_context(token, environment):
     value = status(token, environment)
     queried_mono, queried_ms = time.monotonic(), time.time()*1000
     # Bound a stuck IPC peer; charge successful reply transit against expiry.
-    response = subprocess.run(['lili', 'msg', '--json', 'emaki-startup-cover'],
+    response = subprocess.run(['lili', 'msg', '--json', 'limma-startup-cover'],
                               env=environment, capture_output=True, check=True, timeout=2)
     state = json.loads(response.stdout)
     if not state.get('active') or state.get('remaining_ms', 0) <= 250 or value.get('coverFinished'):
@@ -246,11 +246,11 @@ def niri_snapshot(environment):
         observations.append(value)
     layers, windows = observations
     namespaces = {(item.get('output'), item.get('namespace')) for item in layers if isinstance(item, dict)}
-    cover_outputs = {output for output, name in namespaces if name == 'emaki-session-cover'}
+    cover_outputs = {output for output, name in namespaces if name == 'limma-session-cover'}
     wallpaper_mapped = bool(cover_outputs) and all((output, 'wpaperd-' + output) in namespaces for output in cover_outputs)
     if cover_outputs and not wallpaper_mapped:
         try:
-            response = subprocess.run(['lili', 'msg', '--json', 'emaki-wallpaper'],
+            response = subprocess.run(['lili', 'msg', '--json', 'limma-wallpaper'],
                                       env=environment, capture_output=True, timeout=.25)
             if not response.returncode and len(response.stdout) <= 65536:
                 wallpaper = json.loads(response.stdout)
@@ -260,8 +260,8 @@ def niri_snapshot(environment):
     return dict(
         coverMapped=bool(cover_outputs),
         wallpaperMapped=wallpaper_mapped,
-        barMapped=bool(cover_outputs) and all((output, 'emaki-test-bar') in namespaces for output in cover_outputs),
-        dockMapped=bool(cover_outputs) and all((output, 'emaki-test-dock') in namespaces for output in cover_outputs),
+        barMapped=bool(cover_outputs) and all((output, 'limma-test-bar') in namespaces for output in cover_outputs),
+        dockMapped=bool(cover_outputs) and all((output, 'limma-test-dock') in namespaces for output in cover_outputs),
         windowIds=sorted(item['id'] for item in windows if isinstance(item, dict) and type(item.get('id')) is int),
         windowSizes=sorted((item['id'], item.get('layout', {}).get('window_size'))
                            for item in windows if isinstance(item, dict) and type(item.get('id')) is int))

@@ -40,7 +40,7 @@ class StartupTests(unittest.TestCase):
         self.images.mkdir(mode=0o711)
         self.marker = dict(v=1, token='a'*32, createdMs=time.time()*1000,
                            idleMode='lake', clock=4, introStart=1)
-        self.env = dict(XDG_RUNTIME_DIR=str(self.runtime), EMAKI_LOGIN_HANDOFF=json.dumps(self.marker))
+        self.env = dict(XDG_RUNTIME_DIR=str(self.runtime), LIMMA_LOGIN_HANDOFF=json.dumps(self.marker))
         self.patches = [patch.object(helper, 'HANDOFF_ROOT', self.images),
                         patch.object(publisher, 'ROOT', self.images),
                         patch.object(pwd, 'getpwnam', return_value=SimpleNamespace(pw_uid=os.geteuid()))]
@@ -97,13 +97,13 @@ class StartupTests(unittest.TestCase):
         self.assertEqual(helper.claim_shell(self.env), '')
         value = helper.status('a'*32, self.env)
         self.assertEqual(value['visual'], self.marker)
-        self.assertEqual((self.runtime / 'emaki-session-start').stat().st_mode & 0o777, 0o700)
-        self.assertEqual((self.runtime / 'emaki-session-start' / ('a'*32 + '.json')).stat().st_mode & 0o777, 0o600)
+        self.assertEqual((self.runtime / 'limma-session-start').stat().st_mode & 0o777, 0o700)
+        self.assertEqual((self.runtime / 'limma-session-start' / ('a'*32 + '.json')).stat().st_mode & 0o777, 0o600)
 
     def test_no_token_stale_invalid_or_missing_picture(self):
         for marker in ('', '{}', 'x', json.dumps(dict(self.marker, createdMs=1)),
                        json.dumps(dict(self.marker, clock=float('nan')))):
-            env = dict(self.env, EMAKI_LOGIN_HANDOFF=marker)
+            env = dict(self.env, LIMMA_LOGIN_HANDOFF=marker)
             self.assertEqual(helper.prepare(env), '')
             self.assertEqual(helper.claim_shell(env), '')
         (self.images / ('a'*32 + '.png')).unlink()
@@ -131,7 +131,7 @@ class StartupTests(unittest.TestCase):
         Image.new('RGB', (1, 1)).save(path)
         with self.assertRaises(ValueError):
             helper.prepare(self.env)
-        self.assertFalse((self.runtime / 'emaki-session-start').exists())
+        self.assertFalse((self.runtime / 'limma-session-start').exists())
 
     def test_context_timeout(self):
         helper.prepare(self.env)
@@ -144,7 +144,7 @@ class StartupTests(unittest.TestCase):
 
     def test_state_symlink_refused(self):
         helper.prepare(self.env)
-        path = self.runtime / 'emaki-session-start' / ('a'*32 + '.json')
+        path = self.runtime / 'limma-session-start' / ('a'*32 + '.json')
         path.unlink()
         path.symlink_to(self.images / ('a'*32 + '.png'))
         with self.assertRaises(OSError): helper.claim_shell(self.env)
@@ -162,7 +162,7 @@ class StartupTests(unittest.TestCase):
             self.assertGreater(result['remainingMs'], 2240)
             self.assertLessEqual(result['remainingMs'], 2250)
             self.assertEqual(result['outputs'], ['A'])
-            self.assertEqual(run.call_args.args[0][-1], 'emaki-startup-cover')
+            self.assertEqual(run.call_args.args[0][-1], 'limma-startup-cover')
 
     def test_windows_require_one_second_since_last_change(self):
         r = helper.Readiness(0)
@@ -190,7 +190,7 @@ class StartupTests(unittest.TestCase):
         self.assertFalse(empty.sample(late, True, 3.1)['ready'])
 
     def test_layers_on_each_output_and_real_window_ids(self):
-        layers = [dict(output='A', namespace=n) for n in ('emaki-session-cover','emaki-test-bar','emaki-test-dock','wpaperd-A')]
+        layers = [dict(output='A', namespace=n) for n in ('limma-session-cover','limma-test-bar','limma-test-dock','wpaperd-A')]
         windows = [dict(id=42, layout=dict(window_size=[640,480]), title='must not be retained')]
         with patch.object(helper.subprocess, 'run', side_effect=[SimpleNamespace(returncode=0,stdout=json.dumps(v).encode()) for v in (layers,windows)]):
             result = helper.niri_snapshot(dict(NIRI_SOCKET='/fixture/socket'))
@@ -198,14 +198,14 @@ class StartupTests(unittest.TestCase):
         self.assertEqual(result['windowIds'], [42])
         self.assertEqual(result['windowSizes'], [(42, [640,480])])
         self.assertNotIn('title', str(result))
-        layers += [dict(output='B', namespace='emaki-session-cover')]
+        layers += [dict(output='B', namespace='limma-session-cover')]
         with patch.object(helper.subprocess, 'run', side_effect=[SimpleNamespace(returncode=0,stdout=json.dumps(v).encode()) for v in (layers,windows,dict(mode='image', load_state='image'))]):
             result = helper.niri_snapshot(dict(NIRI_SOCKET='/fixture/socket'))
         self.assertFalse(result['barMapped'])
         self.assertFalse(result['wallpaperMapped'])
 
     def test_ready_ring_satisfies_cover_without_image_daemon(self):
-        layers = [dict(output='A', namespace='emaki-session-cover')]
+        layers = [dict(output='A', namespace='limma-session-cover')]
         for state in ('loading', 'ready', 'failed'):
             responses = [SimpleNamespace(returncode=0, stdout=json.dumps(value).encode())
                          for value in (layers, [], dict(mode='ring', load_state=state))]
@@ -221,7 +221,7 @@ class StartupTests(unittest.TestCase):
         env = dict(self.env, PATH=str(binary), RESULT=str(self.base / 'result'),
                    NIRI_SOCKET='/fixture/socket', WAYLAND_DISPLAY='fixture')
         for _ in range(2):
-            subprocess.run([str(ROOT / 'scripts/emaki-session-wallpaper')], env=env, check=True, timeout=1)
+            subprocess.run([str(ROOT / 'scripts/limma-session-wallpaper')], env=env, check=True, timeout=1)
         self.assertEqual((self.base / 'result').read_text(), 'started')
 
 if __name__ == '__main__': unittest.main()

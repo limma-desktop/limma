@@ -21,7 +21,7 @@ def run(argv, **kwargs):
 def production_pam(build):
     # Exercise the actual module and rendered service via real libpam, without
     # installing any PAM configuration or invoking sudo on the host.
-    shipped = (build / 'emaki-sudo-pam').read_text()
+    shipped = (build / 'limma-sudo-pam').read_text()
     installed = next(line.split('] ', 1)[1] for line in shipped.splitlines()
                      if line.startswith('auth ['))
     assert shipped.count(installed) == 2
@@ -29,14 +29,14 @@ def production_pam(build):
         base = Path(directory)
         broken = base / 'broken.so'
         broken.write_text('invalid shared object')
-        modules = {'real': build / 'pam_emaki_sudo.so',
+        modules = {'real': build / 'pam_limma_sudo.so',
                    'missing': base / 'missing.so', 'broken': broken}
         count = 0
         for kind, module in modules.items():
             for stock in ('permit', 'deny'):
                 config = base / (kind + '-' + stock)
                 config.mkdir()
-                (config / 'emaki-sudo').write_text(shipped.replace(installed, str(module)))
+                (config / 'limma-sudo').write_text(shipped.replace(installed, str(module)))
                 (config / 'sudo').write_text(
                     f'auth required pam_{stock}.so\naccount required pam_permit.so\n')
                 for user, terminal in (('test-user', False), ('root', False),
@@ -64,7 +64,7 @@ def main(build):
         qml = base / 'shell.qml'
         qml.write_text('''import QtQuick
 import Quickshell
-import Emaki.Sudo 1.0
+import LIMMA.Sudo 1.0
 Scope {
     SudoClient { id: client; enabled: false }
     Timer {

@@ -9,10 +9,10 @@ QtObject {
     readonly property int timeoutMs: 15000
     property bool warned: false
     function command(id: string, argv: var): var {
-        return [Quickshell.env("EMAKI_PYTHON") || "python3", "-B", Quickshell.shellPath("helpers/app_scope.py"), "--exec", id].concat(argv);
+        return [Quickshell.env("LIMMA_PYTHON") || "python3", "-B", Quickshell.shellPath("helpers/app_scope.py"), "--exec", id].concat(argv);
     }
     function diagnostic(line: string): bool {
-        if (line !== "emaki: app scope unavailable; launching without cgroup isolation")
+        if (line !== "limma: app scope unavailable; launching without cgroup isolation")
             return false;
         if (!warned) {
             warned = true;

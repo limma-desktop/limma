@@ -61,7 +61,7 @@ def walk(size, source=UI, shots=''):
 
 
 def layout(source=UI, sizes=SIZES, shots=''):
-    with ThreadPoolExecutor(max_workers=int(os.environ.get("EMAKI_TEST_JOBS", "2"))) as pool:
+    with ThreadPoolExecutor(max_workers=int(os.environ.get("LIMMA_TEST_JOBS", "2"))) as pool:
         results = list(pool.map(lambda size: walk(size, source, shots), sizes))
     failed = [line for _, _, failures in results for line in failures]
     for size, checked, failures in results:
@@ -96,7 +96,7 @@ def checkout(revision, target):
 
 
 def identical():
-    with tempfile.TemporaryDirectory(prefix='emaki-manager-pixels-') as directory:
+    with tempfile.TemporaryDirectory(prefix='limma-manager-pixels-') as directory:
         root = Path(directory)
         base = checkout(BASE, root / 'base')
         if base is None:
@@ -137,7 +137,7 @@ def slow_icon(path, shapes=60000):
 def images():
     """A page is captured only after its images have loaded: the slow icon is in the program page's capture."""
     from PIL import Image
-    with tempfile.TemporaryDirectory(prefix='emaki-manager-images-') as directory:
+    with tempfile.TemporaryDirectory(prefix='limma-manager-images-') as directory:
         root = Path(directory)
         slow_icon(root / 'slow.svg')
         (root / 'shots').mkdir()
@@ -157,7 +157,7 @@ if __name__ == '__main__':
     arguments = parser.parse_args()
     PLATFORM_THEME = arguments.platform_theme
     if arguments.source:
-        with tempfile.TemporaryDirectory(prefix='emaki-manager-source-') as directory:
+        with tempfile.TemporaryDirectory(prefix='limma-manager-source-') as directory:
             source = checkout(arguments.source, Path(directory) / 'ui')
             minimum(source)
             layout(source)

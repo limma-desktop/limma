@@ -22,7 +22,7 @@ ShellRoot {
     property var shots: []
     NiriService {
         id: service
-        binary: Quickshell.env("EMAKI_BIN")
+        binary: Quickshell.env("LIMMA_BIN")
     }
     Window {
         id: window

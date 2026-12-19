@@ -88,12 +88,12 @@ def run(sig, mutant=None, race=False):
                    XDG_RUNTIME_DIR=str(base / 'runtime'), XDG_CONFIG_HOME=str(base / 'config'),
                    XDG_CACHE_HOME=str(base / 'cache'), XDG_STATE_HOME=str(base / 'state'),
                    XDG_DATA_HOME=str(base / 'data'), XDG_DATA_DIRS=str(base / 'data'),
-                   EMAKI_UDEVADM=str(base / 'udevadm'), EMAKI_NMCLI=str(base / 'nmcli'),
-                   EMAKI_SESSION_GENERATION=str(base / 'generation'), EMAKI_LIVE_SESSION='0',
-                   EMAKI_SHELL_TRAY='0', EMAKI_SHELL_NOTIFICATIONS='0',
+                   LIMMA_UDEVADM=str(base / 'udevadm'), LIMMA_NMCLI=str(base / 'nmcli'),
+                   LIMMA_SESSION_GENERATION=str(base / 'generation'), LIMMA_LIVE_SESSION='0',
+                   LIMMA_SHELL_TRAY='0', LIMMA_SHELL_NOTIFICATIONS='0',
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'missing'),
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'missing-session'),
-                   PIPEWIRE_REMOTE='missing', NIRI_SOCKET='', EMAKI_SETTINGS_PROFILE='', PATH=path)
+                   PIPEWIRE_REMOTE='missing', NIRI_SOCKET='', LIMMA_SETTINGS_PROFILE='', PATH=path)
         for key in ('DISPLAY', 'WAYLAND_DISPLAY'):
             env.pop(key, None)
         log = (base / 'qs.log').open('w')

@@ -55,7 +55,7 @@ Column {
             objectName: "settings-sudo-turn-reporting"
             width: parent.width
             title: qsTranslate("SudoKeySettingsPage", "Turn reporting")
-            explanation: qsTranslate("SudoKeySettingsPage", "Let the agent tell Emaki when each turn ends, so a key can count turns.")
+            explanation: qsTranslate("SudoKeySettingsPage", "Let the agent tell LIMMA when each turn ends, so a key can count turns.")
             controlWidth: 270
             control: SettingsButton {
                 text: qsTranslate("SudoKeySettingsPage", "Setup instructions")

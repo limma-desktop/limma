@@ -122,8 +122,8 @@ with tempfile.TemporaryDirectory(prefix='displays-lifecycle-') as temporary:
     helpers.mkdir()
     shutil.copyfile(ROOT / 'tests/fixtures/displays-niri.py', helpers / 'niri')
     (helpers / 'niri').chmod(0o700)
-    for name in ('emaki-settings-apps', 'emaki-machine-settings', 'emaki-settings-about',
-                 'emaki-settings-power', 'emaki-update-channel'):
+    for name in ('limma-settings-apps', 'limma-machine-settings', 'limma-settings-about',
+                 'limma-settings-power', 'limma-update-channel'):
         helper = helpers / name
         helper.write_text('#!/bin/sh\nexit 1\n')
         helper.chmod(0o700)
@@ -143,7 +143,7 @@ with tempfile.TemporaryDirectory(prefix='displays-lifecycle-') as temporary:
     (base / 'focus').write_text('DP-1')
     validator = shutil.which('niri')
     assert validator, 'niri is required for real configuration validation'
-    env = dict(os.environ, HOME=str(base / 'home'), USER='Emaki',
+    env = dict(os.environ, HOME=str(base / 'home'), USER='LIMMA',
                PATH=str(helpers) + os.pathsep + os.environ.get('PATH', ''),
                XDG_CONFIG_HOME=str(base / 'config'), XDG_CONFIG_DIRS=str(base / 'config'),
                XDG_DATA_HOME=str(base / 'data'), XDG_DATA_DIRS=str(base / 'data'),
@@ -151,7 +151,7 @@ with tempfile.TemporaryDirectory(prefix='displays-lifecycle-') as temporary:
                XDG_RUNTIME_DIR=str(runtime_path(base)), QT_QPA_PLATFORM='offscreen',
                QT_QUICK_BACKEND='software', QT_SCALE_FACTOR='1',
                QT_QUICK_CONTROLS_STYLE='Basic', QML_DISABLE_DISK_CACHE='1',
-               EMAKI_BIN='', EMAKI_SHELL_TRAY='0', DISPLAY_TEST_ROOT=str(base),
+               LIMMA_BIN='', LIMMA_SHELL_TRAY='0', DISPLAY_TEST_ROOT=str(base),
                DISPLAY_TEST_VALIDATOR=validator,
                DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
                DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))

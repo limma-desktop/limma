@@ -102,12 +102,12 @@ ShellRoot {
             verify(!panel.targetVisible(today));
             wait(100);
             compare(panel.todayBubble.alpha.x, 0);
-            grabImage(window.contentItem).save(Quickshell.env("EMAKI_CLOCK_SHOTS") + "/clock-scrolled-" + data.tag + ".png");
+            grabImage(window.contentItem).save(Quickshell.env("LIMMA_CLOCK_SHOTS") + "/clock-scrolled-" + data.tag + ".png");
             scroll.contentY = 0;
             wait(350);
             verify(panel.todayBubble.alpha.x > .9);
             const image = grabImage(window.contentItem);
-            image.save(Quickshell.env("EMAKI_CLOCK_SHOTS") + "/clock-scroll-" + data.tag + ".png");
+            image.save(Quickshell.env("LIMMA_CLOCK_SHOTS") + "/clock-scroll-" + data.tag + ".png");
         }
     }
 }

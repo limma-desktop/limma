@@ -79,7 +79,7 @@ class ReviewTestCase(unittest.TestCase):
         environment = patch.dict(os.environ, {'LANG': 'de_DE.UTF-8', 'LC_ALL': '', 'LC_MESSAGES': ''})
         environment.start()
         self.addCleanup(environment.stop)
-        release = patch.object(reviews.platform, 'freedesktop_os_release', return_value={'NAME': 'Emaki'})
+        release = patch.object(reviews.platform, 'freedesktop_os_release', return_value={'NAME': 'LIMMA'})
         release.start()
         self.addCleanup(release.stop)
 
@@ -159,7 +159,7 @@ class FetchTests(ReviewTestCase):
         self.assertTrue(answer['ok'])
         self.assertEqual(service.paths(), ['/ratings', '/fetch'])
         body = service.requests[1][1]
-        self.assertEqual(body, dict(app_id='org.kde.krita', locale='de_DE', distro='Emaki', version='unknown',
+        self.assertEqual(body, dict(app_id='org.kde.krita', locale='de_DE', distro='LIMMA', version='unknown',
                                     limit=50, compat_ids=['org.kde.krita.desktop']))
         self.assertNotIn('user_hash', body)
         # Reading creates no identity.
@@ -285,7 +285,7 @@ class SubmitTests(ReviewTestCase):
         identity = (self.state / 'odrs-user').read_text()
         self.assertRegex(identity, r'\A[0-9a-f]{40}\Z')
         self.assertEqual((self.state / 'odrs-user').stat().st_mode & 0o777, 0o600)
-        self.assertEqual(body, dict(user_hash=identity, app_id='org.kde.krita', locale='de_DE', distro='Emaki',
+        self.assertEqual(body, dict(user_hash=identity, app_id='org.kde.krita', locale='de_DE', distro='LIMMA',
                                     version='5.2.13', user_display='Sam', summary='Good for drawing',
                                     description='Works with my tablet.\n\nStarts slowly.', rating=80))
         self.assertEqual(headers['Content-type'], 'application/json; charset=utf-8')

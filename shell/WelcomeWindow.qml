@@ -7,7 +7,7 @@ import "WhatsNewContent.js" as ReleaseContent
 
 FloatingWindow {
     id: window
-    readonly property bool identified: Translation.identify(viewLoader.Window.window, "org.emaki.welcome")
+    readonly property bool identified: Translation.identify(viewLoader.Window.window, "org.limma.welcome")
     property string error: ""
     property bool loadWallpaper: true
     property bool whatsNew: false
@@ -17,7 +17,7 @@ FloatingWindow {
     signal shortcutsRequested
     signal languageRequested
     signal whatsNewRequested
-    title: whatsNew ? ReleaseContent.title() : qsTranslate("WelcomeWindow", "Welcome to Emaki")
+    title: whatsNew ? ReleaseContent.title() : qsTranslate("WelcomeWindow", "Welcome to LIMMA")
     implicitWidth: Math.min(800, screen ? screen.width - 48 : 800)
     implicitHeight: Math.min(660, screen ? screen.height - 120 : 660)
     minimumSize: Qt.size(560, 420)

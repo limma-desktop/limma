@@ -44,12 +44,12 @@ def images(path):
 drawn = set(build['ALIASES'])
 names = drawn | {alias for aliases in build['ALIASES'].values() for alias in aliases.split()}
 assert set(CSS) <= names, 'missing standard cursor names'
-assert set(build['THEMES']) == {'Emaki-White', 'Emaki-Dark'}
-assert not (ROOT / 'cursors/Emaki').exists(), 'retired cursor theme is still shipped'
+assert set(build['THEMES']) == {'LIMMA-White', 'LIMMA-Dark'}
+assert not (ROOT / 'cursors/LIMMA').exists(), 'retired cursor theme is still shipped'
 
 for kdl in ('niri/default.kdl', 'greetd/niri.kdl'):
     block = re.search(r'cursor \{(.*?)\}', (ROOT / kdl).read_text(), re.S).group(1)
-    assert re.search(r'xcursor-theme "Emaki-White"', block), f'{kdl} does not select the rounded white cursors'
+    assert re.search(r'xcursor-theme "LIMMA-White"', block), f'{kdl} does not select the rounded white cursors'
 # Validate the installed format and each requested integer/fractional size.
 rounded_sizes = build['ROUNDED_SIZES']
 assert len(rounded_sizes) == len(set(rounded_sizes)), 'duplicate nominal sizes'
@@ -57,7 +57,7 @@ assert {24, 30, 32, 36, 42, 45, 48, 60, 64, 72, 75, 96} == set(rounded_sizes)
 centered = {'text', 'wait', 'crosshair', 'move', 'not-allowed', 'grab', 'grabbing',
             'ew-resize', 'ns-resize', 'nwse-resize', 'nesw-resize'}
 rounded_images = {}
-for theme_name in ('Emaki-White', 'Emaki-Dark'):
+for theme_name in ('LIMMA-White', 'LIMMA-Dark'):
     theme = ROOT / 'cursors' / theme_name
     paths = {path.name: path for path in (theme / 'cursors').iterdir()}
     assert set(paths) == names, f'{theme_name}: cursor names differ from the complete alias set'
@@ -110,8 +110,8 @@ for theme_name in ('Emaki-White', 'Emaki-Dark'):
         assert all(len(values) == 1 for values in dimensions.values()), (theme_name, name)
 
 for name in sorted(drawn):
-    white = rounded_images['Emaki-White', name]
-    dark = rounded_images['Emaki-Dark', name]
+    white = rounded_images['LIMMA-White', name]
+    dark = rounded_images['LIMMA-Dark', name]
     for light_frame, dark_frame in zip(white, dark):
         assert light_frame[:-1] == dark_frame[:-1], f'{name}: variant geometry differs'
         light_pixels, dark_pixels = light_frame[-1], dark_frame[-1]
@@ -127,7 +127,7 @@ for name in sorted(drawn):
                 f'{name}: no matching white and dark body pixels'
 
 # Pixel tolerance permits renderer drift, but never structural corruption or invalid alpha.
-reference = build['on_disk'](ROOT / 'cursors/Emaki-White')
+reference = build['on_disk'](ROOT / 'cursors/LIMMA-White')
 reference_files, reference_links = reference
 sample = reference_files['cursors/default']
 pixel_start = struct.unpack_from('<3I', sample, 16)[2] + 36
@@ -137,40 +137,40 @@ def altered_cursor(data):
     files['cursors/default'] = bytes(data)
     return files, reference_links
 
-assert build['matches']('Emaki-White', reference, reference)
+assert build['matches']('LIMMA-White', reference, reference)
 for position in (0, 12, 16, 24, pixel_start - 8):
     damaged = bytearray(sample)
     damaged[position] ^= 1
-    assert not build['matches']('Emaki-White', reference, altered_cursor(damaged)), position
-assert not build['matches']('Emaki-White', reference, altered_cursor(sample[:12]))
+    assert not build['matches']('LIMMA-White', reference, altered_cursor(damaged)), position
+assert not build['matches']('LIMMA-White', reference, altered_cursor(sample[:12]))
 # A transparent background pixel cannot carry colour, even a one-level difference.
 damaged = bytearray(sample)
 assert damaged[pixel_start:pixel_start + 4] == bytes(4)
 damaged[pixel_start] = 1
-assert not build['matches']('Emaki-White', reference, altered_cursor(damaged))
+assert not build['matches']('LIMMA-White', reference, altered_cursor(damaged))
 # A one-level colour drift inside an opaque pixel remains acceptable.
 opaque = next(i for i in range(pixel_start, pixel_start + 24 * 24 * 4, 4)
               if sample[i + 3] == 255 and sample[i] > 0)
 drifted = bytearray(sample)
 drifted[opaque] -= 1
-assert build['matches']('Emaki-White', reference, altered_cursor(drifted))
+assert build['matches']('LIMMA-White', reference, altered_cursor(drifted))
 print('PASS: tolerant comparison rejects damaged structure and invalid alpha, accepts pixel drift')
 
 # Exercise the same installation target used by development and package staging, with an
 # arbitrary prefix and no writes to the running system. Aliases must remain relative links.
-with tempfile.TemporaryDirectory(prefix='emaki-cursors-') as temporary:
+with tempfile.TemporaryDirectory(prefix='limma-cursors-') as temporary:
     prefix = '/opt/cursor-test'
     icons = Path(temporary) / prefix.lstrip('/') / 'share/icons'
-    retired = icons / 'Emaki/cursors'
+    retired = icons / 'LIMMA/cursors'
     retired.mkdir(parents=True)
     (retired / 'obsolete').write_bytes(b'old packaged cursor')
-    unrelated = icons / 'Emaki-Custom'
+    unrelated = icons / 'LIMMA-Custom'
     unrelated.mkdir()
     (unrelated / 'keep').write_text('personal theme')
     subprocess.run(['make', '--no-print-directory', '-j1', 'install-cursors',
                     f'DESTDIR={temporary}', f'PREFIX={prefix}'], cwd=ROOT, check=True,
                    stdout=subprocess.DEVNULL)
-    for theme_name in ('Emaki-White', 'Emaki-Dark'):
+    for theme_name in ('LIMMA-White', 'LIMMA-Dark'):
         source = ROOT / 'cursors' / theme_name
         installed = Path(temporary) / prefix.lstrip('/') / 'share/icons' / theme_name
         assert build['on_disk'](installed) == build['on_disk'](source), \

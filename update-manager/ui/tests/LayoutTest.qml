@@ -6,9 +6,9 @@ import QtQuick.Layouts
 import QtQuick.Controls as C
 import QtTest
 import Quickshell
-import Emaki.I18n
+import LIMMA.I18n
 import ".." as UI
-import "file:@EMAKI_DATADIR@/shell" as Shell
+import "file:@LIMMA_DATADIR@/shell" as Shell
 
 // Every page of the window at every width from a niri third of a small screen up to a full
 // one: nothing drawn outside its parent, no two neighbours overlapping, no text cut, no page
@@ -251,7 +251,7 @@ ShellRoot {
         reset();
         updates.restart = true; updates.reminder = true;
         updates.restorePoints = [{id: "42:digest", timestamp: "2026-10-11T12:00:00Z", packages: "linux mesa"}, {id: "41:digest", timestamp: "2026-10-04T09:30:00Z", packages: "mesa"}];
-        updates.data = Object.assign({}, updates.data, {release: {version: "0.8.1", url: "https://github.com/emakish/emaki/releases/tag/v0.8.1", published: true,
+        updates.data = Object.assign({}, updates.data, {release: {version: "0.8.1", url: "https://github.com/limma-desktop/limma/releases/tag/v0.8.1", published: true,
             items: ["The LIMMA Store window fits a third of the screen.", "Undo this install takes back exactly what an install added."]},
             updates: updates.data.updates.concat([{source: "Arch core", name: "linux-lts", old: "6.12.48-1", new: "6.12.49-1", downloadSize: 150000000, restart: true, aur: false}]),
             news: [{title: "Manual intervention for pacman 7.0.0 and local repositories required", link: "https://archlinux.org/news/manual-intervention-for-pacman-700-and-local-repositories-required/"}]});

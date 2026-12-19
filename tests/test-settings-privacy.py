@@ -26,14 +26,14 @@ def device(kind, number, children=None, **fields):
 
 class Privacy(unittest.TestCase):
     def setUp(self):
-        loader = importlib.machinery.SourceFileLoader('settings_privacy', str(ROOT / 'scripts/emaki-settings-privacy'))
+        loader = importlib.machinery.SourceFileLoader('settings_privacy', str(ROOT / 'scripts/limma-settings-privacy'))
         self.helper = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
-        self.portals = types.ModuleType('emaki_privacy_portals')
+        self.portals = types.ModuleType('limma_privacy_portals')
         self.portals.status = lambda: {'state': 'unavailable', 'rows': [], 'unavailable': []}
         self.portals.revoke = lambda *args: False
-        paths = types.ModuleType('emaki_paths')
-        paths.LIBEXECDIR = '/test-prefix/libexec/emaki'
-        with patch.dict(sys.modules, emaki_paths=paths, emaki_privacy_portals=self.portals):
+        paths = types.ModuleType('limma_paths')
+        paths.LIBEXECDIR = '/test-prefix/libexec/limma'
+        with patch.dict(sys.modules, limma_paths=paths, limma_privacy_portals=self.portals):
             loader.exec_module(self.helper)
 
     def test_encrypted_plain_and_unknown_roots(self):
@@ -93,7 +93,7 @@ class Privacy(unittest.TestCase):
             self.assertEqual(self.helper.recovery(),
                              {key: response[key] for key in ('snapshot', 'rollback', 'menu')})
         command.assert_called_once_with(['pkexec', '--disable-internal-agent',
-                                        '/test-prefix/libexec/emaki/emaki-privacy-recovery',
+                                        '/test-prefix/libexec/limma/limma-privacy-recovery',
                                         'status', '--json'], timeout=60)
 
     def test_policy_denial_or_missing_pkexec_does_not_retry_with_more_privilege(self):
@@ -104,15 +104,15 @@ class Privacy(unittest.TestCase):
             self.assertEqual(run.call_count, 1)
 
     def test_policy_authorizes_only_active_local_status_reader(self):
-        policy = ET.parse(ROOT / 'update-manager/org.emaki.privacy.recovery.policy').getroot()
+        policy = ET.parse(ROOT / 'update-manager/org.limma.privacy.recovery.policy').getroot()
         actions = policy.findall('action')
         self.assertEqual(len(actions), 1)
         action = actions[0]
-        self.assertEqual(action.attrib, {'id': 'org.emaki.privacy.recovery'})
+        self.assertEqual(action.attrib, {'id': 'org.limma.privacy.recovery'})
         self.assertEqual({child.tag: child.text for child in action.find('defaults')},
                          {'allow_any': 'no', 'allow_inactive': 'no', 'allow_active': 'yes'})
         self.assertEqual({child.get('key'): child.text for child in action.findall('annotate')},
-                         {'org.freedesktop.policykit.exec.path': '@EMAKI_LIBEXECDIR@/emaki-privacy-recovery',
+                         {'org.freedesktop.policykit.exec.path': '@LIMMA_LIBEXECDIR@/limma-privacy-recovery',
                           'org.freedesktop.policykit.exec.argv1': 'status'})
 
     def test_lock_delay_needs_available_idle_backend(self):
@@ -125,11 +125,11 @@ class Privacy(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             with patch.dict(os.environ, XDG_STATE_HOME=str(directory / 'state'), XDG_RUNTIME_DIR=str(directory / 'run')):
-                self.assertEqual(self.helper.report_locations(), {'saved': str(directory / 'state/emaki/reports'),
-                                                                  'runtime': str(directory / 'run/emaki-shell-health')})
+                self.assertEqual(self.helper.report_locations(), {'saved': str(directory / 'state/limma/reports'),
+                                                                  'runtime': str(directory / 'run/limma-shell-health')})
             self.assertEqual(list(directory.iterdir()), [])
             with patch.dict(os.environ, XDG_STATE_HOME='relative', XDG_RUNTIME_DIR='relative'), patch.object(Path, 'home', return_value=directory):
-                self.assertEqual(self.helper.report_locations(), {'saved': str(directory / '.local/state/emaki/reports'), 'runtime': None})
+                self.assertEqual(self.helper.report_locations(), {'saved': str(directory / '.local/state/limma/reports'), 'runtime': None})
 
     def test_fixed_protocol_does_not_revoke_on_read_or_invalid_command(self):
         with patch.object(self.helper, 'status', return_value={'schema_version': 1, 'status': 'ready'}), patch.object(self.portals, 'revoke') as revoke:

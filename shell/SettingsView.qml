@@ -71,7 +71,7 @@ FocusScope {
     readonly property var pageKeys: pageRegistry.definition(page)?.resetKeys || []
     function canReset(key): bool {
         if (key === "appearance.overview_background") {
-            const style = (catalog.styles || []).find(style => style.id === (catalog.value("appearance.style") || "emaki"));
+            const style = (catalog.styles || []).find(style => style.id === (catalog.value("appearance.style") || "limma"));
             return ["appearance.overview_video", "appearance.overview_still"].some(field => {
                 const row = catalog.row(field);
                 const expected = style ? style[field === "appearance.overview_video" ? "overview_video" : "overview_still"] : row?.default;

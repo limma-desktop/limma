@@ -95,7 +95,7 @@ ShellRoot {
             }
             function test_activation_data() {
                 const cases = [];
-                for (const id of ["emaki", "07-blue-light"])
+                for (const id of ["limma", "07-blue-light"])
                     for (const input of ["pointer", "Return", "Space"])
                         cases.push({
                             tag: id + "-" + input,
@@ -120,7 +120,7 @@ ShellRoot {
                 const card = findChild(view, "theme-choice-" + data.id);
                 verify(card);
                 const top = card.mapToItem(view.scroller.contentItem, 0, 0).y;
-                view.scroller.contentY = data.id === "emaki" ? 0 : top - 80;
+                view.scroller.contentY = data.id === "limma" ? 0 : top - 80;
                 verify(waitForPolish(window));
                 verify(visibleInViewport(card));
                 if (data.input !== "pointer") {

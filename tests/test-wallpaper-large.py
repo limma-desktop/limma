@@ -91,7 +91,7 @@ class LargeWallpaper(unittest.TestCase):
                                     'modes': [{'width': 1920, 'height': 1080}],
                                     'logical': {'transform': 'normal'}}}
         environment = dict(os.environ)
-        for name in ('NIRI_SOCKET', 'WAYLAND_DISPLAY', 'DISPLAY', 'EMAKI_GREETER_WALLPAPER_ROOT'):
+        for name in ('NIRI_SOCKET', 'WAYLAND_DISPLAY', 'DISPLAY', 'LIMMA_GREETER_WALLPAPER_ROOT'):
             environment.pop(name, None)
         environment.update(HOME=str(self.base), XDG_CONFIG_HOME=str(self.config.parent.parent),
                            XDG_CACHE_HOME=str(self.base / 'cache'), NIRI_SOCKET='fixture-only')
@@ -106,7 +106,7 @@ class LargeWallpaper(unittest.TestCase):
 
     def compositor(self, endpoint, request):
         self.assertEqual(endpoint, 'fixture-only')
-        if request == 'EmakiWallpaper':
+        if request == 'LIMMAWallpaper':
             return {'mode': 'strip', 'load_state': 'ready', 'files': {'ring': str(self.selected)}}
         self.assertEqual(request, 'Outputs')
         return self.outputs
@@ -131,7 +131,7 @@ class LargeWallpaper(unittest.TestCase):
             self.assertEqual(image.size, (1920, 1080))
             self.assertEqual(image.getpixel((960, 540)), expected)
         # The login reader consumes only the already-reduced published copy.
-        with patch.dict(os.environ, EMAKI_GREETER_WALLPAPER_ROOT=str(self.destination)):
+        with patch.dict(os.environ, LIMMA_GREETER_WALLPAPER_ROOT=str(self.destination)):
             result = wallpaper.texture(1920, 1080, 1, 'fixture', 'sharp')
         self.assertEqual(result['state'], 'ready', result)
         with texture_image(result) as image:
@@ -256,7 +256,7 @@ class LargeWallpaper(unittest.TestCase):
                 local = self.destination / source.name
                 os.link(source, local)
                 self.published_config.write_text('[default]\npath = ' + json.dumps(str(local)) + '\n')
-                with patch.dict(os.environ, EMAKI_GREETER_WALLPAPER_ROOT=str(self.destination)), \
+                with patch.dict(os.environ, LIMMA_GREETER_WALLPAPER_ROOT=str(self.destination)), \
                         patch.object(wallpaper, 'reduced_strip') as reduce:
                     result = wallpaper.texture(1920, 1080, 1, 'fixture', 'sharp')
                 self.assertNotEqual(result['state'], 'ready', result)

@@ -5,7 +5,7 @@
 
 The faces and their rebuild notes are in grub/fonts/README.md.
 
-Set EMAKI_GRUB_TOOLS to an extracted GRUB package root when GRUB is not installed;
+Set LIMMA_GRUB_TOOLS to an extracted GRUB package root when GRUB is not installed;
 without its 00_header the generated-menu checks are skipped.
 """
 import os
@@ -20,15 +20,15 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'installer'), str(ROOT / 'grub')]
-from emaki_installer import boot
-sys.modules['emaki_boot.boot'] = boot
-from emaki_installer import secureboot
-sys.modules['emaki_boot.secureboot'] = secureboot
-from emaki_boot import refresh
+from limma_installer import boot
+sys.modules['limma_boot.boot'] = boot
+from limma_installer import secureboot
+sys.modules['limma_boot.secureboot'] = secureboot
+from limma_boot import refresh
 
-PACKAGE = Path(os.environ.get('EMAKI_GRUB_TOOLS', '/'))
+PACKAGE = Path(os.environ.get('LIMMA_GRUB_TOOLS', '/'))
 if PACKAGE == Path('/') and not shutil.which('grub-mkimage'):
-    PACKAGE = Path('/tmp/emaki-grub-tools')
+    PACKAGE = Path('/tmp/limma-grub-tools')
 FONTS = ROOT / 'grub/fonts'
 UUID = 'abcdef01-2345-6789-abcd-ef0123456789'
 
@@ -91,7 +91,7 @@ class Faces(unittest.TestCase):
                  (3000, 2000): 46, (3840, 2160): 46, (5120, 2880): 46}
         for mode, size in cases.items():
             with self.subTest(mode=mode):
-                expected = None if size is None else f'/usr/share/emaki/grub/fonts/menu-{size}.pf2'
+                expected = None if size is None else f'/usr/share/limma/grub/fonts/menu-{size}.pf2'
                 self.assertEqual(boot.menu_font(mode), expected)
                 if size is not None:
                     _, width, height = next(face for face in boot.MENU_FONTS if face[0] == size)
@@ -116,8 +116,8 @@ class Faces(unittest.TestCase):
         self.assertIsNone(boot.generated_menu_font('if loadfont $font ; then\n  set gfxmode=auto\nfi\n'))
         for prefix in ('', '/@'):
             self.assertEqual(boot.generated_menu_font(
-                f'if loadfont {prefix}/usr/share/emaki/grub/fonts/menu-32.pf2 ; then\n'),
-                '/usr/share/emaki/grub/fonts/menu-32.pf2')
+                f'if loadfont {prefix}/usr/share/limma/grub/fonts/menu-32.pf2 ; then\n'),
+                '/usr/share/limma/grub/fonts/menu-32.pf2')
         for unknown in ('', 'if loadfont /boot/grub/fonts/custom.pf2 ; then\n',
                         'if loadfont $font ; then\nif loadfont $font ; then\n'):
             self.assertEqual(boot.generated_menu_font(unknown), '')
@@ -131,7 +131,7 @@ def tool(name):
 
 
 class GeneratedHeader(unittest.TestCase):
-    """Run the packaged 00_header with Emaki's defaults; only disk probing is a fixture."""
+    """Run the packaged 00_header with LIMMA's defaults; only disk probing is a fixture."""
 
     def setUp(self):
         self.header = tool('00_header')
@@ -250,7 +250,7 @@ class GeneratedHeader(unittest.TestCase):
             # face even when the preferred face did not fit this boot's mode.
             self.assertTrue(block.endswith('fi\nexport gfxterm_font\n'))
             path = self.work / 'snapshot-parent.cfg'
-            path.write_text(generated + 'menuentry "Emaki snapshots" {\n'
+            path.write_text(generated + 'menuentry "LIMMA snapshots" {\n'
                             '  configfile "($root)/@/boot/grub/grub-btrfs.cfg"\n}\n')
             check = subprocess.run([str(tool('grub-script-check')), str(path)],
                                    capture_output=True, text=True)
@@ -312,7 +312,7 @@ class Refresh(unittest.TestCase):
 
             params = mapped(boot.BOOT_PARAMS)
             params.parent.mkdir(parents=True)
-            stage = Path('/boot/emaki') / ('b' * 32)
+            stage = Path('/boot/limma') / ('b' * 32)
             mapped(stage / 'grub').mkdir(parents=True)
             menu = mapped('/boot/grub/grub.cfg')
             menu.parent.mkdir(parents=True)

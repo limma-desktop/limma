@@ -80,7 +80,7 @@ assert.deepEqual(Object.keys(plain(logic.visible(screen, workspaces, 'B', 1536, 
 const floats = [win(1, true, 10, [100, 100], {is_floating: true}), win(2, false, 10, [300, 300], {is_floating: true})];
 assert.deepEqual(plain(logic.visible(floats, workspaces, 'A', 1536, 960, false, {1: null, 2: null})), {});
 
-// Tiled windows: stock niri gives them no position; Emaki's niri does (emaki_tile_pos_in_view,
+// Tiled windows: stock niri gives them no position; LIMMA's niri does (limma_tile_pos_in_view,
 // passed in as `positions`). The tabs of one column share a place: only the active one is drawn.
 const tiled = [
     win(1, true, 10, null), win(2, false, 10, null), win(3, false, 10, null), win(4, false, 10, null),
@@ -106,8 +106,8 @@ assert.deepEqual(plain(logic.grid(5, 216, 176, 100, 100)), {columns: 1, rows: 1,
 
 // Capture follows the actual panel, including its fade. Arming a chord and waiting for its
 // keyboard must not capture the desktop: a quick tap never presents the panel at all.
-const switcher = fs.readFileSync(process.env.EMAKI_SWITCHER_SOURCE_ROOT
-    ? `${process.env.EMAKI_SWITCHER_SOURCE_ROOT}/shell/WindowSwitcher.qml`
+const switcher = fs.readFileSync(process.env.LIMMA_SWITCHER_SOURCE_ROOT
+    ? `${process.env.LIMMA_SWITCHER_SOURCE_ROOT}/shell/WindowSwitcher.qml`
     : new URL('../shell/WindowSwitcher.qml', import.meta.url), 'utf8');
 const presenting = switcher.match(/readonly property bool presenting: ([^\n]+)/)[1];
 for (const [armed, visible, expected] of [

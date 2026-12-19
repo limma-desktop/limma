@@ -81,7 +81,7 @@ Column {
         if (token)
             args.push(token);
         args.push("--json");
-        worker.command = authenticated ? ["pkexec", Platform.binDir + "/emaki-settings-storage"].concat(args) : ["emaki-settings-storage"].concat(args);
+        worker.command = authenticated ? ["pkexec", Platform.binDir + "/limma-settings-storage"].concat(args) : ["limma-settings-storage"].concat(args);
         worker.completed = false;
         pending = true;
         worker.running = true;

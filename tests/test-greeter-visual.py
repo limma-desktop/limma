@@ -30,9 +30,9 @@ def main():
         # Canvas, Session, Input and Wordmark run with their production bindings.
         (base / 'qml/helpers/wallpaper.py').write_text('''import json, os, pathlib, sys, time
 assert sys.flags.isolated
-root = pathlib.Path(os.environ['EMAKI_VISUAL_OUTPUT'])
-assert os.environ['EMAKI_GREETER_WALLPAPER_ROOT'] == str(root)
-time.sleep(3.0 if os.environ['EMAKI_VISUAL_LATE'] == '1' else .4)
+root = pathlib.Path(os.environ['LIMMA_VISUAL_OUTPUT'])
+assert os.environ['LIMMA_GREETER_WALLPAPER_ROOT'] == str(root)
+time.sleep(3.0 if os.environ['LIMMA_VISUAL_LATE'] == '1' else .4)
 print(json.dumps(dict(state='ready', texture=(root / 'wallpaper.png').as_uri())))
 ''')
         (base / 'qml/helpers/lock-environment.py').write_text('''import json, sys, time
@@ -47,8 +47,8 @@ time.sleep(15)
                    TMPDIR=str(base / 'tmp'), HOME=str(base), NIRI_SOCKET='', GREETD_SOCK='',
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'none'),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'none-system'),
-                   EMAKI_VISUAL_OUTPUT=str(base), QS_DISABLE_CRASH_HANDLER='1')
-        for name in ('DISPLAY', 'WAYLAND_DISPLAY', 'QT_LOGGING_RULES', 'EMAKI_PYTHON'):
+                   LIMMA_VISUAL_OUTPUT=str(base), QS_DISABLE_CRASH_HANDLER='1')
+        for name in ('DISPLAY', 'WAYLAND_DISPLAY', 'QT_LOGGING_RULES', 'LIMMA_PYTHON'):
             env.pop(name, None)
         # The login screen loads no settings, so it shows the default theme:
         # light. The dark run sets the theme row in the fixture only, to keep
@@ -63,8 +63,8 @@ time.sleep(15)
             if real_wallpaper:
                 shutil.copy2(ROOT / 'art/wallpaper/fallback.png', base / 'wallpaper.png')
             result = subprocess.run(['qs', '-p', str(base / 'qml/check.qml'), '--no-color'],
-                                    env=dict(env, EMAKI_VISUAL_LATE=str(int(late)), EMAKI_VISUAL_REJECTION=str(int(rejection)),
-                                             EMAKI_VISUAL_THEME=theme), text=True,
+                                    env=dict(env, LIMMA_VISUAL_LATE=str(int(late)), LIMMA_VISUAL_REJECTION=str(int(rejection)),
+                                             LIMMA_VISUAL_THEME=theme), text=True,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=20)
             assert result.returncode == 0 and 'GREETER_VISUAL_PASS' in result.stdout, result.stdout
             assert not any(text in result.stdout for text in ('ReferenceError', 'TypeError', 'Binding loop')), result.stdout
@@ -91,7 +91,7 @@ time.sleep(15)
                 # dangerOnLight on the light plate.
                 plate, ink = (dark_plate, (255, 179, 201)) if dark else ((255, 248, 243), (160, 27, 69))
                 with Image.open(base / 'rejected.png') as image:
-                    # The real error label below the field: Emaki error ink, six
+                    # The real error label below the field: LIMMA error ink, six
                     # seconds after refusal, still visible while a retry is typed.
                     region = image.convert('RGB').crop((100, 282, 540, 310))
                     pixels = [region.getpixel((x, y)) for y in range(region.height) for x in range(region.width)]

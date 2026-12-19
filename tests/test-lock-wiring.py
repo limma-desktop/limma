@@ -21,7 +21,7 @@ reaper.guard()  # nothing this test starts outlives it
 ROOT = Path(__file__).resolve().parent.parent
 with tempfile.TemporaryDirectory(prefix='lw-', dir=ROOT / '.cache') as folder:
     profile = Path(folder)
-    locker = profile / 'emaki-lock'
+    locker = profile / 'limma-lock'
     locker.write_text('''#!/usr/bin/env python3
 import os,sys,time
 from pathlib import Path
@@ -45,7 +45,7 @@ assert sys.argv[1:]==['suspend'] and (p/'confirmed').exists()
 ''')
     locker.chmod(0o700)
     system.chmod(0o700)
-    env = dict(os.environ, EMAKI_LOCK=str(locker), EMAKI_SYSTEMCTL=str(system),
+    env = dict(os.environ, LIMMA_LOCK=str(locker), LIMMA_SYSTEMCTL=str(system),
                LOCK_WIRING_FIXTURE=str(profile), PYTHONDONTWRITEBYTECODE='1',
                NIRI_SOCKET='', DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(profile / 'none'),
                DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(profile / 'none-system'))
@@ -157,7 +157,7 @@ with patch.object(vm, 'status', return_value=locked_qs), \
     # different file whose name happens to contain lock.qml.
     for impostor in (b'python3\0-c\0exec lock.qml\0', b'qs\0-p\0/tmp/unlock.qml\0'):
         with patch.object(Path, 'read_bytes', side_effect=[
-                b'/usr/bin/quickshell\0-p\0/usr/share/emaki/shell/lock.qml\0--no-color\0', impostor]):
+                b'/usr/bin/quickshell\0-p\0/usr/share/limma/shell/lock.qml\0--no-color\0', impostor]):
             assert vm.owned_quickshell(321) == 654
     with patch.object(Path, 'read_bytes', return_value=b'hyprlock\0--grace\00\0'):
         try:

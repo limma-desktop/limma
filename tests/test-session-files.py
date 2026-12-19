@@ -41,12 +41,12 @@ class SessionFiles(unittest.TestCase):
         self.source.mkdir()
         (self.source / 'shell.qml').write_text('old QML')
         (self.source / 'helper.py').write_text('print("old helper")')
-        self.binary = self.base / 'emaki'
+        self.binary = self.base / 'limma'
         self.binary.write_text('#!/bin/sh\necho old-core\n')
         self.binary.chmod(0o700)
-        self.helper = load('emaki-session-files')
+        self.helper = load('limma-session-files')
         # The session reads only the state command; answer it with the real backend over fixtures.
-        self.update = load('emaki-session-update')
+        self.update = load('limma-session-update')
         # Synthetic process inventory: unrelated host transactions cannot affect capture.
         self.proc = proc = self.base / 'owned-proc'
         (proc / 'sys/kernel/random').mkdir(parents=True)
@@ -103,7 +103,7 @@ class SessionFiles(unittest.TestCase):
         self.assertTrue(self.helper.changed(shell.parent))
         self.assertEqual((shell / 'shell.qml').read_text(), 'old QML')
         self.assertEqual(subprocess.check_output(['python3', '-I', '-B', str(shell / 'helper.py')], text=True), 'old helper\n')
-        self.assertEqual(subprocess.check_output([str(shell.parent / 'emaki')], text=True), 'old-core\n')
+        self.assertEqual(subprocess.check_output([str(shell.parent / 'limma')], text=True), 'old-core\n')
         self.assertEqual(self.helper.active(self.source), shell)
         restarted = self.prepare()
         self.assertNotEqual(restarted, shell)
@@ -167,7 +167,7 @@ class SessionFiles(unittest.TestCase):
         code = ('import ctypes, sys; '
                 'ctypes.CDLL(None).prctl(15, b"pacman", 0, 0, 0); '
                 'print("ready", flush=True); sys.stdin.read()')
-        query = subprocess.Popen([sys.executable, '-IB', '-c', code, '-Ss', 'emaki'],
+        query = subprocess.Popen([sys.executable, '-IB', '-c', code, '-Ss', 'limma'],
                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         try:
             with selectors.DefaultSelector() as selector:
@@ -258,11 +258,11 @@ class SessionFiles(unittest.TestCase):
             asked.append(request)
             if request == 'sources':
                 if not sources:
-                    raise subprocess.CalledProcessError(1, ['emaki-session-update', 'sources'])
+                    raise subprocess.CalledProcessError(1, ['limma-session-update', 'sources'])
                 return json.dumps(self.update.state_sources(self.marker))
             if first is not None and asked.count('state') == 1:
                 if first == 'error':
-                    raise subprocess.CalledProcessError(1, ['emaki-session-update', 'state'])
+                    raise subprocess.CalledProcessError(1, ['limma-session-update', 'state'])
                 return json.dumps(dict(self.update.desktop_state(self.marker), busy=True))
             return json.dumps(self.update.desktop_state(self.marker))
         if target is None:
@@ -365,10 +365,10 @@ class SessionFiles(unittest.TestCase):
         # changes: only watches re-armed on the new directory can see it before the safety check.
         folder = self.base / 'bin'
         folder.mkdir()
-        self.binary = self.binary.rename(folder / 'emaki')
+        self.binary = self.binary.rename(folder / 'limma')
         replacement = self.base / 'new-bin'
         replacement.mkdir()
-        shutil.copy2(self.binary, replacement / 'emaki')
+        shutil.copy2(self.binary, replacement / 'limma')
         with patch.object(self.helper, 'SAFETY', 600), self.observer() as (thread, notices, asked):
             thread.join(1.0)
             settled_questions = len(asked)
@@ -385,10 +385,10 @@ class SessionFiles(unittest.TestCase):
             self.assert_notice(thread, notices, within=3)
 
     def test_observer_follows_a_symlinked_core_to_its_target(self):
-        target = self.base / 'build/emaki'
+        target = self.base / 'build/limma'
         target.parent.mkdir()
         self.binary = self.binary.rename(target)
-        link = self.base / 'emaki-link'
+        link = self.base / 'limma-link'
         link.symlink_to(target)
         self.binary = link
         with patch.object(self.helper, 'SAFETY', 600), self.observer() as (thread, notices, asked):
@@ -402,8 +402,8 @@ class SessionFiles(unittest.TestCase):
         for case in ('ancestor', 'symlink'):
             with self.subTest(case):
                 root = self.base / case
-                old = root / 'old/bin/emaki'
-                new = root / 'new/bin/emaki'
+                old = root / 'old/bin/limma'
+                new = root / 'new/bin/limma'
                 for path, text in ((old, 'old-core'), (new, 'new-core')):
                     path.parent.mkdir(parents=True)
                     path.write_text(f'#!/bin/sh\necho {text}\n')
@@ -411,7 +411,7 @@ class SessionFiles(unittest.TestCase):
                     (root / 'old').rename(root / 'current')
                 else:
                     (root / 'current').symlink_to(root / 'old')
-                self.binary = root / 'current/bin/emaki'
+                self.binary = root / 'current/bin/limma'
                 try:
                     with patch.object(self.helper, 'SAFETY', 1.0), self.observer() as (thread, notices, asked):
                         thread.join(1.5)
@@ -492,14 +492,14 @@ class SessionFiles(unittest.TestCase):
         qs.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
         qs.chmod(0o700)
         env = dict(os.environ, PATH=str(tools) + ':' + os.environ['PATH'],
-                   EMAKI_SHELL_DIR=str(self.source))
+                   LIMMA_SHELL_DIR=str(self.source))
         env.pop('NIRI_SOCKET', None)
         env.pop('WAYLAND_DISPLAY', None)
-        wrapper = tools / 'emaki-shell'
+        wrapper = tools / 'limma-shell'
         render = runpy.run_path(str(ROOT / 'scripts/render-paths'))
         values = dict(render['paths'](), TRUSTED_PATH=str(tools) + ':/usr/bin')
-        wrapper.write_text(render['substitute']((ROOT / 'scripts/emaki-shell').read_text(), values))
-        for name in ('emaki_paths.py', 'emaki-session-files', 'emaki_session_state.py'):
+        wrapper.write_text(render['substitute']((ROOT / 'scripts/limma-shell').read_text(), values))
+        for name in ('limma_paths.py', 'limma-session-files', 'limma_session_state.py'):
             (tools / name).symlink_to(ROOT / 'scripts' / name)
         result = subprocess.run([sys.executable, '-I', str(wrapper), 'call', 'dock', 'status'],
                                 env=env, text=True, capture_output=True, check=True)
@@ -514,14 +514,14 @@ class SessionFiles(unittest.TestCase):
         niri.write_text(f'#!/bin/sh\nprintf "%s\\n" "$*" >> "{calls}"\n')
         niri.chmod(0o700)
         env = dict(os.environ, PATH=str(tools) + ':' + os.environ['PATH'],
-                   EMAKI_SHELL_DIR=str(self.source))
+                   LIMMA_SHELL_DIR=str(self.source))
         env.pop('NIRI_SOCKET', None)
         env.pop('WAYLAND_DISPLAY', None)
-        wrapper = tools / 'emaki-shell'
+        wrapper = tools / 'limma-shell'
         render = runpy.run_path(str(ROOT / 'scripts/render-paths'))
         values = dict(render['paths'](), TRUSTED_PATH=str(tools) + ':/usr/bin')
-        wrapper.write_text(render['substitute']((ROOT / 'scripts/emaki-shell').read_text(), values))
-        for name in ('emaki_paths.py', 'emaki-session-files', 'emaki_session_state.py'):
+        wrapper.write_text(render['substitute']((ROOT / 'scripts/limma-shell').read_text(), values))
+        for name in ('limma_paths.py', 'limma-session-files', 'limma_session_state.py'):
             (tools / name).symlink_to(ROOT / 'scripts' / name)
         qs = tools / 'qs'
         # The panel's answer to "switcher step <direction> <press time>": it handled the press, it
@@ -551,36 +551,36 @@ class SessionFiles(unittest.TestCase):
         with patch.dict(os.environ), patch.object(self.helper, 'RUNTIMES', runtimes):
             for key in ('XDG_RUNTIME_DIR', 'NIRI_SOCKET', 'WAYLAND_DISPLAY'):
                 os.environ.pop(key, None)
-            self.assertEqual(self.helper.active(Path('/usr/share/emaki/shell')), shell)
+            self.assertEqual(self.helper.active(Path('/usr/share/limma/shell')), shell)
 
     def test_wrapper_starts_installed_files_after_capture_failure_or_timeout(self):
         tools = self.base / 'launch-tools'
         tools.mkdir()
         scripts = {
-            'emaki-shell': (ROOT / 'scripts/emaki-shell').read_text().replace(
-                '@EMAKI_TRUSTED_PATH@', str(tools) + ':/usr/bin'),
-            'emaki_paths.py': (ROOT / 'scripts/emaki_paths.py').read_text(),
+            'limma-shell': (ROOT / 'scripts/limma-shell').read_text().replace(
+                '@LIMMA_TRUSTED_PATH@', str(tools) + ':/usr/bin'),
+            'limma_paths.py': (ROOT / 'scripts/limma_paths.py').read_text(),
             'paths': (ROOT / 'scripts/paths').read_text(),
-            'emaki-shell-health': '#!/bin/sh\nprintf "%s\\n" "$2"\n',
-            'emaki-qt-check': '#!/bin/sh\nexit 0\n',
+            'limma-shell-health': '#!/bin/sh\nprintf "%s\\n" "$2"\n',
+            'limma-qt-check': '#!/bin/sh\nexit 0\n',
             'qs': '''#!/usr/bin/python3
 import json, os, sys
-print(json.dumps([sys.argv[1:], os.environ['EMAKI_BIN'], os.environ.get('EMAKI_SESSION_GENERATION'), os.environ.get('EMAKI_SESSION_SOURCE'), os.environ.get('EMAKI_SESSION_WATCHER')]))
+print(json.dumps([sys.argv[1:], os.environ['LIMMA_BIN'], os.environ.get('LIMMA_SESSION_GENERATION'), os.environ.get('LIMMA_SESSION_SOURCE'), os.environ.get('LIMMA_SESSION_WATCHER')]))
 ''',
         }
         for name, content in scripts.items():
             (tools / name).write_text(content)
             (tools / name).chmod(0o700)
-        helper = tools / 'emaki-session-files'
+        helper = tools / 'limma-session-files'
         env = dict(os.environ, PATH=str(tools) + ':' + os.environ['PATH'],
-                   EMAKI_SHELL_DIR=str(self.source), EMAKI_BIN=str(self.binary),
-                   EMAKI_SESSION_GENERATION='previous-panel')
-        env.pop('EMAKI_LOGIN_HANDOFF', None)
+                   LIMMA_SHELL_DIR=str(self.source), LIMMA_BIN=str(self.binary),
+                   LIMMA_SESSION_GENERATION='previous-panel')
+        env.pop('LIMMA_LOGIN_HANDOFF', None)
         for script in ('exit 75', 'printf "%s\\n" "$2"'):
             with self.subTest(script=script):
                 helper.write_text('#!/bin/sh\n' + script + '\n')
                 helper.chmod(0o700)
-                result = subprocess.run([str(tools / 'emaki-shell')], env=env, text=True,
+                result = subprocess.run([str(tools / 'limma-shell')], env=env, text=True,
                                         capture_output=True, check=True, timeout=3)
                 self.assertEqual(json.loads(result.stdout),
                                  [['-n', '-p', str(self.source)], str(self.binary), None, str(self.source), str(helper)])
@@ -593,9 +593,9 @@ print(json.dumps([sys.argv[1:], os.environ['EMAKI_BIN'], os.environ.get('EMAKI_S
         self.assertEqual(self.helper.active(self.source), shell)
 
     def test_recovery_maps_only_unchanged_personal_files(self):
-        health = load('emaki-shell-health')
+        health = load('limma-shell-health')
         home = self.base / 'home'
-        original = home / '.config/emaki/shell'
+        original = home / '.config/limma/shell'
         original.mkdir(parents=True)
         (original / 'Panel.qml').write_text('bad personal file')
         packaged = self.base / 'packaged'

@@ -116,7 +116,7 @@ class HelperTests(unittest.TestCase):
                       'PrivateTmp=yes', 'CacheDirectory=' + helper.BUILD_CACHE):
             self.assertIn('--property=' + value, command)
         self.assertEqual(command[-3:], ['--build', 'paint', COMMIT])
-        self.assertTrue(unit.startswith('emaki-programs-aur-build-'))
+        self.assertTrue(unit.startswith('limma-programs-aur-build-'))
         self.assertEqual(files, ['paint-2-1-x86_64.pkg.tar.zst'])
         with patch.object(helper, 'stream', return_value=(1, lines)), self.assertRaises(RuntimeError):
             helper.sandbox_build('paint', COMMIT)
@@ -236,7 +236,7 @@ class HelperTests(unittest.TestCase):
         status, calls, receipts, leftovers, state = self.worker()
         self.assertEqual(status, 0)
         self.assertEqual(calls[0][0], 'systemd-inhibit')
-        self.assertEqual(calls[0][-2:], ['/bin/emaki-update', '--noninteractive'])
+        self.assertEqual(calls[0][-2:], ['/bin/limma-update', '--noninteractive'])
         self.assertEqual(calls[1:], [
             ['pacman', '-S', '--needed', '--noconfirm', '--', 'gtk3', 'cmake'],
             ['pacman', '-D', '--asdeps', '--', 'cmake', 'gtk3'],
@@ -454,7 +454,7 @@ class HelperTests(unittest.TestCase):
         command = popen.call_args.args[0]
         self.assertEqual(command[-3:], ['--run', 'paint', TOKEN])
         self.assertIn('--unit=' + helper.SERVICE, command)
-        self.assertTrue(any(word.startswith('EMAKI_AUR_REQUEST=') for word in run.call_args_list[0].args[0]))
+        self.assertTrue(any(word.startswith('LIMMA_AUR_REQUEST=') for word in run.call_args_list[0].args[0]))
         events = self.events()
         self.assertEqual([event.get('message') for event in events[1:3]], ['Building paint', '==> Finished making: paint'])
         self.assertTrue(events[-1]['ok'])
@@ -479,12 +479,12 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(query.call_count, 2)
 
     def test_unsupported_and_unreadable_roots_are_refused(self):
-        import emaki_update_root
+        import limma_update_root
         for result in (SimpleNamespace(returncode=0, stdout='{"mode":"unsupported"}'),
                        SimpleNamespace(returncode=0, stdout='{}'),
                        SimpleNamespace(returncode=1, stdout='{"mode":"normal"}')):
             with self.subTest(result=result), patch.object(helper, 'run', return_value=result), \
-                    patch.object(helper, 'modules', return_value=(None, None, None, emaki_update_root)):
+                    patch.object(helper, 'modules', return_value=(None, None, None, limma_update_root)):
                 with self.assertRaises(RuntimeError):
                     helper.require_update_root()
 
@@ -542,7 +542,7 @@ class HelperTests(unittest.TestCase):
                 self.assertEqual(planner.call_count, 1)
 
     def test_service_rechecks_revoked_consent_and_does_not_use_root_home(self):
-        with patch.dict(os.environ, {'EMAKI_AUR_UID': '1000', 'HOME': '/root'}, clear=True), \
+        with patch.dict(os.environ, {'LIMMA_AUR_UID': '1000', 'HOME': '/root'}, clear=True), \
                 patch.object(helper.pwd, 'getpwuid', return_value=SimpleNamespace(pw_uid=1000, pw_dir='/missing-person')):
             with self.assertRaises(ValueError):
                 helper.require_consent()

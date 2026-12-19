@@ -15,13 +15,13 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / 'packaging/emaki-nvidia'
+PACKAGE = ROOT / 'packaging/limma-nvidia'
 NAMES = ('NVD_BACKEND', 'LIBVA_DRIVER_NAME', '__GLX_VENDOR_LIBRARY_NAME')
 
 
 class NvidiaTests(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix='emaki-nvidia-')
+        self.temporary = tempfile.TemporaryDirectory(prefix='limma-nvidia-')
         self.addCleanup(self.temporary.cleanup)
         self.base = Path(self.temporary.name)
         self.sysfs = self.base / 'sys'
@@ -103,10 +103,10 @@ if name == 'cat':
     print('fixture-session-token')
 if name == 'systemctl' and 'is-active' in args:
     sys.exit(1)
-if name in ('systemctl', 'dbus-update-activation-environment', 'emaki-session-import-environment'):
+if name in ('systemctl', 'dbus-update-activation-environment', 'limma-session-import-environment'):
     path = base / ('dbus' if name.startswith('dbus') else 'manager')
     state = json.loads(path.read_text()) if path.exists() else {{}}
-    if name == 'emaki-session-import-environment' or '--all' in args:
+    if name == 'limma-session-import-environment' or '--all' in args:
         state.update(os.environ)
     elif 'unset-environment' in args:
         for key in args[args.index('unset-environment') + 1:]:
@@ -128,16 +128,16 @@ if name in ('systemctl', 'dbus-update-activation-environment', 'emaki-session-im
         manager_path.write_text(json.dumps(manager))
 '''
         for name in ('lili', 'systemctl', 'dbus-update-activation-environment',
-                     'emaki-session-import-environment', 'cat'):
+                     'limma-session-import-environment', 'cat'):
             self.executable(binary / name, recorder)
         policy = self.base / 'session.sh'
         text = (PACKAGE / 'session.sh').read_text().replace(
-            '/usr/lib/emaki/nvidia/runtime.py environment',
+            '/usr/lib/limma/nvidia/runtime.py environment',
             shlex.quote(str(self.runtime_dir / 'runtime.py')) + ' environment --sysfs-root ' + shlex.quote(str(self.sysfs)))
         policy.write_text(text)
         wrapper = self.base / 'wrapper'
         self.executable(wrapper, (ROOT / 'scripts/lili-session').read_text().replace(
-            '$EMAKI_DATADIR/nvidia/session.sh', str(policy)))
+            '$LIMMA_DATADIR/nvidia/session.sh', str(policy)))
         shutil.copyfile(ROOT / 'scripts/paths', self.base / 'paths')
         env = {'PATH': str(binary), 'HOME': str(self.base / 'home'), 'SHELL': '',
                'FIXTURE': str(self.base)}
@@ -166,7 +166,7 @@ if name in ('systemctl', 'dbus-update-activation-environment', 'emaki-session-im
         (pci / 'driver').unlink()
         subprocess.run(['/bin/bash', str(wrapper)], env=env, check=True, timeout=5)
         calls = [json.loads(line) for line in (self.base / 'calls').read_text().splitlines()]
-        imports = [entry for entry in calls if entry[0] == 'emaki-session-import-environment']
+        imports = [entry for entry in calls if entry[0] == 'limma-session-import-environment']
         self.assertEqual(len(imports), 2)
         self.assertEqual({key: imports[0][2][key] for key in NAMES},
                          dict(zip(NAMES, ('direct', 'nvidia', 'nvidia'))))
@@ -193,7 +193,7 @@ if name in ('systemctl', 'dbus-update-activation-environment', 'emaki-session-im
             subprocess.run(['/bin/bash', str(wrapper), *args], env=env, check=True, timeout=5)
         calls = [json.loads(line) for line in (self.base / 'calls').read_text().splitlines()]
         for entry in calls:
-            if entry[0] in ('lili', 'emaki-session-import-environment'):
+            if entry[0] in ('lili', 'limma-session-import-environment'):
                 self.assertEqual({name: entry[2][name] for name in NAMES}, overrides)
         launched = json.loads((self.base / 'launched').read_text())
         self.assertEqual({name: launched[name] for name in NAMES}, overrides)
@@ -210,7 +210,7 @@ if name in ('systemctl', 'dbus-update-activation-environment', 'emaki-session-im
         last = json.loads((self.base / 'calls').read_text().splitlines()[-1])[2]
         self.assertEqual(last['LIBVA_DRIVER_NAME'], 'iHD')
         self.assertNotIn('__GLX_VENDOR_LIBRARY_NAME', last)
-        self.assertNotIn('EMAKI_NVIDIA_AUTO_LIBVA_DRIVER_NAME', last)
+        self.assertNotIn('LIMMA_NVIDIA_AUTO_LIBVA_DRIVER_NAME', last)
         self.assertEqual(last['NVD_BACKEND'], 'direct')
 
     def test_login_profile_runs_before_automatic_graphics_policy(self):
@@ -222,7 +222,7 @@ if name in ('systemctl', 'dbus-update-activation-environment', 'emaki-session-im
         profile = binary / 'profile-shell'
         self.executable(profile, '''#!/bin/bash
 set -eu
-[[ ! -v EMAKI_NVIDIA_AUTO_LIBVA_DRIVER_NAME ]]
+[[ ! -v LIMMA_NVIDIA_AUTO_LIBVA_DRIVER_NAME ]]
 export LIBVA_DRIVER_NAME=nvidia
 exec /bin/bash -c "$2"
 ''')
@@ -233,7 +233,7 @@ exec /bin/bash -c "$2"
         subprocess.run(['/bin/bash', str(wrapper)], env=env, check=True, timeout=5)
         launched = json.loads((self.base / 'launched').read_text())
         self.assertEqual(launched['LIBVA_DRIVER_NAME'], 'nvidia')
-        self.assertNotIn('EMAKI_NVIDIA_AUTO_LIBVA_DRIVER_NAME', launched)
+        self.assertNotIn('LIMMA_NVIDIA_AUTO_LIBVA_DRIVER_NAME', launched)
 
 if __name__ == '__main__':
     unittest.main()

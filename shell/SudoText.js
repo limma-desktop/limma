@@ -18,7 +18,7 @@ function keyTurnsError() { return qsTranslate("Shell", "Enter a whole number of 
 
 function keyWarningRequired() { return qsTranslate("Shell", "Read and accept the warning in Settings › AI Assistants first."); }
 function keyWarningTitle() { return qsTranslate("Shell", "A sudo key lets an AI agent act as administrator"); }
-function keyWarningBody() { return qsTranslate("Shell", "While a key is active, the agent and everything it starts can run any command as administrator without asking you. It can change or delete system files and your files. Any program that can control the agent can use the key too. Emaki never stores your password."); }
+function keyWarningBody() { return qsTranslate("Shell", "While a key is active, the agent and everything it starts can run any command as administrator without asking you. It can change or delete system files and your files. Any program that can control the agent can use the key too. LIMMA never stores your password."); }
 function keyWarningLifetime() { return qsTranslate("Shell", "You choose how long: a number of minutes (at least 5), a number of the agent's turns, or the agent's whole session. The key stays through screen lock and sleep. It ends when its time or turns run out, when the agent stops, when you sign out, or when you revoke it: click the key in the panel or press Super+Ctrl+Esc."); }
 function keyTimestampPolicy() { return qsTranslate("Shell", "After a key ends, sudo's usual five minutes still apply."); }
 function keyWarningRisk() { return qsTranslate("Shell", "Use it at your own risk. Without snapguard, an agent's mistake can't be rolled back."); }

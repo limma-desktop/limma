@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""
-"Project-Id-Version: Emaki\n"
+"Project-Id-Version: LIMMA\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -159,11 +159,11 @@ msgstr "La configuración de pantallas cambió en otro lugar. Vuelve a abrir Pan
 msgid "Display settings could not be saved. Check the available space and try again."
 msgstr "No se pudo guardar la configuración de pantallas. Comprueba el espacio disponible e inténtalo de nuevo."
 
-msgid "Emaki landscape"
-msgstr "Paisaje de Emaki"
+msgid "LIMMA landscape"
+msgstr "Paisaje de LIMMA"
 
-msgid "Emaki problem report"
-msgstr "Informe de problema de Emaki"
+msgid "LIMMA problem report"
+msgstr "Informe de problema de LIMMA"
 
 msgid "Enter a password without line breaks, tabs or other control characters (at most 1024 UTF-8 bytes)."
 msgstr "Ingresa una contraseña sin saltos de línea, tabulaciones ni otros caracteres de control (como máximo 1024 bytes UTF-8)."
@@ -233,12 +233,12 @@ msgid "Installation"
 msgstr "Instalación"
 
 #, python-brace-format
-msgid "Installed with Emaki {value1}; current release matches"
-msgstr "Instalado con Emaki {value1}; coincide con la versión actual"
+msgid "Installed with LIMMA {value1}; current release matches"
+msgstr "Instalado con LIMMA {value1}; coincide con la versión actual"
 
 #, python-brace-format
-msgid "Installed with Emaki {value1}; now on {value2}"
-msgstr "Instalado con Emaki {value1}; ahora en {value2}"
+msgid "Installed with LIMMA {value1}; now on {value2}"
+msgstr "Instalado con LIMMA {value1}; ahora en {value2}"
 
 msgid "Invalid alarm identifier"
 msgstr "Identificador de alarma no válido"
@@ -686,8 +686,8 @@ msgstr "VPN importada."
 msgid "Video player"
 msgstr "Reproductor de video"
 
-msgid "Welcome to Emaki"
-msgstr "Te damos la bienvenida a Emaki"
+msgid "Welcome to LIMMA"
+msgstr "Te damos la bienvenida a LIMMA"
 
 msgid "Wi-Fi and VPN"
 msgstr "Wi-Fi y VPN"
@@ -707,8 +707,8 @@ msgstr "una configuración regional UTF-8 instalada (en_US.UTF-8)"
 msgid "an installed UTF-8 locale for numbers, dates, money, units and paper; empty follows the language"
 msgstr "una configuración regional UTF-8 instalada para números, fechas, moneda, unidades y papel; si está vacío, sigue el idioma"
 
-msgid "emaki-settings-wallpaper: wallpaper apply or verification failed"
-msgstr "emaki-settings-wallpaper: no se pudo aplicar o verificar el fondo de pantalla"
+msgid "limma-settings-wallpaper: wallpaper apply or verification failed"
+msgstr "limma-settings-wallpaper: no se pudo aplicar o verificar el fondo de pantalla"
 
 msgid "invalid block tree"
 msgstr "árbol de bloques no válido"
@@ -717,8 +717,8 @@ msgid "missing or unsafe runtime directory"
 msgstr "directorio de ejecución ausente o no seguro"
 
 #, python-brace-format
-msgid "read the machine: emaki-machine-settings get {value1} --json"
-msgstr "consultar la máquina: emaki-machine-settings get {value1} --json"
+msgid "read the machine: limma-machine-settings get {value1} --json"
+msgstr "consultar la máquina: limma-machine-settings get {value1} --json"
 
 msgid "set the before value again to go back once that read shows the change; do not repeat the change blindly"
 msgstr "vuelve a establecer el valor anterior para regresar una vez que esa consulta muestre el cambio; no repitas el cambio a ciegas"

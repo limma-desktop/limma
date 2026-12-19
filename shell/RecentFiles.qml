@@ -8,7 +8,7 @@ import Quickshell.Io
 Scope {
     id: files
     required property bool active
-    readonly property string python: Quickshell.env("EMAKI_PYTHON") || "python3"
+    readonly property string python: Quickshell.env("LIMMA_PYTHON") || "python3"
     readonly property string helper: Quickshell.shellPath("helpers/recent-files.py")
     property var entries: []
     property string state: "idle"

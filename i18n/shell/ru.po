@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""
-"Project-Id-Version: Emaki\n"
+"Project-Id-Version: LIMMA\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -159,11 +159,11 @@ msgstr "Настройки экранов изменены извне. Откр�
 msgid "Display settings could not be saved. Check the available space and try again."
 msgstr "Не удалось сохранить настройки экранов. Проверьте свободное место и повторите попытку."
 
-msgid "Emaki landscape"
-msgstr "Пейзаж Emaki"
+msgid "LIMMA landscape"
+msgstr "Пейзаж LIMMA"
 
-msgid "Emaki problem report"
-msgstr "Отчёт о проблеме Emaki"
+msgid "LIMMA problem report"
+msgstr "Отчёт о проблеме LIMMA"
 
 msgid "Enter a password without line breaks, tabs or other control characters (at most 1024 UTF-8 bytes)."
 msgstr "Введите пароль без переводов строк, табуляций и других управляющих символов (не более 1024 байтов UTF-8)."
@@ -233,12 +233,12 @@ msgid "Installation"
 msgstr "Установка"
 
 #, python-brace-format
-msgid "Installed with Emaki {value1}; current release matches"
-msgstr "Установлен выпуск Emaki {value1}; он же текущий"
+msgid "Installed with LIMMA {value1}; current release matches"
+msgstr "Установлен выпуск LIMMA {value1}; он же текущий"
 
 #, python-brace-format
-msgid "Installed with Emaki {value1}; now on {value2}"
-msgstr "Установлен выпуск Emaki {value1}; сейчас {value2}"
+msgid "Installed with LIMMA {value1}; now on {value2}"
+msgstr "Установлен выпуск LIMMA {value1}; сейчас {value2}"
 
 msgid "Invalid alarm identifier"
 msgstr "Недопустимый идентификатор будильника"
@@ -432,7 +432,7 @@ msgid "Review this file before sharing. It may contain private information."
 msgstr "Проверьте файл перед передачей. Он может содержать личные данные."
 
 msgid "Saved display settings cannot be read. Restore the managed display file to continue."
-msgstr "Не удалось прочитать сохранённые настройки экранов. Чтобы продолжить, восстановите файл настроек экранов, которым управляет Emaki."
+msgstr "Не удалось прочитать сохранённые настройки экранов. Чтобы продолжить, восстановите файл настроек экранов, которым управляет LIMMA."
 
 msgid "Search keyboard shortcuts"
 msgstr "Поиск сочетаний клавиш"
@@ -540,10 +540,10 @@ msgid "The installed application is unavailable."
 msgstr "Установленное приложение недоступно."
 
 msgid "The managed display directory is not safe to use."
-msgstr "Каталог настроек экранов Emaki небезопасен для использования."
+msgstr "Каталог настроек экранов LIMMA небезопасен для использования."
 
 msgid "The managed display file is not safe to use."
-msgstr "Файл настроек экранов Emaki небезопасен для использования."
+msgstr "Файл настроек экранов LIMMA небезопасен для использования."
 
 msgid "The new display size would separate or overlap screens. Adjust their positions first."
 msgstr "Новый размер экрана приведёт к разрыву или перекрытию экранов. Сначала измените их расположение."
@@ -686,8 +686,8 @@ msgstr "VPN импортирован."
 msgid "Video player"
 msgstr "Видеопроигрыватель"
 
-msgid "Welcome to Emaki"
-msgstr "Добро пожаловать в Emaki"
+msgid "Welcome to LIMMA"
+msgstr "Добро пожаловать в LIMMA"
 
 msgid "Wi-Fi and VPN"
 msgstr "Wi-Fi и VPN"
@@ -707,8 +707,8 @@ msgstr "установленная локаль UTF-8 (en_US.UTF-8)"
 msgid "an installed UTF-8 locale for numbers, dates, money, units and paper; empty follows the language"
 msgstr "установленная локаль UTF-8 для чисел, дат, валюты, единиц и бумаги; пустое значение — по языку системы"
 
-msgid "emaki-settings-wallpaper: wallpaper apply or verification failed"
-msgstr "emaki-settings-wallpaper: ошибка применения или проверки обоев"
+msgid "limma-settings-wallpaper: wallpaper apply or verification failed"
+msgstr "limma-settings-wallpaper: ошибка применения или проверки обоев"
 
 msgid "invalid block tree"
 msgstr "недопустимое дерево блоков"
@@ -717,8 +717,8 @@ msgid "missing or unsafe runtime directory"
 msgstr "каталог среды выполнения отсутствует или небезопасен"
 
 #, python-brace-format
-msgid "read the machine: emaki-machine-settings get {value1} --json"
-msgstr "прочитайте настройки компьютера: emaki-machine-settings get {value1} --json"
+msgid "read the machine: limma-machine-settings get {value1} --json"
+msgstr "прочитайте настройки компьютера: limma-machine-settings get {value1} --json"
 
 msgid "set the before value again to go back once that read shows the change; do not repeat the change blindly"
 msgstr "после того как чтение подтвердит изменение, задайте прежнее значение для возврата; не повторяйте изменение вслепую"

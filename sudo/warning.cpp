@@ -8,7 +8,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-namespace emaki::sudo_channel {
+namespace limma::sudo_channel {
 namespace {
 Fd directory(const std::string &path, uid_t owner, bool privateLeaf) {
   if (path.empty() || path.front() != '/')

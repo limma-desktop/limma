@@ -8,11 +8,11 @@ from pathlib import Path as _I18nPath
 _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
 _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[2] / 'scripts'))
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
-    import emaki_paths as _i18n_paths
+    import limma_paths as _i18n_paths
     _i18n_sys.path.insert(0, _i18n_paths.LIBEXECDIR)
-    from emaki_i18n import translation
+    from limma_i18n import translation
 gettext = translation('shell').gettext
 
 import argparse
@@ -22,7 +22,7 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import emaki_paths
+import limma_paths
 
 TOKEN = re.compile(r'(?P<space>[ \t\r]+)|(?P<comment>//[^\n]*|/\*.*?\*/)|(?P<raw>r?(?P<hash>\#+)".*?"(?P=hash))|(?P<string>"(?:\\.|[^"\\])*")|(?P<punct>[{};\n=])|(?P<word>[^\s{};="/]+|/(?![/*-])[^\s{};=]*)|(?P<disabled>/-)', re.S)
 
@@ -43,7 +43,7 @@ ACTION_TITLES = {
     ('switch-layout', 'next'): gettext('Switch keyboard layout'),
     ('screenshot',): gettext('Take an interactive screenshot'),
     ('show-hotkey-overlay',): gettext('Show shortcut overview'),
-    ('spawn', 'emaki-shell', 'call', 'launcher', 'toggle'): gettext('Open launcher'),
+    ('spawn', 'limma-shell', 'call', 'launcher', 'toggle'): gettext('Open launcher'),
     ('spawn', 'brightnessctl', '--class=leds', '--device=*::kbd_backlight', 'set', '10%+'): gettext('Make keyboard brighter'),
     ('spawn', 'brightnessctl', '--class=leds', '--device=*::kbd_backlight', 'set', '10%-'): gettext('Make keyboard dimmer'),
     ('spawn', 'playerctl', 'play-pause'): gettext('Play or pause media'),
@@ -101,7 +101,7 @@ OVERLAY_TITLES = {
     'Switch windows of the same app backwards': gettext('Switch windows of the same app backwards'),
     'Take an interactive screenshot': gettext('Take an interactive screenshot'),
     'Tray applications': gettext('Tray applications'),
-    'Welcome to Emaki': gettext('Welcome to Emaki'),
+    'Welcome to LIMMA': gettext('Welcome to LIMMA'),
     'Wi-Fi and VPN': gettext('Wi-Fi and VPN'),
 }
 
@@ -227,7 +227,7 @@ def read_shortcuts(path, *additional_paths):
 def main():
     parser = argparse.ArgumentParser()
     nearby = Path(__file__).resolve().parents[2] / "niri/default.kdl"
-    default = nearby if nearby.is_file() else Path(emaki_paths.DATADIR) / "niri/default.kdl"
+    default = nearby if nearby.is_file() else Path(limma_paths.DATADIR) / "niri/default.kdl"
     parser.add_argument("--config", type=Path)
     args = parser.parse_args()
     try:

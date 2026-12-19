@@ -47,7 +47,7 @@ assert '"caps":null' in observed.getvalue() and '"layout":"RU"' in observed.getv
 print('PASS: metadata never wakes monitors; unknown Caps LED is not guessed; no window metadata queried')
 # One code table for the lock/greeter label and the bar (shell/XkbCodes.js): every layout and
 # variant name of the installed evdev.lst gives its xkb code, uppercased, in both readers.
-rules = Path(os.environ.get('EMAKI_XKB_RULES') or '/usr/share/X11/xkb/rules/evdev.lst')
+rules = Path(os.environ.get('LIMMA_XKB_RULES') or '/usr/share/X11/xkb/rules/evdev.lst')
 assert rules.is_file(), rules
 expected, section = {}, ''
 for line in rules.read_text().splitlines():

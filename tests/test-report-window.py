@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Report a problem: the real controller and window offscreen, with a stub emaki-report and
+"""Report a problem: the real controller and window offscreen, with a stub limma-report and
 browser. Nothing leaves before Send; the preview is exactly what Send hands to the browser."""
 import configparser
 import os
@@ -23,9 +23,9 @@ if not (ROOT / 'shell/Platform.qml').exists():
 def entries():
     """The launcher entry and every offer call reach the shell's `report` IPC target."""
     desktop = configparser.ConfigParser(interpolation=None)
-    desktop.read(ROOT / 'shell/emaki-report.desktop')
+    desktop.read(ROOT / 'shell/limma-report.desktop')
     entry = desktop['Desktop Entry']
-    assert entry['Exec'] == 'emaki-shell call report open other', entry['Exec']
+    assert entry['Exec'] == 'limma-shell call report open other', entry['Exec']
     assert entry['Type'] == 'Application' and entry.get('NoDisplay', 'false') == 'false'
     controller = (ROOT / 'shell/ReportController.qml').read_text()
     assert 'target: "report"' in controller
@@ -36,9 +36,9 @@ def entries():
     about = (ROOT / 'shell/SettingsAboutPage.qml').read_text()
     assert 'ReportBridge.open("other")' in about and 'xdg-open' not in about.split('id: viewer')[0]
     makefile = (ROOT / 'Makefile').read_text()
-    assert 'shell/emaki-report.desktop $(DESTDIR)$(PREFIX)/share/applications/emaki-report.desktop' in makefile
-    assert "['emaki-shell', 'call', 'report', 'offer', part]" in (ROOT / 'update-manager/reminder.py').read_text()
-    assert '["emaki-shell", "call", "report", "offer", "install"]' in (ROOT / 'update-manager/ui/ProgramsController.qml').read_text()
+    assert 'shell/limma-report.desktop $(DESTDIR)$(PREFIX)/share/applications/limma-report.desktop' in makefile
+    assert "['limma-shell', 'call', 'report', 'offer', part]" in (ROOT / 'update-manager/reminder.py').read_text()
+    assert '["limma-shell", "call", "report", "offer", "install"]' in (ROOT / 'update-manager/ui/ProgramsController.qml').read_text()
     assert '"report:shell"' in (ROOT / 'shell/ShellRecoveryNotice.qml').read_text()
 
 
@@ -55,7 +55,7 @@ def run(mode, mutation=None):
         for name in ('home', 'config', 'data', 'cache', 'state', 'runtime', 'bin', 'profile'):
             (base / name).mkdir(mode=0o700)
         (base / 'profile/mode').write_text(mode)
-        helper = base / 'bin/emaki-report'
+        helper = base / 'bin/limma-report'
         shutil.copyfile(ROOT / 'tests/fixtures/report-helper-stub.py', helper)
         # noexec: the helper is there but cannot start.
         helper.chmod(0o600 if mode == 'noexec' else 0o700)
@@ -122,7 +122,7 @@ MUTANTS = [
     ('badurl', 'ReportController.qml', 'reply.url.startsWith("https://")', 'true'),
     # A notice action that does not open the window.
     ('ok', 'ReportController.qml', 'controllerObject.open(action.slice(7));', ''),
-    # Send runs `emaki-report url` again instead of handing over the reply of the shown preview.
+    # Send runs `limma-report url` again instead of handing over the reply of the shown preview.
     ('ok', 'ReportController.qml', 'browser.command = ["xdg-open", shown.url];',
      'previewer.again = false; refreshPreview(); browser.command = ["xdg-open", shown.url];'),
     # Send ignores staleness: it sends while the preview is stale or still refreshing.
@@ -135,8 +135,8 @@ MUTANTS = [
     # Too big: Send copies nothing.
     ('big', 'ReportController.qml', 'Quickshell.clipboardText = shown.body;', ''),
     # The composed document back in argv through a `sh -c` wrapper.
-    ('huge', 'ReportController.qml', 'previewer.command = ["emaki-report", "url", "--what", what, "--items", ids.join(",")];',
-     'previewer.command = ["sh", "-c", \'printf "%s" "$1" | exec emaki-report url --what "$2" --items "$3"\', "emaki-report", '
+    ('huge', 'ReportController.qml', 'previewer.command = ["limma-report", "url", "--what", what, "--items", ids.join(",")];',
+     'previewer.command = ["sh", "-c", \'printf "%s" "$1" | exec limma-report url --what "$2" --items "$3"\', "limma-report", '
      'previewer.document, what, ids.join(",")];'),
     # An own size ceiling in the controller again.
     ('huge', 'ReportController.qml', 'const ids = chosenIds();\n        previewer.key',

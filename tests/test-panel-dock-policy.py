@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory(prefix='p-', dir=ROOT / '.cache') as temporary:
                                   'property int ' + part + 'Layer: ' + expression.replace('surfaces.controller', 'scene'))
     # The fullscreen inset marker's production mapping and height expressions.
     marker = re.search(r'PanelWindow \{\n        id: fullscreenInset\n(.*?)\n    \}\n', surfaces, re.S)[1]
-    assert 'WlrLayershell.namespace: "emaki-fullscreen-inset"' in marker and 'mask: Region {}' in marker, marker
+    assert 'WlrLayershell.namespace: "limma-fullscreen-inset"' in marker and 'mask: Region {}' in marker, marker
     assert 'exclusionMode: ExclusionMode.Ignore' in marker and 'exclusiveZone' not in marker, marker
     for name, key in (('insetMarkerVisible: false', 'visible'), ('insetMarkerHeight: 0', 'implicitHeight')):
         expression = re.search(r'\n        ' + key + r': ([^\n]+)', marker)[1]
@@ -54,9 +54,9 @@ with tempfile.TemporaryDirectory(prefix='p-', dir=ROOT / '.cache') as temporary:
             '[Desktop Entry]\nType=Application\nName=' + title + '\nExec=true\nTerminal=false\n')
     env = dict(os.environ, HOME=str(base / 'home'), QT_QPA_PLATFORM='offscreen',
                QT_QUICK_BACKEND='software', QT_SCALE_FACTOR='1', QML_DISABLE_DISK_CACHE='1',
-               EMAKI_BIN='', EMAKI_SETTINGS_PROFILE='', EMAKI_TEST_SYSTEM='0', EMAKI_TEST_MPRIS='0',
-               EMAKI_SHELL_NOTIFICATIONS='0', EMAKI_SHELL_TRAY='0', NIRI_SOCKET='',
-               EMAKI_SHELL_BAR_AUTOHIDE='0', EMAKI_SHELL_OVERVIEW_WORKSPACES='1',
+               LIMMA_BIN='', LIMMA_SETTINGS_PROFILE='', LIMMA_TEST_SYSTEM='0', LIMMA_TEST_MPRIS='0',
+               LIMMA_SHELL_NOTIFICATIONS='0', LIMMA_SHELL_TRAY='0', NIRI_SOCKET='',
+               LIMMA_SHELL_BAR_AUTOHIDE='0', LIMMA_SHELL_OVERVIEW_WORKSPACES='1',
                XDG_RUNTIME_DIR=str(base / 'r'), XDG_CACHE_HOME=str(base / 'cache'),
                XDG_CONFIG_HOME=str(base / 'config'), XDG_STATE_HOME=str(base / 'state'),
                XDG_DATA_HOME=str(base / 'data'), XDG_DATA_DIRS=str(base / 'data'), TMPDIR=str(TMP),

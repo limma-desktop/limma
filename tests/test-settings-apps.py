@@ -14,7 +14,7 @@ import unittest
 import types
 from unittest.mock import patch
 
-SOURCE = Path(__file__).resolve().parents[1] / 'scripts/emaki-settings-apps'
+SOURCE = Path(__file__).resolve().parents[1] / 'scripts/limma-settings-apps'
 loader = importlib.machinery.SourceFileLoader('apps_provider', str(SOURCE))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 apps = importlib.util.module_from_spec(spec)
@@ -24,7 +24,7 @@ ENTRY = '[Desktop Entry]\nType=Application\nName=Fixture app\nExec=fixture-app %
 
 class Apps(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='emaki-apps-')
+        self.temp = tempfile.TemporaryDirectory(prefix='limma-apps-')
         self.root = Path(self.temp.name)
         self.config = self.root / 'config'
         self.startup = self.config / 'autostart'
@@ -119,7 +119,7 @@ class Apps(unittest.TestCase):
 
 class Defaults(unittest.TestCase):
     def test_real_xdg_precedence_and_terminal_default(self):
-        with tempfile.TemporaryDirectory(prefix='emaki-app-defaults-') as temporary:
+        with tempfile.TemporaryDirectory(prefix='limma-app-defaults-') as temporary:
             root = Path(temporary)
             for name in ('config', 'system', 'data/applications', 'bin'):
                 (root / name).mkdir(parents=True)
@@ -129,7 +129,7 @@ class Defaults(unittest.TestCase):
                 (root / 'data/applications' / (name.split()[0] + '.desktop')).write_text(desktop.format(name))
             (root / 'data/applications/terminal.desktop').write_text(
                 '[Desktop Entry]\nType=Application\nName=Fixture Terminal\nExec=' + str(executable) + '\nCategories=TerminalEmulator;\n')
-            helper = root / 'bin/emaki-terminal'
+            helper = root / 'bin/limma-terminal'
             helper.write_text("#!/bin/sh\nprintf '%s\\n' " + repr(json.dumps({'executable': str(executable)})) + '\n')
             helper.chmod(0o700)
             association = '[Default Applications]\nx-scheme-handler/https={}.desktop;\n'

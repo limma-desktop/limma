@@ -10,7 +10,7 @@ Scope {
     property bool locked: true
     property int generation: 0
     // After a lock request, input stays closed until the supervisor's gate has been seen.
-    // emaki-lock still locks when it cannot write the gate; without this hold the fresh
+    // limma-lock still locks when it cannot write the gate; without this hold the fresh
     // "no gate" sample would reopen input before the compositor shows its lock surfaces.
     property bool awaitingGate: false
     // Bounds that hold for a gate that never appears, so authorization does not stay

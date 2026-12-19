@@ -1,0 +1,27 @@
+# Copyright (C) 2026 Artur Yakymenko
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Desktop Entry]
+Type=Application
+Name=LIMMA Notes
+Name[es]=LIMMA Notes
+Name[pt_BR]=LIMMA Notes
+Name[de]=LIMMA Notes
+Name[fr]=LIMMA Notes
+Name[ru]=LIMMA Notes
+Comment=Notes and checklists, kept on your computer
+Comment[es]=Notas y listas de tareas, guardadas en tu computadora
+Comment[pt_BR]=Notas e listas de tarefas, guardadas no seu computador
+Comment[de]=Notizen und Aufgabenlisten, auf Ihrem Computer gespeichert
+Comment[fr]=Notes et listes de tâches enregistrées sur votre ordinateur
+Comment[ru]=Заметки и списки задач, сохранённые на этом компьютере
+Exec=limma-notes
+Icon=limma-notes
+Terminal=false
+Categories=Office;Utility;
+StartupWMClass=limma-notes
+Keywords=notes;checklist;tasks;
+Keywords[es]=notas;lista;tareas;
+Keywords[pt_BR]=notas;lista;tarefas;
+Keywords[de]=Notizen;Liste;Aufgaben;
+Keywords[fr]=notes;liste;tâches;
+Keywords[ru]=заметки;список;задачи;

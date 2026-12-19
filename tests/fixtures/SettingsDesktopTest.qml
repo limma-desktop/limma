@@ -192,7 +192,7 @@ SettingsIpcHarness {
             equal(harness.catalog.calls.length, 2);
             equal(wallpaperPage().chooser.busy, false);
             // A personal niri wallpaper has no managed preview. An unrelated
-            // wpaperd image must not be presented as the current Emaki choice.
+            // wpaperd image must not be presented as the current LIMMA choice.
             harness.catalog.values = harness.catalog.values.map(item => Object.assign({}, item, item.key === "appearance.wallpaper" ? {
                     value: null
                 } : {}));
@@ -244,8 +244,8 @@ SettingsIpcHarness {
             ]);
             catalog.styles = [
                 {
-                    id: "emaki",
-                    name: "Emaki",
+                    id: "limma",
+                    name: "LIMMA",
                     overview_video: "/theme/overview.mp4",
                     overview_still: Quickshell.env("SETTINGS_SECOND_IMAGE"),
                     available: true,
@@ -255,7 +255,7 @@ SettingsIpcHarness {
             check(named("overview-theme").checked);
             check(named("overview-choice-0").checked);
             click(named("overview-choice-0"));
-            equal(catalog.calls[catalog.calls.length - 1].value, "catalog:emaki");
+            equal(catalog.calls[catalog.calls.length - 1].value, "catalog:limma");
             catalog.busy = true;
             check(!named("overview-choose").enabled);
             check(!named("overview-choice-0").enabled);
@@ -301,7 +301,7 @@ SettingsIpcHarness {
                 {
                     key: "appearance.style",
                     value: "ribbon-day",
-                    default: "emaki"
+                    default: "limma"
                 }
             ]).map(row => Object.assign({}, row, {
                     value: row.key === "appearance.wallpaper" ? Quickshell.env("SETTINGS_CHOSEN_IMAGE") : row.key === "appearance.overview_video" ? "/own/video.mp4" : row.key === "appearance.overview_still" ? Quickshell.env("SETTINGS_CHOSEN_IMAGE") : row.value

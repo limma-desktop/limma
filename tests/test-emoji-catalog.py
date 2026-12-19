@@ -174,7 +174,7 @@ try:
     check(ipc('choose', 'en', 'not an emoji') == 'false' and ipc('clipboard') == '😀', 'unknown text is refused')
     check([row['emoji'] for row in json.loads(ipc('recent', 'en'))] == ['😀', '🇫🇷'], ipc('recent', 'en'))
     check([row['emoji'] for row in json.loads(ipc('search', 'en', '  '))] == ['😀', '🇫🇷'], 'empty query is recent')
-    stored = root / 's/emaki/emoji-recent.json'
+    stored = root / 's/limma/emoji-recent.json'
     wait_for(stored.exists)
     check(json.loads(stored.read_text()) == {'version': 1, 'recent': ['😀', '🇫🇷']}, stored.read_text())
     check(stored.stat().st_mode & 0o777 == 0o600 and stored.parent.stat().st_mode & 0o777 == 0o700,

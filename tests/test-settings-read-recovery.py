@@ -77,21 +77,21 @@ mode = os.environ['RECOVERY_CASE']
 log = Path(os.environ['XDG_STATE_HOME']) / name
 count = int(log.read_text()) + 1 if log.exists() else 1
 log.write_text(str(count))
-if name == 'emaki-settings-power':
+if name == 'limma-settings-power':
     if mode != 'delays' and count == 1:
         sys.exit(1)
     answer = dict(schema_version=1, state='ready', idle_available=True, values=dict(blank_battery=150, blank_ac=150, lock_delay=150), defaults={}, batteries=[])
-elif name == 'emaki-secureboot':
+elif name == 'limma-secureboot':
     answer = dict(schema_version=1, secure_boot=count > 1, key=None if mode == 'secure-auto' and count == 1 else True, enrollment=None if mode == 'secure-auto' and count == 1 else 'enrolled', signed={})
-elif name == 'emaki-programs':
+elif name == 'limma-programs':
     if mode == 'apps-retry' and count == 1:
         sys.exit(1)
     answer = dict(ok=True, programs=[dict(package='old' if count == 1 else 'new', names=['Editor'])])
-elif name == 'emaki-settings-apps':
+elif name == 'limma-settings-apps':
     if mode == 'apps-status-retry' and count == 1:
         sys.exit(1)
     answer = dict(ok=True, applications=[dict(id='editor.desktop', name='Editor', roles=[])], startup=[], defaults={})
-elif name == 'emaki-settings-privacy':
+elif name == 'limma-settings-privacy':
     answer = dict(schema_version=1, status='ready', recovery=dict(snapshot=dict(state='none'), rollback=dict(mode='normal'), menu=dict(state='missing')), encryption=dict(state='unencrypted', mounts=[]), portals=dict(state='ready', rows=[], unavailable=[]), lock=dict(state='ready', delay=0), reports=dict(saved='None'))
 else:
     sys.exit(1)
@@ -103,7 +103,7 @@ with tempfile.TemporaryDirectory(prefix='settings-read-recovery-') as temporary:
     shutil.copytree(ROOT / 'shell', base / 'shell')
     for name in ('home', 'config', 'data', 'cache', 'state', 'bin'):
         (base / name).mkdir(mode=0o700)
-    for name in ('emaki-settings-power', 'emaki-secureboot', 'emaki-programs', 'emaki-settings-apps', 'emaki-settings-privacy'):
+    for name in ('limma-settings-power', 'limma-secureboot', 'limma-programs', 'limma-settings-apps', 'limma-settings-privacy'):
         helper = base / 'bin' / name
         helper.write_text(HELPER)
         helper.chmod(0o700)

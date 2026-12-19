@@ -18,8 +18,8 @@ packaging/*/pkg/
 packaging/*/*.tar.gz
 
 # Paths and helpers generated for the selected installation prefix
-/scripts/emaki_paths.py
+/scripts/limma_paths.py
 /scripts/paths
 /shell/Platform.qml
-/shell/helpers/emaki_paths.py
-/shell/helpers/emaki_i18n.py
+/shell/helpers/limma_paths.py
+/shell/helpers/limma_i18n.py

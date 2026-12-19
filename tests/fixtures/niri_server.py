@@ -110,8 +110,8 @@ class Handler(socketserver.StreamRequestHandler):
                         self.send({'Ok': {'KeyboardLayouts': self.server.layouts}})
                     elif request == 'OverviewState':
                         self.send({'Ok': {'OverviewState': {'is_open': self.server.overview_open}}})
-                    elif request == 'EmakiWallpaper':
-                        self.send({'Ok': {'EmakiWallpaper': self.server.wallpaper}})
+                    elif request == 'LIMMAWallpaper':
+                        self.send({'Ok': {'LIMMAWallpaper': self.server.wallpaper}})
                     elif request == 'EventStream':
                         self.send({'Ok': 'Handled'})
                         self.send({'WorkspacesChanged': {'workspaces': self.server.workspaces}})

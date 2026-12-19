@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SHOTS = ROOT / '.cache/evidence/notes'
 SHOTS.mkdir(parents=True, exist_ok=True)
 for theme in ('light', 'dark'):
-    with tempfile.TemporaryDirectory(prefix='emaki-notes-island-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='limma-notes-island-') as temporary:
         base = Path(temporary)
         shutil.copytree(ROOT / 'shell', base / 'shell')
         shutil.copyfile(ROOT / 'tests/fixtures/NotesIslandTest.qml', base / 'shell/test.qml')
@@ -25,7 +25,7 @@ for theme in ('light', 'dark'):
         palette.write_text(source)
         for name in ('home', 'config', 'data', 'state', 'cache', 'bin'):
             (base / name).mkdir(mode=0o700)
-        for command in ('emaki-shell-health',):
+        for command in ('limma-shell-health',):
             stub = base / 'bin' / command
             stub.write_text('#!/bin/sh\nexit 0\n')
             stub.chmod(0o755)
@@ -34,8 +34,8 @@ for theme in ('light', 'dark'):
                    XDG_DATA_HOME=str(base / 'data'), XDG_DATA_DIRS=str(base / 'data'), XDG_STATE_HOME=str(base / 'state'),
                    XDG_CACHE_HOME=str(base / 'cache'), XDG_RUNTIME_DIR=str(runtime_path(base)),
                    QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',
-                   EMAKI_BIN='', EMAKI_SETTINGS_PROFILE='', EMAKI_SHELL_NOTIFICATIONS='0', EMAKI_SHELL_TRAY='0',
-                   EMAKI_SHELL_CLIPBOARD_RECORDER='0', EMAKI_NOTES_HELPER=str(base / 'absent-helper'),
+                   LIMMA_BIN='', LIMMA_SETTINGS_PROFILE='', LIMMA_SHELL_NOTIFICATIONS='0', LIMMA_SHELL_TRAY='0',
+                   LIMMA_SHELL_CLIPBOARD_RECORDER='0', LIMMA_NOTES_HELPER=str(base / 'absent-helper'),
                    NOTES_SHOT=str(SHOTS / ('island-' + theme + '.png')),
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))

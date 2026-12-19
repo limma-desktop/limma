@@ -27,9 +27,9 @@ with tempfile.TemporaryDirectory(prefix='settings-launcher-') as temporary:
     helpers = base / 'helpers'
     helpers.mkdir()
     # Opening every section must not invoke installed machine helpers.
-    for name in ('emaki-settings-apps', 'emaki-machine-settings', 'emaki-settings-about',
-                 'emaki-settings-power', 'emaki-update-channel', 'emaki-settings-storage',
-                 'emaki-settings-privacy', 'emaki-settings-users'):
+    for name in ('limma-settings-apps', 'limma-machine-settings', 'limma-settings-about',
+                 'limma-settings-power', 'limma-update-channel', 'limma-settings-storage',
+                 'limma-settings-privacy', 'limma-settings-users'):
         helper = helpers / name
         helper.write_text('#!/bin/sh\nexit 1\n')
         helper.chmod(0o700)
@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory(prefix='settings-launcher-') as temporary:
         (applications / (name.lower().replace(' ', '-') + '.desktop')).write_text(
             '[Desktop Entry]\nType=Application\nName=' + name + '\nExec=true\n')
     runtime = runtime_path(base)
-    env = dict(os.environ, HOME=str(base / 'home'), USER='Emaki',
+    env = dict(os.environ, HOME=str(base / 'home'), USER='LIMMA',
                PATH=str(helpers) + os.pathsep + os.environ.get('PATH', ''),
                XDG_CONFIG_HOME=str(base / 'config'), XDG_CONFIG_DIRS=str(base / 'config'),
                XDG_DATA_HOME=str(base / 'data'), XDG_DATA_DIRS=str(base / 'data'),
@@ -53,7 +53,7 @@ with tempfile.TemporaryDirectory(prefix='settings-launcher-') as temporary:
                XDG_RUNTIME_DIR=str(runtime), QT_QPA_PLATFORM='offscreen',
                QT_QUICK_BACKEND='software', QT_SCALE_FACTOR='1',
                QT_QUICK_CONTROLS_STYLE='Basic', QML_DISABLE_DISK_CACHE='1',
-               EMAKI_BIN='', EMAKI_SHELL_TRAY='0', SETTINGS_SHOT_DIR=str(EVIDENCE),
+               LIMMA_BIN='', LIMMA_SHELL_TRAY='0', SETTINGS_SHOT_DIR=str(EVIDENCE),
                DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
                DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
     for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'QT_QPA_PLATFORMTHEME',
@@ -90,14 +90,14 @@ with tempfile.TemporaryDirectory(prefix='settings-launcher-') as temporary:
         raise SystemExit(77)
     else:
         shutil.copyfile(base / 'shell/SettingsIpcHarness.qml', base / 'shell/shell.qml')
-        env['EMAKI_SHELL_DIR'] = str(base / 'shell')
+        env['LIMMA_SHELL_DIR'] = str(base / 'shell')
         log_path = EVIDENCE / 'settings-ipc.log'
         with log_path.open('w') as log:
             process = subprocess.Popen(['qs', '-p', str(base / 'shell'), '--no-color'],
                                        env=env, stdout=log, stderr=subprocess.STDOUT)
             try:
                 def call(method, *args):
-                    reply = subprocess.run([str(ROOT / 'scripts/emaki-shell'), 'call',
+                    reply = subprocess.run([str(ROOT / 'scripts/limma-shell'), 'call',
                                             'settings', method, *args], env=env,
                                            capture_output=True, text=True, timeout=3)
                     assert reply.returncode == 0, (reply.stdout, reply.stderr, log_path.read_text())

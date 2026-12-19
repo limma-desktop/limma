@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'update-manager'))
 import programs_arch as arch
 import programs_install as helper
-import emaki_update_space as space
+import limma_update_space as space
 
 DESC = '%NAME%\nhello\n\n%VERSION%\n2-1\n\n%DESC%\nA greeting\n\n%LICENSE%\nGPL\n\n%CSIZE%\n42\n\n%ISIZE%\n90\n'
 
@@ -121,7 +121,7 @@ class Transaction(unittest.TestCase):
     def test_fixed_service_journal_result(self):
         invocation = 'f' * 32
         finished = {'type': 'finished', 'action': 'install', 'ok': True, 'code': 'success'}
-        launch = Mock(returncode=0, stdout='', stderr='Running as unit: emaki-programs-install.service; invocation ID: ' + invocation)
+        launch = Mock(returncode=0, stdout='', stderr='Running as unit: limma-programs-install.service; invocation ID: ' + invocation)
         journal = Mock(returncode=0, stdout=json.dumps({'MESSAGE': json.dumps(finished)}))
         with patch.object(helper, 'update_backend'), patch.object(helper, 'revalidate', return_value={'targets': ['extra/hello']}), patch.object(helper.subprocess, 'run', side_effect=[launch, journal]) as run:
             self.assertEqual(helper.request('extra/hello', 'a' * 64), 0)
@@ -139,37 +139,37 @@ class Transaction(unittest.TestCase):
     def test_finished_result_without_invocation_status_line(self):
         finished = dict(type='finished', action='install', ok=True, code='success',
                         restart=True, signOut=True)
-        launch = Mock(returncode=0, stdout='', stderr='Running as unit: emaki-programs-install.service')
+        launch = Mock(returncode=0, stdout='', stderr='Running as unit: limma-programs-install.service')
         journal = Mock(returncode=0, stdout=json.dumps({'MESSAGE': json.dumps(finished)}))
         with patch.object(helper, 'update_backend'), patch.object(helper, 'revalidate', return_value={'targets': ['extra/hello']}), patch.object(helper.subprocess, 'run', side_effect=[launch, journal]) as run:
             self.assertEqual(helper.request('extra/hello', 'a' * 64), 0)
         self.assertEqual(json.loads(self.output.getvalue().splitlines()[-1]), finished)
         command = run.call_args_list[0].args[0]
         marker = next(item for item in command if item.startswith('--property=LogExtraFields='))
-        self.assertRegex(marker, r'^--property=LogExtraFields=EMAKI_INSTALL_REQUEST=[0-9a-f]{32}$')
+        self.assertRegex(marker, r'^--property=LogExtraFields=LIMMA_INSTALL_REQUEST=[0-9a-f]{32}$')
         self.assertEqual(run.call_args_list[1].args[0], [
             'journalctl', '--quiet', '--no-pager', '-o', 'json',
-            '_SYSTEMD_UNIT=emaki-programs-install.service', '_UID=0',
+            '_SYSTEMD_UNIT=limma-programs-install.service', '_UID=0',
             marker.removeprefix('--property=LogExtraFields=')])
 
     def test_each_request_ignores_other_service_results(self):
         old_id = 'e' * 32
         old = dict(type='finished', action='install', ok=True, code='success', restart=True)
         records = [{'_SYSTEMD_INVOCATION_ID': old_id,
-                    '_SYSTEMD_UNIT': 'emaki-programs-install.service', '_UID': '0',
-                    'EMAKI_INSTALL_REQUEST': '0' * 32, 'MESSAGE': json.dumps(old)}]
+                    '_SYSTEMD_UNIT': 'limma-programs-install.service', '_UID': '0',
+                    'LIMMA_INSTALL_REQUEST': '0' * 32, 'MESSAGE': json.dumps(old)}]
         markers = []
 
         def command(argv, **kwargs):
             if argv[0] == 'systemd-run':
-                self.assertIn('--unit=emaki-programs-install', argv)
+                self.assertIn('--unit=limma-programs-install', argv)
                 marker = next((item.removeprefix('--property=LogExtraFields=')
                                for item in argv if item.startswith('--property=LogExtraFields=')), '')
                 markers.append(marker)
                 # Extra fields are untrusted without the journal's service credentials.
                 if marker:
                     for credentials in ({'_UID': '1000'}, {'_SYSTEMD_UNIT': 'other.service'}):
-                        records.append(dict(records[0], EMAKI_INSTALL_REQUEST=marker.split('=', 1)[1],
+                        records.append(dict(records[0], LIMMA_INSTALL_REQUEST=marker.split('=', 1)[1],
                                             **credentials))
                 # A failed start must not claim the active or previous unit's result.
                 return Mock(returncode=1, stdout='', stderr='Unit already exists. Invocation ID: ' + old_id)
@@ -184,12 +184,12 @@ class Transaction(unittest.TestCase):
                 self.assertEqual(json.loads(self.output.getvalue().splitlines()[-1])['code'], 'unknown')
         self.assertNotEqual(markers[0], markers[1])
         for marker in markers:
-            self.assertRegex(marker, r'^EMAKI_INSTALL_REQUEST=[0-9a-f]{32}$')
+            self.assertRegex(marker, r'^LIMMA_INSTALL_REQUEST=[0-9a-f]{32}$')
 
     def test_failed_install_retains_invocation_diagnostic(self):
         finished = dict(type='finished', action='install', ok=False, message='Installation failed.')
         cause = 'Not enough free space: needs 1.5 GB, 257.5 MB is free.'
-        launch = Mock(returncode=1, stdout='', stderr='Running as unit: emaki-programs-install.service')
+        launch = Mock(returncode=1, stdout='', stderr='Running as unit: limma-programs-install.service')
         journal = Mock(returncode=0, stdout='\n'.join(json.dumps({'MESSAGE': text}) for text in
                        ('x' * 5000, '\x1b[31m' + cause + '\x1b[0m', json.dumps(finished))))
         with patch.object(helper, 'update_backend'), patch.object(helper, 'revalidate', return_value={'targets': ['extra/hello']}), patch.object(helper.subprocess, 'run', side_effect=[launch, journal]):
@@ -372,10 +372,10 @@ class Transaction(unittest.TestCase):
 
 
     def test_install_only_wrapper_does_not_update_again(self):
-        module = runpy.run_path(str(ROOT / 'scripts/emaki-update'))
+        module = runpy.run_path(str(ROOT / 'scripts/limma-update'))
         preflight, run, update = Mock(), Mock(return_value=0), Mock()
         with patch.dict(module['main'].__globals__, preflight=preflight, run=run, update=update,
-                        inhibit=lambda **kwargs: contextlib.nullcontext(42)), patch.object(os, 'geteuid', return_value=0), patch.object(sys, 'argv', ['emaki-update', '--noninteractive', '--install-only', 'extra/hello', 'extra/library']):
+                        inhibit=lambda **kwargs: contextlib.nullcontext(42)), patch.object(os, 'geteuid', return_value=0), patch.object(sys, 'argv', ['limma-update', '--noninteractive', '--install-only', 'extra/hello', 'extra/library']):
             self.assertEqual(module['main'](), 0)
         preflight.assert_called_once_with(targets=['extra/hello', 'extra/library'])
         update.assert_not_called()
@@ -384,11 +384,11 @@ class Transaction(unittest.TestCase):
         self.assertEqual(run.call_args.kwargs['inhibitor'], 42)
 
     def test_install_only_rejects_invalid_targets_before_any_transaction(self):
-        module = runpy.run_path(str(ROOT / 'scripts/emaki-update'))
+        module = runpy.run_path(str(ROOT / 'scripts/limma-update'))
         preflight, run = Mock(), Mock()
         with patch.dict(module['main'].__globals__, preflight=preflight, run=run):
             for target in ('', '--root/x', 'extra/../x'):
-                with self.subTest(target=target), patch.object(sys, 'argv', ['emaki-update', '--install-only=' + target]), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                with self.subTest(target=target), patch.object(sys, 'argv', ['limma-update', '--install-only=' + target]), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                     module['main']()
         preflight.assert_not_called()
         run.assert_not_called()
@@ -414,10 +414,10 @@ class Transaction(unittest.TestCase):
             self.assertTrue(calls[-1][1])
 
     def test_wrapper_passes_install_to_full_upgrade_with_preflight(self):
-        module = runpy.run_path(str(ROOT / 'scripts/emaki-update'))
+        module = runpy.run_path(str(ROOT / 'scripts/limma-update'))
         preflight, run = Mock(), Mock(return_value=0)
         with patch.dict(module['main'].__globals__, preflight=preflight, run=run,
-                        inhibit=lambda **kwargs: contextlib.nullcontext(42), upgrades=Mock(return_value={}), held=Mock(return_value={})), patch.object(os, 'geteuid', return_value=0), patch.object(sys, 'argv', ['emaki-update', '--noninteractive', '--install', 'extra/hello']):
+                        inhibit=lambda **kwargs: contextlib.nullcontext(42), upgrades=Mock(return_value={}), held=Mock(return_value={})), patch.object(os, 'geteuid', return_value=0), patch.object(sys, 'argv', ['limma-update', '--noninteractive', '--install', 'extra/hello']):
             self.assertEqual(module['main'](), 0)
             preflight.assert_called_once_with(targets=['extra/hello'])
             self.assertTrue(all(call.kwargs['inhibitor'] == 42 for call in run.call_args_list))

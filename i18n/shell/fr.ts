@@ -1759,33 +1759,33 @@
             <translation>%1 % restants — branchez bientôt l’ordinateur.</translation>
         </message>
         <message>
-            <source>Emaki could not lock the screen before sleep, so it ended the session.</source>
-            <translation>Emaki n’a pas pu verrouiller l’écran avant la mise en veille et a donc fermé la session.</translation>
+            <source>LIMMA could not lock the screen before sleep, so it ended the session.</source>
+            <translation>LIMMA n’a pas pu verrouiller l’écran avant la mise en veille et a donc fermé la session.</translation>
         </message>
         <message>
-            <source>Emaki could not lock the screen before sleep and could not end the session.</source>
-            <translation>Emaki n’a pas pu verrouiller l’écran avant la mise en veille ni fermer la session.</translation>
+            <source>LIMMA could not lock the screen before sleep and could not end the session.</source>
+            <translation>LIMMA n’a pas pu verrouiller l’écran avant la mise en veille ni fermer la session.</translation>
         </message>
         <message>
-            <source>Emaki could not lock the screen before sleep. It tried again after waking.</source>
-            <translation>Emaki n’a pas pu verrouiller l’écran avant la mise en veille. Une nouvelle tentative a eu lieu au réveil.</translation>
+            <source>LIMMA could not lock the screen before sleep. It tried again after waking.</source>
+            <translation>LIMMA n’a pas pu verrouiller l’écran avant la mise en veille. Une nouvelle tentative a eu lieu au réveil.</translation>
         </message>
         <message>
-            <source>Emaki could not lock the screen when sleep was requested.</source>
-            <translation>Emaki n’a pas pu verrouiller l’écran lors de la demande de mise en veille.</translation>
+            <source>LIMMA could not lock the screen when sleep was requested.</source>
+            <translation>LIMMA n’a pas pu verrouiller l’écran lors de la demande de mise en veille.</translation>
         </message>
         <message>
-            <source>Emaki could not lock the screen before sleep.</source>
-            <translation>Emaki n’a pas pu verrouiller l’écran avant la mise en veille.</translation>
+            <source>LIMMA could not lock the screen before sleep.</source>
+            <translation>LIMMA n’a pas pu verrouiller l’écran avant la mise en veille.</translation>
         </message>
         <message>
             <source>Settings</source>
             <translation>Paramètres</translation>
         </message>
         <message>
-            <source>Emaki Calendar</source>
+            <source>LIMMA Calendar</source>
             <extracomment>Display name for calendar reminders; the application identifier stays unchanged.</extracomment>
-            <translation>Calendrier Emaki</translation>
+            <translation>Calendrier LIMMA</translation>
         </message>
     </context>
     <context>
@@ -2283,8 +2283,8 @@
             <translation>Licences</translation>
         </message>
         <message>
-            <source>You may redistribute and modify Emaki's own code under GPL-3.0-or-later. It comes with no warranty. Third-party software, fonts, images and map data keep their own licenses. Full license texts are in %1.</source>
-            <translation>Vous pouvez redistribuer et modifier le code propre à Emaki sous licence GPL-3.0-or-later. Il est fourni sans aucune garantie. Les logiciels, polices, images et données cartographiques tiers conservent leurs propres licences. Les textes complets des licences se trouvent dans %1.</translation>
+            <source>You may redistribute and modify LIMMA's own code under GPL-3.0-or-later. It comes with no warranty. Third-party software, fonts, images and map data keep their own licenses. Full license texts are in %1.</source>
+            <translation>Vous pouvez redistribuer et modifier le code propre à LIMMA sous licence GPL-3.0-or-later. Il est fourni sans aucune garantie. Les logiciels, polices, images et données cartographiques tiers conservent leurs propres licences. Les textes complets des licences se trouvent dans %1.</translation>
         </message>
         <message>
             <source>Help</source>
@@ -2967,12 +2967,12 @@
             <translation>Réinitialiser</translation>
         </message>
         <message>
-            <source>Reset Emaki settings</source>
-            <translation>Réinitialiser les paramètres d’Emaki</translation>
+            <source>Reset LIMMA settings</source>
+            <translation>Réinitialiser les paramètres d’LIMMA</translation>
         </message>
         <message>
-            <source>Return Emaki's own settings to their defaults. Your files and app settings are not touched.</source>
-            <translation>Rétablissez les paramètres par défaut d’Emaki. Vos fichiers et les paramètres de vos applications restent inchangés.</translation>
+            <source>Return LIMMA's own settings to their defaults. Your files and app settings are not touched.</source>
+            <translation>Rétablissez les paramètres par défaut d’LIMMA. Vos fichiers et les paramètres de vos applications restent inchangés.</translation>
         </message>
         <message>
             <source>Undo</source>
@@ -2995,8 +2995,8 @@
             <translation>Ces éléments restent inchangés :</translation>
         </message>
         <message>
-            <source>A copy of your current Emaki settings is kept, so you can undo the reset.</source>
-            <translation>Une copie de vos paramètres actuels d’Emaki est conservée pour vous permettre d’annuler la réinitialisation.</translation>
+            <source>A copy of your current LIMMA settings is kept, so you can undo the reset.</source>
+            <translation>Une copie de vos paramètres actuels d’LIMMA est conservée pour vous permettre d’annuler la réinitialisation.</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -3152,8 +3152,8 @@
             <translation>Choisissez quelles applications peuvent vous notifier et quand rester silencieux.</translation>
         </message>
         <message>
-            <source>Choose an Emaki wallpaper or your own picture.</source>
-            <translation>Choisissez un fond d’écran Emaki ou votre propre image.</translation>
+            <source>Choose an LIMMA wallpaper or your own picture.</source>
+            <translation>Choisissez un fond d’écran LIMMA ou votre propre image.</translation>
         </message>
         <message>
             <source>Choose your language, regional formats and clock settings.</source>
@@ -3172,8 +3172,8 @@
             <translation>Votre compte, votre photo et votre mot de passe, ainsi que les autres utilisateurs de cet ordinateur.</translation>
         </message>
         <message>
-            <source>Your Emaki version and this computer.</source>
-            <translation>Votre version d’Emaki et cet ordinateur.</translation>
+            <source>Your LIMMA version and this computer.</source>
+            <translation>Votre version d’LIMMA et cet ordinateur.</translation>
         </message>
         <message>
             <source>Choose the release channel for future updates.</source>
@@ -3600,8 +3600,8 @@
             <translation>Journal système</translation>
         </message>
         <message>
-            <source>Shell and service errors are in the system journal (emaki-shell.service and lili.service). This page does not collect or upload reports.</source>
-            <translation>Les erreurs du bureau et des services se trouvent dans le journal système (emaki-shell.service et lili.service). Cette page ne collecte ni ne téléverse de rapports.</translation>
+            <source>Shell and service errors are in the system journal (limma-shell.service and lili.service). This page does not collect or upload reports.</source>
+            <translation>Les erreurs du bureau et des services se trouvent dans le journal système (limma-shell.service et lili.service). Cette page ne collecte ni ne téléverse de rapports.</translation>
         </message>
     </context>
     <context>
@@ -4298,8 +4298,8 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Choisir une image…</translation>
         </message>
         <message>
-            <source>Emaki wallpapers</source>
-            <translation>Fonds d’écran Emaki</translation>
+            <source>LIMMA wallpapers</source>
+            <translation>Fonds d’écran LIMMA</translation>
         </message>
         <message>
             <source>Choose a wallpaper from the installed collection.</source>
@@ -4393,8 +4393,8 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>La radio sans fil est bloquée par le système.</translation>
         </message>
         <message>
-            <source>On. Emaki joins saved networks by itself.</source>
-            <translation>Activé. Emaki se connecte automatiquement aux réseaux enregistrés.</translation>
+            <source>On. LIMMA joins saved networks by itself.</source>
+            <translation>Activé. LIMMA se connecte automatiquement aux réseaux enregistrés.</translation>
         </message>
         <message>
             <source>Off. Turn Wi-Fi on to see nearby networks.</source>
@@ -4704,8 +4704,8 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Une application</translation>
         </message>
         <message>
-            <source>Some startup files are not signed, so Emaki will not start with Secure Boot on. Free some disk space, then choose Sign again.</source>
-            <translation>Certains fichiers de démarrage ne sont pas signés ; Emaki ne démarrera donc pas avec Secure Boot activé. Libérez de l’espace disque, puis choisissez Signer à nouveau.</translation>
+            <source>Some startup files are not signed, so LIMMA will not start with Secure Boot on. Free some disk space, then choose Sign again.</source>
+            <translation>Certains fichiers de démarrage ne sont pas signés ; LIMMA ne démarrera donc pas avec Secure Boot activé. Libérez de l’espace disque, puis choisissez Signer à nouveau.</translation>
         </message>
         <message>
             <source>The Secure Boot state could not be read.</source>
@@ -4716,12 +4716,12 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Une confirmation est en attente du prochain redémarrage.</translation>
         </message>
         <message>
-            <source>This computer's key is not confirmed yet. Until it is, Emaki cannot start with Secure Boot on.</source>
-            <translation>La clé de cet ordinateur n’est pas encore confirmée. Tant qu’elle ne l’est pas, Emaki ne peut pas démarrer avec Secure Boot activé.</translation>
+            <source>This computer's key is not confirmed yet. Until it is, LIMMA cannot start with Secure Boot on.</source>
+            <translation>La clé de cet ordinateur n’est pas encore confirmée. Tant qu’elle ne l’est pas, LIMMA ne peut pas démarrer avec Secure Boot activé.</translation>
         </message>
         <message>
-            <source>Secure Boot is on. Emaki signs its startup files with this computer's key.</source>
-            <translation>Secure Boot est activé. Emaki signe ses fichiers de démarrage avec la clé de cet ordinateur.</translation>
+            <source>Secure Boot is on. LIMMA signs its startup files with this computer's key.</source>
+            <translation>Secure Boot est activé. LIMMA signe ses fichiers de démarrage avec la clé de cet ordinateur.</translation>
         </message>
         <message>
             <source>Secure Boot is off. This computer's key is confirmed, so you can turn Secure Boot on in your firmware settings.</source>
@@ -4776,8 +4776,8 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Terminez la configuration de Secure Boot.</translation>
         </message>
         <message>
-            <source>This computer's key is not confirmed, so Emaki cannot start with Secure Boot on. Open Settings to get a one-time password, then confirm the key at the next restart.</source>
-            <translation>La clé de cet ordinateur n’est pas confirmée ; Emaki ne peut donc pas démarrer avec Secure Boot activé. Ouvrez les Paramètres pour obtenir un mot de passe à usage unique, puis confirmez la clé au prochain redémarrage.</translation>
+            <source>This computer's key is not confirmed, so LIMMA cannot start with Secure Boot on. Open Settings to get a one-time password, then confirm the key at the next restart.</source>
+            <translation>La clé de cet ordinateur n’est pas confirmée ; LIMMA ne peut donc pas démarrer avec Secure Boot activé. Ouvrez les Paramètres pour obtenir un mot de passe à usage unique, puis confirmez la clé au prochain redémarrage.</translation>
         </message>
         <message>
             <source>Open Settings</source>
@@ -4804,8 +4804,8 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Les fichiers de démarrage ne sont pas signés.</translation>
         </message>
         <message>
-            <source>An update could not sign them, so Emaki will not start with Secure Boot on. Free some disk space, then open Settings and choose Sign again.</source>
-            <translation>Une mise à jour n’a pas pu les signer ; Emaki ne démarrera donc pas avec Secure Boot activé. Libérez de l’espace disque, puis ouvrez les Paramètres et choisissez Signer à nouveau.</translation>
+            <source>An update could not sign them, so LIMMA will not start with Secure Boot on. Free some disk space, then open Settings and choose Sign again.</source>
+            <translation>Une mise à jour n’a pas pu les signer ; LIMMA ne démarrera donc pas avec Secure Boot activé. Libérez de l’espace disque, puis ouvrez les Paramètres et choisissez Signer à nouveau.</translation>
         </message>
         <message>
             <source>Number of minutes</source>
@@ -4836,8 +4836,8 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Une clé sudo permet à un agent d’IA d’agir en tant qu’administrateur</translation>
         </message>
         <message>
-            <source>While a key is active, the agent and everything it starts can run any command as administrator without asking you. It can change or delete system files and your files. Any program that can control the agent can use the key too. Emaki never stores your password.</source>
-            <translation>Tant qu’une clé est active, l’agent et tout ce qu’il lance peuvent exécuter n’importe quelle commande en tant qu’administrateur sans vous le demander. Ils peuvent modifier ou supprimer les fichiers système et vos fichiers. Tout programme pouvant contrôler l’agent peut aussi utiliser la clé. Emaki ne stocke jamais votre mot de passe.</translation>
+            <source>While a key is active, the agent and everything it starts can run any command as administrator without asking you. It can change or delete system files and your files. Any program that can control the agent can use the key too. LIMMA never stores your password.</source>
+            <translation>Tant qu’une clé est active, l’agent et tout ce qu’il lance peuvent exécuter n’importe quelle commande en tant qu’administrateur sans vous le demander. Ils peuvent modifier ou supprimer les fichiers système et vos fichiers. Tout programme pouvant contrôler l’agent peut aussi utiliser la clé. LIMMA ne stocke jamais votre mot de passe.</translation>
         </message>
         <message>
             <source>You choose how long: a number of minutes (at least 5), a number of the agent's turns, or the agent's whole session. The key stays through screen lock and sleep. It ends when its time or turns run out, when the agent stops, when you sign out, or when you revoke it: click the key in the panel or press Super+Ctrl+Esc.</source>
@@ -4906,12 +4906,12 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Fenêtre n° %1</translation>
         </message>
         <message>
-            <source>Welcome to Emaki</source>
-            <translation>Bienvenue dans Emaki</translation>
+            <source>Welcome to LIMMA</source>
+            <translation>Bienvenue dans LIMMA</translation>
         </message>
         <message>
-            <source>Emaki is a ready-to-use desktop where your windows sit side by side on one long strip.</source>
-            <translation>Emaki est un bureau prêt à l’emploi où vos fenêtres sont côte à côte sur une longue bande.</translation>
+            <source>LIMMA is a ready-to-use desktop where your windows sit side by side on one long strip.</source>
+            <translation>LIMMA est un bureau prêt à l’emploi où vos fenêtres sont côte à côte sur une longue bande.</translation>
         </message>
         <message>
             <source>This short tour shows the basics. It takes about a minute.</source>
@@ -4970,8 +4970,8 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Installez vos programmes depuis un seul endroit et modifiez tout le reste dans les Paramètres.</translation>
         </message>
         <message>
-            <source>Open the launcher with Super + D or the Emaki button at the top left, then type a name.</source>
-            <translation>Ouvrez le lanceur avec Super + D ou le bouton Emaki en haut à gauche, puis saisissez un nom.</translation>
+            <source>Open the launcher with Super + D or the LIMMA button at the top left, then type a name.</source>
+            <translation>Ouvrez le lanceur avec Super + D ou le bouton LIMMA en haut à gauche, puis saisissez un nom.</translation>
         </message>
         <message>
             <source>LIMMA Store</source>
@@ -5070,12 +5070,12 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Wi-Fi sans fil radio activé désactivé connexion</translation>
         </message>
         <message>
-            <source>Network status is unavailable. The wireless radio is blocked by the system. On. Emaki joins saved networks by itself. Off. Turn Wi-Fi on to see nearby networks.</source>
-            <translation>L’état du réseau est indisponible. La radio sans fil est bloquée par le système. Activé. Emaki se connecte automatiquement aux réseaux enregistrés. Désactivé. Activez le Wi-Fi pour voir les réseaux à proximité.</translation>
+            <source>Network status is unavailable. The wireless radio is blocked by the system. On. LIMMA joins saved networks by itself. Off. Turn Wi-Fi on to see nearby networks.</source>
+            <translation>L’état du réseau est indisponible. La radio sans fil est bloquée par le système. Activé. LIMMA se connecte automatiquement aux réseaux enregistrés. Désactivé. Activez le Wi-Fi pour voir les réseaux à proximité.</translation>
         </message>
         <message>
-            <source>Emaki joins saved networks by itself.</source>
-            <translation>Emaki se connecte automatiquement aux réseaux enregistrés.</translation>
+            <source>LIMMA joins saved networks by itself.</source>
+            <translation>LIMMA se connecte automatiquement aux réseaux enregistrés.</translation>
         </message>
         <message>
             <source>Other networks</source>
@@ -5282,16 +5282,16 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Fond d’écran</translation>
         </message>
         <message>
-            <source>Choose an Emaki wallpaper or your own picture.</source>
-            <translation>Choisissez un fond d’écran Emaki ou votre propre image.</translation>
+            <source>Choose an LIMMA wallpaper or your own picture.</source>
+            <translation>Choisissez un fond d’écran LIMMA ou votre propre image.</translation>
         </message>
         <message>
-            <source>Emaki wallpapers</source>
-            <translation>Fonds d’écran Emaki</translation>
+            <source>LIMMA wallpapers</source>
+            <translation>Fonds d’écran LIMMA</translation>
         </message>
         <message>
-            <source>Emaki wallpapers background picture</source>
-            <translation>fonds d’écran Emaki arrière-plan image</translation>
+            <source>LIMMA wallpapers background picture</source>
+            <translation>fonds d’écran LIMMA arrière-plan image</translation>
         </message>
         <message>
             <source>Your own picture</source>
@@ -6398,16 +6398,16 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>À propos</translation>
         </message>
         <message>
-            <source>This Emaki version and this computer’s hardware.</source>
-            <translation>Cette version d’Emaki et le matériel de cet ordinateur.</translation>
+            <source>This LIMMA version and this computer’s hardware.</source>
+            <translation>Cette version d’LIMMA et le matériel de cet ordinateur.</translation>
         </message>
         <message>
             <source>Version</source>
             <translation>Version</translation>
         </message>
         <message>
-            <source>Emaki version release version</source>
-            <translation>version Emaki publication version</translation>
+            <source>LIMMA version release version</source>
+            <translation>version LIMMA publication version</translation>
         </message>
         <message>
             <source>This computer</source>
@@ -6486,16 +6486,16 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>La reconnaissance de codes QR nécessite zbarimg.</translation>
         </message>
         <message>
-            <source>Reset Emaki settings</source>
-            <translation>Réinitialiser les paramètres d’Emaki</translation>
+            <source>Reset LIMMA settings</source>
+            <translation>Réinitialiser les paramètres d’LIMMA</translation>
         </message>
         <message>
-            <source>Reset Emaki settings defaults restore undo</source>
-            <translation>réinitialiser paramètres Emaki valeurs défaut restaurer annuler</translation>
+            <source>Reset LIMMA settings defaults restore undo</source>
+            <translation>réinitialiser paramètres LIMMA valeurs défaut restaurer annuler</translation>
         </message>
         <message>
-            <source>Return Emaki's own settings to their defaults. Your files and app settings are not touched.</source>
-            <translation>Rétablissez les paramètres par défaut d’Emaki. Vos fichiers et les paramètres de vos applications restent inchangés.</translation>
+            <source>Return LIMMA's own settings to their defaults. Your files and app settings are not touched.</source>
+            <translation>Rétablissez les paramètres par défaut d’LIMMA. Vos fichiers et les paramètres de vos applications restent inchangés.</translation>
         </message>
         <message>
             <source>Your files and app settings are not touched.</source>
@@ -6612,8 +6612,8 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>La personnalisation de votre panneau n’a pas pu être chargée.</translation>
         </message>
         <message>
-            <source>It was set aside (%1). Emaki is using its own panel until you sign in again.</source>
-            <translation>Elle a été mise de côté (%1). Emaki utilise son propre panneau jusqu’à votre prochaine ouverture de session.</translation>
+            <source>It was set aside (%1). LIMMA is using its own panel until you sign in again.</source>
+            <translation>Elle a été mise de côté (%1). LIMMA utilise son propre panneau jusqu’à votre prochaine ouverture de session.</translation>
         </message>
         <message>
             <source>Report…</source>
@@ -6677,8 +6677,8 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Raccourcis clavier</translation>
         </message>
         <message>
-            <source>Emaki defaults · Personal changes may differ.</source>
-            <translation>Valeurs par défaut d’Emaki · Vos modifications personnelles peuvent différer.</translation>
+            <source>LIMMA defaults · Personal changes may differ.</source>
+            <translation>Valeurs par défaut d’LIMMA · Vos modifications personnelles peuvent différer.</translation>
         </message>
         <message>
             <source>Search shortcuts</source>
@@ -6993,8 +6993,8 @@ Les blocs partagés ou compressés peuvent réduire l’espace récupéré. Seul
             <translation>Suivi des tours</translation>
         </message>
         <message>
-            <source>Let the agent tell Emaki when each turn ends, so a key can count turns.</source>
-            <translation>Permettez à l’agent d’indiquer à Emaki la fin de chaque tour, afin qu’une clé puisse les compter.</translation>
+            <source>Let the agent tell LIMMA when each turn ends, so a key can count turns.</source>
+            <translation>Permettez à l’agent d’indiquer à LIMMA la fin de chaque tour, afin qu’une clé puisse les compter.</translation>
         </message>
     </context>
     <context>
@@ -7858,8 +7858,8 @@ Enregistrez d’abord votre travail.</translation>
             <translation>Fermer l’accueil</translation>
         </message>
         <message>
-            <source>Start using Emaki</source>
-            <translation>Commencer à utiliser Emaki</translation>
+            <source>Start using LIMMA</source>
+            <translation>Commencer à utiliser LIMMA</translation>
         </message>
         <message>
             <source>command</source>
@@ -7896,8 +7896,8 @@ Enregistrez d’abord votre travail.</translation>
     <context>
         <name>WelcomeWindow</name>
         <message>
-            <source>Welcome to Emaki</source>
-            <translation>Bienvenue dans Emaki</translation>
+            <source>Welcome to LIMMA</source>
+            <translation>Bienvenue dans LIMMA</translation>
         </message>
     </context>
     <context>
@@ -7923,8 +7923,8 @@ Enregistrez d’abord votre travail.</translation>
             <translation>Impossible d’enregistrer l’avancement de la mise à jour. Cet écran pourrait réapparaître à la prochaine connexion.</translation>
         </message>
         <message>
-            <source>What's new in Emaki 1.1</source>
-            <translation>Nouveautés d’Emaki 1.1</translation>
+            <source>What's new in LIMMA 1.1</source>
+            <translation>Nouveautés d’LIMMA 1.1</translation>
         </message>
         <message>
             <source>Themes for your desktop</source>
@@ -8123,8 +8123,8 @@ Enregistrez d’abord votre travail.</translation>
             <translation>problème signaler erreur aide avis</translation>
         </message>
         <message>
-            <source>Reset Emaki settings</source>
-            <translation>Réinitialiser les paramètres d’Emaki</translation>
+            <source>Reset LIMMA settings</source>
+            <translation>Réinitialiser les paramètres d’LIMMA</translation>
         </message>
         <message>
             <source>reset defaults restore settings</source>
@@ -8329,40 +8329,40 @@ Enregistrez d’abord votre travail.</translation>
             <translation>Annuler la modification</translation>
         </message>
         <message>
-            <source>Emaki settings could not be reset. Try again.</source>
-            <translation>Impossible de réinitialiser les paramètres d’Emaki. Réessayez.</translation>
+            <source>LIMMA settings could not be reset. Try again.</source>
+            <translation>Impossible de réinitialiser les paramètres d’LIMMA. Réessayez.</translation>
         </message>
         <message>
-            <source>Your previous Emaki settings could not be restored. Try Undo again.</source>
-            <translation>Impossible de restaurer vos paramètres précédents d’Emaki. Réessayez avec Annuler la modification.</translation>
+            <source>Your previous LIMMA settings could not be restored. Try Undo again.</source>
+            <translation>Impossible de restaurer vos paramètres précédents d’LIMMA. Réessayez avec Annuler la modification.</translation>
         </message>
         <message>
-            <source>Emaki settings are back to their defaults.</source>
-            <translation>Les paramètres d’Emaki ont repris leurs valeurs par défaut.</translation>
+            <source>LIMMA settings are back to their defaults.</source>
+            <translation>Les paramètres d’LIMMA ont repris leurs valeurs par défaut.</translation>
         </message>
         <message>
-            <source>Emaki settings could not be reset, but some may show their defaults until you change a setting or log in again. Try the reset again, or Undo.</source>
-            <translation>Impossible de réinitialiser les paramètres d’Emaki, mais certains peuvent afficher leurs valeurs par défaut jusqu’à ce que vous modifiiez un paramètre ou rouvriez votre session. Réessayez la réinitialisation, ou choisissez Annuler la modification.</translation>
+            <source>LIMMA settings could not be reset, but some may show their defaults until you change a setting or log in again. Try the reset again, or Undo.</source>
+            <translation>Impossible de réinitialiser les paramètres d’LIMMA, mais certains peuvent afficher leurs valeurs par défaut jusqu’à ce que vous modifiiez un paramètre ou rouvriez votre session. Réessayez la réinitialisation, ou choisissez Annuler la modification.</translation>
         </message>
         <message>
             <source>The reset could not be confirmed. Undo puts back what it can; History shows the rest.</source>
             <translation>La réinitialisation n’a pas pu être confirmée. Annuler la modification restaure ce qui peut l’être ; l’historique indique le reste.</translation>
         </message>
         <message>
-            <source>Some Emaki settings could not be reset. Undo puts everything back.</source>
-            <translation>Certains paramètres d’Emaki n’ont pas pu être réinitialisés. Annuler la modification rétablit tout.</translation>
+            <source>Some LIMMA settings could not be reset. Undo puts everything back.</source>
+            <translation>Certains paramètres d’LIMMA n’ont pas pu être réinitialisés. Annuler la modification rétablit tout.</translation>
         </message>
         <message>
             <source>The reset could not be confirmed. Reopen Settings to check your settings.</source>
             <translation>La réinitialisation n’a pas pu être confirmée. Rouvrez les Paramètres pour vérifier vos réglages.</translation>
         </message>
         <message>
-            <source>Emaki settings could not be reset. Nothing was changed.</source>
-            <translation>Impossible de réinitialiser les paramètres d’Emaki. Rien n’a été modifié.</translation>
+            <source>LIMMA settings could not be reset. Nothing was changed.</source>
+            <translation>Impossible de réinitialiser les paramètres d’LIMMA. Rien n’a été modifié.</translation>
         </message>
         <message>
-            <source>Your previous Emaki settings are restored.</source>
-            <translation>Vos paramètres précédents d’Emaki sont restaurés.</translation>
+            <source>Your previous LIMMA settings are restored.</source>
+            <translation>Vos paramètres précédents d’LIMMA sont restaurés.</translation>
         </message>
         <message>
             <source>Dock pins, Night Light and screen blanking are restored. Other settings changed after the reset, so they stay as they are; see History.</source>
@@ -8373,8 +8373,8 @@ Enregistrez d’abord votre travail.</translation>
             <translation>Les éléments épinglés au dock, l’éclairage nocturne et l’extinction de l’écran sont restaurés. On ignore si les autres paramètres ont été réinitialisés ; consultez l’historique.</translation>
         </message>
         <message>
-            <source>Your Emaki settings were kept. Some may show their defaults until you change a setting or log in again.</source>
-            <translation>Vos paramètres d’Emaki ont été conservés. Certains peuvent afficher leurs valeurs par défaut jusqu’à ce que vous modifiiez un paramètre ou rouvriez votre session.</translation>
+            <source>Your LIMMA settings were kept. Some may show their defaults until you change a setting or log in again.</source>
+            <translation>Vos paramètres d’LIMMA ont été conservés. Certains peuvent afficher leurs valeurs par défaut jusqu’à ce que vous modifiiez un paramètre ou rouvriez votre session.</translation>
         </message>
     </context>
     <context>

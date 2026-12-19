@@ -6,15 +6,15 @@ import os
 from pathlib import Path
 import tempfile
 
-os.environ['EMAKI_LANGUAGE'] = 'en_XA'
-os.environ['EMAKI_LOCALE_DIR'] = str(Path(__file__).resolve().parents[3] / 'i18n/locale')
+os.environ['LIMMA_LANGUAGE'] = 'en_XA'
+os.environ['LIMMA_LOCALE_DIR'] = str(Path(__file__).resolve().parents[3] / 'i18n/locale')
 
 import interactions  # noqa: E402
 
 QML = '''import QtQuick
 import QtTest
 import Quickshell
-import Emaki.I18n
+import LIMMA.I18n
 import ".." as UI
 ShellRoot {
     TestCase { id: frame; when: false }
@@ -65,12 +65,12 @@ def main():
     root = interactions.ROOT
     output = root / '.cache/evidence/i18n/programs-en_XA.png'
     output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='emaki-programs-i18n-') as directory:
+    with tempfile.TemporaryDirectory(prefix='limma-programs-i18n-') as directory:
         entry = Path(directory) / 'PseudoTest.qml'
         entry.write_text(QML)
         log = interactions.run(entry=entry, extra={
-            'EMAKI_LANGUAGE': 'en_XA',
-            'EMAKI_LOCALE_DIR': str(root / 'i18n/locale'),
+            'LIMMA_LANGUAGE': 'en_XA',
+            'LIMMA_LOCALE_DIR': str(root / 'i18n/locale'),
             'QML_IMPORT_PATH': str(root / '.cache/i18n-native/qml') + os.pathsep + os.environ.get('QML_IMPORT_PATH', ''),
             'TEST_PSEUDO_IMAGE': str(output),
             'TEST_UPDATE_WARNINGS': json.dumps(catalog.warnings_for([{'name': 'linux', 'aur': False}])),

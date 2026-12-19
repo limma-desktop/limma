@@ -24,18 +24,18 @@ with tempfile.TemporaryDirectory(prefix='settings-system-pages-') as temporary:
     for name in ('home', 'config', 'data', 'cache', 'state', 'bin'):
         (base / name).mkdir(mode=0o700)
     replies = {
-        'emaki-settings-power': {'schema_version': 1, 'state': 'ready',
+        'limma-settings-power': {'schema_version': 1, 'state': 'ready',
             'values': {'blank_battery': 330, 'blank_ac': 600, 'lock_delay': 300, 'lid': 'system'},
             'defaults': {}, 'batteries': [{'name': 'BAT0', 'percent': 76, 'charging': True,
                                           'health': 94, 'charge_limit': 80}]},
-        'emaki-settings-apps': {'schema_version': 1, 'ok': True, 'applications': [], 'startup': []},
-        'emaki-settings-about': {'schema_version': 1, 'status': 'ready', 'details': {
+        'limma-settings-apps': {'schema_version': 1, 'ok': True, 'applications': [], 'startup': []},
+        'limma-settings-about': {'schema_version': 1, 'status': 'ready', 'details': {
             'version': '0.5.0', 'channel': 'testing', 'computer': 'Portable computer',
             'processor': 'Example processor', 'memory': '16 GiB', 'graphics': 'Integrated graphics',
             'disk': '512 GiB total · 240 GiB free', 'firmware': 'Firmware 1.0',
             'kernel': '6.18', 'window_manager': 'niri 26.04'}},
-        'emaki-update-channel': {'schema_version': 1, 'status': 'read', 'channel': 'stable', 'editable': True},
-        'emaki-machine-settings': {'schema_version': 1, 'status': 'read', 'settings': [
+        'limma-update-channel': {'schema_version': 1, 'status': 'read', 'channel': 'stable', 'editable': True},
+        'limma-machine-settings': {'schema_version': 1, 'status': 'read', 'settings': [
             {'key': key, 'value': value, 'editable': True, 'source': 'machine'} for key, value in
             [('locale.language', 'en_US.UTF-8'), ('locale.formats', ''), ('time.zone', 'UTC'), ('time.automatic', True)]]},
     }
@@ -66,7 +66,7 @@ SettingsIpcHarness {
   }
  }
 }''')
-    env = dict(os.environ, HOME=str(base / 'home'), USER='Emaki', XDG_CONFIG_HOME=str(base / 'config'),
+    env = dict(os.environ, HOME=str(base / 'home'), USER='LIMMA', XDG_CONFIG_HOME=str(base / 'config'),
                XDG_CONFIG_DIRS=str(base / 'config'), XDG_DATA_HOME=str(base / 'data'),
                XDG_DATA_DIRS=str(base / 'data'), XDG_CACHE_HOME=str(base / 'cache'),
                XDG_STATE_HOME=str(base / 'state'), XDG_RUNTIME_DIR=str(runtime_path(base)),

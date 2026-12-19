@@ -1,0 +1,16 @@
+Usage: limma [command]
+
+Desktop help:
+  Open apps: press Super + D.
+  Getting started: open Welcome to LIMMA from the app list.
+  All shortcuts: press Super + Shift + /.
+  Your own shortcuts override LIMMA defaults, including new ones (niri bindings).
+
+Commands:
+  limma                         Show this help
+  limma settings [page]         Open settings, optionally at a page
+  limma --version               Show the LIMMA version
+  limma help                    Show this help
+  limma help --internal         Show diagnostic commands
+
+Super is the Windows key, or Command on a Mac keyboard.

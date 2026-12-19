@@ -28,7 +28,7 @@ LIMIT = 5
 # directory of its own.
 QUIET = ROOT / '.cache/launcher-refresh'
 QUIET.mkdir(parents=True, exist_ok=True)
-with tempfile.TemporaryDirectory(prefix='emaki-launcher-refresh-', dir=QUIET) as temporary:
+with tempfile.TemporaryDirectory(prefix='limma-launcher-refresh-', dir=QUIET) as temporary:
     base = Path(temporary)
     shutil.copytree(ROOT / 'shell', base / 'shell')
     (base / 'shell/launcher-refresh-test.qml').write_text(

@@ -7,7 +7,7 @@
 #include <string>
 #include <sys/types.h>
 #include <vector>
-namespace emaki::sudo_channel {
+namespace limma::sudo_channel {
 class Fd {
   int value_ = -1;
 
@@ -129,4 +129,4 @@ struct KeyDecision {
   std::uint64_t expires = 0, now = 0;
 };
 bool mayReuse(const KeyDecision &);
-} // namespace emaki::sudo_channel
+} // namespace limma::sudo_channel

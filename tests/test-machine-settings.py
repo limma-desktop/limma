@@ -28,7 +28,7 @@ import unittest
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
-PROGRAM = Path(os.environ.get('EMAKI_MACHINE_SETTINGS_UNDER_TEST', ROOT / 'scripts/emaki-machine-settings'))
+PROGRAM = Path(os.environ.get('LIMMA_MACHINE_SETTINGS_UNDER_TEST', ROOT / 'scripts/limma-machine-settings'))
 
 loader = importlib.machinery.SourceFileLoader('machine_settings', str(PROGRAM))
 spec = importlib.util.spec_from_loader(loader.name, loader)
@@ -136,10 +136,10 @@ def machine_state():
 
 class RuntimeLock(unittest.TestCase):
     def setUp(self):
-        self.directory = tempfile.TemporaryDirectory(prefix='emaki-machine-lock-')
+        self.directory = tempfile.TemporaryDirectory(prefix='limma-machine-lock-')
         self.addCleanup(self.directory.cleanup)
         self.runtime = Path(self.directory.name)
-        self.path = self.runtime / 'emaki-machine-settings.lock'
+        self.path = self.runtime / 'limma-machine-settings.lock'
         patch = mock.patch.dict(os.environ, XDG_RUNTIME_DIR=str(self.runtime))
         patch.start()
         self.addCleanup(patch.stop)
@@ -242,7 +242,7 @@ class RuntimeLock(unittest.TestCase):
 
 class Provider(unittest.TestCase):
     def setUp(self):
-        self.dir = Path(tempfile.mkdtemp(prefix='emaki-machine-settings-'))
+        self.dir = Path(tempfile.mkdtemp(prefix='limma-machine-settings-'))
         self.bin = self.dir / 'bin'
         self.bin.mkdir()
         fake = self.bin / 'busctl'
@@ -254,7 +254,7 @@ class Provider(unittest.TestCase):
         self.log.write_text('')
         self.env = {'PATH': f'{self.bin}:{os.environ["PATH"]}', 'FAKE_BUS_STATE': str(self.state),
                     'FAKE_BUS_LOG': str(self.log), 'XDG_RUNTIME_DIR': str(self.dir),
-                    'EMAKI_MACHINE_DECLARATIONS': str(self.dir / 'absent.json')}
+                    'LIMMA_MACHINE_DECLARATIONS': str(self.dir / 'absent.json')}
 
     def tearDown(self):
         shutil.rmtree(self.dir)
@@ -280,7 +280,7 @@ class Provider(unittest.TestCase):
     def declare(self, text):
         path = self.dir / 'declared.json'
         path.write_text(text)
-        self.env['EMAKI_MACHINE_DECLARATIONS'] = str(path)
+        self.env['LIMMA_MACHINE_DECLARATIONS'] = str(path)
 
     def test_installed_choices_without_machine_calls(self):
         for name, output in [('locale', 'C\nC.utf8\nen_US.utf8\nde_DE.UTF-8\nnot-a-locale'),
@@ -541,7 +541,7 @@ class Provider(unittest.TestCase):
                          ['us,ru,de', 'pc105', '', 'terminate:ctrl_alt_bksp,grp:alt_shift_toggle'])
 
     def test_a_held_lock_refuses_before_reading_or_calling(self):
-        with open(self.dir / 'emaki-machine-settings.lock', 'wb') as held:
+        with open(self.dir / 'limma-machine-settings.lock', 'wb') as held:
             os.chmod(held.name, 0o600)
             fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
             code, reply = self.run_provider('set', 'time.zone', 'UTC', FAKE_LOCK_WAIT='0.1')
@@ -585,7 +585,7 @@ class Provider(unittest.TestCase):
 
     def test_program_does_not_write_configuration(self):
         text = PROGRAM.read_text()
-        for needle in ("write_text", "write_bytes", "os.replace", "shutil", "sudo", "pkexec", "emaki-machine-settings-root"):
+        for needle in ("write_text", "write_bytes", "os.replace", "shutil", "sudo", "pkexec", "limma-machine-settings-root"):
             self.assertNotIn(needle, text)
 
 
@@ -632,12 +632,12 @@ def mutants():
         if source.count(old) != 1:
             failed.append(f'mutant anchor not unique: {old!r}')
             continue
-        with tempfile.TemporaryDirectory(prefix='emaki-machine-mutant-') as directory:
-            mutant = Path(directory) / 'emaki-machine-settings'
+        with tempfile.TemporaryDirectory(prefix='limma-machine-mutant-') as directory:
+            mutant = Path(directory) / 'limma-machine-settings'
             mutant.write_text(source.replace(old, new))
             result = subprocess.run([sys.executable, '-I', str(Path(__file__).resolve()), '--no-mutants',
                                      f'Provider.{test}'], capture_output=True, text=True, timeout=300,
-                                    env={**os.environ, 'EMAKI_MACHINE_SETTINGS_UNDER_TEST': str(mutant)})
+                                    env={**os.environ, 'LIMMA_MACHINE_SETTINGS_UNDER_TEST': str(mutant)})
             if result.returncode == 0:
                 failed.append(f'mutant survived {test}: {old!r} -> {new!r}')
     for line in failed:

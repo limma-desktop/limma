@@ -21,9 +21,9 @@ reaper.guard()
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'update-manager'))
-import emaki_update_inhibit as lease
+import limma_update_inhibit as lease
 
-SCRIPT = ROOT / 'scripts/emaki-update'
+SCRIPT = ROOT / 'scripts/limma-update'
 MODULE = runpy.run_path(str(SCRIPT))
 GLOBALS = MODULE['main'].__globals__
 LIVE = '--live' in sys.argv
@@ -88,7 +88,7 @@ class Acquisition(unittest.TestCase):
                         os.fstat(extra)
                     args = bus.call_with_unix_fd_list_sync.call_args.args
                     self.assertEqual(args[4], ('(ssss)', (
-                        'shutdown:sleep:handle-lid-switch', 'Emaki packages', 'Updating Emaki', 'block')))
+                        'shutdown:sleep:handle-lid-switch', 'LIMMA packages', 'Updating LIMMA', 'block')))
                 self.assertEqual(os.read(reader, 64), b'held')
                 self.assertEqual(os.read(reader, 1), b'')
         finally:
@@ -162,7 +162,7 @@ class Transaction(unittest.TestCase):
     def invoke(self, *, fail='', cancel='', arguments=(), preflight_error=None):
         reader, writer = os.pipe()
         os.set_blocking(reader, False)
-        with tempfile.TemporaryDirectory(prefix='emaki-update-inhibit-') as directory:
+        with tempfile.TemporaryDirectory(prefix='limma-update-inhibit-') as directory:
             backend = Path(directory) / 'backend.py'
             backend.write_text(BACKEND)
             log = Path(directory) / 'calls'
@@ -227,7 +227,7 @@ class Transaction(unittest.TestCase):
 
     def test_backend_keeps_inherited_lease_after_updater_is_killed(self):
         reader, writer = os.pipe()
-        with tempfile.TemporaryDirectory(prefix='emaki-update-owner-') as directory:
+        with tempfile.TemporaryDirectory(prefix='limma-update-owner-') as directory:
             backend = Path(directory) / 'backend.py'
             backend.write_text(
                 'import os, signal, sys\n'
@@ -292,7 +292,7 @@ class LiveInhibitor(unittest.TestCase):
             with lease.inhibit():
                 during = subprocess.run(['systemd-inhibit', '--list', '--no-pager'],
                                         capture_output=True, text=True, check=True)
-                self.assertIn('Updating Emaki', during.stdout)
+                self.assertIn('Updating LIMMA', during.stdout)
                 self.assertIn('shutdown', during.stdout)
                 self.assertIn('sleep', during.stdout)
                 self.assertIn('block', during.stdout)

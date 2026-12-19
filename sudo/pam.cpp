@@ -12,8 +12,8 @@
 #include <unistd.h>
 
 namespace {
-using namespace emaki::sudo_channel;
-constexpr const char *PendingName = "emaki-sudo-pending";
+using namespace limma::sudo_channel;
+constexpr const char *PendingName = "limma-sudo-pending";
 struct Pending {
   Fd socket;
   std::uint64_t request;
@@ -25,16 +25,16 @@ struct Pending {
 void cleanup(pam_handle_t *, void *data, int) {
   delete static_cast<Pending *>(data);
 }
-#ifdef EMAKI_PAM_TEST
-extern "C" int emaki_test_tty();
-extern "C" int emaki_test_connect();
-extern "C" int emaki_test_timeout();
-extern "C" int emaki_test_verify(pam_handle_t *);
+#ifdef LIMMA_PAM_TEST
+extern "C" int limma_test_tty();
+extern "C" int limma_test_connect();
+extern "C" int limma_test_timeout();
+extern "C" int limma_test_verify(pam_handle_t *);
 #endif
 bool terminal(pam_handle_t *pamh) {
-#ifdef EMAKI_PAM_TEST
+#ifdef LIMMA_PAM_TEST
   (void)pamh;
-  return emaki_test_tty();
+  return limma_test_tty();
 #else
   Fd tty(open("/dev/tty", O_RDONLY | O_NOCTTY | O_NONBLOCK | O_CLOEXEC));
   if (tty && isatty(tty.get()))
@@ -52,8 +52,8 @@ bool terminal(pam_handle_t *pamh) {
 #endif
 }
 bool waitPacket(int fd, Packet &packet, int milliseconds) {
-#ifdef EMAKI_PAM_TEST
-  milliseconds = emaki_test_timeout();
+#ifdef LIMMA_PAM_TEST
+  milliseconds = limma_test_timeout();
 #endif
   auto deadline = std::chrono::steady_clock::now() +
                   std::chrono::milliseconds(milliseconds);
@@ -112,8 +112,8 @@ int authenticate(pam_handle_t *pamh) {
   std::size_t length = strnlen(user, 256);
   if (!length || length > 255 || strcmp(user, "root") == 0)
     return PAM_IGNORE;
-#ifdef EMAKI_PAM_TEST
-  Fd socket(emaki_test_connect());
+#ifdef LIMMA_PAM_TEST
+  Fd socket(limma_test_connect());
 #else
   Fd socket = connectBroker();
 #endif
@@ -163,9 +163,9 @@ int authenticate(pam_handle_t *pamh) {
 } // namespace
 extern "C" int pam_sm_authenticate(pam_handle_t *pamh, int, int argc,
                                    const char **argv) {
-#ifdef EMAKI_PAM_TEST
+#ifdef LIMMA_PAM_TEST
   if (argc == 1 && strcmp(argv[0], "verify") == 0)
-    return emaki_test_verify(pamh);
+    return limma_test_verify(pamh);
 #else
   (void)argc;
   (void)argv;

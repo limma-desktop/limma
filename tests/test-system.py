@@ -17,17 +17,17 @@ import reaper
 reaper.guard()  # nothing this test starts outlives it
 
 ROOT = Path(__file__).resolve().parent.parent
-# Every state wait below, and the whole run's limit, is multiplied by EMAKI_TEST_WAIT_SCALE
+# Every state wait below, and the whole run's limit, is multiplied by LIMMA_TEST_WAIT_SCALE
 # (default 1): a slow or loaded machine (CI) raises this one knob, no wait carries its own slack.
-SCALE = float(os.environ.get('EMAKI_TEST_WAIT_SCALE') or 1)
+SCALE = float(os.environ.get('LIMMA_TEST_WAIT_SCALE') or 1)
 if '--inside' not in sys.argv:
     root = Path(tempfile.mkdtemp(prefix='sy-', dir=ROOT/'.cache'))
     for d in ('r','config','state','data','cache','tmp'): (root/d).mkdir(mode=0o700)
     (root/'bus.conf').write_text(f'<busconfig><type>session</type><listen>unix:path={runtime_path(root)}/bus</listen><auth>EXTERNAL</auth><policy context="default"><allow send_destination="*"/><allow receive_sender="*"/><allow own="*"/></policy></busconfig>')
     env = dict(os.environ, HOME=str(root), QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1', PYTHONDONTWRITEBYTECODE='1',
                XDG_RUNTIME_DIR=str(runtime_path(root)), XDG_CONFIG_HOME=str(root/'config'), XDG_STATE_HOME=str(root/'state'), XDG_DATA_HOME=str(root/'data'), XDG_DATA_DIRS=str(root/'data'), XDG_CACHE_HOME=str(root/'cache'), TMPDIR=str(root/'tmp'),
-               EMAKI_SHELL_NOTIFICATIONS='0', EMAKI_TEST_SYSTEM='1', EMAKI_TEST_MPRIS='0', EMAKI_SETTINGS_PROFILE='', NIRI_SOCKET='', EMAKI_BIN='',
-               DBUS_SYSTEM_BUS_ADDRESS='unix:path='+str(root/'missing'), PIPEWIRE_REMOTE='emaki-no-pipewire')
+               LIMMA_SHELL_NOTIFICATIONS='0', LIMMA_TEST_SYSTEM='1', LIMMA_TEST_MPRIS='0', LIMMA_SETTINGS_PROFILE='', NIRI_SOCKET='', LIMMA_BIN='',
+               DBUS_SYSTEM_BUS_ADDRESS='unix:path='+str(root/'missing'), PIPEWIRE_REMOTE='limma-no-pipewire')
     for k in ('DISPLAY','WAYLAND_DISPLAY','DBUS_SESSION_BUS_ADDRESS','QT_SCALE_FACTOR','QT_LOGGING_RULES'): env.pop(k,None)
     # The limit only stops a hung run. Measured on a 16-thread laptop (2026-10-05): 50 s at load
     # 15, 68 s at load 20-22. A large part is ~660 `qs ipc` calls (a process each, 33 ms at load
@@ -42,7 +42,7 @@ fixture=root/'cli'
 fixture.write_text('''#!/usr/bin/env python3
 import os,sys,json
 from pathlib import Path
-r=Path(os.environ['EMAKI_SYSTEM_TEST'])
+r=Path(os.environ['LIMMA_SYSTEM_TEST'])
 a=sys.argv[1:]; n=Path(sys.argv[0]).name
 with (r/'commands').open('a') as f:f.write(json.dumps([n,a])+'\\n')
 if n=='brightnessctl':
@@ -64,11 +64,11 @@ elif n=='busctl':
 elif n=='niri':
  if a != ['msg','action','quit','--skip-confirmation']: sys.exit(9)
  (r/'session').write_text('logout')
-elif n=='emaki-wallet-start':
+elif n=='limma-wallet-start':
  if a != ['--flush']: sys.exit(9)
  if (r/'wallet-fail').exists(): sys.exit(1)
  (r/'wallet-flushed').write_text('1')
-elif n=='emaki-lock':
+elif n=='limma-lock':
  import time
  if (r/'lock-fail').exists(): sys.exit(1)
  if a not in [['--wait'],['--confirm']]:sys.exit(9)
@@ -86,10 +86,10 @@ elif n=='nmcli':
 ''')
 fixture.chmod(0o700)
 (root/'brightness').write_text('70'); (root/'profile').write_text('balanced')
-for name in ('brightnessctl','powerprofilesctl','systemctl','nmcli','emaki-lock','busctl','niri','emaki-wallet-start'): (root/name).symlink_to(fixture)
+for name in ('brightnessctl','powerprofilesctl','systemctl','nmcli','limma-lock','busctl','niri','limma-wallet-start'): (root/name).symlink_to(fixture)
 # Fake wlsunset: records pid/argv and waits for SIGTERM (the guard's stdin pipe or a stop).
 (root/'wlsunset').write_text('#!/usr/bin/python3\nimport os,sys,time,json\nfrom pathlib import Path\nPath('+repr(str(root/'wlsunset.json'))+').write_text(json.dumps([os.getpid(),sys.argv[1:]]))\nwhile True: time.sleep(1)\n');(root/'wlsunset').chmod(0o700)
-os.environ.update(EMAKI_EMAKI_WALLET_START=str(root/'emaki-wallet-start'), EMAKI_BUSCTL=str(root/'busctl'), EMAKI_NIRI=str(root/'niri'), EMAKI_SYSTEM_TEST=str(root), EMAKI_BRIGHTNESSCTL=str(root/'brightnessctl'), EMAKI_POWERPROFILESCTL=str(root/'powerprofilesctl'), EMAKI_SYSTEMCTL=str(root/'systemctl'), EMAKI_NMCLI=str(root/'nmcli'), EMAKI_LOCK=str(root/'emaki-lock'), EMAKI_WLSUNSET=str(root/'wlsunset'))
+os.environ.update(LIMMA_LIMMA_WALLET_START=str(root/'limma-wallet-start'), LIMMA_BUSCTL=str(root/'busctl'), LIMMA_NIRI=str(root/'niri'), LIMMA_SYSTEM_TEST=str(root), LIMMA_BRIGHTNESSCTL=str(root/'brightnessctl'), LIMMA_POWERPROFILESCTL=str(root/'powerprofilesctl'), LIMMA_SYSTEMCTL=str(root/'systemctl'), LIMMA_NMCLI=str(root/'nmcli'), LIMMA_LOCK=str(root/'limma-lock'), LIMMA_WLSUNSET=str(root/'wlsunset'))
 # Portal sign-in opens the default http handler through GIO: a fixture browser, never a real one.
 (root/'data/applications').mkdir()
 web=root/'web.py';web.write_text('import sys,json\nfrom pathlib import Path\nPath('+repr(str(root/'web.json'))+').write_text(json.dumps(sys.argv[1:]))\n')
@@ -102,7 +102,7 @@ processes=[]
 def start(name,tray,env=None):
     q=root/name; shutil.copytree(ROOT/'shell',q)
     for source,dest in [('ClockTest.qml','shell.qml'),('SystemFixture.qml','SystemFixture.qml')]:shutil.copyfile(ROOT/'tests/fixtures'/source,q/dest)
-    log=(root/(name+'.log')).open('w'); p=subprocess.Popen(['qs','-p',str(q),'--no-color'],env=dict(env or os.environ,EMAKI_SHELL_TRAY='1' if tray else '0'),stdout=log,stderr=subprocess.STDOUT)
+    log=(root/(name+'.log')).open('w'); p=subprocess.Popen(['qs','-p',str(q),'--no-color'],env=dict(env or os.environ,LIMMA_SHELL_TRAY='1' if tray else '0'),stdout=log,stderr=subprocess.STDOUT)
     processes.append((p,log));return q,p
 
 def ipc(q,method,*args):return run(['qs','-p',str(q),'ipc','call','test',method,*map(str,args)])
@@ -155,7 +155,7 @@ def scenario(name,steps):
     d=root/name;shutil.copytree(ROOT/'shell',d);shutil.copyfile(ROOT/'tests/fixtures/SystemFixture.qml',d/'SystemFixture.qml')
     with (d/'qmldir').open('a') as f:f.write('SystemFixture 1.0 SystemFixture.qml\n')
     (d/'shell.qml').write_text(SCENARIO.replace('STEPS',',\n'.join(steps)))
-    log=(root/(name+'.log')).open('w');p=subprocess.Popen(['qs','-p',str(d),'--no-color'],env=dict(os.environ,EMAKI_SHELL_TRAY='0'),stdout=log,stderr=subprocess.STDOUT);processes.append((p,log))
+    log=(root/(name+'.log')).open('w');p=subprocess.Popen(['qs','-p',str(d),'--no-color'],env=dict(os.environ,LIMMA_SHELL_TRAY='0'),stdout=log,stderr=subprocess.STDOUT);processes.append((p,log))
     def facts():
         p.wait(timeout=40*SCALE);text=(root/(name+'.log')).read_text()
         facts=dict(json.loads(l.split('SCENARIO ',1)[1]) for l in text.splitlines() if 'SCENARIO ' in l)
@@ -164,7 +164,7 @@ def scenario(name,steps):
     return facts
 # Failed launches through the production AppCatalog, one per path: the terminal helper's state
 # (no terminal), the launcher's stderr and exit code, a crashed helper. A stand-in for
-# EMAKI_PYTHON fails the launcher run (app_scope.py) with a raw stderr line and crashes the
+# LIMMA_PYTHON fails the launcher run (app_scope.py) with a raw stderr line and crashes the
 # helper for "fixture-crash"; every other helper request runs the real helper. Nothing starts.
 LAUNCH='''import QtQuick
 import Quickshell
@@ -201,7 +201,7 @@ if json.loads(request).get('id')=='fixture-crash':sys.exit(3)
 done=subprocess.run([sys.executable,*sys.argv[1:]],input=request,text=True,capture_output=True)
 sys.stdout.write(done.stdout);sys.exit(done.returncode)
 ''');python.chmod(0o700)
-    env=dict(os.environ,EMAKI_PYTHON=str(python),EMAKI_TERMINAL=str(root/'missing'),XDG_DATA_HOME=str(root/'launch-data'),XDG_DATA_DIRS=str(root/'launch-data'),EMAKI_SHELL_TRAY='0')
+    env=dict(os.environ,LIMMA_PYTHON=str(python),LIMMA_TERMINAL=str(root/'missing'),XDG_DATA_HOME=str(root/'launch-data'),XDG_DATA_DIRS=str(root/'launch-data'),LIMMA_SHELL_TRAY='0')
     log=(root/'launch.log').open('w');p=subprocess.Popen(['qs','-p',str(d),'--no-color'],env=env,stdout=log,stderr=subprocess.STDOUT);processes.append((p,log))
     def reasons():
         p.wait(timeout=40*SCALE);text=(root/'launch.log').read_text()
@@ -276,7 +276,7 @@ try:
     assert helper({'op':'session','value':'suspend','confirmed':True})['state']=='lock_failed' and not (root/'session').exists()
     (root/'lock-fail').unlink();assert helper({'op':'lock'})['state']=='locked' and (root/'locked').exists();(root/'locked').unlink()
     assert helper({'op':'session','value':'suspend','confirmed':True})['state']=='requested' and (root/'locked').exists() and (root/'session').read_text()=='suspend'
-    lock_calls=[a for n,a in map(json.loads,(root/'commands').read_text().splitlines()) if n=='emaki-lock']
+    lock_calls=[a for n,a in map(json.loads,(root/'commands').read_text().splitlines()) if n=='limma-lock']
     assert lock_calls==[['--confirm'],['--wait'],['--confirm'],['--wait']],lock_calls
     (root/'session').unlink();(root/'locked').unlink()
     for value in ('no', 'na', 'challenge', 'yes'):
@@ -306,19 +306,19 @@ try:
     (root/'hibernate').write_text('yes')
     assert helper({'op':'brightness-set','value':'40; touch x'})['state']=='invalid_brightness'
     assert helper({'op':'profile-set','value':'bad'})['state']=='invalid_profile'
-    assert helper({'op':'brightness-read'},dict(os.environ,EMAKI_BRIGHTNESSCTL=str(root/'missing')))['state']=='helper_missing'
+    assert helper({'op':'brightness-read'},dict(os.environ,LIMMA_BRIGHTNESSCTL=str(root/'missing')))['state']=='helper_missing'
     assert helper({'op':'night-light-check'})=={'schema_version':1,'state':'ready','installed':True}
-    assert helper({'op':'night-light-check'},dict(os.environ,EMAKI_WLSUNSET=str(root/'missing')))['installed'] is False
-    # The sleep guard's notice flags (scripts/emaki-sleep-guard writes its policy name): each one
+    assert helper({'op':'night-light-check'},dict(os.environ,LIMMA_WLSUNSET=str(root/'missing')))['installed'] is False
+    # The sleep guard's notice flags (scripts/limma-sleep-guard writes its policy name): each one
     # is taken once; the persistent one only when the shell starts, i.e. after the next login.
-    state_flag=root/'state/emaki/sleep-lock-failed';runtime_flag=Path(os.environ['XDG_RUNTIME_DIR'])/'emaki-sleep-lock-failed'
+    state_flag=root/'state/limma/sleep-lock-failed';runtime_flag=Path(os.environ['XDG_RUNTIME_DIR'])/'limma-sleep-lock-failed'
     assert helper({'op':'sleep-lock-flags','session_start':True})=={'schema_version':1,'state':'ready','policies':[]}
     state_flag.parent.mkdir(parents=True,exist_ok=True);state_flag.write_text('end-session\n');runtime_flag.write_text('sleep-relock\n')
     assert helper({'op':'sleep-lock-flags','session_start':False})['policies']==['sleep-relock'] and not runtime_flag.exists() and state_flag.exists()
     assert helper({'op':'sleep-lock-flags','session_start':True})['policies']==['end-session'] and not state_flag.exists()
     runtime_flag.write_text('x'*5000);assert helper({'op':'sleep-lock-flags','session_start':False})['policies']==['unknown'] and not runtime_flag.exists()
     assert helper({'op':'sleep-lock-flags','session_start':'yes'})['state']=='invalid_request'
-    assert not list(runtime_flag.parent.glob('*sleep-lock*'))+list(root.glob('state/emaki/*sleep-lock*'))
+    assert not list(runtime_flag.parent.glob('*sleep-lock*'))+list(root.glob('state/limma/*sleep-lock*'))
     # Hidden network: NetworkManager D-Bus AddAndActivateConnection on the fake NM owning the
     # NM name on this private bus (the helper's "system bus" address points here). The password
     # is a property in the message: no process is spawned, no argv carries it.
@@ -343,7 +343,7 @@ try:
     assert helper({'op':'vpn-set','uuid':'11111111-2222-3333-4444-555555555555; rm','up':True})['state']=='invalid_request'
     assert helper({'op':'vpn-set','uuid':'11111111-2222-3333-4444-555555555555','up':True})['state']=='confirmed' and (root/'vpn-up').exists()
     assert helper({'op':'vpn-set','uuid':'11111111-2222-3333-4444-555555555555','up':False})['state']=='confirmed' and not (root/'vpn-up').exists()
-    assert helper({'op':'vpn-list'},dict(os.environ,EMAKI_NMCLI=str(root/'missing')))['state']=='helper_missing'
+    assert helper({'op':'vpn-list'},dict(os.environ,LIMMA_NMCLI=str(root/'missing')))['state']=='helper_missing'
     # Load the actual native bridge with disconnected services, never the user's buses.
     native=root/'n';shutil.copytree(ROOT/'shell',native)
     (native/'shell.qml').write_text('import QtQuick\nimport Quickshell\nShellRoot { SystemNative {} Timer { interval: 400; running: true; onTriggered: { console.log("NATIVE_LOADED"); Qt.quit(); } } }')
@@ -365,7 +365,7 @@ try:
             time.sleep(.07)
         raise AssertionError(('native wifi timeout',last))
     def scans():return (root/'nm-scans').read_text().splitlines() if (root/'nm-scans').exists() else []
-    def fake_nm(method):run(['busctl','--user','call','org.freedesktop.NetworkManager','/org/freedesktop/NetworkManager','org.emaki.FakeNM',method])
+    def fake_nm(method):run(['busctl','--user','call','org.freedesktop.NetworkManager','/org/freedesktop/NetworkManager','org.limma.FakeNM',method])
     saved=['wlan0/PRIVATE_SAVED:known'];near=sorted(saved+['wlan0/PRIVATE_NEAR','wlan0/PRIVATE_CAFE'])
     s=native_wifi(lambda s:s['devices']==[{'name':'wlan0','scanner':False}] and s['networks']==saved);assert s['ready'] and s['enabled'],s
     time.sleep(.5);assert native_wifi(lambda s:True)['networks']==saved and scans()==[]  # no scanner: no scan, nothing unsaved
@@ -575,19 +575,19 @@ try:
     assert ipc(q,'nightWarmth','80')=='true';wait(q,lambda s:s['services']['night']['state']=='on' and (root/'wlsunset.json').exists() and sun()[0]!=pid1)
     assert sun()[1]==['-t','2500','-T','2501'] and not alive(pid1);pid2=sun()[0]
     until=time.monotonic()+3*SCALE
-    while not (root/'state/emaki/night-light.json').exists() and time.monotonic()<until: time.sleep(.05)
-    assert json.loads((root/'state/emaki/night-light.json').read_text())==dict(version=1,on=True,warmth=80)
+    while not (root/'state/limma/night-light.json').exists() and time.monotonic()<until: time.sleep(.05)
+    assert json.loads((root/'state/limma/night-light.json').read_text())==dict(version=1,on=True,warmth=80)
     assert ipc(q,'night','false')=='true';wait(q,lambda s:s['services']['night']['state']=='off');time.sleep(.3);assert not alive(pid2)
     (root/'wlsunset.json').unlink();ipc(q,'night','true');wait(q,lambda s:s['services']['night']['state']=='on' and (root/'wlsunset.json').exists());pid3=sun()[0]
     # A new shell with the same state dir starts tinted from the first frame; its death takes wlsunset down (stdin guard).
     until=time.monotonic()+3*SCALE
-    while json.loads((root/'state/emaki/night-light.json').read_text())['on'] is not True and time.monotonic()<until: time.sleep(.05)  # the save runs 500 ms after a change
+    while json.loads((root/'state/limma/night-light.json').read_text())['on'] is not True and time.monotonic()<until: time.sleep(.05)  # the save runs 500 ms after a change
     # The new shell is also the next login: it takes the flag the guard left when it ended the
     # session, and says so once; the running shell q leaves that flag alone.
     state_flag.write_text('end-session\n')
     (root/'wlsunset.json').unlink();d,dp=start('d',False,nmenv);wait(d,lambda s:s['services']['night']['state']=='on' and (root/'wlsunset.json').exists())
     assert sun()[1]==['-t','2500','-T','2501'];pid4=sun()[0];assert pid4!=pid3 and alive(pid3)
-    wait(d,lambda s:not state_flag.exists() and json.loads(ipc(d,'notices'))==[['Screen lock','Emaki could not lock the screen before sleep, so it ended the session.']])
+    wait(d,lambda s:not state_flag.exists() and json.loads(ipc(d,'notices'))==[['Screen lock','LIMMA could not lock the screen before sleep, so it ended the session.']])
     assert json.loads(ipc(q,'notices'))==[]
     dp.kill();dp.wait(timeout=3)
     until=time.monotonic()+3*SCALE
@@ -595,7 +595,7 @@ try:
     assert not alive(pid4) and alive(pid3)
     ipc(q,'night','false');wait(q,lambda s:s['services']['night']['state']=='off')
     # Without the binary the switch reports it and does nothing.
-    e,ep=start('e',False,dict(nmenv,EMAKI_WLSUNSET=str(root/'missing')));wait(e,lambda s:s['services']['night']['state']=='not_installed')
+    e,ep=start('e',False,dict(nmenv,LIMMA_WLSUNSET=str(root/'missing')));wait(e,lambda s:s['services']['night']['state']=='not_installed')
     assert ipc(e,'night','true')=='false' and state(e)['services']['night']['state']=='not_installed';ep.terminate();ep.wait(timeout=3)
     assert not (root/'wlsunset.json').exists() or not alive(sun()[0])
     action(q,'profile','power-saver');assert (root/'profile').read_text()=='power-saver'
@@ -643,10 +643,10 @@ try:
     ipc(q,'dnd','false');ipc(q,'environment','false','false')
     # A flag the guard writes while the shell runs: one notice at once, then the flag is gone; the
     # text says only what the policy in the flag is known to have done.
-    for count,(policy,text) in enumerate({'sleep-relock':'Emaki could not lock the screen before sleep. It tried again after waking.',
-                                          'stay-awake':'Emaki could not lock the screen when sleep was requested.',
-                                          'sleep':'Emaki could not lock the screen before sleep.',
-                                          'unknown-policy':'Emaki could not lock the screen before sleep.'}.items(),4):
+    for count,(policy,text) in enumerate({'sleep-relock':'LIMMA could not lock the screen before sleep. It tried again after waking.',
+                                          'stay-awake':'LIMMA could not lock the screen when sleep was requested.',
+                                          'sleep':'LIMMA could not lock the screen before sleep.',
+                                          'unknown-policy':'LIMMA could not lock the screen before sleep.'}.items(),4):
         runtime_flag.write_text(policy+'\n');wait(q,lambda s:s['notifications']['count']==count and not runtime_flag.exists())
         assert json.loads(ipc(q,'notices'))[0]==['Screen lock',text],(policy,json.loads(ipc(q,'notices'))[0])
     time.sleep(.3);assert state(q)['notifications']['count']==7 and not state_flag.exists()

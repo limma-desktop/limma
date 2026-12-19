@@ -22,9 +22,9 @@ import unicodedata
 import uuid
 
 _directory = Path(__file__).resolve().parent
-sys.path.insert(0, str(_directory if (_directory / 'emaki_i18n.py').is_file()
+sys.path.insert(0, str(_directory if (_directory / 'limma_i18n.py').is_file()
                        else _directory.parent / 'scripts'))
-from emaki_i18n import translation
+from limma_i18n import translation
 _ = translation('notes').gettext
 
 
@@ -47,7 +47,7 @@ def digest(value):
 def atomic_write(path, data):
     """Replace a complete file; readers never see half a document."""
     path = Path(path)
-    fd, temporary = tempfile.mkstemp(prefix='.emaki-', dir=path.parent)
+    fd, temporary = tempfile.mkstemp(prefix='.limma-', dir=path.parent)
     try:
         with os.fdopen(fd, 'wb') as stream:
             stream.write(data)
@@ -110,8 +110,8 @@ def event_title(value):
 
 def event_bytes(event):
     date = dt.date.fromisoformat(event['date'])
-    lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Emaki//Calendar//EN',
-             'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:' + event['id'] + '@emaki',
+    lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LIMMA//Calendar//EN',
+             'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:' + event['id'] + '@limma',
              'DTSTAMP:' + dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ'),
              'SUMMARY:' + escape(event['title'])]
     if event['duration'] == 'all-day':
@@ -178,13 +178,13 @@ class Store:
     def __init__(self, home=None, data=None, state=None):
         home = Path(home or Path.home())
         self.notes = home / 'Notes'
-        self.calendar = Path(data or os.environ.get('XDG_DATA_HOME', home / '.local/share')) / 'emaki/calendar'
-        self.state = Path(state or os.environ.get('XDG_STATE_HOME', home / '.local/state')) / 'emaki/notes'
+        self.calendar = Path(data or os.environ.get('XDG_DATA_HOME', home / '.local/share')) / 'limma/calendar'
+        self.state = Path(state or os.environ.get('XDG_STATE_HOME', home / '.local/state')) / 'limma/notes'
         for directory in (self.notes, self.calendar, self.state):
             # A dangling ~/Notes symlink must not stop listing; writes report it.
             with contextlib.suppress(OSError):
                 directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-        self.sidecar = self.notes / '.emaki-notes.json'
+        self.sidecar = self.notes / '.limma-notes.json'
 
     @contextlib.contextmanager
     def lock(self, name='store.lock'):
@@ -464,8 +464,8 @@ class Store:
 
 def desktop_notify(event):
     try:
-        result = subprocess.run(['notify-send', '--app-name=Emaki Calendar', '--icon=emaki-notes',
-                                 '--hint=string:desktop-entry:emaki-notes',
+        result = subprocess.run(['notify-send', '--app-name=LIMMA Calendar', '--icon=limma-notes',
+                                 '--hint=string:desktop-entry:limma-notes',
                                  '--', event['title'], event['date'] + ' · ' +
                                  (_('All day') if event['duration'] == 'all-day' else event['start'])],
                                 timeout=15, check=False, capture_output=True)

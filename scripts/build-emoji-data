@@ -29,7 +29,7 @@ import xml.etree.ElementTree as ET
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / 'shell/emoji'
-# Shell language -> CLDR locales, later ones override earlier ones. Emaki's Spanish is Latin
+# Shell language -> CLDR locales, later ones override earlier ones. LIMMA's Spanish is Latin
 # American (es_419); CLDR's pt is Brazilian Portuguese.
 LANGUAGES = {
     'en': ['en'],

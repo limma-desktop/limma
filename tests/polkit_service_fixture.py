@@ -11,13 +11,13 @@ import time
 def exercise_headless(root, profile, env, qs):
     """Load the real shell type graph even when IPC socket tests cannot start."""
     shutil.copyfile(root / 'shell/shell.qml', profile / 'qml/shell.qml')
-    isolated = dict(env, EMAKI_SHELL_HEADLESS='1', EMAKI_SHELL_BORDER='invalid',
-                    EMAKI_SHELL_TEST_WIDTH='1280', EMAKI_SHELL_TEST_HEIGHT='720',
-                    EMAKI_SHELL_NOTIFICATIONS='0', EMAKI_SHELL_TRAY='0', EMAKI_BIN='')
+    isolated = dict(env, LIMMA_SHELL_HEADLESS='1', LIMMA_SHELL_BORDER='invalid',
+                    LIMMA_SHELL_TEST_WIDTH='1280', LIMMA_SHELL_TEST_HEIGHT='720',
+                    LIMMA_SHELL_NOTIFICATIONS='0', LIMMA_SHELL_TRAY='0', LIMMA_BIN='')
     result = subprocess.run([qs, '-p', str(profile / 'qml'), '--no-color'],
                             env=isolated, capture_output=True, text=True, timeout=15)
     output = result.stdout + result.stderr
-    assert result.returncode == 1 and 'choose EMAKI_SHELL_BORDER' in output, output
+    assert result.returncode == 1 and 'choose LIMMA_SHELL_BORDER' in output, output
     assert 'No PanelWindow backend' not in output and 'Failed to load configuration' not in output, output
     print('Production headless shell type graph loaded without a PanelWindow backend')
 
@@ -50,7 +50,7 @@ def exercise_service(root, profile, runtime, env, qs):
     if not sway:
         print('BLOCKED: production polkit load requires sway with its headless backend')
         return False
-    if Path('/run/emaki-sudo/broker.sock').exists():
+    if Path('/run/limma-sudo/broker.sock').exists():
         print('BLOCKED: production authorization load must not contact a host sudo broker')
         return False
     sudo_build = profile / 'sudo-build'

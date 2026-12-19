@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""
-"Project-Id-Version: Emaki\n"
+"Project-Id-Version: LIMMA\n"
 "PO-Revision-Date: 2026-10-21 00:00+0000\n"
-"Last-Translator: Emaki contributors\n"
+"Last-Translator: LIMMA contributors\n"
 "Language-Team: Brazilian Portuguese\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -258,8 +258,8 @@ msgstr "Instalando os pacotes do Arch necessários para a compilação."
 msgid "Installing with a full repository update. Closing this window does not stop it."
 msgstr "Instalando com uma atualização completa dos repositórios. Fechar esta janela não interrompe o processo."
 
-msgid "Installs the supported NVIDIA driver, graphics libraries and Emaki's session settings."
-msgstr "Instala o driver NVIDIA compatível, as bibliotecas gráficas e as configurações de sessão do Emaki."
+msgid "Installs the supported NVIDIA driver, graphics libraries and LIMMA's session settings."
+msgstr "Instala o driver NVIDIA compatível, as bibliotecas gráficas e as configurações de sessão do LIMMA."
 
 msgid "Invalid AUR counters"
 msgstr "Contadores do AUR inválidos"
@@ -473,8 +473,8 @@ msgstr "Não foi possível verificar quais pacotes devem ser mantidos. Nada foi 
 msgid "Packages changed. Refresh the installation preview."
 msgstr "Os pacotes mudaram. Recarregue a prévia da instalação."
 
-msgid "Packages from AUR are not checked by Arch or Emaki. Where available, open the program’s page to build its update, or use your AUR tool."
-msgstr "Os pacotes do AUR não são verificados pelo Arch nem pelo Emaki. Quando disponível, abra a página do programa para compilar a atualização ou use sua ferramenta do AUR."
+msgid "Packages from AUR are not checked by Arch or LIMMA. Where available, open the program’s page to build its update, or use your AUR tool."
+msgstr "Os pacotes do AUR não são verificados pelo Arch nem pelo LIMMA. Quando disponível, abra a página do programa para compilar a atualização ou use sua ferramenta do AUR."
 
 msgid "Packages from Arch the build needs could not be installed."
 msgstr "Não foi possível instalar os pacotes do Arch necessários para a compilação."
@@ -512,8 +512,8 @@ msgstr "Não foi possível carregar as avaliações. Verifique sua conexão."
 msgid "Read the package list and notices before updating. These checks cannot guarantee that an update will work."
 msgstr "Leia a lista de pacotes e os avisos antes de atualizar. Estas verificações não podem garantir que uma atualização funcionará."
 
-msgid "Reading what is new in Emaki…"
-msgstr "Lendo as novidades do Emaki…"
+msgid "Reading what is new in LIMMA…"
+msgstr "Lendo as novidades do LIMMA…"
 
 msgid "Refresh the installation preview."
 msgstr "Recarregue a prévia da instalação."
@@ -524,8 +524,8 @@ msgstr "A remoção das ferramentas de compilação não terminou. Tentando nova
 msgid "Removing packages added by the failed install. The completed system update will stay."
 msgstr "Removendo pacotes adicionados pela instalação que falhou. A atualização do sistema já concluída será mantida."
 
-msgid "Removing this program would remove part of Emaki, so it stays."
-msgstr "Remover este programa removeria parte do Emaki, então ele permanece."
+msgid "Removing this program would remove part of LIMMA, so it stays."
+msgstr "Remover este programa removeria parte do LIMMA, então ele permanece."
 
 msgid "Removing this program would remove part of the system, so it stays."
 msgstr "Remover este programa removeria parte do sistema, então ele permanece."
@@ -990,8 +990,8 @@ msgstr "Método desconhecido"
 msgid "Untrusted receipt file"
 msgstr "Arquivo de recibo não confiável"
 
-msgid "Update service failed; details: journalctl -u emaki-update.service"
-msgstr "O serviço de atualização falhou; detalhes: journalctl -u emaki-update.service"
+msgid "Update service failed; details: journalctl -u limma-update.service"
+msgstr "O serviço de atualização falhou; detalhes: journalctl -u limma-update.service"
 
 msgid "Updated"
 msgstr "Atualizado"
@@ -999,8 +999,8 @@ msgstr "Atualizado"
 msgid "Updates always include the full system"
 msgstr "As atualizações sempre incluem o sistema completo"
 
-msgid "Updating Emaki"
-msgstr "Atualizando Emaki"
+msgid "Updating LIMMA"
+msgstr "Atualizando LIMMA"
 
 #, python-brace-format
 msgid "Updating Flatpak applications ({scope})…"
@@ -1009,11 +1009,11 @@ msgstr "Atualizando aplicativos Flatpak ({scope})…"
 msgid "Updating all repository packages. You can hide this window; the update will keep running."
 msgstr "Atualizando todos os pacotes dos repositórios. Você pode ocultar esta janela; a atualização continuará."
 
-msgid "Usage: emaki-programs list|preview PACKAGE|remove PACKAGE TOKEN --json"
-msgstr "Uso: emaki-programs list|preview PACOTE|remove PACOTE TOKEN --json"
+msgid "Usage: limma-programs list|preview PACKAGE|remove PACKAGE TOKEN --json"
+msgstr "Uso: limma-programs list|preview PACOTE|remove PACOTE TOKEN --json"
 
-msgid "Usage: emaki-programs ratings ID... | reviews ID... | review JSON"
-msgstr "Uso: emaki-programs ratings ID... | reviews ID... | review JSON"
+msgid "Usage: limma-programs ratings ID... | reviews ID... | review JSON"
+msgstr "Uso: limma-programs ratings ID... | reviews ID... | review JSON"
 
 msgid "Usage: limma-store [--status|--check|--updates]"
 msgstr "Uso: limma-store [--status|--check|--updates]"

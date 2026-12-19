@@ -16,7 +16,7 @@
 #include <sys/un.h>
 #include <unistd.h>
 
-using namespace emaki::sudo_channel;
+using namespace limma::sudo_channel;
 SudoClient::SudoClient(QObject *parent) : QObject(parent) {
   const rlimit core{0, 0};
   memorySafe_ =
@@ -70,9 +70,9 @@ void SudoClient::setEnabled(bool enabled) {
 void SudoClient::connectBroker() {
   if (!enabled_ || socket_ >= 0 || !memorySafe_ || getuid() == 0)
     return;
-  const QByteArray path("/run/emaki-sudo/broker.sock");
+  const QByteArray path("/run/limma-sudo/broker.sock");
   struct stat directory{}, endpoint{};
-  if (lstat("/run/emaki-sudo", &directory) != 0 ||
+  if (lstat("/run/limma-sudo", &directory) != 0 ||
       !S_ISDIR(directory.st_mode) || directory.st_uid != 0 ||
       (directory.st_mode & 0022) || lstat(path.constData(), &endpoint) != 0 ||
       !S_ISSOCK(endpoint.st_mode) || endpoint.st_uid != 0)
@@ -316,7 +316,7 @@ void SudoClient::revokeKey(Type type, quint64 id) {
     return;
   // Revocation needs only peer credentials, never provider registration. A
   // separate connection also works while the provider handshake is pending.
-  auto channel = emaki::sudo_channel::connectBroker();
+  auto channel = limma::sudo_channel::connectBroker();
   if (channel)
     sendPacket(channel.get(), type, id);
 }

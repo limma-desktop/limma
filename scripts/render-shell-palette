@@ -61,10 +61,10 @@ lines += ['    readonly property color settingsDisplaySelected: dark ? accentDee
 lines += [f'    readonly property string uiFont: {json.dumps(tokens["font"]["ui"])}', '}', '']
 content = '\n'.join(lines)
 outputs = {'shell/ShellPalette.qml': content}
-# Emaki's own app icons in the default accent; the shell draws them live in the chosen one.
+# LIMMA's own app icons in the default accent; the shell draws them live in the chosen one.
 for template, target in (('programs-updates.svg', 'update-manager/limma-store.svg'),
-                         ('notes.svg', 'notes/emaki-notes.svg'),
-                         ('welcome.svg', 'art/icons/emaki-welcome.svg')):
+                         ('notes.svg', 'notes/limma-notes.svg'),
+                         ('welcome.svg', 'art/icons/limma-welcome.svg')):
     icon = (root / 'scripts/templates' / template).read_text()
     for key in ('base', 'strong', 'soft', 'shade'):
         icon = icon.replace('@ACCENT_' + key.upper() + '@', '#' + tokens['accents'][default][key])

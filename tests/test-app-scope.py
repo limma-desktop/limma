@@ -39,27 +39,27 @@ app = root / 'app.py'
 app.write_text('''import json, os, sys, time
 from pathlib import Path
 assert 'WAYLAND_SOCKET' not in os.environ
-assert not {'EMAKI_LOGIN_HANDOFF', 'EMAKI_SESSION_START', 'EMAKI_SESSION_SKIP_INTRO',
-            'EMAKI_STARTUP_COVER', 'EMAKI_SESSION_TAKEOVER'}.intersection(os.environ)
+assert not {'LIMMA_LOGIN_HANDOFF', 'LIMMA_SESSION_START', 'LIMMA_SESSION_SKIP_INTRO',
+            'LIMMA_STARTUP_COVER', 'LIMMA_SESSION_TAKEOVER'}.intersection(os.environ)
 if 'forked' in sys.argv:
     if os.fork(): sys.exit(0)
     time.sleep(.1)
 for fd in Path('/proc/self/fd').iterdir():
     try: assert not os.readlink(fd).endswith(' (deleted)')
     except FileNotFoundError: pass
-with (Path(os.environ['EMAKI_SCOPE_FIXTURE']) / 'fds.jsonl').open('a') as log:
+with (Path(os.environ['LIMMA_SCOPE_FIXTURE']) / 'fds.jsonl').open('a') as log:
     log.write(json.dumps([os.readlink('/proc/self/fd/' + str(fd)) for fd in (1, 2)]) + '\\n')
-with (Path(os.environ['EMAKI_SCOPE_FIXTURE']) / 'apps.jsonl').open('a') as log:
-    log.write(json.dumps([os.environ.get('EMAKI_TEST_SCOPE'), sys.argv[1:]]) + '\\n')
+with (Path(os.environ['LIMMA_SCOPE_FIXTURE']) / 'apps.jsonl').open('a') as log:
+    log.write(json.dumps([os.environ.get('LIMMA_TEST_SCOPE'), sys.argv[1:]]) + '\\n')
 if 'slow' in sys.argv: time.sleep(3)
 if 'overrun' in sys.argv:
     time.sleep(5.5)
-    Path(os.environ['EMAKI_SCOPE_FIXTURE'], 'finished').touch()
+    Path(os.environ['LIMMA_SCOPE_FIXTURE'], 'finished').touch()
 if 'fail' in sys.argv: print('fixture launch failed', file=sys.stderr)
 sys.exit(7 if 'fail' in sys.argv else 0)
 ''')
 helper = ROOT / 'shell/helpers/app_scope.py'
-warning = 'emaki: app scope unavailable; launching without cgroup isolation'
+warning = 'limma: app scope unavailable; launching without cgroup isolation'
 
 
 def records():
@@ -74,14 +74,14 @@ def launch(*args, environment=env):
 
 # Both scoped and fallback launches must strip raw and restored login capabilities.
 private = dict(env, **{key: 'private-login-value' for key in (
-    'EMAKI_LOGIN_HANDOFF', 'EMAKI_SESSION_START', 'EMAKI_SESSION_SKIP_INTRO',
-    'EMAKI_STARTUP_COVER', 'EMAKI_SESSION_TAKEOVER')})
+    'LIMMA_LOGIN_HANDOFF', 'LIMMA_SESSION_START', 'LIMMA_SESSION_SKIP_INTRO',
+    'LIMMA_STARTUP_COVER', 'LIMMA_SESSION_TAKEOVER')})
 for mode in ('ok', 'fail'):
     (root / 'scope-mode').write_text(mode)
     for snapshot in (None, json.dumps(private), 'invalid snapshot'):
         inherited = dict(private)
         if snapshot is not None:
-            inherited['EMAKI_SHELL_SESSION_ENV'] = snapshot
+            inherited['LIMMA_SHELL_SESSION_ENV'] = snapshot
         result = launch('handoff-isolation', environment=inherited)
         assert result.returncode == 0, result
         assert records()[-1][1] == ['handoff-isolation']
@@ -89,7 +89,7 @@ for mode in ('ok', 'fail'):
 
 literal = 'PRIVATE $HOME $(touch BAD); кавычки'
 assert launch(literal).returncode == 0
-assert records()[-1][0].startswith(r'app-emaki-org.test\x2dApp.desktop-')
+assert records()[-1][0].startswith(r'app-limma-org.test\x2dApp.desktop-')
 assert records()[-1][1] == [literal]
 assert launch('slow').returncode == 0  # Setup deadline is not an application deadline.
 assert launch('forked').returncode == 0
@@ -120,10 +120,10 @@ copier.write_text('''import json, os, sys, time
 from pathlib import Path
 data = sys.stdin.buffer.read()
 if os.fork(): sys.exit(0)
-root = Path(os.environ['EMAKI_SCOPE_FIXTURE'])
+root = Path(os.environ['LIMMA_SCOPE_FIXTURE'])
 assert data == b'private clipboard bytes'
 p = root / 'owner.tmp'
-p.write_text(json.dumps([os.getpid(), os.environ.get('EMAKI_TEST_SCOPE')]))
+p.write_text(json.dumps([os.getpid(), os.environ.get('LIMMA_TEST_SCOPE')]))
 p.rename(root / 'owner.json')
 time.sleep(10)
 ''')
@@ -132,10 +132,10 @@ cliphist = root / 'cliphist'
 cliphist.write_text('#!/bin/sh\nprintf "private clipboard bytes"\n'); cliphist.chmod(0o700)
 copy = root / 'wl-copy'
 copy.write_text('#!/bin/sh\nexec ' + sys.executable + ' -B ' + str(copier) + '\n'); copy.chmod(0o700)
-(Path(env['XDG_RUNTIME_DIR']) / 'emaki-cliphist.db').touch()
+(Path(env['XDG_RUNTIME_DIR']) / 'limma-cliphist.db').touch()
 copied = subprocess.run([sys.executable, '-B', str(ROOT / 'shell/helpers/launcher-tools.py')],
                         input=json.dumps(dict(op='clip-copy', id='1')), text=True, capture_output=True,
-                        env=dict(env, EMAKI_CLIPHIST=str(cliphist), EMAKI_WL_COPY=str(copy)), timeout=10)
+                        env=dict(env, LIMMA_CLIPHIST=str(cliphist), LIMMA_WL_COPY=str(copy)), timeout=10)
 assert json.loads(copied.stdout)['state'] == 'copied', copied
 until = time.monotonic() + 2
 while not (root / 'owner.json').exists():
@@ -144,7 +144,7 @@ while not (root / 'owner.json').exists():
 pid, unit = json.loads((root / 'owner.json').read_text())
 try:
     os.kill(pid, 0)
-    assert unit.startswith(r'app-emaki-wl\x2dcopy-'), unit
+    assert unit.startswith(r'app-limma-wl\x2dcopy-'), unit
     assert os.readlink(f'/proc/{pid}/fd/2') == '/dev/null'
 finally:
     import signal
@@ -173,7 +173,7 @@ gtk.write_text('#!/usr/bin/python3\nimport os, sys, time\ntime.sleep(3)\n'
                'os.execv(' + repr(sys.executable) + ', [' + repr(sys.executable) + ', "-B", '
                + repr(str(app)) + ', *sys.argv[1:]])\n')
 gtk.chmod(0o700)
-env.update(EMAKI_TERMINAL=str(terminal), EMAKI_GTK_LAUNCH=str(gtk), EMAKI_SCOPE_FILE=str(file))
+env.update(LIMMA_TERMINAL=str(terminal), LIMMA_GTK_LAUNCH=str(gtk), LIMMA_SCOPE_FILE=str(file))
 qml = root / 'q'
 shutil.copytree(ROOT / 'shell', qml)
 (qml / 'shell.qml').write_text('''import QtQuick
@@ -206,7 +206,7 @@ ShellRoot {
         helper: Quickshell.shellPath("helpers/system-tools.py")
         onCompleted: value => {
             if (value.state !== "requested") Qt.exit(6);
-            files.open(Quickshell.env("EMAKI_SCOPE_FILE"));
+            files.open(Quickshell.env("LIMMA_SCOPE_FILE"));
         }
     }
     RecentFiles {

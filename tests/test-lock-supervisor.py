@@ -23,8 +23,8 @@ sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parent.parent
 ROOT.joinpath('.cache').mkdir(exist_ok=True)
-SANDBOX = os.environ.get('EMAKI_TEST_SANDBOX') == '1'
-loader = importlib.machinery.SourceFileLoader('emaki_lock', str(ROOT / 'scripts/emaki-lock'))
+SANDBOX = os.environ.get('LIMMA_TEST_SANDBOX') == '1'
+loader = importlib.machinery.SourceFileLoader('limma_lock', str(ROOT / 'scripts/limma-lock'))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 lock = importlib.util.module_from_spec(spec)
 loader.exec_module(lock)
@@ -38,8 +38,8 @@ try:
     probe_path.unlink()
 except PermissionError:
     if not SANDBOX:
-        raise SystemExit('FAIL real Unix-listener integration: bind(2) denied; EMAKI_TEST_SANDBOX=1 is required to opt out explicitly')
-    print('BLOCKED real Unix-listener integration (explicit EMAKI_TEST_SANDBOX=1); rerun without opt-in outside sandbox')
+        raise SystemExit('FAIL real Unix-listener integration: bind(2) denied; LIMMA_TEST_SANDBOX=1 is required to opt out explicitly')
+    print('BLOCKED real Unix-listener integration (explicit LIMMA_TEST_SANDBOX=1); rerun without opt-in outside sandbox')
     raise SystemExit(0)
 
 # Keep desktop IPC isolated from the host and from the fake locker protocol.
@@ -48,7 +48,7 @@ import json,os,socket,sys,time,select,re
 from pathlib import Path
 r=Path(os.environ['LOCK_FIXTURE'])
 name=Path(sys.argv[0]).name
-if name=='emaki-shell':
+if name=='limma-shell':
  assert sys.argv[1:]==['call','authentication','lock']
  os.execv(str(Path(sys.argv[0]).with_name('qs')),
           ['qs','-p','desktop.qml','ipc','call','authentication','lock'])
@@ -73,7 +73,7 @@ if name=='hyprlock':
  while True:heartbeat.touch();time.sleep(.1)
 mode=(r/'mode').read_text()
 if mode=='die-before':sys.exit(1)
-s=socket.socket(socket.AF_UNIX);s.connect(os.environ['EMAKI_LOCK_SOCKET'])
+s=socket.socket(socket.AF_UNIX);s.connect(os.environ['LIMMA_LOCK_SOCKET'])
 def disconnected():
  if mode=='orphan':
   while True:time.sleep(.1)
@@ -115,10 +115,10 @@ def until(predicate, timeout=3):
 
 # Use /tmp explicitly: inheriting CI's TMPDIR makes the longest AF_UNIX
 # pathname 110 bytes, exceeding Linux's 107-byte pathname limit.
-with tempfile.TemporaryDirectory(prefix='emaki-lock-', dir='/tmp') as value:
+with tempfile.TemporaryDirectory(prefix='limma-lock-', dir='/tmp') as value:
     base = Path(value)
     commands = base / 'bin'; commands.mkdir()
-    for name in ('qs', 'hyprlock', 'emaki-shell'):
+    for name in ('qs', 'hyprlock', 'limma-shell'):
         path = commands / name; path.write_text(FAKE); path.chmod(0o700)
     os.environ['PATH'] = str(commands) + ':' + os.environ['PATH']
     config = base / 'config/hypr/hyprlock.conf'
@@ -262,7 +262,7 @@ with tempfile.TemporaryDirectory(prefix='emaki-lock-', dir='/tmp') as value:
         (directory / 'mode').write_text('orphan'); os.environ['LOCK_FIXTURE'] = str(directory)
         owners = []
         try:
-            first = subprocess.Popen([sys.executable, str(ROOT / 'scripts/emaki-lock'), '--supervise'], stderr=subprocess.PIPE)
+            first = subprocess.Popen([sys.executable, str(ROOT / 'scripts/limma-lock'), '--supervise'], stderr=subprocess.PIPE)
             owners.append(first)
             until(lambda: lock.client(directory, 'status')['state'] == 'locked')
             old = json.loads((directory / 'child.json').read_text())
@@ -273,7 +273,7 @@ with tempfile.TemporaryDirectory(prefix='emaki-lock-', dir='/tmp') as value:
                 assert first.returncode == 0 and 'no fallback started in the stopping scope' in log
                 assert (directory / 'calls').read_text().count('hyprlock ') == 0
             assert lock.process_identity(old['pid']) == old['identity']
-            second = subprocess.Popen([sys.executable, str(ROOT / 'scripts/emaki-lock'), '--supervise'])
+            second = subprocess.Popen([sys.executable, str(ROOT / 'scripts/limma-lock'), '--supervise'])
             owners.append(second)
             until(lambda: lock.client(directory, 'status').get('backend') == 'hyprlock' and lock.client(directory, 'status')['state'] == 'locked')
             assert lock.process_identity(old['pid']) is None

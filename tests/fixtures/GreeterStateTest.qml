@@ -7,7 +7,7 @@ import Quickshell
 Scope {
     id: root
     property int step: 0
-    readonly property string mode: Quickshell.env("EMAKI_GREETER_STATE_TEST")
+    readonly property string mode: Quickshell.env("LIMMA_GREETER_STATE_TEST")
     function check(condition: bool, detail: string): void {
         if (!condition) {
             console.error("GREETER_STATE_FAILED " + detail);

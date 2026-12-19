@@ -17,7 +17,7 @@ reaper.guard()  # nothing this test starts outlives it
 
 ROOT = Path(__file__).resolve().parent.parent
 os.chdir(ROOT)
-assert len(sys.argv) == 2, 'Pass the freshly built emaki binary (make check-shell builds it)'
+assert len(sys.argv) == 2, 'Pass the freshly built limma binary (make check-shell builds it)'
 BINARY = Path(sys.argv[1]).resolve(strict=True)
 CACHE = ROOT / '.cache'
 CACHE.mkdir(exist_ok=True)
@@ -27,7 +27,7 @@ for part in ('config', 'state', 'data', 'cache', 'runtime', 'tmp', 'qml'):
 # The whole production shell: the harness also holds the system panel's keyboard page.
 shutil.copytree(ROOT / 'shell', PROFILE / 'qml', dirs_exist_ok=True)
 shutil.copy(ROOT / 'tests/fixtures/NiriActionsTest.qml', PROFILE / 'qml/shell.qml')
-ENV = dict(os.environ, EMAKI_BIN=str(BINARY), NIRI_SOCKET=str(runtime_path(PROFILE) / 'n.sock'),
+ENV = dict(os.environ, LIMMA_BIN=str(BINARY), NIRI_SOCKET=str(runtime_path(PROFILE) / 'n.sock'),
            QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',
            XDG_CONFIG_HOME=str(PROFILE / 'config'), XDG_STATE_HOME=str(PROFILE / 'state'),
            XDG_DATA_HOME=str(PROFILE / 'data'), XDG_DATA_DIRS=str(PROFILE / 'data'),
@@ -64,7 +64,7 @@ def qml_check(server):
     tools.mkdir()
     scenario = PROFILE / 'version.json'
     calls = PROFILE / 'version-calls'
-    scenario.write_text(json.dumps({'compositor': '26.04 (v26.04+emaki.11)'}))
+    scenario.write_text(json.dumps({'compositor': '26.04 (v26.04+limma.11)'}))
     probe = tools / 'niri'
     probe.write_text("""#!/usr/bin/python3
 # Copyright (C) 2026 Artur Yakymenko
@@ -111,19 +111,19 @@ sys.exit(code)
             wait_status(lambda value: value['connection'] == 'connected')
             # Parser accepts only a running compositor identity with the known patch.
             for version, expected in (
-                ('26.04 (v26.04+emaki.11)', False),
-                ('26.04 (v26.04+emaki)', False),
+                ('26.04 (v26.04+limma.11)', False),
+                ('26.04 (v26.04+limma)', False),
                 ('26.04 (v26.04)', False),
-                ('26.04 (v26.04+emaki.12)', True),
-                ('26.04 (v26.04+emaki.13)', True),
-                ('26.05 (v26.05+emaki.12)', False),
-                ('26.04 (v26.04+emaki.12-dirty)', False),
-                ('26.04 (v26.04+emaki.9007199254740992)', False),
+                ('26.04 (v26.04+limma.12)', True),
+                ('26.04 (v26.04+limma.13)', True),
+                ('26.05 (v26.05+limma.12)', False),
+                ('26.04 (v26.04+limma.12-dirty)', False),
+                ('26.04 (v26.04+limma.9007199254740992)', False),
                 (None, False),
             ):
-                reply = ipc('supportsVersion', 'x' + json.dumps({'compositor': version, 'cli': '26.04 (v26.04+emaki.12)'}))
+                reply = ipc('supportsVersion', 'x' + json.dumps({'compositor': version, 'cli': '26.04 (v26.04+limma.12)'}))
                 assert reply.returncode == 0 and reply.stdout.strip() == str(expected).lower(), (version, reply)
-            for invalid in ('broken', '{}', 'null', '[]', '"26.04 (v26.04+emaki.12)"'):
+            for invalid in ('broken', '{}', 'null', '[]', '"26.04 (v26.04+limma.12)"'):
                 reply = ipc('supportsVersion', 'x' + invalid)
                 assert reply.stdout.strip() == 'false', (invalid, reply)
 
@@ -141,11 +141,11 @@ sys.exit(code)
             wait_probe(0)
             time.sleep(.15)
             assert not json.loads(ipc('status').stdout)['layer_focus']
-            set_probe({'compositor': '26.04 (v26.04+emaki.12)'})
+            set_probe({'compositor': '26.04 (v26.04+limma.12)'})
             ipc('reconnect')
             wait_status(lambda value: value['layer_focus'])
             # A successful previous connection cannot authorize the next one.
-            set_probe({'compositor': '26.04 (v26.04+emaki.11)'})
+            set_probe({'compositor': '26.04 (v26.04+limma.11)'})
             before = probe_count()
             ipc('reconnect')
             assert not json.loads(ipc('status').stdout)['layer_focus']
@@ -153,31 +153,31 @@ sys.exit(code)
             time.sleep(.15)
             assert not json.loads(ipc('status').stdout)['layer_focus']
             # A delayed success from the old connection must not authorize a new one.
-            set_probe({'compositor': '26.04 (v26.04+emaki.12)', 'delay': .8})
+            set_probe({'compositor': '26.04 (v26.04+limma.12)', 'delay': .8})
             before = probe_count()
             ipc('reconnect')
             wait_probe(before)
-            set_probe({'compositor': '26.04 (v26.04+emaki.11)'})
+            set_probe({'compositor': '26.04 (v26.04+limma.11)'})
             ipc('reconnect')
             time.sleep(1)
             assert not json.loads(ipc('status').stdout)['layer_focus']
             # A hung helper expires; a transient failure can recover without reconnect.
-            set_probe({'compositor': '26.04 (v26.04+emaki.12)', 'delay': 10})
+            set_probe({'compositor': '26.04 (v26.04+limma.12)', 'delay': 10})
             before = probe_count()
             ipc('reconnect')
             wait_probe(before)
             time.sleep(1.7)
             assert not json.loads(ipc('status').stdout)['layer_focus']
-            set_probe({'compositor': '26.04 (v26.04+emaki.12)'})
+            set_probe({'compositor': '26.04 (v26.04+limma.12)'})
             wait_status(lambda value: value['layer_focus'], timeout=8)
             # Even a plausible payload from a failed command is not proof.
-            set_probe({'compositor': '26.04 (v26.04+emaki.12)', 'code': 1})
+            set_probe({'compositor': '26.04 (v26.04+limma.12)', 'code': 1})
             before = probe_count()
             ipc('reconnect')
             wait_probe(before)
             time.sleep(.15)
             assert not json.loads(ipc('status').stdout)['layer_focus']
-            set_probe({'compositor': '26.04 (v26.04+emaki.12)'})
+            set_probe({'compositor': '26.04 (v26.04+limma.12)'})
             ipc('reconnect')
             wait_status(lambda value: value['layer_focus'])
             action('window', 2, 'confirmed', 'postcondition_observed')
@@ -292,4 +292,4 @@ finally:
     server.shutdown()
     server.server_close()
     thread.join(timeout=3)
-print(f'Real emaki + fake niri + production QML: compact JSON, confirmed/rejected/unconfirmed OK; {PROFILE.relative_to(ROOT)}')
+print(f'Real limma + fake niri + production QML: compact JSON, confirmed/rejected/unconfirmed OK; {PROFILE.relative_to(ROOT)}')

@@ -208,7 +208,7 @@ class PrivateDatabaseTests(unittest.TestCase):
     def test_root_cache_ignores_caller_home_and_cache_environment(self):
         with patch.object(arch.os, 'geteuid', return_value=0), patch.dict(
                 arch.os.environ, {'HOME': str(self.root / 'caller'), 'XDG_CACHE_HOME': str(self.cache)}):
-            self.assertEqual(arch.cache_directory(), Path('/var/cache/emaki-programs'))
+            self.assertEqual(arch.cache_directory(), Path('/var/cache/limma-programs'))
 
     def test_root_download_directories_are_traversable_under_private_umask(self):
         # Exercise both creation and repair of caches left by an older helper.

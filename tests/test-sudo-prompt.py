@@ -41,7 +41,7 @@ def main():
         shutil.copyfile(ROOT / 'tests/fixtures/SudoPromptTest.qml', profile / 'qml/shell.qml')
         env = dict(os.environ, HOME=str(profile), QT_QPA_PLATFORM='offscreen',
                    QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',
-                   EMAKI_LANGUAGE='en', EMAKI_LOCALE_DIR=str(ROOT / 'i18n/locale'),
+                   LIMMA_LANGUAGE='en', LIMMA_LOCALE_DIR=str(ROOT / 'i18n/locale'),
                    QML_IMPORT_PATH=str(ROOT / '.cache/i18n-native/qml'),
                    XDG_RUNTIME_DIR=runtime, XDG_CACHE_HOME=str(profile / 'cache'),
                    XDG_CONFIG_HOME=str(profile / 'config'), XDG_STATE_HOME=str(profile / 'state'),

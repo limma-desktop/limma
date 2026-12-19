@@ -12,19 +12,19 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-WRAPPER = ROOT / 'scripts/emaki-autostart'
+WRAPPER = ROOT / 'scripts/limma-autostart'
 COMMANDS = {
-    'wallpaper': ['emaki-session-wallpaper'],
-    'clipboard': ['python3', '-B', '@EMAKI_DATADIR@/shell/helpers/clipboard_store.py', '--watch'],
+    'wallpaper': ['limma-session-wallpaper'],
+    'clipboard': ['python3', '-B', '@LIMMA_DATADIR@/shell/helpers/clipboard_store.py', '--watch'],
     'automount': ['udiskie', '--no-automount'],
-    'shell': ['systemctl', '--user', 'start', '--no-block', 'emaki-shell.service'],
-    'sleep-guard': ['systemctl', '--user', 'start', '--no-block', 'emaki-sleep-guard.service'],
+    'shell': ['systemctl', '--user', 'start', '--no-block', 'limma-shell.service'],
+    'sleep-guard': ['systemctl', '--user', 'start', '--no-block', 'limma-sleep-guard.service'],
 }
 
 
 class AutostartTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='emaki-autostart-')
+        self.temp = tempfile.TemporaryDirectory(prefix='limma-autostart-')
         self.addCleanup(self.temp.cleanup)
         self.home = Path(self.temp.name) / 'home with spaces'
         self.home.mkdir()
@@ -51,7 +51,7 @@ class AutostartTests(unittest.TestCase):
         self.assertEqual(self.snapshot(), before)
 
     def test_each_marker_independently_disables_and_removal_reenables(self):
-        directory = self.home / '.config/emaki/autostart-disabled'
+        directory = self.home / '.config/limma/autostart-disabled'
         directory.mkdir(parents=True)
         for disabled in COMMANDS:
             marker = directory / disabled
@@ -72,7 +72,7 @@ class AutostartTests(unittest.TestCase):
             self.assertEqual(self.run_switch(disabled).returncode, 23)
 
     def test_trusted_shell_opt_out_has_reserved_exit_status(self):
-        directory = self.home / '.config/emaki/autostart-disabled'
+        directory = self.home / '.config/limma/autostart-disabled'
         directory.mkdir(parents=True)
         (directory / 'shell').touch()
         self.env['WAYLAND_SOCKET'] = '73'
@@ -83,24 +83,24 @@ class AutostartTests(unittest.TestCase):
     def test_trusted_shell_captures_session_before_fixing_path(self):
         self.env.update(WAYLAND_SOCKET='73', PATH='/personal/bin',
                         QT_QPA_PLATFORMTHEME='personal-theme',
-                        EMAKI_SHELL_SESSION_ENV='old snapshot',
-                        EMAKI_SHELL_ORIGINAL_MALLOC_CONF='old malloc',
-                        EMAKI_SHELL_PROCESS_ID='old process')
-        markers = ('EMAKI_LOGIN_HANDOFF', 'EMAKI_SESSION_START', 'EMAKI_SESSION_SKIP_INTRO',
-                   'EMAKI_STARTUP_COVER', 'EMAKI_SESSION_TAKEOVER')
+                        LIMMA_SHELL_SESSION_ENV='old snapshot',
+                        LIMMA_SHELL_ORIGINAL_MALLOC_CONF='old malloc',
+                        LIMMA_SHELL_PROCESS_ID='old process')
+        markers = ('LIMMA_LOGIN_HANDOFF', 'LIMMA_SESSION_START', 'LIMMA_SESSION_SKIP_INTRO',
+                   'LIMMA_STARTUP_COVER', 'LIMMA_SESSION_TAKEOVER')
         self.env.update({key: 'private-login-value' for key in markers})
         result = subprocess.run([str(WRAPPER), 'shell', sys.executable, '-I', '-c',
                                  'import json,os; print(json.dumps(dict(os.environ)))'],
                                 env=self.env, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         environment = json.loads(result.stdout)
-        self.assertEqual(environment['PATH'], '@EMAKI_TRUSTED_PATH@')
-        self.assertEqual(environment['EMAKI_LOGIN_HANDOFF'], 'private-login-value')
-        session = json.loads(environment['EMAKI_SHELL_SESSION_ENV'])
+        self.assertEqual(environment['PATH'], '@LIMMA_TRUSTED_PATH@')
+        self.assertEqual(environment['LIMMA_LOGIN_HANDOFF'], 'private-login-value')
+        session = json.loads(environment['LIMMA_SHELL_SESSION_ENV'])
         self.assertEqual(session['PATH'], '/personal/bin')
         self.assertEqual(session['QT_QPA_PLATFORMTHEME'], 'personal-theme')
-        for key in ('WAYLAND_SOCKET', 'EMAKI_SHELL_SESSION_ENV',
-                    'EMAKI_SHELL_ORIGINAL_MALLOC_CONF', 'EMAKI_SHELL_PROCESS_ID', *markers):
+        for key in ('WAYLAND_SOCKET', 'LIMMA_SHELL_SESSION_ENV',
+                    'LIMMA_SHELL_ORIGINAL_MALLOC_CONF', 'LIMMA_SHELL_PROCESS_ID', *markers):
             self.assertNotIn(key, session)
 
     def test_missing_home_without_absolute_xdg_starts_command(self):
@@ -120,19 +120,19 @@ class AutostartTests(unittest.TestCase):
     def test_absolute_xdg_marker_without_home_still_disables(self):
         self.env.pop('HOME', None)
         self.env['XDG_CONFIG_HOME'] = str(self.home / 'custom config')
-        directory = Path(self.env['XDG_CONFIG_HOME']) / 'emaki/autostart-disabled'
+        directory = Path(self.env['XDG_CONFIG_HOME']) / 'limma/autostart-disabled'
         directory.mkdir(parents=True)
         (directory / 'shell').touch()
         self.assertEqual(self.run_switch('shell').returncode, 0)
 
     def test_xdg_override_ignores_default_directory(self):
-        default = self.home / '.config/emaki/autostart-disabled'
+        default = self.home / '.config/limma/autostart-disabled'
         default.mkdir(parents=True)
         (default / 'clipboard').touch()
         custom = self.home / 'custom config'
         self.env['XDG_CONFIG_HOME'] = str(custom)
         self.assertEqual(self.run_switch('clipboard').returncode, 23)
-        directory = custom / 'emaki/autostart-disabled'
+        directory = custom / 'limma/autostart-disabled'
         directory.mkdir(parents=True)
         (directory / 'clipboard').touch()
         before = self.snapshot()
@@ -140,7 +140,7 @@ class AutostartTests(unittest.TestCase):
         self.assertEqual(self.snapshot(), before)
 
     def test_empty_and_relative_xdg_use_home(self):
-        directory = self.home / '.config/emaki/autostart-disabled'
+        directory = self.home / '.config/limma/autostart-disabled'
         directory.mkdir(parents=True)
         (directory / 'clipboard').touch()
         for value in ('', 'relative-config'):
@@ -148,7 +148,7 @@ class AutostartTests(unittest.TestCase):
             self.assertEqual(self.run_switch('clipboard').returncode, 0)
 
     def test_dangling_marker_is_still_an_off_switch(self):
-        directory = self.home / '.config/emaki/autostart-disabled'
+        directory = self.home / '.config/limma/autostart-disabled'
         directory.mkdir(parents=True)
         (directory / 'clipboard').symlink_to('missing')
         self.assertEqual(self.run_switch('clipboard').returncode, 0)
@@ -180,16 +180,16 @@ class AutostartTests(unittest.TestCase):
                 tokens = shlex.split(line.strip(), comments=False)
                 if tokens[0] == 'spawn-trusted-shell-at-startup':
                     self.assertEqual(path.name, 'fork-rules.kdl')
-                    self.assertEqual(tokens[1:], ['@EMAKI_BINDIR@/emaki-autostart',
-                                                  'shell', '@EMAKI_BINDIR@/emaki-shell'])
+                    self.assertEqual(tokens[1:], ['@LIMMA_BINDIR@/limma-autostart',
+                                                  'shell', '@LIMMA_BINDIR@/limma-shell'])
                     continue
-                self.assertEqual(tokens[:2], ['spawn-at-startup', 'emaki-autostart'])
+                self.assertEqual(tokens[:2], ['spawn-at-startup', 'limma-autostart'])
                 self.assertNotIn(tokens[2], actual)
                 actual[tokens[2]] = tokens[3:]
         self.assertEqual(actual, COMMANDS)
-        self.assertIn('scripts/emaki-autostart', (ROOT / 'Makefile').read_text())
-        self.assertIn('/usr/bin/emaki-autostart\n',
-                      (ROOT / 'packaging/emaki-config/expected-files.list').read_text())
+        self.assertIn('scripts/limma-autostart', (ROOT / 'Makefile').read_text())
+        self.assertIn('/usr/bin/limma-autostart\n',
+                      (ROOT / 'packaging/limma-config/expected-files.list').read_text())
 
     def test_documented_no_action_shortcut_validates(self):
         config = Path(self.temp.name) / 'personal.kdl'

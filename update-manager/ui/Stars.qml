@@ -3,7 +3,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import "ManagerLogic.js" as Logic
-import "file:@EMAKI_DATADIR@/shell" as Shell
+import "file:@LIMMA_DATADIR@/shell" as Shell
 
 // A row of five stars for a 0–5 rating, with the average and count beside it.
 // Cards pass the engine's {average, count}; a missing rating draws nothing.

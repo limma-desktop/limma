@@ -15,9 +15,9 @@ import reaper
 reaper.guard()
 ROOT = Path(__file__).resolve().parent.parent
 BINARY = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else next(
-    (path for path in (ROOT / '.cache/target/debug/emaki', ROOT / 'target/debug/emaki')
+    (path for path in (ROOT / '.cache/target/debug/limma', ROOT / 'target/debug/limma')
      if path.is_file()), None)
-assert BINARY is not None, 'Build the emaki binary before this test'
+assert BINARY is not None, 'Build the limma binary before this test'
 
 with tempfile.TemporaryDirectory(prefix='catalog-') as temporary:
     base = Path(temporary)
@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory(prefix='catalog-') as temporary:
                XDG_CONFIG_DIRS=str(base / 'config'), XDG_DATA_HOME=str(base / 'data'),
                XDG_DATA_DIRS=str(base / 'data'), XDG_CACHE_HOME=str(base / 'cache'),
                XDG_STATE_HOME=str(base / 'state'), XDG_RUNTIME_DIR=str(base / 'runtime'),
-               EMAKI_SETTINGS_PROFILE=str(base), EMAKI_BIN=str(BINARY),
+               LIMMA_SETTINGS_PROFILE=str(base), LIMMA_BIN=str(BINARY),
                QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
                QML_DISABLE_DISK_CACHE='1', PYTHONDONTWRITEBYTECODE='1',
                DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory(prefix='catalog-') as temporary:
                                 env=env, capture_output=True, text=True, check=True, timeout=15)
         return json.loads(result.stdout)
 
-    settings = tomllib.loads((base / 'config/emaki/settings.toml').read_text())
+    settings = tomllib.loads((base / 'config/limma/settings.toml').read_text())
     assert 'autohide' not in settings.get('bar', {}), settings
     rows = read('list')['settings']
     row = next(row for row in rows if row['key'] == 'bar.autohide')
@@ -66,7 +66,7 @@ with tempfile.TemporaryDirectory(prefix='catalog-') as temporary:
     assert sum(entry['kind'] == 'undo' for entry in history) == 1, history
     changes = [change for entry in history for change in entry['changes']]
     assert len(changes) == 5 and all(change['key'] == 'bar.autohide' for change in changes), changes
-    journal = base / 'state/emaki/history'
+    journal = base / 'state/limma/history'
     entries = [json.loads(path.read_text()) for path in journal.glob('*.json')]
     assert len(entries) == 5, entries
     ordered = sorted(entries, key=lambda entry: entry['sequence'])

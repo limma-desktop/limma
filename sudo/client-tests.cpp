@@ -14,7 +14,7 @@
 #include "cli.cpp"
 #undef main
 
-using namespace emaki::sudo_channel;
+using namespace limma::sudo_channel;
 namespace {
 int connections = 0, packets = 0, lastDescriptor = -1;
 Type expected = Type::RevokeAll;
@@ -28,13 +28,13 @@ std::string expectedToken;
 }
 extern "C" bool realSend(int, Type, std::uint64_t, std::uint32_t,
                           const void *, std::size_t)
-    asm("__real__ZN5emaki12sudo_channel10sendPacketEiNS0_4TypeEmjPKvm");
+    asm("__real__ZN5limma12sudo_channel10sendPacketEiNS0_4TypeEmjPKvm");
 extern "C" bool realReceive(int, Packet &)
-    asm("__real__ZN5emaki12sudo_channel13receivePacketEiRNS0_6PacketE");
+    asm("__real__ZN5limma12sudo_channel13receivePacketEiRNS0_6PacketE");
 // Wrap only the trusted transport boundary. Production socket authentication is
 // unchanged; these tests prove client behavior without a host broker or shell.
 extern "C" Fd wrappedConnect()
-    asm("__wrap__ZN5emaki12sudo_channel13connectBrokerEv");
+    asm("__wrap__ZN5limma12sudo_channel13connectBrokerEv");
 extern "C" Fd wrappedConnect() {
   ++connections;
   if (!available)
@@ -53,7 +53,7 @@ extern "C" Fd wrappedConnect() {
 }
 extern "C" bool wrappedSend(int, Type, std::uint64_t, std::uint32_t,
                             const void *, std::size_t)
-    asm("__wrap__ZN5emaki12sudo_channel10sendPacketEiNS0_4TypeEmjPKvm");
+    asm("__wrap__ZN5limma12sudo_channel10sendPacketEiNS0_4TypeEmjPKvm");
 extern "C" bool wrappedSend(int fd, Type type, std::uint64_t id,
                             std::uint32_t option, const void *data, std::size_t size) {
   assert(fd == lastDescriptor && type == expected && id == expectedId);
@@ -86,7 +86,7 @@ extern "C" bool wrappedSend(int fd, Type type, std::uint64_t id,
   return true;
 }
 extern "C" bool wrappedReceive(int, Packet &)
-    asm("__wrap__ZN5emaki12sudo_channel13receivePacketEiRNS0_6PacketE");
+    asm("__wrap__ZN5limma12sudo_channel13receivePacketEiRNS0_6PacketE");
 extern "C" bool wrappedReceive(int fd, Packet &packet) {
   assert(fd == lastDescriptor);
   return realReceive(fd, packet);
@@ -121,7 +121,7 @@ int main(int argc, char **argv) {
   client.revokeAll();
   assert(connections == 4 && packets == 3);
   closed();
-  char executable[] = "emaki-sudo", action[] = "revoke-all", json[] = "--json";
+  char executable[] = "limma-sudo", action[] = "revoke-all", json[] = "--json";
   char *command[] = {executable, action, json, nullptr};
   assert(sudoCommandMain(3, command) == 0);
   assert(connections == 5 && packets == 4);

@@ -30,7 +30,7 @@ class WebAppError(ValueError):
     pass
 
 
-_ID = re.compile(r"org\.emaki\.webapp\.[a-f0-9]{32}\Z")
+_ID = re.compile(r"org\.limma\.webapp\.[a-f0-9]{32}\Z")
 _LIMIT = 1024 * 1024
 _ICON_LIMIT = 128 * 1024
 _PREFS = '''// Copyright (C) 2026 Artur Yakymenko
@@ -193,7 +193,7 @@ def _metadata(url):
     deadline = time.monotonic() + 10
     opener = build_opener(_NoRedirect())
     try:
-        request = Request(url, headers={'User-Agent': 'Emaki-Website-Apps/1.0',
+        request = Request(url, headers={'User-Agent': 'LIMMA-Website-Apps/1.0',
                                        'Accept': 'text/html'})
         with opener.open(request, timeout=_remaining(deadline)) as response:
             data = _read_bounded(response, _LIMIT, deadline)
@@ -215,7 +215,7 @@ def _metadata(url):
             icon_url = validate_url(urljoin(url, page.icon))
             # A page cannot opt the person into contacting another site's server.
             if urlsplit(icon_url).hostname == urlsplit(url).hostname:
-                request = Request(icon_url, headers={'User-Agent': 'Emaki-Website-Apps/1.0',
+                request = Request(icon_url, headers={'User-Agent': 'LIMMA-Website-Apps/1.0',
                                                     'Accept': 'image/png,image/x-icon,image/jpeg'})
                 with opener.open(request, timeout=_remaining(deadline)) as response:
                     raw = _read_bounded(response, _ICON_LIMIT, deadline)
@@ -273,7 +273,7 @@ def _entry(app_id, name, url, profile, icon):
 
 def list_apps(data_home=None):
     home = _data_home(data_home)
-    root = home / 'emaki/webapps'
+    root = home / 'limma/webapps'
     _safe(root)
     if not root.exists():
         return []
@@ -292,7 +292,7 @@ def list_apps(data_home=None):
 def _record(home, app_id):
     if not isinstance(app_id, str) or not _ID.fullmatch(app_id):
         raise WebAppError('website-invalid-id')
-    root = home / 'emaki/webapps' / app_id
+    root = home / 'limma/webapps' / app_id
     _safe(root / 'app.json')
     try:
         record = json.loads((root / 'app.json').read_text())
@@ -308,7 +308,7 @@ def create_app(url, name='', data_home=None):
     if not isinstance(name, str):
         raise WebAppError('website-invalid-name')
     home = _data_home(data_home)
-    root = home / 'emaki/webapps'
+    root = home / 'limma/webapps'
     applications = home / 'applications'
     _safe(root)
     _safe(applications)
@@ -317,7 +317,7 @@ def create_app(url, name='', data_home=None):
             return existing
     title, icon, warning = _metadata(url)
     name = _text(name) or title or urlsplit(url).hostname
-    app_id = 'org.emaki.webapp.' + uuid.uuid4().hex
+    app_id = 'org.limma.webapp.' + uuid.uuid4().hex
     directory = root / app_id
     desktop = applications / (app_id + '.desktop')
     directory.mkdir(parents=True, mode=0o700)
@@ -370,7 +370,7 @@ def _owned_launcher(desktop, app_id, profile):
 def remove_app(app_id, data_home=None):
     home = _data_home(data_home)
     _record(home, app_id)
-    directory = home / 'emaki/webapps' / app_id
+    directory = home / 'limma/webapps' / app_id
     desktop = home / 'applications' / (app_id + '.desktop')
     _safe(desktop)
     if desktop.exists() and not _owned_launcher(desktop, app_id, directory / 'profile'):

@@ -18,7 +18,7 @@ Column {
             return;
         error = "";
         request.completed = false;
-        request.command = ["emaki-settings-apps"].concat(args).concat(["--json"]);
+        request.command = ["limma-settings-apps"].concat(args).concat(["--json"]);
         request.running = true;
     }
     function options(role, current) {
@@ -75,7 +75,7 @@ Column {
         programRequest.serial += 1;
         programRequest.output = "";
         programRequest.operation = args[0];
-        programRequest.command = ["emaki-programs"].concat(args).concat(["--json"]);
+        programRequest.command = ["limma-programs"].concat(args).concat(["--json"]);
         programRequest.running = true;
     }
     function previewProgram(name) {

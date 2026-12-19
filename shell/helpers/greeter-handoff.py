@@ -10,7 +10,7 @@ import stat
 import sys
 import time
 
-ROOT = Path('/var/lib/emaki-greeter/handoff')
+ROOT = Path('/var/lib/limma-greeter/handoff')
 TOKEN = re.compile(r'[0-9a-f]{32}\Z')
 
 

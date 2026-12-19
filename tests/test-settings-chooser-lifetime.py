@@ -15,7 +15,7 @@ import json, os, sys, time
 from pathlib import Path
 base = Path(os.environ['CHOOSER_FIXTURE'])
 state = json.loads((base / 'state.json').read_text())
-if Path(sys.argv[0]).name == 'emaki-settings-users':
+if Path(sys.argv[0]).name == 'limma-settings-users':
     args = sys.argv[1:]
     if args[0] == 'picture':
         assert args[:2] == ['picture', '--set']
@@ -149,7 +149,7 @@ Scope {
       const notice = notices.entries[notices.entries.length - 1];
       if (root.choiceIndex >= 6)
        root.check(error === "The change could not be confirmed. Check the current value before trying again.", "missing apply confirmation does not claim nothing changed");
-      root.check(error.length > 0 && notice.app === "Emaki" && notice.summary === error && notice.body === "", "notice carries retained page error");
+      root.check(error.length > 0 && notice.app === "LIMMA" && notice.summary === error && notice.body === "", "notice carries retained page error");
      }
     }
     root.loader.active = true;
@@ -187,7 +187,7 @@ def run(baseline=False, wallpaper_only=False):
         (base / 'shell/helpers/launcher-tools.py').write_text(FAKE)
         (base / 'shell/Test.qml').write_text(QML.replace('property int scenario: 0', 'property int scenario: 2') if wallpaper_only else QML)
         (base / 'bin').mkdir()
-        fake = base / 'bin/emaki-settings-users'
+        fake = base / 'bin/limma-settings-users'
         fake.write_text(FAKE)
         fake.chmod(0o700)
         (base / 'runtime').mkdir(mode=0o700)

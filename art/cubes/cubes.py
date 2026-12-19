@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Emaki: a real, instanced voxel landscape and a closed cylindrical camera.
+"""LIMMA: a real, instanced voxel landscape and a closed cylindrical camera.
 
 Render: nice -n 19 blender -b --factory-startup -t 8 --python cubes.py -- --variant A
 The same file runs its PNG/measurement stage with system Python after rendering.
@@ -341,7 +341,7 @@ def main():
     if args.save_blend:
         bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / WORK_DIR / f"{name}.blend"))
     t = time.perf_counter()
-    print("EMAKI_BUILD", json.dumps(stats), flush=True)
+    print("LIMMA_BUILD", json.dumps(stats), flush=True)
     bpy.ops.render.render(write_still=True)
     stats["render_seconds"] = time.perf_counter() - t
     # A separate unlit diagnostic is robust across Blender's EXR pass-export
@@ -368,7 +368,7 @@ def main():
     subprocess.run(["python3", str(Path(__file__).resolve()), "--postprocess",
                     str(exr_path), str(png_path), str(stats_path)], check=True,
                    env={**os.environ, "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": str(min(THREADS, 8))})
-    print("EMAKI_DONE", name, flush=True)
+    print("LIMMA_DONE", name, flush=True)
     # Avoid this machine's headless audio-backend shutdown hang; all files closed.
     sys.stdout.flush()
     sys.stderr.flush()

@@ -23,7 +23,7 @@ reaper.guard()  # nothing this test starts outlives it
 
 ROOT = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser()
-parser.add_argument('binary', help='the freshly built emaki binary')
+parser.add_argument('binary', help='the freshly built limma binary')
 parser.add_argument('--shots', help='save pictures of the panel into this directory')
 options = parser.parse_args()
 BINARY = Path(options.binary).resolve(strict=True)
@@ -50,11 +50,11 @@ for desktop_id, name, icon in (('fixture-browser', 'Browser', 'firefox'), ('fixt
 system_icons = Path('/', 'usr', 'share', 'icons')
 if system_icons.is_dir():
     (profile / 'data/icons').symlink_to(system_icons)
-env = dict(os.environ, EMAKI_BIN=str(BINARY), NIRI_SOCKET=str(runtime_path(profile) / 'n.sock'),
-           EMAKI_SHELL_DIR=str(profile / 'qml'), QS_ICON_THEME='hicolor',
+env = dict(os.environ, LIMMA_BIN=str(BINARY), NIRI_SOCKET=str(runtime_path(profile) / 'n.sock'),
+           LIMMA_SHELL_DIR=str(profile / 'qml'), QS_ICON_THEME='hicolor',
            QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QT_SCALE_FACTOR='1',
-           QML_DISABLE_DISK_CACHE='1', PYTHONDONTWRITEBYTECODE='1', EMAKI_SETTINGS_PROFILE='',
-           EMAKI_SHELL_NOTIFICATIONS='0', EMAKI_SHELL_TRAY='0', EMAKI_TEST_MPRIS='0',
+           QML_DISABLE_DISK_CACHE='1', PYTHONDONTWRITEBYTECODE='1', LIMMA_SETTINGS_PROFILE='',
+           LIMMA_SHELL_NOTIFICATIONS='0', LIMMA_SHELL_TRAY='0', LIMMA_TEST_MPRIS='0',
            HOME=str(profile / 'home'),
            XDG_CONFIG_HOME=str(profile / 'config'), XDG_STATE_HOME=str(profile / 'state'),
            XDG_DATA_HOME=str(profile / 'data'), XDG_DATA_DIRS=str(profile / 'data'),
@@ -67,11 +67,11 @@ for name in ('DISPLAY', 'WAYLAND_DISPLAY', 'QT_SCREEN_SCALE_FACTORS', 'QT_LOGGIN
 
 
 def place(row, pos):
-    """Where Emaki's niri says a tile is in its workspace view (stock niri says nothing for a
+    """Where LIMMA's niri says a tile is in its workspace view (stock niri says nothing for a
     tiled window, the floating ones carry tile_pos_in_workspace_view)."""
-    key = 'tile_pos_in_workspace_view' if row['is_floating'] else 'emaki_tile_pos_in_view'
+    key = 'tile_pos_in_workspace_view' if row['is_floating'] else 'limma_tile_pos_in_view'
     row['layout'][key] = list(pos) if pos else None
-    row['layout']['emaki_capture_safe'] = True
+    row['layout']['limma_capture_safe'] = True
 
 
 def at(row, pos, size=(736, 876), seconds=None, floating=False):
@@ -86,11 +86,11 @@ def at(row, pos, size=(736, 876), seconds=None, floating=False):
 
 # Focus history: 1 now, then 3, 2, 4, 6; 5 never had the focus.
 WINDOWS = [
-    at(window(1, 101, True, 'fixture-browser', 'Emaki — news'), (16, 64), (736, 876), 1000),
+    at(window(1, 101, True, 'fixture-browser', 'LIMMA — news'), (16, 64), (736, 876), 1000),
     at(window(3, 101, False, 'fixture-editor', 'notes.md — Editor'), (768, 64), (752, 876), 900),
     at(window(4, 101, False, 'fixture-editor', 'todo.md — Editor'), (1552, 64), (736, 876), 500),
     at(window(2, 202, False, 'PRIVATE_UNKNOWN_APP', 'Terminal'), None, (736, 876), 800),
-    at(window(6, 202, False, 'fixture-browser', 'Emaki — downloads'), None, (736, 876), 300),
+    at(window(6, 202, False, 'fixture-browser', 'LIMMA — downloads'), None, (736, 876), 300),
     at(window(5, 202, False, 'fixture-files', 'Pictures — Files'), None, (736, 876)),
 ]
 class RecordingHandler(Handler):
@@ -238,9 +238,9 @@ def checks(call, wait):
     assert s['presenting'], 'the visible panel needs its desktop capture'
     assert [c['id'] for c in s['cards']] == [1, 3, 2, 4, 6, 5], s['cards']
     titles = [c['title'] for c in s['cards']]
-    assert titles == ['Emaki — news', 'notes.md — Editor', 'Terminal', 'todo.md — Editor',
-                      'Emaki — downloads', 'Pictures — Files'], titles
-    # Live pictures: the two tiled windows wholly on the screen (positions from Emaki's niri);
+    assert titles == ['LIMMA — news', 'notes.md — Editor', 'Terminal', 'todo.md — Editor',
+                      'LIMMA — downloads', 'Pictures — Files'], titles
+    # Live pictures: the two tiled windows wholly on the screen (positions from LIMMA's niri);
     # 4 is beyond its right edge.
     assert sorted(s['switcher']['live']) == [1, 3], s['switcher']
     assert [c['id'] for c in s['cards'] if c['live']] == [1, 3], s['cards']

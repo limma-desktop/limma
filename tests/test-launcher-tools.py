@@ -19,7 +19,7 @@ if '--inside' not in sys.argv:
     root=Path(tempfile.mkdtemp(prefix='lt-',dir=ROOT/'.cache'))
     for d in ('r','c','s','d','cache','tmp','bin'):(root/d).mkdir(mode=0o700)
     cfg=root/'bus.conf';cfg.write_text(f'<busconfig><type>session</type><listen>unix:path={runtime_path(root)}/bus</listen><auth>EXTERNAL</auth><policy context="default"><allow send_destination="*"/><allow receive_sender="*"/><allow own="*"/></policy></busconfig>')
-    env=dict(os.environ, HOME=str(root),QT_QPA_PLATFORM='offscreen',QT_QUICK_BACKEND='software',QML_DISABLE_DISK_CACHE='1',PYTHONDONTWRITEBYTECODE='1',EMAKI_BIN='',EMAKI_SHELL_NOTIFICATIONS='0',EMAKI_TEST_MPRIS='1',GSETTINGS_BACKEND='memory',XDG_CONFIG_HOME=str(root/'c'),XDG_STATE_HOME=str(root/'s'),XDG_DATA_HOME=str(root/'d'),XDG_DATA_DIRS=str(root/'d'),XDG_CACHE_HOME=str(root/'cache'),XDG_RUNTIME_DIR=str(runtime_path(root)),TMPDIR=str(root/'tmp'),DBUS_SYSTEM_BUS_ADDRESS='unix:path='+str(root/'missing'))
+    env=dict(os.environ, HOME=str(root),QT_QPA_PLATFORM='offscreen',QT_QUICK_BACKEND='software',QML_DISABLE_DISK_CACHE='1',PYTHONDONTWRITEBYTECODE='1',LIMMA_BIN='',LIMMA_SHELL_NOTIFICATIONS='0',LIMMA_TEST_MPRIS='1',GSETTINGS_BACKEND='memory',XDG_CONFIG_HOME=str(root/'c'),XDG_STATE_HOME=str(root/'s'),XDG_DATA_HOME=str(root/'d'),XDG_DATA_DIRS=str(root/'d'),XDG_CACHE_HOME=str(root/'cache'),XDG_RUNTIME_DIR=str(runtime_path(root)),TMPDIR=str(root/'tmp'),DBUS_SYSTEM_BUS_ADDRESS='unix:path='+str(root/'missing'))
     for k in ('DISPLAY','WAYLAND_DISPLAY','NIRI_SOCKET','DBUS_SESSION_BUS_ADDRESS','QT_SCALE_FACTOR','QT_LOGGING_RULES'):env.pop(k,None)
     subprocess.run(['dbus-run-session','--config-file='+str(cfg),'--',sys.executable,'-B',__file__,'--inside',str(root)],env=env,check=True,timeout=90)
     raise SystemExit
@@ -36,11 +36,11 @@ def wait_for(check,timeout=7):
 # The copy fake does not contact Wayland. A real terminal is never executed.
 copy=root/'bin/copy';copy.write_text('#!/usr/bin/python3\nimport sys\nfrom pathlib import Path\nPath('+repr(str(root/'copied'))+').write_bytes(sys.stdin.buffer.read())\n');copy.chmod(0o700)
 term=root/'bin/term';term.write_text('#!/usr/bin/python3\nimport os,sys,json\nfrom pathlib import Path\nPath('+repr(str(root/'terminal.json'))+').write_text(json.dumps([os.getcwd(),sys.argv[1:]]))\n');term.chmod(0o700)
-os.environ['EMAKI_WL_COPY']=str(copy);os.environ['EMAKI_TERMINAL']=str(term)
+os.environ['LIMMA_WL_COPY']=str(copy);os.environ['LIMMA_TERMINAL']=str(term)
 core_profile=root/'core';core_profile.mkdir()
 for d in ('config','state','runtime'):(core_profile/d).mkdir(mode=0o700)
-os.environ['EMAKI_SETTINGS_PROFILE']=str(core_profile)
-os.environ['EMAKI_BIN']=str(ROOT/'.cache/target/debug/emaki')
+os.environ['LIMMA_SETTINGS_PROFILE']=str(core_profile)
+os.environ['LIMMA_BIN']=str(ROOT/'.cache/target/debug/limma')
 # Normal settings requests preserve the session's XDG paths and omit test flags.
 settings_probe = root/'bin/settings-probe'
 settings_probe.write_text('#!/usr/bin/python3\nimport json, os, sys\nfrom pathlib import Path\nPath(' + repr(str(root/'settings-request.json')) + ').write_text(json.dumps([sys.argv[1:], os.environ["XDG_CONFIG_HOME"]]))\nprint(json.dumps(dict(reason="ready", status="ok", session_applied=False)))\n')
@@ -49,7 +49,7 @@ assert helper(dict(op='settings', action='list', binary=str(settings_probe)))['s
 assert json.loads((root/'settings-request.json').read_text()) == [['settings', 'list', '--json'], str(root/'c')]
 assert helper({'op':'clip-list'})['entries']==[]
 assert not (root/'cache/cliphist').exists()
-clip=['cliphist','-config-path','/dev/null','-db-path',str(Path(os.environ['XDG_RUNTIME_DIR'])/'emaki-cliphist.db')]
+clip=['cliphist','-config-path','/dev/null','-db-path',str(Path(os.environ['XDG_RUNTIME_DIR'])/'limma-cliphist.db')]
 text=b'PRIVATE_CLIP $(touch not-executed) <b>literal</b>'
 run(clip+['store'],input=text)
 # Valid tiny PNG, as image clipboard entries must be marked as images.
@@ -74,15 +74,15 @@ web=root/'web.py';web.write_text('import sys,json\nfrom pathlib import Path\nPat
 assert helper({'op':'web','query':'PRIVATE_QUERY & $(touch BAD)'})['state']=='requested'
 wait_for(lambda:(root/'web.json').exists());assert json.loads((root/'web.json').read_text())==['https://duckduckgo.com/?q=PRIVATE_QUERY%20%26%20%24%28touch%20BAD%29']
 assert not (root/'BAD').exists()
-walls=root/'d/emaki/wallpapers';walls.mkdir(parents=True);wall=walls/'fixture.png';wall.write_bytes(png);(walls/'notes.txt').write_text('PRIVATE_NOTE')
+walls=root/'d/limma/wallpapers';walls.mkdir(parents=True);wall=walls/'fixture.png';wall.write_bytes(png);(walls/'notes.txt').write_text('PRIVATE_NOTE')
 wallpapers=helper({'op':'wallpapers'})['entries']
 assert dict(path=str(wall),name='fixture') in wallpapers,wallpapers
-assert all(entry['name'] in ('Emaki landscape','fixture') for entry in wallpapers),wallpapers
+assert all(entry['name'] in ('LIMMA landscape','fixture') for entry in wallpapers),wallpapers
 xkb=helper({'op':'xkb-layouts'})['entries'];assert dict(code='ru',name='Russian') in xkb and len(xkb)>50,len(xkb)
 defaults=helper({'op':'defaults'})['entries'];assert [d['label'] for d in defaults]==['Browser','Terminal','Files','Text editor','Image viewer','Video player']
 assert defaults[0]['key']=='defaults.browser' and defaults[0]['id']=='fixture-web.desktop' and defaults[0]['choices']==[dict(id='fixture-web.desktop',name='Fixture Browser')],defaults[0]
 assert defaults[3]['key'] is None and defaults[3]['choices']==[]
-assert helper({'op':'frequent-list'})['counts']=={};assert not (root/'s/emaki').exists()
+assert helper({'op':'frequent-list'})['counts']=={};assert not (root/'s/limma').exists()
 for _ in range(2):assert helper({'op':'frequent-record','id':'fixture-term'})['state']=='ready'
 assert helper({'op':'frequent-list'})['counts']=={'fixture-term':2}
 # Real QML: enter copies, delete removes; terminal launch records frequency, web row.
@@ -106,7 +106,7 @@ def state():
 # It writes a temp file and renames it: a plain write_text left an empty recorder.json that the test
 # could read mid-write (flaky CI, 2026-09-28).
 paste=root/'bin/paste';paste.write_text('#!/usr/bin/python3\nimport os,sys,time,json\nfrom pathlib import Path\np=Path('+repr(str(root/'recorder.json'))+');t=p.with_name(f"recorder.{os.getpid()}.tmp");t.write_text(json.dumps([os.getpid(),sys.argv[1:]]));os.replace(t,p)\nwhile True: time.sleep(1)\n');paste.chmod(0o700)
-os.environ['EMAKI_WL_PASTE']=str(paste);os.environ['EMAKI_SHELL_CLIPBOARD_RECORDER']='1'
+os.environ['LIMMA_WL_PASTE']=str(paste);os.environ['LIMMA_SHELL_CLIPBOARD_RECORDER']='1'
 def recorder():return json.loads((root/'recorder.json').read_text())
 def alive(pid):
     try:os.kill(pid,0);return True
@@ -162,7 +162,7 @@ try:
     assert 'settings' not in state()['search'] and 'page' not in state()['search']
     # IPC applies all managed shell values synchronously, with no core callback.
     wait_for(lambda: not json.loads(ipc('settingsStatus'))['busy'])
-    rows = helper(dict(op='settings', action='list', profile=str(core_profile), binary=os.environ['EMAKI_BIN']))['settings']
+    rows = helper(dict(op='settings', action='list', profile=str(core_profile), binary=os.environ['LIMMA_BIN']))['settings']
     def compact(values):
         # As the core sends them: key, value and a set override only.
         return [dict(key=row['key'], value=row['value'], **({} if row['override_value'] is None else
@@ -203,14 +203,14 @@ try:
         assert now[path[0]][path[1]] == next(row['value'] for row in changed if row['key'] == key)
     assert apply_rows(rows) == 'applied'
     # Dock commands route through the same durable core.
-    toml = lambda: (core_profile/'config/emaki/settings.toml').read_text()
+    toml = lambda: (core_profile/'config/limma/settings.toml').read_text()
     run(['qs','-p',str(qml),'ipc','call','dock','autoHide','false'])
     wait_for(lambda: not state()['dock']['auto_hide'])
     assert 'auto_hide = false' in toml()
     run(['qs','-p',str(qml),'ipc','call','dock','autoHide','true'])
     wait_for(lambda: state()['dock']['auto_hide'])
     wait_for(lambda: not json.loads(ipc('settingsStatus'))['busy'])
-    run([os.environ['EMAKI_BIN'], 'settings', 'set', 'bar.autohide', 'true', '--profile-root', str(core_profile), '--json'], env=dict(os.environ, XDG_CONFIG_HOME=str(core_profile/'config'), XDG_STATE_HOME=str(core_profile/'state'), XDG_RUNTIME_DIR=str(core_profile/'runtime')))
+    run([os.environ['LIMMA_BIN'], 'settings', 'set', 'bar.autohide', 'true', '--profile-root', str(core_profile), '--json'], env=dict(os.environ, XDG_CONFIG_HOME=str(core_profile/'config'), XDG_STATE_HOME=str(core_profile/'state'), XDG_RUNTIME_DIR=str(core_profile/'runtime')))
     wait_for(lambda: state()['bar_policy']['auto_hide'])
     # Stale saved settings-page history must not produce a launcher result.
     assert helper(dict(op='recent-record',kind='page',ref='bar'))['state'] == 'ready'
@@ -239,7 +239,7 @@ try:wait_for(lambda:not alive(last_pid),3)
 finally:
     if alive(last_pid):os.kill(last_pid,9)
 # A fresh shell reads bar.* from the core at start (no Settings page opened).
-os.environ['EMAKI_SHELL_CLIPBOARD_RECORDER']='0'
+os.environ['LIMMA_SHELL_CLIPBOARD_RECORDER']='0'
 log=(root/'qs2.log').open('w');proc=subprocess.Popen(['qs','-p',str(qml),'--no-color'],stdout=log,stderr=subprocess.STDOUT)
 try:
     wait_for(lambda:state().get('bar_policy',{}).get('auto_hide') is True)

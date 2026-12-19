@@ -64,7 +64,7 @@ if action == 'cleanup':
     reply('cleaned',kind=kind,removed_count=2,reclaimed_bytes=None,message='Fixture cleaned.')
 raise AssertionError(args)
 '''
-    for command in ('emaki-settings-storage', 'pkexec'):
+    for command in ('limma-settings-storage', 'pkexec'):
         helper = base / 'bin' / command
         helper.write_text(helper_source)
         helper.chmod(0o700)
@@ -74,7 +74,7 @@ raise AssertionError(args)
                XDG_STATE_HOME=str(base / 'state'), XDG_RUNTIME_DIR=str(runtime_path(base)),
                QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
                QT_QUICK_CONTROLS_STYLE='Basic', QML_DISABLE_DISK_CACHE='1',
-               EMAKI_LANGUAGE='en', EMAKI_LOCALE_DIR=str(ROOT / 'i18n/locale'),
+               LIMMA_LANGUAGE='en', LIMMA_LOCALE_DIR=str(ROOT / 'i18n/locale'),
                QML_IMPORT_PATH=str(ROOT / '.cache/i18n-native/qml'),
                PATH=str(base / 'bin') + os.pathsep + os.environ['PATH'],
                FIXTURE_ROOT=str(base),
@@ -86,7 +86,7 @@ raise AssertionError(args)
     for mode in ('normal', 'missing'):
         run_env = dict(env, STORAGE_FIXTURE_MODE=mode)
         if mode == 'missing':
-            (base / 'bin/emaki-settings-storage').rename(base / 'bin/disabled')
+            (base / 'bin/limma-settings-storage').rename(base / 'bin/disabled')
             (base / 'bin/python3').symlink_to(shutil.which('python3'))
             run_env['PATH'] = str(base / 'bin')
         result = subprocess.run([executable, '-p', str(base / 'shell/test.qml'), '--no-color'],
@@ -98,13 +98,13 @@ raise AssertionError(args)
     calls = [json.loads(line) for line in (base / 'calls.jsonl').read_text().splitlines()]
     privileged = [call for call in calls if call[0] == 'pkexec']
     target = privileged[0][1]
-    assert Path(target).is_absolute() and Path(target).name == 'emaki-settings-storage', calls
+    assert Path(target).is_absolute() and Path(target).name == 'limma-settings-storage', calls
     assert privileged == [['pkexec', target, *args] for args in [
         ['status','--json'], ['preview','cache','--json'], ['cleanup','cache','a'*64,'--json'],
         ['preview','logs','--json'], ['preview','logs','--json'], ['cleanup','logs','a'*64,'--json'],
         ['preview','logs','--json'], ['cleanup','logs','a'*64,'--json'], ['preview','cache','--json'],
         ['preview','logs','--json']]], calls
-    assert [call[1:] for call in calls if call[0] == 'emaki-settings-storage'] == [
+    assert [call[1:] for call in calls if call[0] == 'limma-settings-storage'] == [
         ['status','--json'], ['preview','trash','--json'], ['status','--json'], ['status','--json'], ['preview','trash','--json'],
         ['preview','trash','--json'], ['cleanup','trash','a'*64,'--json'], ['status','--json']], calls
 print('PASS: Storage preview, exact entries, cancel, confirm, privilege routing, stale replies, malformed JSON, auth cancellation and missing helper')

@@ -10,7 +10,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-PATCH = Path(os.environ.get("EMAKI_WALLPAPER_PATCH", ROOT / "packaging/lili/0005-emaki-wallpaper.patch"))
+PATCH = Path(os.environ.get("LIMMA_WALLPAPER_PATCH", ROOT / "packaging/lili/0005-limma-wallpaper.patch"))
 
 
 def source(path):
@@ -48,7 +48,7 @@ def rust_test(code):
 
 class WallpaperPolicy(unittest.TestCase):
     def test_power_sources_and_poll_deadline(self):
-        rust_test(source("src/render_helpers/emaki_wallpaper/power.rs") + r'''
+        rust_test(source("src/render_helpers/limma_wallpaper/power.rs") + r'''
 fn put(root: &Path, device: &str, name: &str, value: &str) {
     let path = root.join(device);
     std::fs::create_dir_all(&path).unwrap();
@@ -117,7 +117,7 @@ fn eligibility_cancels_polling_and_preserves_rate_limit() {
 ''')
 
     def test_original_fractional_scale_and_full_height(self):
-        render = source("src/render_helpers/emaki_wallpaper/mod.rs")
+        render = source("src/render_helpers/limma_wallpaper/mod.rs")
         layout = source("src/layout/scrolling.rs")
         art_scale = body(render, "pub fn art_scale(").replace("self.size.h", "height").replace("self.scale", "scale")
         camera_scale = body(layout, "pub fn wallpaper_art_scale(").replace("self.view_size.h", "height").replace("self.scale", "scale").replace("super::workspace::WALLPAPER_RING_HEIGHT", "1200.")
@@ -155,7 +155,7 @@ fn pixels() {{
     assert_eq!(offset(1080.,1.),120.);
 }}
 ''')
-        shader = source("src/render_helpers/shaders/emaki_wallpaper.frag")
+        shader = source("src/render_helpers/shaders/limma_wallpaper.frag")
         self.assertIn("clamp(p.y, 0.0, 1199.0)", shader)
         self.assertIn("p = clamp(p, vec2(0.0), tex_size - 1.0)", shader)
         self.assertIn("lookup(floor(p))", shader)
@@ -174,12 +174,12 @@ impl Wallpaper { fn trains_visible(&self,output:&bool)->bool { *output } }
 struct Screenshot(bool);
 impl Screenshot { fn is_open(&self)->bool { self.0 } }
 struct Niri { locked:bool, screenshot_ui:Screenshot, monitors_active:bool,
-layout:Layout, emaki_wallpaper:RefCell<Wallpaper> }
+layout:Layout, limma_wallpaper:RefCell<Wallpaper> }
 impl Niri { fn is_locked(&self)->bool { self.locked }
 fn eligible(&self)->bool {''' + eligible + '''} }
 #[test] fn transition_gates() {
 let mut n=Niri { locked:false,screenshot_ui:Screenshot(false),monitors_active:true,
-layout:Layout(vec![Output(true)]),emaki_wallpaper:RefCell::new(Wallpaper) };
+layout:Layout(vec![Output(true)]),limma_wallpaper:RefCell::new(Wallpaper) };
 assert!(n.eligible());
 n.locked=true;assert!(!n.eligible());
 n.locked=false;n.monitors_active=false;assert!(!n.eligible());
@@ -190,9 +190,9 @@ n.layout.0.clear();assert!(!n.eligible());
 }''')
 
     def test_pause_clock_and_resume_timer(self):
-        render = source("src/render_helpers/emaki_wallpaper/mod.rs")
+        render = source("src/render_helpers/limma_wallpaper/mod.rs")
         niri = source("src/niri.rs")
-        refresh = body(niri, "fn refresh_emaki_wallpaper(")
+        refresh = body(niri, "fn refresh_limma_wallpaper(")
         timer = body(niri, "fn refresh_wallpaper_power_timer(")
         self.assertNotIn(".power.refresh(", refresh)
         self.assertNotIn("queue_redraw", timer)
@@ -200,7 +200,7 @@ n.layout.0.clear();assert!(!n.eligible());
         self.assertRegex(timer, r"(?s)insert_source.*?\.power\s*\.refresh\(Instant::now\(\)\)")
         self.assertNotIn("chain(power_check)", refresh)
         self.assertIn("self.refresh_wallpaper_power_timer()", refresh)
-        self.assertIn("self.refresh_wallpaper_power_timer()", body(niri, "pub(crate) fn update_emaki_wallpaper_occlusion"))
+        self.assertIn("self.refresh_wallpaper_power_timer()", body(niri, "pub(crate) fn update_limma_wallpaper_occlusion"))
         self.assertIn("self.event_loop.remove(token)", timer)
         clock = body(render, "pub fn clock(")
         rust_test('''use std::time::Duration;
@@ -239,12 +239,12 @@ assert_eq!(c.now,3.);
 }''')
 
     def test_animation_draws_every_vblank(self):
-        render = source("src/render_helpers/emaki_wallpaper/mod.rs")
+        render = source("src/render_helpers/limma_wallpaper/mod.rs")
         niri = source("src/niri.rs")
         # A visible animation redraws on every vblank after DRM and winit rendering alike:
         # a slower animation clock made the trains move in visible steps (1.0.0-1).
         redraws = re.findall(r"\.unfinished_animations_remain\s*\|=\s*"
-                             r"self\.emaki_wallpaper\.borrow\(\)\.animated\(&output\.name\(\)\);", niri)
+                             r"self\.limma_wallpaper\.borrow\(\)\.animated\(&output\.name\(\)\);", niri)
         self.assertEqual(len(redraws), 2)
         self.assertNotRegex(render, r"\bFPS\b|fn step_time\(|fn next_step\(|fn step_ceil\(")
 

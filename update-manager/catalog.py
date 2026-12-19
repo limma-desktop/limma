@@ -3,13 +3,13 @@
 """Parse package metadata and advisory news without trusting remote markup."""
 
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
     import sys as _i18n_sys
     from pathlib import Path as _I18nPath
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[1] / 'scripts'))
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
-    from emaki_i18n import translation
+    from limma_i18n import translation
 
 _ = translation('programs').gettext
 
@@ -25,8 +25,8 @@ import xml.etree.ElementTree as ET
 NAME = re.compile(r'[a-zA-Z0-9@_+][a-zA-Z0-9@_.+:-]*\Z')
 VERSION = re.compile(r'[^\s|\x00-\x1f]{1,256}\Z')
 AUR_SOURCE = _('AUR — update with your AUR tool')
-# Keep this list identical to zzz-emaki-session-update.hook.
-SESSION_TARGETS = ('emaki-config', 'niri', 'lili', 'limma-quickshell', 'qt6-*')
+# Keep this list identical to zzz-limma-session-update.hook.
+SESSION_TARGETS = ('limma-config', 'niri', 'lili', 'limma-quickshell', 'qt6-*')
 
 
 def session_changes(names):
@@ -57,8 +57,8 @@ def upgrade_lines(text):
 
 
 def source_label(repo):
-    if repo == 'emaki':
-        return 'Emaki'
+    if repo == 'limma':
+        return 'LIMMA'
     if repo in ('core', 'extra', 'multilib', 'core-testing', 'extra-testing', 'multilib-testing'):
         return 'Arch ' + repo
     return _('Repository {repository}').format(repository=repo)
@@ -166,14 +166,14 @@ def news_items(raw, since):
     return result
 
 
-RELEASES = 'https://github.com/emakish/emaki/releases'
-RELEASE_API = 'https://api.github.com/repos/emakish/emaki/releases/tags/v'
+RELEASES = 'https://github.com/limma-desktop/limma/releases'
+RELEASE_API = 'https://api.github.com/repos/limma-desktop/limma/releases/tags/v'
 RELEASE_VERSION = re.compile(r'(?:[0-9]+:)?([0-9]+(?:\.[0-9]+){1,3})-[0-9]+(?:\.[0-9]+)?\Z')
 
 
 def release_version(row):
-    """The Emaki release a pending update brings: the release marker package's version."""
-    if row.get('source') != 'Emaki' or row.get('name') != 'emaki' or row.get('aur'):
+    """The LIMMA release a pending update brings: the release marker package's version."""
+    if row.get('source') != 'LIMMA' or row.get('name') != 'limma' or row.get('aur'):
         return ''
     match = RELEASE_VERSION.fullmatch(str(row.get('new', '')))
     return match[1] if match else ''
@@ -196,7 +196,7 @@ def release_notes(raw, version):
     url = value.get('html_url')
     parsed = urlsplit(url if isinstance(url, str) else '')
     if (parsed.scheme != 'https' or parsed.netloc != 'github.com' or parsed.query or parsed.fragment
-            or parsed.path != '/emakish/emaki/releases/tag/v' + version):
+            or parsed.path != '/limma-desktop/limma/releases/tag/v' + version):
         raise ValueError(_('The release page has an unexpected address.'))
     items, section = [], None
     for line in value['body'][:65536].splitlines():
@@ -213,7 +213,7 @@ def release_notes(raw, version):
 
 
 def release_card(version, fetch):
-    """What the Updates tab shows about a pending Emaki release; never fails the check."""
+    """What the Updates tab shows about a pending LIMMA release; never fails the check."""
     card = dict(version=version, url=RELEASES, items=[], published=False)
     try:
         notes, _unused = fetch(RELEASE_API + version, lambda raw: release_notes(raw, version))
@@ -230,13 +230,13 @@ def warnings_for(updates):
     if session_changes(names):
         warnings.append(_('The desktop will change. Save your work, sign out and sign in again after updating.'))
     if any(item['aur'] for item in updates):
-        warnings.append(_('Packages from AUR are not checked by Arch or Emaki. Where available, open the program’s page to build its update, or use your AUR tool.'))
+        warnings.append(_('Packages from AUR are not checked by Arch or LIMMA. Where available, open the program’s page to build its update, or use your AUR tool.'))
     return warnings
 
 
 def summary(updates, news, warnings, checked_at):
     source_order = ('Arch core', 'Arch core-testing', 'Arch extra',
-                    'Arch extra-testing', 'Arch multilib', 'Arch multilib-testing', 'Emaki')
+                    'Arch extra-testing', 'Arch multilib', 'Arch multilib-testing', 'LIMMA')
     def order(item):
         source = item['source']
         return (item['aur'], source_order.index(source) if source in source_order else len(source_order),

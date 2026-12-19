@@ -20,16 +20,16 @@ def render(tokens):
         return ','.join(str(n) for n in bytes.fromhex(value))
 
     # TerminalApplication: Dolphin's Open Terminal (KIO's KTerminalLauncherJob) starts this
-    # terminal; without it KIO looks only for Konsole and xterm, which Emaki does not install.
+    # terminal; without it KIO looks only for Konsole and xterm, which LIMMA does not install.
     # Never TerminalService: KIO reads it first, so from this system file it would beat a
     # person's own TerminalApplication in ~/.config/kdeglobals.
     # [UiSettings] ColorScheme names a scheme that deliberately does not exist: KColorSchemeManager
     # (which Dolphin creates) applies BreezeLight when the key is empty, and nothing when no
     # .colors file matches, so the session's qt6ct accent palette stays. Never ship an
-    # Emaki.colors: a match would replace the live accent with a fixed palette.
+    # LIMMA.colors: a match would replace the live accent with a fixed palette.
     lines = ['# GENERATED from tokens.toml by scripts/render-kde-theme.',
-             '[General]', 'ColorScheme=Emaki', 'TerminalApplication=kitty',
-             '', '[UiSettings]', 'ColorScheme=Emaki',
+             '[General]', 'ColorScheme=LIMMA', 'TerminalApplication=kitty',
+             '', '[UiSettings]', 'ColorScheme=LIMMA',
              '', '[KDE]', 'contrast=4']
     for group, background, foreground in (
         ('View', 'background', 'text'), ('Window', 'background', 'text'),
@@ -50,5 +50,5 @@ def render(tokens):
 
 
 if __name__ == '__main__':
-    target = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'packaging/emaki-config/kdeglobals'
+    target = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'packaging/limma-config/kdeglobals'
     target.write_text(render(tomllib.loads((ROOT / 'tokens.toml').read_text())))

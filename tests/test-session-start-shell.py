@@ -290,8 +290,8 @@ def run(scenario):
             (profile / directory).mkdir(mode=0o700)
         qml = profile / 'qml'
         shutil.copytree(ROOT / 'shell', qml)
-        (profile / 'state/emaki').mkdir()
-        (profile / 'state/emaki/dock.json').write_text(json.dumps(dict(
+        (profile / 'state/limma').mkdir()
+        (profile / 'state/limma/dock.json').write_text(json.dumps(dict(
             version=1, on=dock_on, auto_hide=False, pinned=['fixture-one', 'fixture-two'])))
         (qml / 'helpers/session-start.py').write_text(HELPER.replace('TOKEN', TOKEN).replace(
             'FAILED_WATCH', str(failed_watch)).replace('FAILED_REPORT', str(failed_report)).replace(
@@ -364,13 +364,13 @@ def run(scenario):
         entry = entry[:entry.rfind('}')] + driver + '\n}\n'
         (qml / 'check.qml').write_text(entry)
         env = dict(os.environ, QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
-                   QML_DISABLE_DISK_CACHE='1', EMAKI_BIN=str(core), NIRI_SOCKET='',
-                   EMAKI_SHELL_BORDER='soft', EMAKI_SHELL_HEADLESS='0',
-                   EMAKI_SHELL_TEST_WIDTH='960', EMAKI_SHELL_TEST_HEIGHT='640',
-                   EMAKI_SHELL_NOTIFICATIONS='0', EMAKI_SHELL_TRAY='0', EMAKI_TEST_MPRIS='0',
-                   EMAKI_SHELL_BAR_AUTOHIDE='0', EMAKI_SETTINGS_PROFILE='',
-                   EMAKI_SHELL_DOCK_BACKDROP='capture', EMAKI_PYTHON='/usr/bin/python3',
-                   EMAKI_SESSION_START=TOKEN if fresh else '', EMAKI_SESSION_SKIP_INTRO='1' if fresh else '',
+                   QML_DISABLE_DISK_CACHE='1', LIMMA_BIN=str(core), NIRI_SOCKET='',
+                   LIMMA_SHELL_BORDER='soft', LIMMA_SHELL_HEADLESS='0',
+                   LIMMA_SHELL_TEST_WIDTH='960', LIMMA_SHELL_TEST_HEIGHT='640',
+                   LIMMA_SHELL_NOTIFICATIONS='0', LIMMA_SHELL_TRAY='0', LIMMA_TEST_MPRIS='0',
+                   LIMMA_SHELL_BAR_AUTOHIDE='0', LIMMA_SETTINGS_PROFILE='',
+                   LIMMA_SHELL_DOCK_BACKDROP='capture', LIMMA_PYTHON='/usr/bin/python3',
+                   LIMMA_SESSION_START=TOKEN if fresh else '', LIMMA_SESSION_SKIP_INTRO='1' if fresh else '',
                    XDG_RUNTIME_DIR=str(runtime_path(profile)), XDG_CONFIG_HOME=str(profile / 'config'),
                    XDG_STATE_HOME=str(profile / 'state'), XDG_CACHE_HOME=str(profile / 'cache'),
                    XDG_DATA_HOME=str(profile / 'data'), XDG_DATA_DIRS=str(profile / 'data'),
@@ -380,7 +380,7 @@ def run(scenario):
         for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'QT_LOGGING_RULES', 'GREETD_SOCK'):
             env.pop(key, None)
         if scenario == 'invalid-token':
-            env.update(EMAKI_SESSION_START='invalid', EMAKI_SESSION_SKIP_INTRO='1')
+            env.update(LIMMA_SESSION_START='invalid', LIMMA_SESSION_SKIP_INTRO='1')
         result = subprocess.run(['qs', '-p', str(qml / 'check.qml'), '--no-color'], env=env,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                                 timeout=12, preexec_fn=no_core)

@@ -14,7 +14,7 @@ import tempfile
 UI = Path(__file__).resolve().parents[1]
 ROOT = UI.parents[1]
 sys.path.insert(0, str(UI.parent))
-import programs_engine  # noqa: E402  (Emaki's package shelf as the engine serves it)
+import programs_engine  # noqa: E402  (LIMMA's package shelf as the engine serves it)
 import programs_catalog  # noqa: E402  (the Installed inventory as the engine builds it)
 
 HEADER = '// Copyright (C) 2026 Artur Yakymenko\n// SPDX-License-Identifier: GPL-3.0-or-later\n'
@@ -50,7 +50,7 @@ QtObject {
     property int managedCount: 3
     property var selectedRestore: null
     property var restorePoints: [{id:"42:digest",timestamp:"2026-10-11T12:00:00Z",packages:"linux mesa"}]
-    property var data: ({foreignPackageCount:1,updates:[{source:"Emaki",name:"emaki-config",old:"0.6",new:"0.7",downloadSize:200000,aur:false},{source:"Arch core",name:"linux",old:"1",new:"2",downloadSize:150000000,aur:false},{source:"Flatpak",kind:"flatpak",name:"org.kde.krita",old:"1",new:"2",aur:false},{source:"AUR",name:"foreign",old:"1",new:"2",aur:true}],warnings:["The kernel will change. Restart the computer after updating."],news:[],downloadSize:150200000,checkedAt:"2026-10-11T12:00:00Z"})
+    property var data: ({foreignPackageCount:1,updates:[{source:"LIMMA",name:"limma-config",old:"0.6",new:"0.7",downloadSize:200000,aur:false},{source:"Arch core",name:"linux",old:"1",new:"2",downloadSize:150000000,aur:false},{source:"Flatpak",kind:"flatpak",name:"org.kde.krita",old:"1",new:"2",aur:false},{source:"AUR",name:"foreign",old:"1",new:"2",aur:true}],warnings:["The kernel will change. Restart the computer after updating."],news:[],downloadSize:150200000,checkedAt:"2026-10-11T12:00:00Z"})
     function refreshRestorePoints() {}
     function dismissReminder() { dismissals++; reminder = false }
     function reboot() { reboots++ }
@@ -156,8 +156,8 @@ QtObject {
     // The pinned historical layout reads this retired metadata; use the same catalog names.
     property var storefront: ({names: {}, featured: {programs: []}})
     property var shelf: JSON.parse(Quickshell.env("TEST_SHELF")).map((item, index) => ({
-        key:"package:emaki/" + item.package, id:item.package, package:item.package, kind:"arch", name:item.title,
-        summary:item.summary, repository:"emaki", target:"emaki/" + item.package, version:"0.8.0-1",
+        key:"package:limma/" + item.package, id:item.package, package:item.package, kind:"arch", name:item.title,
+        summary:item.summary, repository:"limma", target:"limma/" + item.package, version:"0.8.0-1",
         installed:index === 2, installedVersion:index === 2 ? "0.8.0-1" : "", actions:index === 2 ? [] : ["install"], packageOnly:true, shelf:true
     }))
     property var essentials: ({minimal: true, programs: ["gimp", "inkscape", "krita", "code"]})
@@ -281,10 +281,10 @@ for line in sys.stdin:
 
 
 def inventory():
-    """The engine's own `list` answer for Dolphin, which Emaki's app set needs: protected, kept."""
+    """The engine's own `list` answer for Dolphin, which LIMMA's app set needs: protected, kept."""
     apps = [{'id': 'org.kde.dolphin.desktop', 'name': 'Dolphin', 'filename': '/apps/org.kde.dolphin.desktop'}]
     owned = {'/apps/org.kde.dolphin.desktop': ('dolphin', '25.08-1')}
-    details = {'dolphin': {'Required By': ['emaki-desktop'], 'Optional For': []}}
+    details = {'dolphin': {'Required By': ['limma-desktop'], 'Optional For': []}}
     return json.dumps({'ok': True, 'programs': programs_catalog.programs(apps, owned, details)})
 
 
@@ -298,7 +298,7 @@ MUTANTS = {
     'keyboard': ('ManagerButton.qml', 'focusPolicy: visible && enabled ? Qt.StrongFocus : Qt.NoFocus', 'focusPolicy: Qt.NoFocus'),
     'aur-stripe': ('ManagerView.qml', 'visible: view.aurOpen && view.page === "aur"', 'visible: false'),
     'back-control': ('ManagerView.qml', 'onClicked: view.page === "program" ? view.goBack() : view.navigate("browse")', 'onClicked: {}'),
-    'part-of-emaki': ('ManagerLogic.js', 'function partOfEmaki(row) { return !!row && (row.protected === true || row.self === true); }', 'function partOfEmaki(row) { return false; }'),
+    'part-of-limma': ('ManagerLogic.js', 'function partOfLIMMA(row) { return !!row && (row.protected === true || row.self === true); }', 'function partOfLIMMA(row) { return false; }'),
     'update-details': ('ManagerUpdates.qml', 'visible: root.showLog && root.controller.output.trim().length > 0', 'visible: root.controller.output.trim().length > 0'),
     'browse-top': ('ManagerView.qml', 'visible: view.page === "browse" || view.page === "search"', 'visible: true'),
     'pinned-stretch': ('ManagerView.qml', 'objectName: "pinned"\n            Layout.fillHeight: false', 'objectName: "pinned"'),
@@ -311,17 +311,17 @@ MUTANTS = {
 
 def run(width=1180, height=780, mutant=None, reopen=False, entry='InteractionTest.qml', source=UI, extra=None, timeout=30, allow_restore_binding_warning=False, platform_theme=None):
     """Runs a QML entry from tests/ against the UI files in `source`, with the fixture controllers."""
-    with tempfile.TemporaryDirectory(prefix='emaki-manager-ui-') as directory:
+    with tempfile.TemporaryDirectory(prefix='limma-manager-ui-') as directory:
         root = Path(directory)
         shutil.copytree(source, root / 'ui')
         for path in list((root / 'ui').glob('*.qml')) + list((root / 'ui').glob('*.js')):
-            path.write_text(path.read_text().replace('@EMAKI_DATADIR@', str(ROOT)))
+            path.write_text(path.read_text().replace('@LIMMA_DATADIR@', str(ROOT)))
         engine = root / 'engine'
         engine.write_text(ENGINE.replace('PYTHON', sys.executable, 1))
         engine.chmod(0o700)
         real = (root / 'ui/ProgramsController.qml').read_text()
-        assert real.count('"emaki-programs"') >= 2, 'the shipped controller names its engine'
-        (root / 'ui/RealProgramsController.qml').write_text(real.replace('"emaki-programs"', json.dumps(str(engine))))
+        assert real.count('"limma-programs"') >= 2, 'the shipped controller names its engine'
+        (root / 'ui/RealProgramsController.qml').write_text(real.replace('"limma-programs"', json.dumps(str(engine))))
         (root / 'ui/UpdateController.qml').write_text(HEADER + UPDATE)
         (root / 'ui/ProgramsController.qml').write_text(HEADER + PROGRAMS)
         if mutant:
@@ -329,14 +329,14 @@ def run(width=1180, height=780, mutant=None, reopen=False, entry='InteractionTes
             path = root / 'ui' / filename
             assert before in path.read_text(), mutant
             path.write_text(path.read_text().replace(before, after))
-        entry = (UI / 'tests' / entry).read_text().replace('".." as UI', '"." as UI').replace('@EMAKI_DATADIR@', str(ROOT))
+        entry = (UI / 'tests' / entry).read_text().replace('".." as UI', '"." as UI').replace('@LIMMA_DATADIR@', str(ROOT))
         if reopen:
             entry = (root / 'ui/shell.qml').read_text().replace('import QtQuick', 'import QtTest\nimport QtQuick', 1)
             entry = re.sub(r'Shell.WallpaperSource \{.*?\n            \}', 'QtObject { id: wallpaper; property string texture: "" }', entry, flags=re.S)
             entry = entry.rstrip()[:-1] + REOPEN + '\n}\n'
         (root / 'ui/test.qml').write_text(entry)
         env = dict(os.environ, QML_IMPORT_PATH=str(ROOT / '.cache/i18n-native/qml'),
-                   EMAKI_LOCALE_DIR=str(ROOT / 'i18n/locale'), EMAKI_LANGUAGE='en', QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QT_QUICK_CONTROLS_STYLE='Basic', QML_DISABLE_DISK_CACHE='1', QS_DISABLE_CRASH_HANDLER='1', TEST_WIDTH=str(width), TEST_HEIGHT=str(height))
+                   LIMMA_LOCALE_DIR=str(ROOT / 'i18n/locale'), LIMMA_LANGUAGE='en', QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QT_QUICK_CONTROLS_STYLE='Basic', QML_DISABLE_DISK_CACHE='1', QS_DISABLE_CRASH_HANDLER='1', TEST_WIDTH=str(width), TEST_HEIGHT=str(height))
         (root / 'home').mkdir(mode=0o700)
         env['HOME'] = str(root / 'home')
         for name in ('runtime', 'cache', 'config', 'data', 'state'):
@@ -345,7 +345,7 @@ def run(width=1180, height=780, mutant=None, reopen=False, entry='InteractionTes
         # Exercise Qt's default font metrics regardless of the caller's desktop theme.
         for name in ('DISPLAY', 'WAYLAND_DISPLAY', 'DBUS_SESSION_BUS_ADDRESS', 'NIRI_SOCKET', 'QT_QPA_PLATFORMTHEME'):
             env.pop(name, None)
-        evidence = Path(os.environ.get('EMAKI_UI_SHOTS') or ROOT / '.cache/evidence/W1b/screenshots')
+        evidence = Path(os.environ.get('LIMMA_UI_SHOTS') or ROOT / '.cache/evidence/W1b/screenshots')
         evidence.mkdir(parents=True, exist_ok=True)
         env['TEST_SHOTS'] = str(evidence) if not mutant else ''
         env['TEST_ICON'] = 'file:' + str(UI.parent / 'limma-store.svg')

@@ -4,13 +4,13 @@
 """Authorize one repository target and keep its update and install owned by systemd."""
 
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
     import sys as _i18n_sys
     from pathlib import Path as _I18nPath
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[1] / 'scripts'))
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
-    from emaki_i18n import translation
+    from limma_i18n import translation
 
 _ = translation('programs').gettext
 
@@ -29,18 +29,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import programs_arch as arch
 import programs_receipts as receipts
 import programs_kits as kits
-import emaki_update_inhibit
+import limma_update_inhibit
 
-SERVICE = 'emaki-programs-install'
+SERVICE = 'limma-programs-install'
 SNAPSHOTS = Path('/.snapshots')
 ENV = arch.ENV
 HELPER = str(Path(__file__).resolve())
-UPDATE = str(Path(arch.BINDIR) / 'emaki-update')
+UPDATE = str(Path(arch.BINDIR) / 'limma-update')
 
 
 def update_backend():
     directory = Path(__file__).resolve().parent
-    path = directory / 'emaki-update-apply'
+    path = directory / 'limma-update-apply'
     if not path.exists():
         path = directory / 'apply.py'
     loader = SourceFileLoader('programs_update_apply', str(path))
@@ -140,7 +140,7 @@ def worker(target, token, uid=None):
         snapshot, snapshot_token = '', ''
         try:
             result = subprocess.run(['systemd-inhibit', '--what=sleep:handle-lid-switch', '--mode=block',
-                                     '--who=Emaki', '--why=Installing repository programs',
+                                     '--who=LIMMA', '--why=Installing repository programs',
                                      UPDATE, '--noninteractive'],
                                     cwd='/', env=ENV, stdin=subprocess.DEVNULL)
             after = backend.versions()
@@ -154,7 +154,7 @@ def worker(target, token, uid=None):
                     return finish('refused', restart=restart, signOut=sign_out,
                                   message=_('A verified system snapshot could not be created. Nothing was installed.'))
                 result = subprocess.run(['systemd-inhibit', '--what=sleep:handle-lid-switch', '--mode=block',
-                                         '--who=Emaki', '--why=Installing repository programs',
+                                         '--who=LIMMA', '--why=Installing repository programs',
                                          UPDATE, '--noninteractive', '--install-only', *targets],
                                         cwd='/', env=ENV, stdin=subprocess.DEVNULL)
                 after = backend.versions()
@@ -213,7 +213,7 @@ def worker(target, token, uid=None):
 
 def remove_kit(kit, plan, backend, docker):
     try:
-        with emaki_update_inhibit.inhibit() as descriptor:
+        with limma_update_inhibit.inhibit() as descriptor:
             snapshot, restore_token = preinstall_snapshot(required=True)
             sign_out = False
             try:
@@ -241,7 +241,7 @@ def remove_kit(kit, plan, backend, docker):
             except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
                 return finish('partial', snapshot=snapshot, restoreToken=restore_token, signOut=sign_out,
                               message=_('The development kit removal did not finish. Review the transaction details.'))
-    except emaki_update_inhibit.AcquisitionError:
+    except limma_update_inhibit.AcquisitionError:
         return finish('protection-unavailable', notStarted=True,
                       message=_('This change could not be protected from a shutdown. Nothing was changed.'))
     return finish('removed', ok=True, signOut=sign_out,
@@ -253,7 +253,7 @@ def request(target, token, uid=None):
     revalidate(target, token)
     # This root-generated marker survives collection of the transient service.
     # A new request cannot observe a previous or already-running transaction.
-    request_field = 'EMAKI_INSTALL_REQUEST=' + uuid.uuid4().hex
+    request_field = 'LIMMA_INSTALL_REQUEST=' + uuid.uuid4().hex
     emit('progress', message=_('Starting repository installation.'))
     user_arguments = ['--kit-uid', str(uid)] if uid is not None else []
     subprocess.run(['systemd-run', '--wait', '--collect', '--unit=' + SERVICE,

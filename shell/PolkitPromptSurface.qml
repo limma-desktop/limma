@@ -15,7 +15,7 @@ PanelWindow {
     visible: bodyObject.present
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "emaki-auth-prompt"
+    WlrLayershell.namespace: "limma-auth-prompt"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     anchors {

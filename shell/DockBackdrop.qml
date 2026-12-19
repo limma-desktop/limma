@@ -8,7 +8,7 @@ import Quickshell.Wayland
 // What lies under the glass, in screen space, plus the two blurred copies the mockup
 // shader samples (docs/mockups/liquid-glass/dock.js: prepareBlur, prepareRegularBlur).
 // One per surface that draws glass: the dock, the top bar, the launcher overlay.
-//   "capture":   live wlr-screencopy of the output. Needs Emaki's niri, which leaves the
+//   "capture":   live wlr-screencopy of the output. Needs LIMMA's niri, which leaves the
 //                shell's own surfaces out of the shell's capture; on stock niri the capture
 //                would contain the shell itself.
 //   "wallpaper": the untouched wallpaper (stock niri fallback; windows are not refracted).
@@ -96,7 +96,7 @@ Item {
     // covers the screen, so σ is 9/1280 of the screen width. Regular is σ 30 logical px.
     readonly property real clearSigma: 9 * screenWidth / 1280
     readonly property real regularSigma: 30
-    readonly property string shaderDir: Quickshell.env("EMAKI_SHELL_SHADER_DIR") || Quickshell.shellPath("shaders")
+    readonly property string shaderDir: Quickshell.env("LIMMA_SHELL_SHADER_DIR") || Quickshell.shellPath("shaders")
     // uCover for a glass whose scene origin sits at `origin` on the screen.
     function coverFor(origin: point): vector4d {
         return Qt.vector4d((origin.x - region.x) / regionWidth, (origin.y - region.y) / regionHeight, 1 / regionWidth, 1 / regionHeight);

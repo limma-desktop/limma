@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Drive ProgramReviews.qml through the real reviews engine against recorded ODRS answers.
 
-The component runs a stand-in `emaki-programs` that is programs_reviews.main with an opener
+The component runs a stand-in `limma-programs` that is programs_reviews.main with an opener
 answering from update-manager/tests/odrs: no network. Submitted bodies land in a log file.
 """
 import json
@@ -53,7 +53,7 @@ QML = '''import QtQuick
 import QtQuick.Controls as C
 import QtTest
 import Quickshell
-import Emaki.I18n
+import LIMMA.I18n
 ShellRoot {
     id: test
     property bool failed: false
@@ -279,7 +279,7 @@ ShellRoot {
             check(!named("reviews-summary").visible, "no stars for AUR");
             shot("aur-votes");
             // A missing command never starts: the block says so after a moment instead of loading forever.
-            reviews.command = ["/nonexistent/emaki-programs"];
+            reviews.command = ["/nonexistent/limma-programs"];
             reviews.program = {kind: "arch", id: "org.example.Missing"};
             check(named("reviews-state").text === "Loading ratings…", "loading first");
         }],
@@ -318,12 +318,12 @@ def main():
         root = Path(directory)
         for name in ('ProgramReviews.qml', 'Stars.qml', 'ManagerLogic.js', 'ManagerLabel.qml', 'ManagerButton.qml', 'ProgramCard.qml',
                      'ProgramIcon.qml', 'ManagerActions.qml'):
-            (root / name).write_text((UI / name).read_text().replace('@EMAKI_DATADIR@', str(UI.parents[1])))
+            (root / name).write_text((UI / name).read_text().replace('@LIMMA_DATADIR@', str(UI.parents[1])))
         (root / 'engine.py').write_text(ENGINE)
         (root / 'submitted.log').write_text('')
         (root / 'test.qml').write_text(QML.replace('COMMAND', json.dumps([sys.executable, str(root / 'engine.py')])))
         env = dict(os.environ, QML_IMPORT_PATH=str(ROOT / '.cache/i18n-native/qml'),
-                   EMAKI_LOCALE_DIR=str(ROOT / 'i18n/locale'), EMAKI_LANGUAGE='en', QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QT_QUICK_CONTROLS_STYLE='Basic',
+                   LIMMA_LOCALE_DIR=str(ROOT / 'i18n/locale'), LIMMA_LANGUAGE='en', QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QT_QUICK_CONTROLS_STYLE='Basic',
                    QML_DISABLE_DISK_CACHE='1', QS_DISABLE_CRASH_HANDLER='1', TEST_ENGINE=str(UI.parent),
                    TEST_SUBMITTED=str(root / 'submitted.log'), LANG='en_US.UTF-8', LC_ALL='')
         for name in ('cache', 'config', 'data', 'state'):

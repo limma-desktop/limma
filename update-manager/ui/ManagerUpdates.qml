@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 pragma ComponentBehavior: Bound
 import QtQuick
-import "file:@EMAKI_DATADIR@/shell" as Shell
+import "file:@LIMMA_DATADIR@/shell" as Shell
 import QtQuick.Layouts
 import QtQuick.Controls as C
 import Quickshell
@@ -49,7 +49,7 @@ ColumnLayout {
         return progress.step < 1 ? qsTranslate("ManagerUpdates", "Getting ready…") : qsTranslate("ManagerUpdates", "Step %1 of %2 · %3").arg(progress.step).arg(progress.steps).arg(label);
     }
     readonly property var groups: [
-        {name: "Emaki", subtitle: qsTranslate("ManagerUpdates", "Made for Emaki")},
+        {name: "LIMMA", subtitle: qsTranslate("ManagerUpdates", "Made for LIMMA")},
         {name: "Arch", subtitle: qsTranslate("ManagerUpdates", "The system and programs from Arch")},
         {name: "Flatpak", subtitle: qsTranslate("ManagerUpdates", "Programs from Flathub")},
         {name: "AUR", subtitle: qsTranslate("ManagerUpdates", "Not part of Update all")}
@@ -58,7 +58,7 @@ ColumnLayout {
     function group(row: var): string {
         if (row.aur) return "AUR";
         if (row.kind === "flatpak" || row.source === "Flatpak") return "Flatpak";
-        return row.source === "Emaki" ? "Emaki" : "Arch";
+        return row.source === "LIMMA" ? "LIMMA" : "Arch";
     }
     function rows(name: string): var { const pending = controller.data.updates || [];
         const displayed = finished ? (controller.completedUpdates || []).concat(pending.filter(row => row.aur)) : pending;
@@ -74,7 +74,7 @@ ColumnLayout {
         return Logic.catalogProgram(catalog, row.id || row.name, launchEntries, kind);
     }
     function plainName(row: var): string {
-        const names = {linux: qsTranslate("ManagerUpdates", "Linux kernel"), "linux-lts": qsTranslate("ManagerUpdates", "Linux kernel (long-term support)"), systemd: qsTranslate("ManagerUpdates", "System services"), "linux-firmware": qsTranslate("ManagerUpdates", "Device firmware"), mesa: qsTranslate("ManagerUpdates", "Graphics drivers"), emaki: "Emaki", "emaki-config": qsTranslate("ManagerUpdates", "Emaki desktop settings")};
+        const names = {linux: qsTranslate("ManagerUpdates", "Linux kernel"), "linux-lts": qsTranslate("ManagerUpdates", "Linux kernel (long-term support)"), systemd: qsTranslate("ManagerUpdates", "System services"), "linux-firmware": qsTranslate("ManagerUpdates", "Device firmware"), mesa: qsTranslate("ManagerUpdates", "Graphics drivers"), limma: "LIMMA", "limma-config": qsTranslate("ManagerUpdates", "LIMMA desktop settings")};
         return row.displayName || row.appName || names[row.name] || catalogProgram(row).name || row.name;
     }
     function bytes(value: var): string { return Logic.downloadText(value); }
@@ -96,7 +96,7 @@ ColumnLayout {
             return selected.timestamp || selected.date
                 ? qsTranslate("ManagerUpdates", "Restore the system as it was before the install of %1").arg(date(selected.timestamp || selected.date))
                 : qsTranslate("ManagerUpdates", "Restore the system as it was before this install (snapshot %1)").arg(selected.snapshot);
-        return selected ? qsTranslate("ManagerUpdates", "Restore the system as it was before the update of %1").arg(date(selected.timestamp || selected.date)) : qsTranslate("ManagerUpdates", "Nothing to restore yet. Emaki saves the system before every update."); }
+        return selected ? qsTranslate("ManagerUpdates", "Restore the system as it was before the update of %1").arg(date(selected.timestamp || selected.date)) : qsTranslate("ManagerUpdates", "Nothing to restore yet. LIMMA saves the system before every update."); }
     component Card: Rectangle {
         Layout.fillWidth: true
         color: Qt.alpha(Shell.ShellPalette.managerBackground, 0.42)
@@ -165,9 +165,9 @@ ColumnLayout {
     Card {
         id: releaseCard
         objectName: "whats-new"
-        // The pending Emaki release, or the one the last Update all installed.
+        // The pending LIMMA release, or the one the last Update all installed.
         readonly property var release: root.finished ? root.controller.completedRelease : root.controller.data.release || null
-        readonly property bool linkSafe: /^https:\/\/github\.com\/emakish\/emaki\/releases(\/tag\/v[0-9.]+)?$/.test(release?.url || "")
+        readonly property bool linkSafe: /^https:\/\/github\.com\/limmash\/limma\/releases(\/tag\/v[0-9.]+)?$/.test(release?.url || "")
         visible: !!release && !!release.version && !root.running
         implicitHeight: releaseColumn.implicitHeight + 36
         ColumnLayout {
@@ -178,7 +178,7 @@ ColumnLayout {
                 columns: root.narrow ? 2 : 3
                 columnSpacing: 16
                 rowSpacing: 8
-                // The Emaki mark in its own Hot colours, as in the bar (0.9.0: not the flat demo).
+                // The LIMMA mark in its own Hot colours, as in the bar (0.9.0: not the flat demo).
                 Shell.Icon {
                     id: releaseIcon
                     kind: "logo"
@@ -193,13 +193,13 @@ ColumnLayout {
                     Layout.row: root.tight ? 1 : 0; Layout.column: releaseIcon.visible && !root.tight ? 1 : 0; Layout.columnSpan: releaseIcon.visible && !root.tight ? 1 : 2
                     Layout.fillWidth: true
                     spacing: 2
-                    ManagerLabel { text: qsTranslate("ManagerUpdates", "What’s new in Emaki %1").arg(releaseCard.release?.version || ""); font.pixelSize: 17; font.bold: true }
-                    Muted { text: root.finished ? qsTranslate("ManagerUpdates", "Emaki %1 is installed.").arg(releaseCard.release?.version) : qsTranslate("ManagerUpdates", "Emaki %1 is available. Update all installs it.").arg(releaseCard.release?.version) }
+                    ManagerLabel { text: qsTranslate("ManagerUpdates", "What’s new in LIMMA %1").arg(releaseCard.release?.version || ""); font.pixelSize: 17; font.bold: true }
+                    Muted { text: root.finished ? qsTranslate("ManagerUpdates", "LIMMA %1 is installed.").arg(releaseCard.release?.version) : qsTranslate("ManagerUpdates", "LIMMA %1 is available. Update all installs it.").arg(releaseCard.release?.version) }
                 }
                 Buttons {
                     visible: releaseCard.linkSafe
                     ManagerButton {
-                        text: releaseCard.release?.published ? qsTranslate("ManagerUpdates", "Read the release notes") : qsTranslate("ManagerUpdates", "See Emaki releases")
+                        text: releaseCard.release?.published ? qsTranslate("ManagerUpdates", "Read the release notes") : qsTranslate("ManagerUpdates", "See LIMMA releases")
                         quiet: true
                         onClicked: Qt.openUrlExternally(releaseCard.release.url)
                     }
@@ -236,7 +236,7 @@ ColumnLayout {
                 ColumnLayout {
                     Layout.row: root.tight ? 1 : 0; Layout.column: root.tight ? 0 : 1; Layout.columnSpan: root.tight ? 2 : 1
                     Layout.fillWidth: true
-                    ManagerLabel { objectName: "update-title"; text: root.running ? qsTranslate("ManagerUpdates", "Updating Emaki") : root.controller.phase === "checking" ? qsTranslate("ManagerUpdates", "Checking for updates…") : root.finished ? qsTranslate("ManagerUpdates", "Updated") : Shell.Translation.englishPlural(qsTranslate("ManagerUpdates", "%n update(s)", "", (root.controller.data.updates || []).length), (root.controller.data.updates || []).length); font.pixelSize: 18; font.bold: true }
+                    ManagerLabel { objectName: "update-title"; text: root.running ? qsTranslate("ManagerUpdates", "Updating LIMMA") : root.controller.phase === "checking" ? qsTranslate("ManagerUpdates", "Checking for updates…") : root.finished ? qsTranslate("ManagerUpdates", "Updated") : Shell.Translation.englishPlural(qsTranslate("ManagerUpdates", "%n update(s)", "", (root.controller.data.updates || []).length), (root.controller.data.updates || []).length); font.pixelSize: 18; font.bold: true }
                     Muted {
                         objectName: "update-step"
                         text: root.running ? root.stepText() : root.finished ? root.completedSummary() : (root.controller.data.checkedAt ? qsTranslate("ManagerUpdates", "%1 to download · checked %2").arg(root.bytes(root.controller.data.downloadSize)).arg(root.date(root.controller.data.checkedAt)) : qsTranslate("ManagerUpdates", "%1 to download").arg(root.bytes(root.controller.data.downloadSize)))
@@ -271,7 +271,7 @@ ColumnLayout {
                 }
             }
             Muted { objectName: "update-restore-point"; visible: root.running && root.progress.restorePoint; text: qsTranslate("ManagerUpdates", "A restore point was made before the update. You can keep working.") }
-            Muted { visible: root.running && !root.progress.restorePoint; text: qsTranslate("ManagerUpdates", "You can close this window. The update goes on, and Emaki tells you when it is done.") }
+            Muted { visible: root.running && !root.progress.restorePoint; text: qsTranslate("ManagerUpdates", "You can close this window. The update goes on, and LIMMA tells you when it is done.") }
             ManagerButton {
                 // The raw log stays behind Details.
                 objectName: "update-details"

@@ -30,7 +30,7 @@ BOTH = 'image://icon/org.example.First image://icon/org.example.Second'
 
 QUIET = ROOT / '.cache/launcher-icon-refresh'
 QUIET.mkdir(parents=True, exist_ok=True)
-with tempfile.TemporaryDirectory(prefix='emaki-launcher-icon-', dir=QUIET) as temporary:
+with tempfile.TemporaryDirectory(prefix='limma-launcher-icon-', dir=QUIET) as temporary:
     base = Path(temporary)
     shutil.copytree(ROOT / 'shell', base / 'shell')
     (base / 'shell/launcher-icon-refresh-test.qml').write_text(

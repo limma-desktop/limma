@@ -21,16 +21,16 @@ SHOTS.mkdir(parents=True, exist_ok=True)
 
 
 def run_case(name, mutation=None, fixture='ShellKeyboardTest.qml', marker='SHELL_KEYBOARD_RESULT 2 0'):
-    with tempfile.TemporaryDirectory(prefix='emaki-keys-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='limma-keys-') as temporary:
         base = Path(temporary)
         shutil.copytree(ROOT / 'shell', base / 'shell')
-        override = os.environ.get('EMAKI_TEST_SCENE_SOURCE')
+        override = os.environ.get('LIMMA_TEST_SCENE_SOURCE')
         if override:
             shutil.copyfile(override, base / 'shell/ShellScene.qml')
-        launcher_override = os.environ.get('EMAKI_TEST_LAUNCHER_SOURCE')
+        launcher_override = os.environ.get('LIMMA_TEST_LAUNCHER_SOURCE')
         if launcher_override:
             shutil.copyfile(launcher_override, base / 'shell/LauncherBody.qml')
-        bar_override = os.environ.get('EMAKI_TEST_BAR_SOURCE')
+        bar_override = os.environ.get('LIMMA_TEST_BAR_SOURCE')
         if bar_override:
             shutil.copyfile(bar_override, base / 'shell/StaticBar.qml')
         shutil.copytree(ROOT / 'niri', base / 'niri')
@@ -61,7 +61,7 @@ def run_case(name, mutation=None, fixture='ShellKeyboardTest.qml', marker='SHELL
         niri = base / 'bin/niri'
         niri.write_text('#!/bin/sh\n# Copyright (C) 2026 Artur Yakymenko\n'
                         '# SPDX-License-Identifier: GPL-3.0-or-later\n'
-                        'printf \'%s\\n\' \'{"compositor":"26.04 (v26.04+emaki.12)"}\'\n')
+                        'printf \'%s\\n\' \'{"compositor":"26.04 (v26.04+limma.12)"}\'\n')
         niri.chmod(0o755)
         (base / 'data/applications').mkdir()
         (base / 'data/applications/fixture-app.desktop').write_text(
@@ -70,8 +70,8 @@ def run_case(name, mutation=None, fixture='ShellKeyboardTest.qml', marker='SHELL
         for app in ('fixture-one', 'fixture-two'):
             (base / f'data/applications/{app}.desktop').write_text(
                 f'[Desktop Entry]\nType=Application\nName={app}\nExec=/usr/bin/true\nIcon=utilities-terminal\n')
-        (base / 'state/emaki').mkdir()
-        (base / 'state/emaki/dock.json').write_text(
+        (base / 'state/limma').mkdir()
+        (base / 'state/limma/dock.json').write_text(
             '{"version":1,"on":true,"auto_hide":true,"pinned":["fixture-app"]}')
         env = dict(os.environ, PATH=str(base / 'bin') + os.pathsep + os.environ['PATH'],
                    HOME=str(base / 'home'), XDG_CONFIG_HOME=str(base / 'config'),
@@ -80,8 +80,8 @@ def run_case(name, mutation=None, fixture='ShellKeyboardTest.qml', marker='SHELL
                    XDG_STATE_HOME=str(base / 'state'), XDG_RUNTIME_DIR=str(runtime_path(base)),
                    QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
                    QML_DISABLE_DISK_CACHE='1', KEYBOARD_SHOTS=str(SHOTS),
-                   EMAKI_BIN='', EMAKI_SETTINGS_PROFILE='', EMAKI_SHELL_NOTIFICATIONS='0',
-                   EMAKI_SHELL_TRAY='0', EMAKI_SHELL_CLIPBOARD_RECORDER='0',
+                   LIMMA_BIN='', LIMMA_SETTINGS_PROFILE='', LIMMA_SHELL_NOTIFICATIONS='0',
+                   LIMMA_SHELL_TRAY='0', LIMMA_SHELL_CLIPBOARD_RECORDER='0',
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
         for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET'):
@@ -116,7 +116,7 @@ def entry_bindings(config):
         'Mod+Ctrl+S': '"system" "open" "sound"',
         'Mod+Slash': '"keyboard" "open" "shortcuts"',
     }
-    return all(re.search(r'^\s*' + re.escape(key) + r'\s+[^\n{]*\{\s*spawn "emaki-shell" "call" '
+    return all(re.search(r'^\s*' + re.escape(key) + r'\s+[^\n{]*\{\s*spawn "limma-shell" "call" '
                          + re.escape(command) + r';\s*\}', config, re.M)
                for key, command in commands.items())
 

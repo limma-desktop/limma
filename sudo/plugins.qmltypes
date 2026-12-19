@@ -6,7 +6,7 @@ Module {
     Component {
         name: "SudoClient"
         prototype: "QObject"
-        exports: ["Emaki.Sudo/SudoClient 1.0"]
+        exports: ["LIMMA.Sudo/SudoClient 1.0"]
         exportMetaObjectRevisions: [256]
         Property { name: "enabled"; type: "bool"; notify: "stateChanged" }
         Property { name: "connected"; type: "bool"; isReadonly: true }

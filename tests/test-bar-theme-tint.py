@@ -155,7 +155,7 @@ def run_cases(shell, textures, cream, mode, output):
         state = stats['state']
         states[case] = state
         histories[case] = stats['history']
-        assert stats['history'][0]['style'] == 'emaki', stats
+        assert stats['history'][0]['style'] == 'limma', stats
         assert state['separate_windows'] and state['bar_map_same_window'], stats
         assert state['glass_ready'] and state['backdrop_ready'], stats
         if scenario == 'surface':

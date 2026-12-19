@@ -45,7 +45,7 @@ class ClipboardRuntime(unittest.TestCase):
         self.addCleanup(self.patch.stop)
         self.old = self.root / 'cache/cliphist'
         self.old.mkdir()
-        self.db = self.root / 'runtime/emaki-cliphist.db'
+        self.db = self.root / 'runtime/limma-cliphist.db'
 
     def command(self, args, data=None):
         return subprocess.run(args, input=data, capture_output=True, check=True,
@@ -70,7 +70,7 @@ class ClipboardRuntime(unittest.TestCase):
         target.write_bytes(b'keep me')
         for kind in ('symlink', 'hardlink'):
             with self.subTest(kind=kind):
-                marker = self.root / 'state/emaki/clipboard-runtime-v1'
+                marker = self.root / 'state/limma/clipboard-runtime-v1'
                 marker.unlink(missing_ok=True)
                 old = self.old / 'db'
                 if kind == 'symlink':
@@ -94,7 +94,7 @@ class ClipboardRuntime(unittest.TestCase):
 
     def test_cleanup_oserror_is_retryable(self):
         (self.old / 'db').write_bytes(b'old clipboard')
-        marker = self.root / 'state/emaki/clipboard-runtime-v1'
+        marker = self.root / 'state/limma/clipboard-runtime-v1'
         with patch.object(store.os, 'unlink', side_effect=OSError('cleanup unavailable')):
             store.prepare()
         self.assertNotEqual(marker.read_bytes(), b'1')
@@ -110,7 +110,7 @@ class ClipboardRuntime(unittest.TestCase):
         cache.rename(moved)
         cache.symlink_to(moved, target_is_directory=True)
         store.prepare()
-        marker = self.root / 'state/emaki/clipboard-runtime-v1'
+        marker = self.root / 'state/limma/clipboard-runtime-v1'
         self.assertNotEqual(marker.read_bytes(), b'1')
         self.assertTrue((moved / 'cliphist/db').exists())
         cache.unlink()
@@ -125,7 +125,7 @@ class ClipboardRuntime(unittest.TestCase):
         state.rename(moved)
         state.symlink_to(moved, target_is_directory=True)
         self.test_both_recorders_use_same_runtime_database()
-        self.assertFalse((moved / 'emaki/clipboard-runtime-v1').exists())
+        self.assertFalse((moved / 'limma/clipboard-runtime-v1').exists())
 
     def test_missing_or_unsafe_runtime_refuses_persistent_fallback(self):
         for value in ('', 'relative', str(self.root / 'missing')):
@@ -163,13 +163,13 @@ class ClipboardRuntime(unittest.TestCase):
                            'open(os.environ["WATCH_ARGS"],"w").write(json.dumps(sys.argv[1:]))\n')
         watcher.chmod(0o700)
         self.env.update(PATH=str(bindir) + ':' + self.env['PATH'],
-                        WATCH_ARGS=str(self.root / 'args'), EMAKI_WL_PASTE=str(watcher))
+                        WATCH_ARGS=str(self.root / 'args'), LIMMA_WL_PASTE=str(watcher))
         line = next(line for line in RENDER['substitute']((ROOT / 'niri/default.kdl').read_text(), PATHS).splitlines()
-                    if line.startswith('spawn-at-startup "emaki-autostart" "clipboard" ')
+                    if line.startswith('spawn-at-startup "limma-autostart" "clipboard" ')
                     and 'clipboard_store.py' in line)
         # The login switch wrapper execs the rest unchanged; run that command directly.
         argv = [str(HELPERS / 'clipboard_store.py')
-                if word == '/usr/share/emaki/shell/helpers/clipboard_store.py' else word
+                if word == '/usr/share/limma/shell/helpers/clipboard_store.py' else word
                 for word in shlex.split(line)[3:]]
         if argv[0] == 'python3':
             argv[0] = sys.executable

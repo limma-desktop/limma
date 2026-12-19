@@ -14,7 +14,7 @@ ShellRoot {
     property int closeCount: 0
     NiriService {
         id: service
-        binary: Quickshell.env("EMAKI_BIN")
+        binary: Quickshell.env("LIMMA_BIN")
     }
     Window {
         id: window

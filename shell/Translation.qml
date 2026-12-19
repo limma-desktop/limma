@@ -10,7 +10,7 @@ QtObject {
     function load(): var {
         try {
             return Qt.createQmlObject(`import QtQml
-                import Emaki.I18n
+                import LIMMA.I18n
                 QtObject {
                     function identify(window, appId) { return WindowIdentity.identify(window, appId); }
                     function zoneLabel(zone, language) {

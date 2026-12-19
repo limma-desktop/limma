@@ -61,12 +61,12 @@ class StorageTests(unittest.TestCase):
 
     def test_installed_reminder_imports_in_isolated_mode(self):
         root = Path(self.temp.name)
-        installed = root / 'libexec' / 'emaki'
+        installed = root / 'libexec' / 'limma'
         installed.mkdir(parents=True)
         shutil.copyfile(BACKEND, installed / 'notes-backend')
-        shutil.copyfile(BACKEND.parent.parent / 'scripts' / 'emaki_i18n.py', installed / 'emaki_i18n.py')
+        shutil.copyfile(BACKEND.parent.parent / 'scripts' / 'limma_i18n.py', installed / 'limma_i18n.py')
         env = dict(os.environ, HOME=str(root), XDG_DATA_HOME=str(root / 'data'),
-                   XDG_STATE_HOME=str(root / 'state'), EMAKI_LOCALE_DIR=str(root / 'locale'))
+                   XDG_STATE_HOME=str(root / 'state'), LIMMA_LOCALE_DIR=str(root / 'locale'))
         result = subprocess.run([sys.executable, '-I', str(installed / 'notes-backend'), 'remind'],
                                 env=env, capture_output=True, text=True, timeout=5)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -77,7 +77,7 @@ class StorageTests(unittest.TestCase):
                 mock.patch.object(backend.subprocess, 'run') as run:
             run.return_value.returncode = 0
             self.assertTrue(backend.desktop_notify(dict(title='Event', date='2026-10-21', duration='all-day')))
-            self.assertIn('--app-name=Emaki Calendar', run.call_args.args[0])
+            self.assertIn('--app-name=LIMMA Calendar', run.call_args.args[0])
 
     def test_markdown_checklist_and_sidecar(self):
         note = self.create()

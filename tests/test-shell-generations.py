@@ -17,7 +17,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location('shell_tree', ROOT / 'scripts/emaki_shell_tree.py')
+SPEC = importlib.util.spec_from_file_location('shell_tree', ROOT / 'scripts/limma_shell_tree.py')
 TREE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(TREE)
 
@@ -99,9 +99,9 @@ class Ownership(unittest.TestCase):
 
     @unittest.skipIf(os.geteuid() == 0, 'requires an unprivileged caller')
     def test_package_cli_rejects_an_unprivileged_install(self):
-        script = self.base / 'emaki-shell-generations'
-        script.write_text((ROOT / 'scripts/emaki-shell-generations').read_text().replace(
-            '@EMAKI_LIBEXECDIR@', str(ROOT / 'scripts')))
+        script = self.base / 'limma-shell-generations'
+        script.write_text((ROOT / 'scripts/limma-shell-generations').read_text().replace(
+            '@LIMMA_LIBEXECDIR@', str(ROOT / 'scripts')))
         result = subprocess.run([sys.executable, '-I', str(script), 'install'],
                                 capture_output=True, text=True, timeout=5)
         self.assertNotEqual(result.returncode, 0)
@@ -116,17 +116,17 @@ class Generations(unittest.TestCase):
         # for fixture cleanup; production pruning performs the same bounded step.
         self.addCleanup(self.cleanup)
         self.source = self.base / 'installed-shell'
-        (self.source / 'Emaki/Sudo').mkdir(parents=True)
+        (self.source / 'LIMMA/Sudo').mkdir(parents=True)
         (self.source / 'shell.qml').write_text('version one')
-        (self.source / 'Emaki/Sudo/libemakisudoplugin.so').write_bytes(b'plugin one')
-        self.binary = self.base / 'emaki'
+        (self.source / 'LIMMA/Sudo/liblimmasudoplugin.so').write_bytes(b'plugin one')
+        self.binary = self.base / 'limma'
         self.binary.write_text('#!/bin/sh\nexit 0\n')
         self.binary.chmod(0o755)
         self.watcher = self.base / 'watcher.py'
         self.watcher.write_text('print("watch")\n')
-        self.module = self.base / 'emaki_session_state.py'
+        self.module = self.base / 'limma_session_state.py'
         self.module.write_text('VALUE = 1\n')
-        self.paths_module = self.base / 'emaki_paths.py'
+        self.paths_module = self.base / 'limma_paths.py'
         self.paths_module.write_text('DATADIR = ' + repr(str(self.base)) + '\n')
         self.store = self.base / 'store'
         self.runtimes = self.base / 'runtimes'
@@ -155,7 +155,7 @@ class Generations(unittest.TestCase):
                             [self.module, self.paths_module], self.store)
 
     def record(self):
-        return self.runtime / 'emaki-shell-generations' / f'{self.controller}-{self.start}.json'
+        return self.runtime / 'limma-shell-generations' / f'{self.controller}-{self.start}.json'
 
     def test_publication_is_complete_readonly_and_idempotent(self):
         generation = self.publish()
@@ -169,7 +169,7 @@ class Generations(unittest.TestCase):
         self.assertEqual((self.store / 'current').read_text().strip(), generation.name)
         for path in (generation, *generation.rglob('*')):
             self.assertFalse(path.stat().st_mode & 0o222, str(path))
-        self.assertTrue((generation / 'emaki').stat().st_mode & stat.S_IXUSR)
+        self.assertTrue((generation / 'limma').stat().st_mode & stat.S_IXUSR)
         self.assertTrue(json.loads((generation / 'generation.json').read_text())['trusted'])
 
     def test_republishing_older_digest_is_the_newest_publication(self):
@@ -360,13 +360,13 @@ class Generations(unittest.TestCase):
         for directory in (datadir, bindir, libexec):
             directory.mkdir(parents=True)
         shutil.copytree(self.source, datadir / 'shell')
-        shutil.copy2(self.binary, bindir / 'emaki')
-        shutil.copy2(self.watcher, bindir / 'emaki-session-files')
+        shutil.copy2(self.binary, bindir / 'limma')
+        shutil.copy2(self.watcher, bindir / 'limma-session-files')
         shutil.copy2(self.module, libexec / self.module.name)
-        (libexec / 'emaki_paths.py').write_text(render['modules'](values)[0])
-        manager = bindir / 'emaki-shell-generations'
+        (libexec / 'limma_paths.py').write_text(render['modules'](values)[0])
+        manager = bindir / 'limma-shell-generations'
         manager.write_text(render['substitute'](
-            (ROOT / 'scripts/emaki-shell-generations').read_text(), values))
+            (ROOT / 'scripts/limma-shell-generations').read_text(), values))
         store = Path(values['LOCALSTATEDIR']) / 'shell-generations'
         previous_umask = os.umask(0o077)
         try:
@@ -375,7 +375,7 @@ class Generations(unittest.TestCase):
             # are represented by this ordinary-user fixture.
             with patch.object(os, 'geteuid', return_value=0), \
                     patch.object(TREE, 'STORE', store), \
-                    patch.dict(sys.modules, emaki_shell_tree=TREE), \
+                    patch.dict(sys.modules, limma_shell_tree=TREE), \
                     patch.object(sys, 'argv', [str(manager), 'install']), \
                     patch.object(sys, 'path', sys.path.copy()), patch.dict(os.environ):
                 runpy.run_path(str(manager), run_name='__main__')
@@ -385,8 +385,8 @@ class Generations(unittest.TestCase):
             os.umask(previous_umask)
         generation = store / TREE.pointer(store, 'current')
         self.assertEqual((generation / 'shell/shell.qml').read_text(), 'version one')
-        self.assertEqual((generation / 'emaki_paths.py').read_text(), render['modules'](values)[0])
-        self.assertEqual((generation / 'emaki_session_state.py').read_text(), self.module.read_text())
+        self.assertEqual((generation / 'limma_paths.py').read_text(), render['modules'](values)[0])
+        self.assertEqual((generation / 'limma_session_state.py').read_text(), self.module.read_text())
         self.assertEqual((store / '.publish-lock').stat().st_mode & 0o777, 0o600)
         self.assertEqual(store.stat().st_mode & 0o777, 0o755)
         self.assertEqual(generation.stat().st_mode & 0o777, 0o555)

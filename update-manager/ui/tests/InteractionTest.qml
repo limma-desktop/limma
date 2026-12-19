@@ -5,9 +5,9 @@ import QtQuick
 import QtQuick.Controls as C
 import QtTest
 import Quickshell
-import Emaki.I18n
+import LIMMA.I18n
 import ".." as UI
-import "file:@EMAKI_DATADIR@/shell" as Shell
+import "file:@LIMMA_DATADIR@/shell" as Shell
 
 ShellRoot {
     id: test
@@ -67,7 +67,7 @@ ShellRoot {
     }
     function shot(name) {
         if (!Quickshell.env("TEST_SHOTS")) return;
-        if (name === "updates-bottom" || name === "restore-picker" || name === "aur-popular-scrolled" || name === "browse-from-emaki") { if (view.listPage) named("row-list").positionViewAtEnd(); else { const flick = named("managerBody").contentItem; flick.contentY = Math.max(0, flick.contentHeight - flick.height); } } else view.resetScroll(); window.visible = false; input.wait(30); window.visible = true; view.opacity = 0; input.wait(30); view.opacity = 1; input.wait(80);
+        if (name === "updates-bottom" || name === "restore-picker" || name === "aur-popular-scrolled" || name === "browse-from-limma") { if (view.listPage) named("row-list").positionViewAtEnd(); else { const flick = named("managerBody").contentItem; flick.contentY = Math.max(0, flick.contentHeight - flick.height); } } else view.resetScroll(); window.visible = false; input.wait(30); window.visible = true; view.opacity = 0; input.wait(30); view.opacity = 1; input.wait(80);
         const header = named("tab-browse");
         check(header.mapToItem(window.contentItem, 0, 0).y >= 0, "header stays visible on " + name);
         const image = input.grabImage(window.contentItem);
@@ -104,7 +104,7 @@ ShellRoot {
             const chipLabel = test.find(chip, item => item.objectName === "chip-label");
             test.check(Math.abs(chipLabel.mapToItem(chip, 0, 0).y + chipLabel.height / 2 - chip.height / 2) < 1.5, "a category chip's text sits in its middle");
             test.shot("browse");
-            test.check(test.named("emaki-shelf").visible && !!test.label("From Emaki"), "Browse shows the From Emaki shelf the engine sent");
+            test.check(test.named("limma-shelf").visible && !!test.label("From LIMMA"), "Browse shows the From LIMMA shelf the engine sent");
             for (const row of programs.shelf) {
                 const card = test.named("shelf-" + row.package);
                 test.check(!!test.label(row.name) && !!test.label(row.summary), "the shelf displays its full shipped title and summary");
@@ -117,15 +117,15 @@ ShellRoot {
                 }
             }
             test.check(programs.shelf.length === 1 && programs.shelf.every(row => test.named("shelf-" + row.package) && test.named("shelf-" + row.package).visible), "every shelf package the engine offers has its card");
-            test.check(test.named("shelf-install-emaki-sudo-key").text === "Install" && test.named("shelf-install-emaki-sudo-key").enabled
+            test.check(test.named("shelf-install-limma-sudo-key").text === "Install" && test.named("shelf-install-limma-sudo-key").enabled
                 , "an available shelf item has an install button");
-            test.shot("browse-from-emaki");
-            test.activate(test.named("shelf-install-emaki-sudo-key"));
-            test.check(programs.previewOpen && programs.selectedEdition.key === "package:emaki/emaki-sudo-key" && programs.executions === 0, "a shelf install previews its exact repository package before anything changes");
+            test.shot("browse-from-limma");
+            test.activate(test.named("shelf-install-limma-sudo-key"));
+            test.check(programs.previewOpen && programs.selectedEdition.key === "package:limma/limma-sudo-key" && programs.executions === 0, "a shelf install previews its exact repository package before anything changes");
             test.activate(test.button("Cancel"));
             const shelfRows = programs.shelf;
             programs.shelf = []; input.wait(30);
-            test.check(!test.named("emaki-shelf").visible && !test.label("From Emaki"), "an empty shelf is not drawn");
+            test.check(!test.named("limma-shelf").visible && !test.label("From LIMMA"), "an empty shelf is not drawn");
             programs.shelf = shelfRows; input.wait(30);
             const catalogRows = programs.allRows;
             programs.allRows = [];
@@ -235,23 +235,23 @@ ShellRoot {
             test.check(!!installedCount && installedCount.mapToItem(view, 0, 0).y - (installedField.mapToItem(view, 0, 0).y + installedField.height) < 40
                 && test.named("row-list").mapToItem(view, 0, 0).y - (installedCount.mapToItem(view, 0, 0).y + installedCount.height) < 40, "Installed's heading and rows start right under its search, with no blank band");
             const dolphinRow = test.named("installed-row-dolphin"), selfRow = test.named("installed-row-limma-store");
-            test.check(!!dolphinRow && test.find(dolphinRow, item => item.objectName === "part-of-emaki").visible && !test.find(dolphinRow, item => item.objectName === "remove").visible,
-                "a vital program is tagged Part of Emaki and has no Remove");
-            test.check(!!selfRow && test.find(selfRow, item => item.objectName === "part-of-emaki").visible && !test.find(selfRow, item => item.objectName === "remove").visible
-                && !!test.label("This window"), "the store itself is listed as Part of Emaki");
+            test.check(!!dolphinRow && test.find(dolphinRow, item => item.objectName === "part-of-limma").visible && !test.find(dolphinRow, item => item.objectName === "remove").visible,
+                "a vital program is tagged Part of LIMMA and has no Remove");
+            test.check(!!selfRow && test.find(selfRow, item => item.objectName === "part-of-limma").visible && !test.find(selfRow, item => item.objectName === "remove").visible
+                && !!test.label("This window"), "the store itself is listed as Part of LIMMA");
             const inkscapeRow = test.named("installed-row-inkscape");
-            test.check(test.find(inkscapeRow, item => item.objectName === "remove").visible && !test.find(inkscapeRow, item => item.objectName === "part-of-emaki").visible
+            test.check(test.find(inkscapeRow, item => item.objectName === "remove").visible && !test.find(inkscapeRow, item => item.objectName === "part-of-limma").visible
                 && !!test.label("Vector graphics · Arch"), "a removable program offers Remove and names its source");
             test.withReal(() => {
                 const engineRow = real.installedPrograms.find(row => row.package === "dolphin");
                 const shown = test.named("installed-row-dolphin");
                 test.check(!!engineRow && engineRow.protected === true && !engineRow.actions.length && !!shown
-                    && test.find(shown, item => item.objectName === "part-of-emaki").visible && !test.find(shown, item => item.objectName === "remove").visible,
-                    "a protected program from the engine's own inventory reaches Installed as Part of Emaki, without Remove");
+                    && test.find(shown, item => item.objectName === "part-of-limma").visible && !test.find(shown, item => item.objectName === "remove").visible,
+                    "a protected program from the engine's own inventory reaches Installed as Part of LIMMA, without Remove");
             });
             const installedBeforeDependencies = programs.allRows;
             for (const dependency of [
-                {package: "cups", name: "Printers", protected: true, requiredBy: ["emaki-desktop"], reason: "Part of Emaki"},
+                {package: "cups", name: "Printers", protected: true, requiredBy: ["limma-desktop"], reason: "Part of LIMMA"},
                 {package: "mpv", name: "mpv", protected: false, requiredBy: ["mpvqt"], reason: "Needed by other software"}
             ]) {
                 const requiredProgram = Object.assign({key: "arch:" + dependency.package, id: dependency.package,
@@ -495,7 +495,7 @@ ShellRoot {
             test.activate(test.named("tab-updates"));
             test.check(view.page === "updates" && !!test.label("Not part of Update all"), "updates keep the AUR group outside Update all");
             test.check(test.named("tab-updates").badge === 4 && test.named("tab-updates").selected && !test.named("browse-top").visible && !test.named("aur-top").visible && !test.named("installed-search").visible, "Updates shows its count on the tab and has no search");
-            test.check(!test.named("whats-new").visible, "no release card without a pending Emaki release");
+            test.check(!test.named("whats-new").visible, "no release card without a pending LIMMA release");
             const previousAurEnabled = programs.aurEnabled;
             updates.signOut = true; input.wait(30);
             test.check(!!test.label("Save your work, log out and log in again after updating."), "session update guidance matches Log out");
@@ -520,16 +520,16 @@ ShellRoot {
             test.check(!!aurNotice && !aurNotice.visible, "removing the last foreign package hides the notice");
             updates.data = previousUpdateData;
             programs.aurEnabled = previousAurEnabled; input.wait(30);
-            updates.data = Object.assign({}, updates.data, {release: {version: "0.8.0", url: "https://github.com/emakish/emaki/releases/tag/v0.8.0", published: true, items: ["The AUR in its own section, opened only after a plain warning.", "Undo this install takes back exactly what an install added."]}});
+            updates.data = Object.assign({}, updates.data, {release: {version: "0.8.0", url: "https://github.com/limma-desktop/limma/releases/tag/v0.8.0", published: true, items: ["The AUR in its own section, opened only after a plain warning.", "Undo this install takes back exactly what an install added."]}});
             input.wait(30);
-            test.check(test.named("whats-new").visible && !!test.label("What’s new in Emaki 0.8.0") && !!test.label("Emaki 0.8.0 is available. Update all installs it.") && !!test.label("Undo this install takes back exactly what an install added.") && !!test.button("Read the release notes"), "a pending Emaki release shows what is new");
+            test.check(test.named("whats-new").visible && !!test.label("What’s new in LIMMA 0.8.0") && !!test.label("LIMMA 0.8.0 is available. Update all installs it.") && !!test.label("Undo this install takes back exactly what an install added.") && !!test.button("Read the release notes"), "a pending LIMMA release shows what is new");
             test.shot("whats-new");
-            updates.data = Object.assign({}, updates.data, {release: {version: "0.8.0", url: "https://github.com/emakish/emaki/releases", published: false, items: []}});
+            updates.data = Object.assign({}, updates.data, {release: {version: "0.8.0", url: "https://github.com/limma-desktop/limma/releases", published: false, items: []}});
             input.wait(30);
-            test.check(!!test.label("The notes for this release are not published yet.") && !!test.button("See Emaki releases"), "an unpublished release keeps the card with the releases page");
+            test.check(!!test.label("The notes for this release are not published yet.") && !!test.button("See LIMMA releases"), "an unpublished release keeps the card with the releases page");
             updates.data = Object.assign({}, updates.data, {release: {version: "0.8.0", url: "https://evil.example/", published: true, items: ["x"]}});
             input.wait(30);
-            test.check(!test.button("Read the release notes"), "only the Emaki releases address can open");
+            test.check(!test.button("Read the release notes"), "only the LIMMA releases address can open");
             updates.data = Object.assign({}, updates.data, {release: undefined});
             const restorePage = test.find(view, item => typeof item.restoreTitle === "function");
             const initialPoints = updates.restorePoints;
@@ -589,7 +589,7 @@ ShellRoot {
             programs.mutating = false;
             test.activate(test.button("Update all"));
             test.check(updates.applies === 1 && updates.busy, "update action starts transaction");
-            test.check(test.named("update-title").text === "Updating Emaki" && test.named("update-step").text === "Getting ready…" && !test.named("update-log").visible
+            test.check(test.named("update-title").text === "Updating LIMMA" && test.named("update-step").text === "Getting ready…" && !test.named("update-log").visible
                 && !test.label("Updating linux"), "the update starts with a plain line, not its raw log");
             updates.output = [":: Processing package changes...", "(1/1) upgrading archlinux-keyring", ":: Running post-transaction hooks...", ":: Retrieving packages..."].join("\n");
             input.wait(30);
@@ -620,9 +620,9 @@ ShellRoot {
             input.wait(30);
             test.check(!!test.label("Linux kernel") && !!test.label("✓"), "completed managed updates retain rows and ticks");
             test.check(!!test.find(view, item => item.text && item.text.startsWith("3 updates installed today at")), "completion summary retains count and time");
-            updates.completedRelease = {version: "0.8.0", url: "https://github.com/emakish/emaki/releases/tag/v0.8.0", published: true, items: ["Undo this install takes back exactly what an install added."]};
+            updates.completedRelease = {version: "0.8.0", url: "https://github.com/limma-desktop/limma/releases/tag/v0.8.0", published: true, items: ["Undo this install takes back exactly what an install added."]};
             input.wait(30);
-            test.check(!!test.label("Emaki 0.8.0 is installed.") && !!test.label("What’s new in Emaki 0.8.0"), "what is new stays after the update installed it");
+            test.check(!!test.label("LIMMA 0.8.0 is installed.") && !!test.label("What’s new in LIMMA 0.8.0"), "what is new stays after the update installed it");
             test.shot("whats-new-installed");
             const completedNow = updates.completedAt;
             updates.completedAt = "2020-01-02T12:00:00Z";

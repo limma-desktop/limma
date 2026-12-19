@@ -52,7 +52,7 @@ Column {
             return;
         received = false;
         message = "";
-        provider.command = ["emaki-machine-settings"].concat(args, ["--json"]);
+        provider.command = ["limma-machine-settings"].concat(args, ["--json"]);
         provider.running = true;
     }
     function apply(key, value) {
@@ -61,7 +61,7 @@ Column {
     Component.onCompleted: start(["get", "locale.language", "locale.formats", "time.zone", "time.automatic"])
     Process {
         id: choicesProvider
-        command: ["emaki-machine-settings", "choices", "--json"]
+        command: ["limma-machine-settings", "choices", "--json"]
         running: true
         stdout: StdioCollector {
             onStreamFinished: {

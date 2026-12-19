@@ -4,7 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as C
-import "file:@EMAKI_DATADIR@/shell" as Shell
+import "file:@LIMMA_DATADIR@/shell" as Shell
 
 ColumnLayout {
     id: page
@@ -54,7 +54,7 @@ ColumnLayout {
         onAccepted: if (addButton.enabled) addButton.clicked()
         Accessible.name: qsTranslate("ManagerWebApps", "Name (optional)")
     }
-    ManagerLabel { text: qsTranslate("ManagerWebApps", "When you press Add, Emaki loads the page and its icon to read the site name and save its icon."); color: Shell.ShellPalette.managerDim; font.pixelSize: 13 }
+    ManagerLabel { text: qsTranslate("ManagerWebApps", "When you press Add, LIMMA loads the page and its icon to read the site name and save its icon."); color: Shell.ShellPalette.managerDim; font.pixelSize: 13 }
     ManagerButton {
         id: addButton
         objectName: "website-add"

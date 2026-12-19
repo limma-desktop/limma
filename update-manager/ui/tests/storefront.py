@@ -12,7 +12,7 @@ import interactions
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--shots', type=Path, default=Path('/tmp/emaki-storefront'))
+    parser.add_argument('--shots', type=Path, default=Path('/tmp/limma-storefront'))
     parser.add_argument('--match', action='append', default=[], help='Render cases containing this name fragment')
     parser.add_argument('--quick', action='store_true', help='Render one populated case')
     args = parser.parse_args()

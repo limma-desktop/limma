@@ -45,10 +45,10 @@ _ipc_limit_reported = False
 def checked_output(output):
     """Permit only the unavailable optional IPC listener in restricted tests."""
     global _ipc_limit_reported
-    if os.environ.get('EMAKI_TEST_SANDBOX') == '1':
+    if os.environ.get('LIMMA_TEST_SANDBOX') == '1':
         try:
             with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as probe:
-                probe.bind('\0emaki-auth-' + str(os.getpid()))
+                probe.bind('\0limma-auth-' + str(os.getpid()))
         except PermissionError:
             if not _ipc_limit_reported:
                 print('BLOCKED: Quickshell IPC listener denied; file-transport assertions run, IPC remains unproven')
@@ -90,7 +90,7 @@ def harness(socket_mode='server'):
                    XDG_CACHE_HOME=str(profile / 'cache'), XDG_CONFIG_HOME=str(profile / 'config'),
                    XDG_DATA_HOME=str(profile / 'data'), XDG_STATE_HOME=str(profile / 'state'),
                    HOME=str(profile), TMPDIR=str(profile / 'tmp'), LC_ALL='C',
-                   EMAKI_AUTH_FIXTURE=str(profile),
+                   LIMMA_AUTH_FIXTURE=str(profile),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(profile / 'none-system'))
         for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'DBUS_SESSION_BUS_ADDRESS',
                     'GREETD_SOCK', 'QT_LOGGING_RULES'):
@@ -502,7 +502,7 @@ def socket_scenarios():
         assert accepted['succeeded'] and accepted['handoffs'] == 1 and accepted['phase'] == 'handoff'
         action('cancel'); action('disable'); assert state()['attempt'] == accepted['attempt']
         assert start['cmd'] == ['/usr/bin/niri-session', '--fixture']
-        assert start['env'] == ['XDG_SESSION_TYPE=wayland', 'EMAKI_LOGIN_HANDOFF=' + json.dumps(FIXTURE_MARKER, separators=(',', ':'))]
+        assert start['env'] == ['XDG_SESSION_TYPE=wayland', 'LIMMA_LOGIN_HANDOFF=' + json.dumps(FIXTURE_MARKER, separators=(',', ':'))]
         server.success(); assert proc.wait(timeout=3) == 0 and server.events.empty() and not server.panicked
     print('PASS: wrong verdict → same-connection exited-worker cancel error → correct fresh attempt; launch gate/marker/exit intact')
 
@@ -738,7 +738,7 @@ if not no_socket:
             try:
                 probe.bind(str(runtime_path(probe_dir) / 'g.sock'))
             except PermissionError:
-                if os.environ.get('EMAKI_TEST_SANDBOX') != '1':
+                if os.environ.get('LIMMA_TEST_SANDBOX') != '1':
                     raise
                 no_socket = True
 if not no_socket:

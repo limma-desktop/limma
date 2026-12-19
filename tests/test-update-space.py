@@ -20,7 +20,7 @@ from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'update-manager'))
-import emaki_update_space as space
+import limma_update_space as space
 
 SUMMARY = ''':: Starting full system upgrade...
 Packages (2) old-package-1 [removal] new-package-2
@@ -44,11 +44,11 @@ class Space(unittest.TestCase):
                  'pt_BR': ('1,5 GB', '150,2 MB'), 'ru': ('1,5 GB', '150,2 MB')}
         for language, expected in cases.items():
             with self.subTest(language=language), patch.dict(os.environ, {
-                    'EMAKI_LANGUAGE': language, 'LC_ALL': 'C',
-                    'EMAKI_LOCALE_DIR': str(ROOT / 'i18n/locale')}), \
+                    'LIMMA_LANGUAGE': language, 'LC_ALL': 'C',
+                    'LIMMA_LOCALE_DIR': str(ROOT / 'i18n/locale')}), \
                     patch.object(space, '_', space.translation('programs').gettext):
                 self.assertEqual((space.human_size(1500000000), space.human_size(150200000)), expected)
-        with patch.dict(os.environ, {'EMAKI_LANGUAGE': 'en'}), patch.object(space, '_', lambda text: text):
+        with patch.dict(os.environ, {'LIMMA_LANGUAGE': 'en'}), patch.object(space, '_', lambda text: text):
             self.assertEqual(space.human_size(1234500000000), '1234.5 GB')
 
     def test_native_summary_replacements_and_rounding(self):
@@ -130,7 +130,7 @@ class Space(unittest.TestCase):
         self.assert_visible_mounts(space.mount_details)
 
     def test_mutant_without_parent_check_is_rejected(self):
-        path = ROOT / 'update-manager/emaki_update_space.py'
+        path = ROOT / 'update-manager/limma_update_space.py'
         source = path.read_text()
         old = 'mount[2] == prefix and mount[1] == visible[0]'
         self.assertEqual(source.count(old), 1)
@@ -262,7 +262,7 @@ class Space(unittest.TestCase):
                 child = (f'import os,time; from pathlib import Path; Path({str(marker)!r}).write_text(str(os.getpid())); '
                          'time.sleep(30)')
                 source = (f'import sys; sys.path.insert(0, {str(ROOT / "update-manager")!r}); '
-                          'import emaki_update_space as s; '
+                          'import limma_update_space as s; '
                           f's._preflight=lambda: s.command([sys.executable,"-c",{child!r}]); s.preflight()')
                 with subprocess.Popen([sys.executable, '-c', source], stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
                     try:
@@ -282,7 +282,7 @@ class Space(unittest.TestCase):
                             process.communicate()
 
     def test_wrapper_keeps_preflight_before_package_changes(self):
-        module = runpy.run_path(str(ROOT / 'scripts/emaki-update'))
+        module = runpy.run_path(str(ROOT / 'scripts/limma-update'))
         for arguments in ([], ['--noninteractive'], ['--install', 'extra/example'],
                           ['--install-only', 'extra/example']):
             with self.subTest(arguments=arguments):
@@ -292,7 +292,7 @@ class Space(unittest.TestCase):
                                 upgrades=Mock(return_value={}),
                                 inhibit=lambda *, required: contextlib.nullcontext()), \
                         patch.object(os, 'geteuid', return_value=0), \
-                        patch.object(sys, 'argv', ['emaki-update', *arguments]), \
+                        patch.object(sys, 'argv', ['limma-update', *arguments]), \
                         contextlib.redirect_stderr(io.StringIO()):
                     self.assertEqual(module['main'](), 1)
                 check.assert_called_once_with(**({'targets': ['extra/example']}
@@ -300,14 +300,14 @@ class Space(unittest.TestCase):
                 run.assert_not_called()
 
     def test_wrapper_successful_preflight_precedes_transaction(self):
-        module = runpy.run_path(str(ROOT / 'scripts/emaki-update'))
+        module = runpy.run_path(str(ROOT / 'scripts/limma-update'))
         calls = []
         with patch.dict(module['main'].__globals__,
                         inhibit=lambda *, required: contextlib.nullcontext(),
                         preflight=lambda: calls.append('preflight'),
                         update=lambda *a, **kw: calls.append('transaction') or 0), \
                 patch.object(os, 'geteuid', return_value=0), \
-                patch.object(sys, 'argv', ['emaki-update']):
+                patch.object(sys, 'argv', ['limma-update']):
             self.assertEqual(module['main'](), 0)
         self.assertEqual(calls, ['preflight', 'transaction'])
 

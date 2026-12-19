@@ -40,7 +40,7 @@ class WebsiteTests(unittest.TestCase):
 
     def test_create_profile_and_identity_then_remove(self):
         app = self.create()
-        directory = self.home / 'emaki/webapps' / app['id']
+        directory = self.home / 'limma/webapps' / app['id']
         desktop = self.home / 'applications' / (app['id'] + '.desktop')
         entry = desktop.read_text()
         self.assertNotIn('--new-instance', entry)
@@ -72,7 +72,7 @@ class WebsiteTests(unittest.TestCase):
 
     def test_fallback_icon_has_escaped_initial_and_rose_accent(self):
         app = self.create(name='<Example')
-        directory = self.home / 'emaki/webapps' / app['id']
+        directory = self.home / 'limma/webapps' / app['id']
         icon = directory / 'icon.svg'
         tree = ET.fromstring(icon.read_text())
         self.assertEqual(tree.find('{http://www.w3.org/2000/svg}text').text, '<')
@@ -90,7 +90,7 @@ class WebsiteTests(unittest.TestCase):
 
     def test_missing_profile_is_still_removable(self):
         app = self.create()
-        directory = self.home / 'emaki/webapps' / app['id']
+        directory = self.home / 'limma/webapps' / app['id']
         shutil.rmtree(directory / 'profile')
         web.remove_app(app['id'], self.home)
         self.assertFalse(directory.exists())
@@ -143,7 +143,7 @@ class WebsiteTests(unittest.TestCase):
     def test_embedded_icon(self):
         self.fetch.return_value = ('Example', PNG, False)
         app = self.create()
-        directory = self.home / 'emaki/webapps' / app['id']
+        directory = self.home / 'limma/webapps' / app['id']
         self.assertEqual((directory / 'icon.png').read_bytes(), PNG)
 
     def test_modified_launcher_refused(self):
@@ -156,7 +156,7 @@ class WebsiteTests(unittest.TestCase):
 
     def test_removal_ignores_paths_in_manifest(self):
         app = self.create()
-        directory = self.home / 'emaki/webapps' / app['id']
+        directory = self.home / 'limma/webapps' / app['id']
         record = json.loads((directory / 'app.json').read_text())
         outside = self.home / 'keep'
         outside.mkdir()
@@ -187,13 +187,13 @@ class WebsiteTests(unittest.TestCase):
         self.fetch.assert_not_called()
 
     def test_invalid_id_cannot_traverse(self):
-        for value in ('../../keep', '/tmp/file', '', 'org.emaki.webapp.' + 'g' * 32):
+        for value in ('../../keep', '/tmp/file', '', 'org.limma.webapp.' + 'g' * 32):
             with self.subTest(value=value), self.assertRaises(web.WebAppError):
                 web.remove_app(value, self.home)
 
     def test_running_profile_lock_refused(self):
         app = self.create()
-        lock = self.home / 'emaki/webapps' / app['id'] / 'profile/.parentlock'
+        lock = self.home / 'limma/webapps' / app['id'] / 'profile/.parentlock'
         script = ('import fcntl,sys; f=open(sys.argv[1],"w"); '
                   'fcntl.lockf(f,fcntl.LOCK_EX); print("ready",flush=True); sys.stdin.read()')
         process = subprocess.Popen([sys.executable, '-c', script, str(lock)],

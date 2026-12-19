@@ -4,13 +4,13 @@
 """Unprivileged package discovery and the update window's line protocol."""
 
 try:
-    from emaki_i18n import translation, selected_languages
+    from limma_i18n import translation, selected_languages
 except ModuleNotFoundError:
     import sys as _i18n_sys
     from pathlib import Path as _I18nPath
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[1] / 'scripts'))
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
-    from emaki_i18n import translation, selected_languages
+    from limma_i18n import translation, selected_languages
 
 _ = translation('programs').gettext
 
@@ -72,7 +72,7 @@ def command(args, allowed=(0,), timeout=180):
             raise
     if process.returncode not in allowed:
         # The same wording used by the terminal entry point, installed beside us.
-        from emaki_update_errors import explain
+        from limma_update_errors import explain
         raise RuntimeError(explain(stderr + '\n' + stdout))
     return stdout
 
@@ -112,7 +112,7 @@ def fetch(url, cache, validator):
     if cached is not None and isinstance(stamp, (int, float)) and time.time() - stamp < 3600:
         return cached, False
     try:
-        request = Request(url, headers={'User-Agent': 'Emaki-update-manager', 'Accept': '*/*'})
+        request = Request(url, headers={'User-Agent': 'LIMMA-update-manager', 'Accept': '*/*'})
         with urlopen(request, timeout=15) as response:
             if not response.url.startswith('https://'):
                 raise ValueError(_('The package source redirected to an insecure address.'))
@@ -238,10 +238,10 @@ def discover(cache):
     data = catalog.summary(updates, news, list(dict.fromkeys(warnings)), datetime.now(timezone.utc).isoformat())
     data['databaseStamp'] = initial
     data['foreignPackageCount'] = foreign_count
-    # A pending Emaki release brings its published notes; nothing is fetched otherwise.
+    # A pending LIMMA release brings its published notes; nothing is fetched otherwise.
     version = next(filter(None, (catalog.release_version(row) for row in updates)), '')
     if version:
-        emit('progress', message=_('Reading what is new in Emaki…'))
+        emit('progress', message=_('Reading what is new in LIMMA…'))
         data['release'] = catalog.release_card(version, lambda url, validate: fetch(url, cache, validate))
     helpers = [name for name in ('paru', 'yay', 'pikaur', 'trizen', 'aura', 'pamac') if shutil.which(name)]
     data['aurHelpers'] = helpers
@@ -307,7 +307,7 @@ def status(cache):
 def rollback_pending():
     """The existing rollback backend owns interpretation of the mounted root."""
     try:
-        result = subprocess.run(['emaki-rollback', 'status', '--json'], capture_output=True,
+        result = subprocess.run(['limma-rollback', 'status', '--json'], capture_output=True,
                                 text=True, env=ENV, timeout=20)
         state = json.loads(result.stdout)
         return result.returncode == 0 and isinstance(state, dict) and state.get('mode') == 'pending'
@@ -329,7 +329,7 @@ def restore(operation, token=None):
     arguments = ['list'] if listing else ['restore', token]
     expected = 'restorePoints' if listing else 'restoreFinished'
     received = False
-    command = [str(Path(__file__).resolve().with_name('emaki-update-restore')), *arguments]
+    command = [str(Path(__file__).resolve().with_name('limma-update-restore')), *arguments]
     if not listing:
         command.insert(0, 'pkexec')
     with subprocess.Popen(command,
@@ -354,7 +354,7 @@ def restore(operation, token=None):
 
 
 def service_state():
-    result = subprocess.run(['/usr/bin/systemctl', 'show', 'emaki-update.service',
+    result = subprocess.run(['/usr/bin/systemctl', 'show', 'limma-update.service',
                              '--property=ActiveState,Result,ExecMainStatus'], capture_output=True,
                             text=True, env=ENV, timeout=20)
     if result.returncode:
@@ -382,7 +382,7 @@ def observe_existing(cache):
          **local_state(cache),
          signOut=catalog.session_changes({row['name'] for row in changed}))
     if not ok:
-        print(_('Update service failed; details: journalctl -u emaki-update.service'), file=sys.stderr)
+        print(_('Update service failed; details: journalctl -u limma-update.service'), file=sys.stderr)
         reminder.offer_report('update')
     return True
 
@@ -390,7 +390,7 @@ def observe_existing(cache):
 def apply(cache):
     emit('progress', message=_('Waiting for permission to update…'))
     finished = None
-    with subprocess.Popen(['/usr/bin/pkexec', '/usr/libexec/emaki/emaki-update-apply', 'apply'],
+    with subprocess.Popen(['/usr/bin/pkexec', '/usr/libexec/limma/limma-update-apply', 'apply'],
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as process:
         for line in process.stdout:
             try:

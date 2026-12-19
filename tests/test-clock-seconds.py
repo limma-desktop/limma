@@ -12,7 +12,7 @@ import reaper
 
 reaper.guard()
 ROOT = Path(__file__).resolve().parent.parent
-with tempfile.TemporaryDirectory(prefix='emaki-clock-seconds-') as temporary:
+with tempfile.TemporaryDirectory(prefix='limma-clock-seconds-') as temporary:
     base = Path(temporary)
     shutil.copytree(ROOT / 'shell', base / 'shell')
     shutil.copyfile(ROOT / 'tests/fixtures/ClockSecondsTest.qml', base / 'shell/test.qml')

@@ -19,7 +19,7 @@ SHOTS = ROOT / '.cache/n81k-evidence' / ('keyboard-walk-before' if BASELINE else
 SHOTS.mkdir(parents=True, exist_ok=True)
 for obsolete in ('10-clock-right.png', '11-clock-tab.png'):
     (SHOTS / obsolete).unlink(missing_ok=True)
-with tempfile.TemporaryDirectory(prefix='emaki-launcher-') as temporary:
+with tempfile.TemporaryDirectory(prefix='limma-launcher-') as temporary:
     base = Path(temporary)
     shutil.copytree(ROOT / 'shell', base / 'shell')
     shutil.copyfile(ROOT / 'tests/fixtures/SystemMockup.qml', base / 'shell/SystemMockup.qml')
@@ -46,16 +46,16 @@ with tempfile.TemporaryDirectory(prefix='emaki-launcher-') as temporary:
     (base / 'data/applications').mkdir()
     (base / 'data/applications/fixture-app.desktop').write_text(
         '[Desktop Entry]\nType=Application\nName=Keyboard fixture\nExec=true\nIcon=utilities-terminal\n')
-    (base / 'state/emaki').mkdir()
-    (base / 'state/emaki/recent.json').write_text(
+    (base / 'state/limma').mkdir()
+    (base / 'state/limma/recent.json').write_text(
         '{"version":1,"entries":[{"kind":"app","ref":"fixture-app","time":1}]}')
     env = dict(os.environ, HOME=str(base / 'home'), XDG_CONFIG_HOME=str(base / 'config'),
                XDG_CONFIG_DIRS=str(base / 'config'), XDG_DATA_HOME=str(base / 'data'),
                XDG_DATA_DIRS=str(base / 'data'), XDG_CACHE_HOME=str(base / 'cache'),
                XDG_STATE_HOME=str(base / 'state'), XDG_RUNTIME_DIR=str(runtime_path(base)),
                QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1', KEYBOARD_SHOTS=str(SHOTS),
-               EMAKI_SHELL_NOTIFICATIONS='0', EMAKI_SHELL_TRAY='0',
-               EMAKI_SHELL_CLIPBOARD_RECORDER='0',
+               LIMMA_SHELL_NOTIFICATIONS='0', LIMMA_SHELL_TRAY='0',
+               LIMMA_SHELL_CLIPBOARD_RECORDER='0',
                DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
                DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
     for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET'):

@@ -25,14 +25,14 @@ with tempfile.TemporaryDirectory(prefix='settings-desktop-') as temporary:
         stream.write('\nSettingsIpcHarness 1.0 SettingsIpcHarness.qml\n')
     for part in ('home', 'config', 'data', 'cache', 'state'):
         (base / part).mkdir(mode=0o700)
-    env = dict(os.environ, HOME=str(base / 'home'), USER='Emaki',
+    env = dict(os.environ, HOME=str(base / 'home'), USER='LIMMA',
                XDG_CONFIG_HOME=str(base / 'config'), XDG_CONFIG_DIRS=str(base / 'config'),
                XDG_DATA_HOME=str(base / 'data'), XDG_DATA_DIRS=str(base / 'data'),
                XDG_CACHE_HOME=str(base / 'cache'), XDG_STATE_HOME=str(base / 'state'),
                XDG_RUNTIME_DIR=str(runtime_path(base)), QT_QPA_PLATFORM='offscreen',
                QT_QUICK_BACKEND='software', QT_SCALE_FACTOR='1',
                QT_QUICK_CONTROLS_STYLE='Basic', QML_DISABLE_DISK_CACHE='1',
-               EMAKI_BIN='', EMAKI_SHELL_TRAY='0', SETTINGS_SHOT_DIR=str(EVIDENCE),
+               LIMMA_BIN='', LIMMA_SHELL_TRAY='0', SETTINGS_SHOT_DIR=str(EVIDENCE),
                SETTINGS_CHOSEN_IMAGE=str(base / 'chosen picture.png'),
                SETTINGS_SECOND_IMAGE=str(base / 'evening.png'),
                DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),

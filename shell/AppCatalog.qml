@@ -35,7 +35,7 @@ Scope {
             catalog.scans++;
         }
     }
-    readonly property string launcher: Quickshell.env("EMAKI_GTK_LAUNCH") || "gtk-launch"
+    readonly property string launcher: Quickshell.env("LIMMA_GTK_LAUNCH") || "gtk-launch"
     property string launchState: "idle"
     // A launch in flight; frequency bookkeeping never blocks the next click (it queues).
     readonly property bool busy: process.running || terminal.busy
@@ -126,7 +126,7 @@ Scope {
                 op: "terminal",
                 id: entry.id,
                 uris: urls,
-                terminal: Quickshell.env("EMAKI_TERMINAL") || "emaki-terminal"
+                terminal: Quickshell.env("LIMMA_TERMINAL") || "limma-terminal"
             });
             return true;
         }

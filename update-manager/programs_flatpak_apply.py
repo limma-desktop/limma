@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Apply one preview-bound app transaction to the default system installation.
 
-  emaki-programs-flatpak install|remove ORIGIN REF TOKEN
-  emaki-programs-flatpak undo ORIGIN REF RECEIPT TOKEN
+  limma-programs-flatpak install|remove ORIGIN REF TOKEN
+  limma-programs-flatpak undo ORIGIN REF RECEIPT TOKEN
 """
 import json
 import os

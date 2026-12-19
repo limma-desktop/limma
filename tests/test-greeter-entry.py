@@ -73,10 +73,10 @@ def build(profile, scenario):
     entry = entry.replace('panel.screen === Quickshell.screens[0]', 'true')
     entry = entry.replace('id: lockSurface', 'id: fixtureSurface').replace('lockSurface.glassItem', 'fixtureSurface.glassItem')
     entry = entry.replace('id: quitCompositor', 'id: quitCompositor\n        onExited: Qt.quit()')
-    entry = entry.replace('["emaki-greeter-run", "--success"]', '["/usr/bin/true"]')
+    entry = entry.replace('["limma-greeter-run", "--success"]', '["/usr/bin/true"]')
     (profile / 'handoff').mkdir(mode=0o711)
     publisher = (qml / 'helpers/greeter-handoff.py').read_text().replace(
-        "Path('/var/lib/emaki-greeter/handoff')", 'Path(' + repr(str(profile / 'handoff')) + ')')
+        "Path('/var/lib/limma-greeter/handoff')", 'Path(' + repr(str(profile / 'handoff')) + ')')
     if scenario == 'prepare-failure':
         entry = entry.replace('root.launching = true;', 'root.launching = true; console.log("PREPARE_FAILURE_AT " + Date.now());')
         publisher = 'raise SystemExit(1)\n'
@@ -371,7 +371,7 @@ def run(scenario, scripted=False):
                             assert start['env'] == ['XDG_SESSION_TYPE=wayland'], 'stock recovery must have no cover marker'
                         else:
                             assert len(start['env']) == 2 and start['env'][0] == 'XDG_SESSION_TYPE=wayland'
-                            assert start['env'][1].startswith('EMAKI_LOGIN_HANDOFF=')
+                            assert start['env'][1].startswith('LIMMA_LOGIN_HANDOFF=')
                             marker_text = start['env'][1].split('=', 1)[1]
                             marker = json.loads(marker_text)
                             assert set(marker) == {'v', 'token', 'createdMs', 'idleMode', 'clock', 'introStart'}
@@ -408,7 +408,7 @@ def run(scenario, scripted=False):
                 if scenario in ('stock-success', 'prepare-failure', 'publish-hang'):
                     assert launch_env == ['XDG_SESSION_TYPE=wayland']
                 else:
-                    assert len(launch_env) == 2 and launch_env[1].startswith('EMAKI_LOGIN_HANDOFF=')
+                    assert len(launch_env) == 2 and launch_env[1].startswith('LIMMA_LOGIN_HANDOFF=')
                     marker = json.loads(launch_env[1].split('=', 1)[1])
                     assert marker['v'] == 1 and re.fullmatch('[a-f0-9]{32}', marker['token'])
                 creates = [item for item in wire if item['type'] == 'create_session']
@@ -437,11 +437,11 @@ def run(scenario, scripted=False):
             # Slow hardware gets 3.5 s for its frame (2 s dropped the pour-down on a 2015
             # laptop), then the login starts without it and says so at warning level.
             started = int(re.search(r'CAPTURE_START_AT (\d+)', output).group(1))
-            timeout = re.search(r'EMAKI_SESSION_COVER (\{"phase":"capture-timeout"[^\n]*\})', output)
+            timeout = re.search(r'LIMMA_SESSION_COVER (\{"phase":"capture-timeout"[^\n]*\})', output)
             assert timeout, 'the capture limit left no warning: ' + output
             waited = json.loads(timeout.group(1))['atMs'] - started
             assert 3400 <= waited < 4500, ('capture limit', waited)
-        events = re.findall(r'EMAKI_SESSION_COVER (\{[^\n]*\})', output)
+        events = re.findall(r'LIMMA_SESSION_COVER (\{[^\n]*\})', output)
         assert all('token' not in json.loads(event) for event in events), 'handoff token entered journal'
         assert not any('GREETER_ENTRY_PHASE ' + phase in output for phase in ('drain', 'finished')), 'greeter ran the lock drain'
         if accepted is not None:
@@ -508,7 +508,7 @@ with tempfile.TemporaryDirectory(prefix='gep-', dir=CACHE) as work:
         try:
             probe.bind(str(runtime_path(work) / 'g.sock'))
         except PermissionError:
-            if os.environ.get('EMAKI_TEST_SANDBOX') != '1':
+            if os.environ.get('LIMMA_TEST_SANDBOX') != '1':
                 raise
             no_socket = True
 if no_socket:

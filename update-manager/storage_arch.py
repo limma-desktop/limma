@@ -3,20 +3,20 @@
 """Read-only Arch retention rules; callers alone own preview and deletion."""
 
 try:
-    from emaki_i18n import format_number, translation
+    from limma_i18n import format_number, translation
 except ModuleNotFoundError:
     import sys as _i18n_sys
     from pathlib import Path as _I18nPath
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[1] / 'scripts'))
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
-    from emaki_i18n import format_number, translation
+    from limma_i18n import format_number, translation
 
 _ = translation('programs').gettext
 
 from contextlib import contextmanager, ExitStack
 from contextvars import ContextVar
 from functools import cmp_to_key, wraps
-from emaki_package_lock import lock_message
+from limma_package_lock import lock_message
 import ctypes
 import fcntl
 import json
@@ -30,7 +30,7 @@ import time
 import tempfile
 
 try:
-    from emaki_paths import BINDIR, TRUSTED_PATH
+    from limma_paths import BINDIR, TRUSTED_PATH
 except ModuleNotFoundError:
     BINDIR = '/bin'
     TRUSTED_PATH = '/bin'
@@ -39,9 +39,9 @@ ENV = {'PATH': TRUSTED_PATH, 'LC_ALL': 'C'}
 DATABASE = Path('/var/lib/pacman')
 CACHE = Path('/var/cache/pacman/pkg')
 SNAPSHOTS = Path('/.snapshots')
-HOLDS = Path('/var/lib/emaki/rollback-holds.json')
+HOLDS = Path('/var/lib/limma/rollback-holds.json')
 LOCKS = tuple(Path('/run') / name for name in (
-    'limma-store.lock', 'emaki-rollback.lock', 'emaki-boot-refresh.lock'))
+    'limma-store.lock', 'limma-rollback.lock', 'limma-boot-refresh.lock'))
 NAME = re.compile(r'[a-zA-Z0-9@_+][a-zA-Z0-9@_.+-]*')
 VERSION = re.compile(r'[^\s/\x00]+')
 MAX_ENTRIES = 20000
@@ -51,7 +51,7 @@ MAX_OUTPUT = 8 * 1024 * 1024
 SCAN_SECONDS = 45
 DEADLINE = ContextVar('storage_inventory_deadline', default=None)
 ROOT_VIEW = ContextVar('storage_root_view', default=None)
-KEPT = re.compile(r'@emaki-kept-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}')
+KEPT = re.compile(r'@limma-kept-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}')
 ARCHIVE = re.compile(r'.+\.pkg\.tar(?:\.(?:zst|xz|gz|bz2|lrz|lzo|Z))?')
 
 
@@ -187,7 +187,7 @@ def top_mount(filesystem):
     libc = ctypes.CDLL(None, use_errno=True)
     require(libc.unshare(0x00020000) == 0)
     command(['mount', '--make-rprivate', '/'])
-    top = Path(tempfile.mkdtemp(prefix='emaki-storage-', dir='/run'))
+    top = Path(tempfile.mkdtemp(prefix='limma-storage-', dir='/run'))
     try:
         command(['mount', '-t', 'btrfs', '-o', 'ro,subvolid=5,nosuid,nodev,noexec',
                  '/dev/disk/by-uuid/' + filesystem, str(top)])
@@ -258,7 +258,7 @@ def snapshot_paths():
     live = subvolume_id('/')
     require(listing.get(live) == '@' and subvolume_id(top / '@') == live)
     records = {}
-    directory = top / '.emaki-rollback'
+    directory = top / '.limma-rollback'
     if directory.exists() or directory.is_symlink():
         for path in entries(safe(directory, True), MAX_SNAPSHOTS):
             require(path.suffix == '.json' and KEPT.fullmatch(path.stem))
@@ -338,7 +338,7 @@ def hold_versions(path):
 def cache_inventory():
     """Call under package_guard for both the preview and its consumption."""
     configuration()
-    status = json.loads(command([str(Path(BINDIR) / 'emaki-rollback'), 'status', '--json']))
+    status = json.loads(command([str(Path(BINDIR) / 'limma-rollback'), 'status', '--json']))
     require(status.get('mode') in ('normal', 'unsupported'))
     installed = read_versions(DATABASE / 'local')
     protected = set(installed.items()) | set(hold_versions(HOLDS).items())

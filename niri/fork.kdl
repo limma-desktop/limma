@@ -1,16 +1,16 @@
 // Start from the packaged desktop even when a separate niri config exists.
 include "default.kdl"
-// Emaki's cube strip is the inherited lane artwork. Managed settings and the
+// LIMMA's cube strip is the inherited lane artwork. Managed settings and the
 // optional personal fork config below may select a different wallpaper.
-emaki-wallpaper {
+limma-wallpaper {
     mode "strip"
-    ring "@EMAKI_DATADIR@/themes/emaki/wallpaper.png"
+    ring "@LIMMA_DATADIR@/themes/limma/wallpaper.png"
     front ""
     trains "off"
 }
 
-// The user's own lili settings (fork-only keys such as emaki-wallpaper, which stock niri
+// The user's own lili settings (fork-only keys such as limma-wallpaper, which stock niri
 // would reject in config.kdl). These override the wallpaper default above.
-include optional=true "~/.config/emaki/lili.kdl"
+include optional=true "~/.config/limma/lili.kdl"
 // Keep the authentication commands and safety keys after personal settings.
 include "fork-rules.kdl"

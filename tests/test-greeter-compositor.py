@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""emaki-greeter-compositor failure path and emaki-text-session, without a VM.
+"""limma-greeter-compositor failure path and limma-text-session, without a VM.
 
 The wrapper runs on a pty that stands for the login VT greetd hands it, with stubs for
 dbus-run-session, the compositor, systemd-cat and agreety. The stubs record their argv, where
@@ -28,8 +28,8 @@ reaper.guard()  # nothing this test starts outlives it
 signal.signal(signal.SIGHUP, signal.SIG_DFL)
 
 ROOT = Path(__file__).resolve().parents[1]
-WRAPPER = ROOT / 'scripts/emaki-greeter-compositor'
-TEXT_SESSION = ROOT / 'scripts/emaki-text-session'
+WRAPPER = ROOT / 'scripts/limma-greeter-compositor'
+TEXT_SESSION = ROOT / 'scripts/limma-text-session'
 MESSAGE = ROOT / 'greetd/graphics-failed.txt'
 CLEAR = '\x1b[H\x1b[2J'
 CAUSE = 'Cause: no hardware 3D renderer was found.'
@@ -37,12 +37,12 @@ LIVE = 'User: live, no password.'
 # Arch's /etc/issue is `\S{PRETTY_NAME} \r (\l)`. agreety 0.10.3 prints it on its standard output
 # expanding \S but not agetty's {VARIABLE} (VM pass 2, P2-2b); agetty --show-issue prints it as
 # the getty on tty2 does.
-AGREETY_ISSUE = 'Emaki{PRETTY_NAME} 7.2.8-arch1-2 (tty1)\n\n'
-BANNER = 'Emaki 7.2.8-arch1-2 (tty1)\n\n'
+AGREETY_ISSUE = 'LIMMA{PRETTY_NAME} 7.2.8-arch1-2 (tty1)\n\n'
+BANNER = 'LIMMA 7.2.8-arch1-2 (tty1)\n\n'
 AGETTY_STUB = '''#!/bin/bash
 /usr/bin/printf '%s|%s|%s\\n' "$*" "$(/usr/bin/readlink /proc/$$/fd/0)" \\
     "$(/usr/bin/readlink /proc/$$/fd/1)" >> "$AGETTY_LOG"
-/usr/bin/printf 'Emaki 7.2.8-arch1-2 (tty1)\\n\\n'
+/usr/bin/printf 'LIMMA 7.2.8-arch1-2 (tty1)\\n\\n'
 '''
 
 COMPOSITOR_STUB = '''#!/bin/bash
@@ -53,9 +53,9 @@ trap '/usr/bin/printf TERM >> "$RESULT"; exit 143' TERM
     "$(/usr/bin/grep SigIgn /proc/self/status)" > "$RESULT"
 /usr/bin/sleep "${STUB_SLEEP:-0}" &
 wait $!
-# Moves the fake boot clock (EMAKI_UPTIME_FILE) to STUB_UPTIME seconds before exiting.
+# Moves the fake boot clock (LIMMA_UPTIME_FILE) to STUB_UPTIME seconds before exiting.
 if [[ -n $STUB_UPTIME ]]; then
-    /usr/bin/printf '%s 1.00\\n' "$STUB_UPTIME" > "$EMAKI_UPTIME_FILE"
+    /usr/bin/printf '%s 1.00\\n' "$STUB_UPTIME" > "$LIMMA_UPTIME_FILE"
 fi
 exit "${STUB_EXIT:-0}"
 '''
@@ -66,7 +66,7 @@ AGREETY_STUB = '''#!/bin/bash
 /usr/bin/printf '%s|%s|%s|%s|%s\\n' "$*" "$(/usr/bin/readlink /proc/$$/fd/0)" \\
     "$(/usr/bin/readlink /proc/$$/fd/1)" "$(/usr/bin/readlink /proc/$$/fd/2)" \\
     "$(/usr/bin/stty -g)" >> "$AGREETY_LOG"
-/usr/bin/printf 'Emaki{PRETTY_NAME} 7.2.8-arch1-2 (tty1)\\n\\n'
+/usr/bin/printf 'LIMMA{PRETTY_NAME} 7.2.8-arch1-2 (tty1)\\n\\n'
 # Its process group, the VT's foreground group and the signals it ignores.
 read -r -a stat < /proc/$$/stat
 while read -r key value; do [[ $key == SigIgn: ]] && sigign=$value; done < /proc/$$/status
@@ -182,7 +182,7 @@ class Wrapper(unittest.TestCase):
             env=dict(PATH=str(self.bin), JOURNAL=str(self.journal), RESULT=str(self.result),
                      AGREETY_LOG=str(self.agreety_log), AGETTY_LOG=str(self.agetty_log),
                      AGREETY_CODES=str(self.agreety_codes),
-                     EMAKI_GREETD_DIR=str(ROOT / 'greetd'), EMAKI_LIVE_MARKER=str(self.live_marker),
+                     LIMMA_GREETD_DIR=str(ROOT / 'greetd'), LIMMA_LIVE_MARKER=str(self.live_marker),
                      **env))
         os.close(slave)
         self.master = master
@@ -228,11 +228,11 @@ class Wrapper(unittest.TestCase):
 
     def test_message_file_fits_a_console(self):
         lines = MESSAGE.read_text().splitlines()
-        self.assertEqual(lines[0], 'Emaki could not start its graphical desktop.')
+        self.assertEqual(lines[0], 'LIMMA could not start its graphical desktop.')
         self.assertLessEqual(len(lines), 20)
         self.assertTrue(all(len(line) <= 78 for line in lines), lines)
         text = MESSAGE.read_text()
-        self.assertIn('journalctl -b -t emaki-greeter-compositor -t lili-session', text)
+        self.assertIn('journalctl -b -t limma-greeter-compositor -t lili-session', text)
         self.assertNotIn('NVIDIA', text)
         # The other way in (getty on tty2) is named on one line; the last line stays the
         # instruction for the prompt right below it.
@@ -246,7 +246,7 @@ class Wrapper(unittest.TestCase):
         runs = self.agreety_runs()
         self.assertEqual(len(runs), 4, runs)
         for argv, stdin, stdout, stderr, settings in runs:
-            self.assertEqual(argv, '--max-failures 1000000 --cmd emaki-text-session')
+            self.assertEqual(argv, '--max-failures 1000000 --cmd limma-text-session')
             # agreety's standard output carries only its own copy of the issue.
             self.assertEqual((stdin, stdout, stderr), (self.slave_path, '/dev/null', self.slave_path))
             # The VT's signal keys are off while agreety runs, and on again after the login.
@@ -260,7 +260,7 @@ class Wrapper(unittest.TestCase):
         self.assertIn('showing graphics-failed message (status 3)\n', self.journal.read_text())
         # The compositor started as before: VT on stdin, no inherited signal ignores.
         argv, stdin, sigign = self.result.read_text().splitlines()[:3]
-        self.assertEqual(argv, '--config /usr/share/emaki/greetd/niri.kdl')
+        self.assertEqual(argv, '--config /usr/share/limma/greetd/niri.kdl')
         self.assertEqual(stdin, self.slave_path)
         self.assertEqual(sigign.split()[-1], '0' * 16)
 
@@ -275,7 +275,7 @@ class Wrapper(unittest.TestCase):
         self.assertEqual(screen.count(CLEAR), 1, screen)
         self.assertEqual(screen, self.expected_message(cause=True, live=False) + BANNER
                          + 'error: no input\n' + BANNER + 'error: login error: "x"\n' + BANNER)
-        # VM pass 2 (P2-2b): agreety's own issue printed "Emaki{PRETTY_NAME} ..." here.
+        # VM pass 2 (P2-2b): agreety's own issue printed "LIMMA{PRETTY_NAME} ..." here.
         self.assertNotIn('{PRETTY_NAME}', screen)
 
     def test_early_other_failure_shows_message_without_cause(self):
@@ -326,7 +326,7 @@ class Wrapper(unittest.TestCase):
     def fake_boot_clock(self, seconds):
         uptime = self.base / 'uptime'
         uptime.write_text(f'{seconds} 1.00\n')
-        return dict(EMAKI_UPTIME_FILE=str(uptime))
+        return dict(LIMMA_UPTIME_FILE=str(uptime))
 
     # The wrapper measures the compositor's run on the boot clock (/proc/uptime, faked here),
     # never on the wall clock, which NTP may step at boot in either direction.
@@ -479,7 +479,7 @@ class TextSession(unittest.TestCase):
         self.assertEqual(lines[:3], [
             'Text session - the graphical desktop did not start.',
             'Type "exit" to try the graphical login again.',
-            'Details: journalctl -b -t emaki-greeter-compositor -t lili-session'])
+            'Details: journalctl -b -t limma-greeter-compositor -t lili-session'])
         self.assertEqual(lines[3], 'shell=-/bin/bash login')
 
     def test_missing_shell_falls_back_to_bash(self):

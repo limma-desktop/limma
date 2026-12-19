@@ -4,7 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 
-// Emaki's own reminder that updates are waiting; it replaced Discover's notifier in 0.11. It speaks
+// LIMMA's own reminder that updates are waiting; it replaced Discover's notifier in 0.11. It speaks
 // once when a check first finds updates and again only when more arrive; installing some of them is
 // not news. Its one action opens LIMMA Store. Per-app notification rules apply to it as to any
 // program, so a person can turn it off in Settings.
@@ -17,7 +17,7 @@ Scope {
     // The reminder's card in the store; a newer count replaces it instead of stacking a second one
     // (at login the cached count and the fresh check arrive seconds apart).
     property int shownId: 0
-    readonly property string action: "emaki-updates-open"
+    readonly property string action: "limma-updates-open"
     signal openRequested
     function show(): void {
         if (!ready || pending <= announced)

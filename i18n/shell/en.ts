@@ -887,8 +887,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>report problem bug help feedback</translation>
         </message>
         <message>
-            <source>Reset Emaki settings</source>
-            <translation>Reset Emaki settings</translation>
+            <source>Reset LIMMA settings</source>
+            <translation>Reset LIMMA settings</translation>
         </message>
         <message>
             <source>reset defaults restore settings</source>
@@ -2049,8 +2049,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Do not disturb returns %1.</translation>
         </message>
         <message>
-            <source>Emaki Calendar</source>
-            <translation>Emaki Calendar</translation>
+            <source>LIMMA Calendar</source>
+            <translation>LIMMA Calendar</translation>
         </message>
         <message>
             <source>Settings</source>
@@ -2113,24 +2113,24 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>%1% left — plug in soon.</translation>
         </message>
         <message>
-            <source>Emaki could not lock the screen before sleep, so it ended the session.</source>
-            <translation>Emaki could not lock the screen before sleep, so it ended the session.</translation>
+            <source>LIMMA could not lock the screen before sleep, so it ended the session.</source>
+            <translation>LIMMA could not lock the screen before sleep, so it ended the session.</translation>
         </message>
         <message>
-            <source>Emaki could not lock the screen before sleep and could not end the session.</source>
-            <translation>Emaki could not lock the screen before sleep and could not end the session.</translation>
+            <source>LIMMA could not lock the screen before sleep and could not end the session.</source>
+            <translation>LIMMA could not lock the screen before sleep and could not end the session.</translation>
         </message>
         <message>
-            <source>Emaki could not lock the screen before sleep. It tried again after waking.</source>
-            <translation>Emaki could not lock the screen before sleep. It tried again after waking.</translation>
+            <source>LIMMA could not lock the screen before sleep. It tried again after waking.</source>
+            <translation>LIMMA could not lock the screen before sleep. It tried again after waking.</translation>
         </message>
         <message>
-            <source>Emaki could not lock the screen when sleep was requested.</source>
-            <translation>Emaki could not lock the screen when sleep was requested.</translation>
+            <source>LIMMA could not lock the screen when sleep was requested.</source>
+            <translation>LIMMA could not lock the screen when sleep was requested.</translation>
         </message>
         <message>
-            <source>Emaki could not lock the screen before sleep.</source>
-            <translation>Emaki could not lock the screen before sleep.</translation>
+            <source>LIMMA could not lock the screen before sleep.</source>
+            <translation>LIMMA could not lock the screen before sleep.</translation>
         </message>
     </context>
     <context>
@@ -2659,8 +2659,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Licenses</translation>
         </message>
         <message>
-            <source>You may redistribute and modify Emaki's own code under GPL-3.0-or-later. It comes with no warranty. Third-party software, fonts, images and map data keep their own licenses. Full license texts are in %1.</source>
-            <translation>You may redistribute and modify Emaki's own code under GPL-3.0-or-later. It comes with no warranty. Third-party software, fonts, images and map data keep their own licenses. Full license texts are in %1.</translation>
+            <source>You may redistribute and modify LIMMA's own code under GPL-3.0-or-later. It comes with no warranty. Third-party software, fonts, images and map data keep their own licenses. Full license texts are in %1.</source>
+            <translation>You may redistribute and modify LIMMA's own code under GPL-3.0-or-later. It comes with no warranty. Third-party software, fonts, images and map data keep their own licenses. Full license texts are in %1.</translation>
         </message>
         <message>
             <source>Help</source>
@@ -3304,12 +3304,12 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Reset</translation>
         </message>
         <message>
-            <source>Reset Emaki settings</source>
-            <translation>Reset Emaki settings</translation>
+            <source>Reset LIMMA settings</source>
+            <translation>Reset LIMMA settings</translation>
         </message>
         <message>
-            <source>Return Emaki's own settings to their defaults. Your files and app settings are not touched.</source>
-            <translation>Return Emaki's own settings to their defaults. Your files and app settings are not touched.</translation>
+            <source>Return LIMMA's own settings to their defaults. Your files and app settings are not touched.</source>
+            <translation>Return LIMMA's own settings to their defaults. Your files and app settings are not touched.</translation>
         </message>
         <message>
             <source>Undo</source>
@@ -3332,8 +3332,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>These are not touched:</translation>
         </message>
         <message>
-            <source>A copy of your current Emaki settings is kept, so you can undo the reset.</source>
-            <translation>A copy of your current Emaki settings is kept, so you can undo the reset.</translation>
+            <source>A copy of your current LIMMA settings is kept, so you can undo the reset.</source>
+            <translation>A copy of your current LIMMA settings is kept, so you can undo the reset.</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -3509,8 +3509,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Choose which apps may notify you and when to stay quiet.</translation>
         </message>
         <message>
-            <source>Choose an Emaki wallpaper or your own picture.</source>
-            <translation>Choose an Emaki wallpaper or your own picture.</translation>
+            <source>Choose an LIMMA wallpaper or your own picture.</source>
+            <translation>Choose an LIMMA wallpaper or your own picture.</translation>
         </message>
         <message>
             <source>Choose your language, regional formats and clock settings.</source>
@@ -3529,8 +3529,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Your account, picture and password, and other people on this computer.</translation>
         </message>
         <message>
-            <source>Your Emaki version and this computer.</source>
-            <translation>Your Emaki version and this computer.</translation>
+            <source>Your LIMMA version and this computer.</source>
+            <translation>Your LIMMA version and this computer.</translation>
         </message>
         <message>
             <source>Choose the release channel for future updates.</source>
@@ -3953,8 +3953,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>System journal</translation>
         </message>
         <message>
-            <source>Shell and service errors are in the system journal (emaki-shell.service and lili.service). This page does not collect or upload reports.</source>
-            <translation>Shell and service errors are in the system journal (emaki-shell.service and lili.service). This page does not collect or upload reports.</translation>
+            <source>Shell and service errors are in the system journal (limma-shell.service and lili.service). This page does not collect or upload reports.</source>
+            <translation>Shell and service errors are in the system journal (limma-shell.service and lili.service). This page does not collect or upload reports.</translation>
         </message>
     </context>
     <context>
@@ -4047,40 +4047,40 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Undo</translation>
         </message>
         <message>
-            <source>Emaki settings could not be reset. Try again.</source>
-            <translation>Emaki settings could not be reset. Try again.</translation>
+            <source>LIMMA settings could not be reset. Try again.</source>
+            <translation>LIMMA settings could not be reset. Try again.</translation>
         </message>
         <message>
-            <source>Your previous Emaki settings could not be restored. Try Undo again.</source>
-            <translation>Your previous Emaki settings could not be restored. Try Undo again.</translation>
+            <source>Your previous LIMMA settings could not be restored. Try Undo again.</source>
+            <translation>Your previous LIMMA settings could not be restored. Try Undo again.</translation>
         </message>
         <message>
-            <source>Emaki settings are back to their defaults.</source>
-            <translation>Emaki settings are back to their defaults.</translation>
+            <source>LIMMA settings are back to their defaults.</source>
+            <translation>LIMMA settings are back to their defaults.</translation>
         </message>
         <message>
-            <source>Emaki settings could not be reset, but some may show their defaults until you change a setting or log in again. Try the reset again, or Undo.</source>
-            <translation>Emaki settings could not be reset, but some may show their defaults until you change a setting or log in again. Try the reset again, or Undo.</translation>
+            <source>LIMMA settings could not be reset, but some may show their defaults until you change a setting or log in again. Try the reset again, or Undo.</source>
+            <translation>LIMMA settings could not be reset, but some may show their defaults until you change a setting or log in again. Try the reset again, or Undo.</translation>
         </message>
         <message>
             <source>The reset could not be confirmed. Undo puts back what it can; History shows the rest.</source>
             <translation>The reset could not be confirmed. Undo puts back what it can; History shows the rest.</translation>
         </message>
         <message>
-            <source>Some Emaki settings could not be reset. Undo puts everything back.</source>
-            <translation>Some Emaki settings could not be reset. Undo puts everything back.</translation>
+            <source>Some LIMMA settings could not be reset. Undo puts everything back.</source>
+            <translation>Some LIMMA settings could not be reset. Undo puts everything back.</translation>
         </message>
         <message>
             <source>The reset could not be confirmed. Reopen Settings to check your settings.</source>
             <translation>The reset could not be confirmed. Reopen Settings to check your settings.</translation>
         </message>
         <message>
-            <source>Emaki settings could not be reset. Nothing was changed.</source>
-            <translation>Emaki settings could not be reset. Nothing was changed.</translation>
+            <source>LIMMA settings could not be reset. Nothing was changed.</source>
+            <translation>LIMMA settings could not be reset. Nothing was changed.</translation>
         </message>
         <message>
-            <source>Your previous Emaki settings are restored.</source>
-            <translation>Your previous Emaki settings are restored.</translation>
+            <source>Your previous LIMMA settings are restored.</source>
+            <translation>Your previous LIMMA settings are restored.</translation>
         </message>
         <message>
             <source>Dock pins, Night Light and screen blanking are restored. Other settings changed after the reset, so they stay as they are; see History.</source>
@@ -4091,8 +4091,8 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>Dock pins, Night Light and screen blanking are restored. Whether other settings were reset is unknown; see History.</translation>
         </message>
         <message>
-            <source>Your Emaki settings were kept. Some may show their defaults until you change a setting or log in again.</source>
-            <translation>Your Emaki settings were kept. Some may show their defaults until you change a setting or log in again.</translation>
+            <source>Your LIMMA settings were kept. Some may show their defaults until you change a setting or log in again.</source>
+            <translation>Your LIMMA settings were kept. Some may show their defaults until you change a setting or log in again.</translation>
         </message>
     </context>
     <context>
@@ -4829,8 +4829,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Choose picture…</translation>
         </message>
         <message>
-            <source>Emaki wallpapers</source>
-            <translation>Emaki wallpapers</translation>
+            <source>LIMMA wallpapers</source>
+            <translation>LIMMA wallpapers</translation>
         </message>
         <message>
             <source>Choose a wallpaper from the installed collection.</source>
@@ -4904,8 +4904,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>The wireless radio is blocked by the system.</translation>
         </message>
         <message>
-            <source>On. Emaki joins saved networks by itself.</source>
-            <translation>On. Emaki joins saved networks by itself.</translation>
+            <source>On. LIMMA joins saved networks by itself.</source>
+            <translation>On. LIMMA joins saved networks by itself.</translation>
         </message>
         <message>
             <source>Off. Turn Wi-Fi on to see nearby networks.</source>
@@ -5347,8 +5347,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>An app</translation>
         </message>
         <message>
-            <source>Some startup files are not signed, so Emaki will not start with Secure Boot on. Free some disk space, then choose Sign again.</source>
-            <translation>Some startup files are not signed, so Emaki will not start with Secure Boot on. Free some disk space, then choose Sign again.</translation>
+            <source>Some startup files are not signed, so LIMMA will not start with Secure Boot on. Free some disk space, then choose Sign again.</source>
+            <translation>Some startup files are not signed, so LIMMA will not start with Secure Boot on. Free some disk space, then choose Sign again.</translation>
         </message>
         <message>
             <source>The Secure Boot state could not be read.</source>
@@ -5359,12 +5359,12 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>A confirmation is waiting for the next restart.</translation>
         </message>
         <message>
-            <source>This computer's key is not confirmed yet. Until it is, Emaki cannot start with Secure Boot on.</source>
-            <translation>This computer's key is not confirmed yet. Until it is, Emaki cannot start with Secure Boot on.</translation>
+            <source>This computer's key is not confirmed yet. Until it is, LIMMA cannot start with Secure Boot on.</source>
+            <translation>This computer's key is not confirmed yet. Until it is, LIMMA cannot start with Secure Boot on.</translation>
         </message>
         <message>
-            <source>Secure Boot is on. Emaki signs its startup files with this computer's key.</source>
-            <translation>Secure Boot is on. Emaki signs its startup files with this computer's key.</translation>
+            <source>Secure Boot is on. LIMMA signs its startup files with this computer's key.</source>
+            <translation>Secure Boot is on. LIMMA signs its startup files with this computer's key.</translation>
         </message>
         <message>
             <source>Secure Boot is off. This computer's key is confirmed, so you can turn Secure Boot on in your firmware settings.</source>
@@ -5419,8 +5419,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Finish setting up Secure Boot.</translation>
         </message>
         <message>
-            <source>This computer's key is not confirmed, so Emaki cannot start with Secure Boot on. Open Settings to get a one-time password, then confirm the key at the next restart.</source>
-            <translation>This computer's key is not confirmed, so Emaki cannot start with Secure Boot on. Open Settings to get a one-time password, then confirm the key at the next restart.</translation>
+            <source>This computer's key is not confirmed, so LIMMA cannot start with Secure Boot on. Open Settings to get a one-time password, then confirm the key at the next restart.</source>
+            <translation>This computer's key is not confirmed, so LIMMA cannot start with Secure Boot on. Open Settings to get a one-time password, then confirm the key at the next restart.</translation>
         </message>
         <message>
             <source>Open Settings</source>
@@ -5447,8 +5447,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Startup files are not signed.</translation>
         </message>
         <message>
-            <source>An update could not sign them, so Emaki will not start with Secure Boot on. Free some disk space, then open Settings and choose Sign again.</source>
-            <translation>An update could not sign them, so Emaki will not start with Secure Boot on. Free some disk space, then open Settings and choose Sign again.</translation>
+            <source>An update could not sign them, so LIMMA will not start with Secure Boot on. Free some disk space, then open Settings and choose Sign again.</source>
+            <translation>An update could not sign them, so LIMMA will not start with Secure Boot on. Free some disk space, then open Settings and choose Sign again.</translation>
         </message>
         <message>
             <source>Number of minutes</source>
@@ -5479,8 +5479,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>A sudo key lets an AI agent act as administrator</translation>
         </message>
         <message>
-            <source>While a key is active, the agent and everything it starts can run any command as administrator without asking you. It can change or delete system files and your files. Any program that can control the agent can use the key too. Emaki never stores your password.</source>
-            <translation>While a key is active, the agent and everything it starts can run any command as administrator without asking you. It can change or delete system files and your files. Any program that can control the agent can use the key too. Emaki never stores your password.</translation>
+            <source>While a key is active, the agent and everything it starts can run any command as administrator without asking you. It can change or delete system files and your files. Any program that can control the agent can use the key too. LIMMA never stores your password.</source>
+            <translation>While a key is active, the agent and everything it starts can run any command as administrator without asking you. It can change or delete system files and your files. Any program that can control the agent can use the key too. LIMMA never stores your password.</translation>
         </message>
         <message>
             <source>You choose how long: a number of minutes (at least 5), a number of the agent's turns, or the agent's whole session. The key stays through screen lock and sleep. It ends when its time or turns run out, when the agent stops, when you sign out, or when you revoke it: click the key in the panel or press Super+Ctrl+Esc.</source>
@@ -5549,12 +5549,12 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Window #%1</translation>
         </message>
         <message>
-            <source>Welcome to Emaki</source>
-            <translation>Welcome to Emaki</translation>
+            <source>Welcome to LIMMA</source>
+            <translation>Welcome to LIMMA</translation>
         </message>
         <message>
-            <source>Emaki is a ready-to-use desktop where your windows sit side by side on one long strip.</source>
-            <translation>Emaki is a ready-to-use desktop where your windows sit side by side on one long strip.</translation>
+            <source>LIMMA is a ready-to-use desktop where your windows sit side by side on one long strip.</source>
+            <translation>LIMMA is a ready-to-use desktop where your windows sit side by side on one long strip.</translation>
         </message>
         <message>
             <source>This short tour shows the basics. It takes about a minute.</source>
@@ -5613,8 +5613,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Install programs in one place and change everything else in Settings.</translation>
         </message>
         <message>
-            <source>Open the launcher with Super + D or the Emaki button at the top left, then type a name.</source>
-            <translation>Open the launcher with Super + D or the Emaki button at the top left, then type a name.</translation>
+            <source>Open the launcher with Super + D or the LIMMA button at the top left, then type a name.</source>
+            <translation>Open the launcher with Super + D or the LIMMA button at the top left, then type a name.</translation>
         </message>
         <message>
             <source>LIMMA Store</source>
@@ -5709,12 +5709,12 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Wi-Fi wireless radio on off connection</translation>
         </message>
         <message>
-            <source>Network status is unavailable. The wireless radio is blocked by the system. On. Emaki joins saved networks by itself. Off. Turn Wi-Fi on to see nearby networks.</source>
-            <translation>Network status is unavailable. The wireless radio is blocked by the system. On. Emaki joins saved networks by itself. Off. Turn Wi-Fi on to see nearby networks.</translation>
+            <source>Network status is unavailable. The wireless radio is blocked by the system. On. LIMMA joins saved networks by itself. Off. Turn Wi-Fi on to see nearby networks.</source>
+            <translation>Network status is unavailable. The wireless radio is blocked by the system. On. LIMMA joins saved networks by itself. Off. Turn Wi-Fi on to see nearby networks.</translation>
         </message>
         <message>
-            <source>Emaki joins saved networks by itself.</source>
-            <translation>Emaki joins saved networks by itself.</translation>
+            <source>LIMMA joins saved networks by itself.</source>
+            <translation>LIMMA joins saved networks by itself.</translation>
         </message>
         <message>
             <source>Other networks</source>
@@ -5925,16 +5925,16 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>cursor pointer glass white dark</translation>
         </message>
         <message>
-            <source>Choose an Emaki wallpaper or your own picture.</source>
-            <translation>Choose an Emaki wallpaper or your own picture.</translation>
+            <source>Choose an LIMMA wallpaper or your own picture.</source>
+            <translation>Choose an LIMMA wallpaper or your own picture.</translation>
         </message>
         <message>
-            <source>Emaki wallpapers</source>
-            <translation>Emaki wallpapers</translation>
+            <source>LIMMA wallpapers</source>
+            <translation>LIMMA wallpapers</translation>
         </message>
         <message>
-            <source>Emaki wallpapers background picture</source>
-            <translation>Emaki wallpapers background picture</translation>
+            <source>LIMMA wallpapers background picture</source>
+            <translation>LIMMA wallpapers background picture</translation>
         </message>
         <message>
             <source>Your own picture</source>
@@ -6809,16 +6809,16 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Choose which releases your next update uses.</translation>
         </message>
         <message>
-            <source>Reset Emaki settings</source>
-            <translation>Reset Emaki settings</translation>
+            <source>Reset LIMMA settings</source>
+            <translation>Reset LIMMA settings</translation>
         </message>
         <message>
-            <source>Reset Emaki settings defaults restore undo</source>
-            <translation>Reset Emaki settings defaults restore undo</translation>
+            <source>Reset LIMMA settings defaults restore undo</source>
+            <translation>Reset LIMMA settings defaults restore undo</translation>
         </message>
         <message>
-            <source>Return Emaki's own settings to their defaults. Your files and app settings are not touched.</source>
-            <translation>Return Emaki's own settings to their defaults. Your files and app settings are not touched.</translation>
+            <source>Return LIMMA's own settings to their defaults. Your files and app settings are not touched.</source>
+            <translation>Return LIMMA's own settings to their defaults. Your files and app settings are not touched.</translation>
         </message>
         <message>
             <source>Your files and app settings are not touched.</source>
@@ -7029,16 +7029,16 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>trash cleanup</translation>
         </message>
         <message>
-            <source>This Emaki version and this computer’s hardware.</source>
-            <translation>This Emaki version and this computer’s hardware.</translation>
+            <source>This LIMMA version and this computer’s hardware.</source>
+            <translation>This LIMMA version and this computer’s hardware.</translation>
         </message>
         <message>
             <source>Version</source>
             <translation>Version</translation>
         </message>
         <message>
-            <source>Emaki version release version</source>
-            <translation>Emaki version release version</translation>
+            <source>LIMMA version release version</source>
+            <translation>LIMMA version release version</translation>
         </message>
         <message>
             <source>This computer</source>
@@ -7123,8 +7123,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Your panel customisation failed to load.</translation>
         </message>
         <message>
-            <source>It was set aside (%1). Emaki is using its own panel until you sign in again.</source>
-            <translation>It was set aside (%1). Emaki is using its own panel until you sign in again.</translation>
+            <source>It was set aside (%1). LIMMA is using its own panel until you sign in again.</source>
+            <translation>It was set aside (%1). LIMMA is using its own panel until you sign in again.</translation>
         </message>
         <message>
             <source>Report…</source>
@@ -7188,8 +7188,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Keyboard shortcuts</translation>
         </message>
         <message>
-            <source>Emaki defaults · Personal changes may differ.</source>
-            <translation>Emaki defaults · Personal changes may differ.</translation>
+            <source>LIMMA defaults · Personal changes may differ.</source>
+            <translation>LIMMA defaults · Personal changes may differ.</translation>
         </message>
         <message>
             <source>Search shortcuts</source>
@@ -7504,8 +7504,8 @@ Shared or compressed extents can make returned space smaller. Only these exact e
             <translation>Turn reporting</translation>
         </message>
         <message>
-            <source>Let the agent tell Emaki when each turn ends, so a key can count turns.</source>
-            <translation>Let the agent tell Emaki when each turn ends, so a key can count turns.</translation>
+            <source>Let the agent tell LIMMA when each turn ends, so a key can count turns.</source>
+            <translation>Let the agent tell LIMMA when each turn ends, so a key can count turns.</translation>
         </message>
     </context>
     <context>
@@ -8369,8 +8369,8 @@ Save your work first.</translation>
             <translation>Close welcome</translation>
         </message>
         <message>
-            <source>Start using Emaki</source>
-            <translation>Start using Emaki</translation>
+            <source>Start using LIMMA</source>
+            <translation>Start using LIMMA</translation>
         </message>
         <message>
             <source>command</source>
@@ -8407,8 +8407,8 @@ Save your work first.</translation>
     <context>
         <name>WelcomeWindow</name>
         <message>
-            <source>Welcome to Emaki</source>
-            <translation>Welcome to Emaki</translation>
+            <source>Welcome to LIMMA</source>
+            <translation>Welcome to LIMMA</translation>
         </message>
     </context>
     <context>
@@ -8418,8 +8418,8 @@ Save your work first.</translation>
             <translation>What's new</translation>
         </message>
         <message>
-            <source>What's new in Emaki 1.1</source>
-            <translation>What's new in Emaki 1.1</translation>
+            <source>What's new in LIMMA 1.1</source>
+            <translation>What's new in LIMMA 1.1</translation>
         </message>
         <message>
             <source>Close what's new</source>

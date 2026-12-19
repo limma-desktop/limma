@@ -152,24 +152,24 @@ for trusted in (True, False):
         self.assertEqual(plan['receipt'], value['id'])
         self.assertEqual(plan['snapshot'], '42')
 
-    def test_undo_keeps_packages_marked_explicit_since_system_and_emaki_parts(self):
-        after = dict(AFTER, mesa='25', **{'emaki-config': '1'})
+    def test_undo_keeps_packages_marked_explicit_since_system_and_limma_parts(self):
+        after = dict(AFTER, mesa='25', **{'limma-config': '1'})
         value = self.install(after=after)
         pacman = Pacman(after, reasons={'python-pillow': 'Explicitly installed', 'paint': 'Explicitly installed'})
         plan = receipts.undo_plan(value, pacman)
         self.assertEqual(plan['remove'], ['libbrush', 'paint'])
-        self.assertEqual(plan['keep'], {'python-pillow': 'explicit', 'mesa': 'system', 'emaki-config': 'emaki'})
+        self.assertEqual(plan['keep'], {'python-pillow': 'explicit', 'mesa': 'system', 'limma-config': 'limma'})
         removal = next(call for call in pacman.calls if call[0] == '-Rp')
         self.assertEqual(removal, ('-Rp', '--print-format', '%n', 'libbrush', 'paint'))
         self.assertNotIn('-Rs', [call[0] for call in pacman.calls])
 
-    def test_an_optional_emaki_package_can_be_taken_back(self):
-        after = dict(BEFORE, **{'emaki-sudo-key': '0.8.0-1'})
-        value = self.install('emaki-sudo-key', after=after)
-        self.assertEqual(receipts.undo_plan(value, Pacman(after))['remove'], ['emaki-sudo-key'])
-        after = dict(BEFORE, **{'emaki-config': '2'})
-        value = self.install('emaki-config', after=after)
-        self.assertEqual(receipts.undo_plan(value, Pacman(after))['code'], 'emaki')
+    def test_an_optional_limma_package_can_be_taken_back(self):
+        after = dict(BEFORE, **{'limma-sudo-key': '0.8.0-1'})
+        value = self.install('limma-sudo-key', after=after)
+        self.assertEqual(receipts.undo_plan(value, Pacman(after))['remove'], ['limma-sudo-key'])
+        after = dict(BEFORE, **{'limma-config': '2'})
+        value = self.install('limma-config', after=after)
+        self.assertEqual(receipts.undo_plan(value, Pacman(after))['code'], 'limma')
 
 
     def test_packages_needed_by_a_later_install_refuse_with_their_names(self):

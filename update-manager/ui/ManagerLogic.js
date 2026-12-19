@@ -1,6 +1,6 @@
 // Copyright (C) 2026 Artur Yakymenko
 // SPDX-License-Identifier: GPL-3.0-or-later
-.import "file:@EMAKI_DATADIR@/shell/NumberLocale.js" as Numbers
+.import "file:@LIMMA_DATADIR@/shell/NumberLocale.js" as Numbers
 
 function identity(row) {
     if (String(row.package || '').endsWith('-git')) return 'package:' + row.package;
@@ -137,7 +137,7 @@ function installedRows(rows, legacy) {
     return installed.sort((a, b) => a.name.localeCompare(b.name));
 }
 function removalStatus(row) {
-    return row.protected ? qsTranslate("ManagerLogic", 'Part of Emaki')
+    return row.protected ? qsTranslate("ManagerLogic", 'Part of LIMMA')
         : (row.requiredBy || []).length ? qsTranslate("ManagerLogic", 'Needed by other software') : '';
 }
 function aurBuilds(plan) {
@@ -161,7 +161,7 @@ function aurPulls(plan, purpose) {
 }
 function undoRows(plan) {
     const transaction = plan && plan.transaction || {};
-    const reasons = {system: qsTranslate("ManagerLogic", 'part of the system'), emaki: qsTranslate("ManagerLogic", 'part of Emaki'), explicit: qsTranslate("ManagerLogic", 'you installed it yourself'),
+    const reasons = {system: qsTranslate("ManagerLogic", 'part of the system'), limma: qsTranslate("ManagerLogic", 'part of LIMMA'), explicit: qsTranslate("ManagerLogic", 'you installed it yourself'),
                      'in-use': qsTranslate("ManagerLogic", 'other programs use it')};
     return Object.keys(transaction.keep || {}).sort().map(name => ({name: name, detail: reasons[transaction.keep[name]] || qsTranslate("ManagerLogic", 'stays')}));
 }
@@ -170,7 +170,7 @@ function undoRefusal(event) {
     if (!event || event.code !== 'cannot-undo') return '';
     const blockers = event.requiredBy || [];
     if (blockers.length) return qsTranslate("ManagerLogic", "This install can no longer be taken back as it was. %1 need(s) what it added.", "", blockers.length).replace("need(s)", blockers.length === 1 ? "needs" : "need").arg(blockers.join(", "));
-    const reasons = {system: qsTranslate("ManagerLogic", 'This install can no longer be taken back as it was. It is now part of the system.'), emaki: qsTranslate("ManagerLogic", 'This install can no longer be taken back as it was. It is now part of Emaki.'),
+    const reasons = {system: qsTranslate("ManagerLogic", 'This install can no longer be taken back as it was. It is now part of the system.'), limma: qsTranslate("ManagerLogic", 'This install can no longer be taken back as it was. It is now part of LIMMA.'),
                      explicit: qsTranslate("ManagerLogic", 'This install can no longer be taken back as it was. You installed it yourself since.'), 'not-installed': qsTranslate("ManagerLogic", 'This install can no longer be taken back as it was. It is no longer installed.')};
     return reasons[event.reason] || '';
 }
@@ -291,9 +291,9 @@ function essentials(rows, ids) {
     };
     return (rows || []).filter(row => rank(row) >= 0).sort((a, b) => rank(a) - rank(b));
 }
-function partOfEmaki(row) { return !!row && (row.protected === true || row.self === true); }
+function partOfLIMMA(row) { return !!row && (row.protected === true || row.self === true); }
 function installedWithSelf(rows, query, self) {
-    // The store itself is part of Emaki: listed, never removable from its own window.
+    // The store itself is part of LIMMA: listed, never removable from its own window.
     rows = rows || [];
     const present = rows.some(row => identity(row) === identity(self) || row.package === self.package);
     return filter(present ? rows : rows.concat([self]), query, '').sort((a, b) => String(a.name).localeCompare(String(b.name)));

@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace emaki::sudo_channel {
+namespace limma::sudo_channel {
 // Local, native-endian SOCK_SEQPACKET protocol. Exactly one frame per packet.
 // Both ends must check SO_PEERCRED before exchanging any frame. Never put a
 // password into a JSON document, argv, environment, a file, or diagnostic
@@ -86,6 +86,6 @@ static_assert(sizeof(Header) == 32);
 // TurnStart/TurnEnd: a bounded opaque session token. TurnComplete: session:turn
 // tokens. Zero request/option, no claimed PID. The service derives and pins the
 // reporting process tree from kernel peer credentials. Reports never grant.
-inline constexpr const char *SocketDirectory = "/run/emaki-sudo";
-inline constexpr const char *SocketPath = "/run/emaki-sudo/broker.sock";
-} // namespace emaki::sudo_channel
+inline constexpr const char *SocketDirectory = "/run/limma-sudo";
+inline constexpr const char *SocketPath = "/run/limma-sudo/broker.sock";
+} // namespace limma::sudo_channel

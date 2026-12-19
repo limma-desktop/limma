@@ -15,7 +15,7 @@
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
-using namespace emaki::sudo_channel;
+using namespace limma::sudo_channel;
 namespace {
 int failures = 0;
 void check(bool success, const char *name) {
@@ -28,7 +28,7 @@ volatile sig_atomic_t readSignals = 0;
 void readSignal(int) { readSignals = 1; }
 void boundedReads() {
   const char *tmp = std::getenv("TMPDIR");
-  auto pattern = std::string(tmp && *tmp ? tmp : "/tmp") + "/emaki-bounded-XXXXXX";
+  auto pattern = std::string(tmp && *tmp ? tmp : "/tmp") + "/limma-bounded-XXXXXX";
   char *directory = mkdtemp(pattern.data());
   check(directory != nullptr, "create bounded-read fixture");
   if (!directory)
@@ -146,7 +146,7 @@ void decisions() {
         "time and session have no turn count");
 }
 void lockMarkers() {
-  char path[] = "/tmp/emaki-sudo-lock-tests-XXXXXX";
+  char path[] = "/tmp/limma-sudo-lock-tests-XXXXXX";
   char *created = mkdtemp(path);
   check(created != nullptr, "create isolated runtime fixture");
   if (!created)
@@ -159,9 +159,9 @@ void lockMarkers() {
         "missing runtime blocks authentication");
   check(authenticationBlocked(runtime.get(), getuid() + 1),
         "other runtime owner blocks authentication");
-  check(!mkdirat(runtime.get(), "emaki-lock-fixture", 0700),
+  check(!mkdirat(runtime.get(), "limma-lock-fixture", 0700),
         "create lock fixture");
-  Fd lock(openat(runtime.get(), "emaki-lock-fixture",
+  Fd lock(openat(runtime.get(), "limma-lock-fixture",
                  O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC));
   check(!authenticationBlocked(runtime.get(), getuid()),
         "empty supervisor directory permits authentication");
@@ -182,12 +182,12 @@ void lockMarkers() {
         "unsafe lock directory blocks");
   fchmod(lock.get(), 0700);
   lock.reset();
-  unlinkat(runtime.get(), "emaki-lock-fixture", AT_REMOVEDIR);
-  check(!symlinkat("/does-not-exist", runtime.get(), "emaki-lock-fixture"),
+  unlinkat(runtime.get(), "limma-lock-fixture", AT_REMOVEDIR);
+  check(!symlinkat("/does-not-exist", runtime.get(), "limma-lock-fixture"),
         "create symlink directory fixture");
   check(authenticationBlocked(runtime.get(), getuid()),
         "symlink lock directory blocks without following");
-  unlinkat(runtime.get(), "emaki-lock-fixture", 0);
+  unlinkat(runtime.get(), "limma-lock-fixture", 0);
   for (unsigned n = 0; n < 1025; ++n) {
     auto name = std::to_string(n);
     Fd fixture(openat(runtime.get(), name.c_str(),
@@ -560,7 +560,7 @@ void processes() {
   check(process && !sameProcess(*process), "pidfd proves owner exit");
 }
 void runningExecutableReplacement() {
-  char directory[] = "/tmp/emaki-sudo-running-XXXXXX";
+  char directory[] = "/tmp/limma-sudo-running-XXXXXX";
   if (!mkdtemp(directory)) {
     check(false, "create running executable fixture");
     return;
@@ -625,7 +625,7 @@ void runningExecutableReplacement() {
   rmdir(directory);
 }
 void satelliteImpostor() {
-  char directory[] = "/tmp/emaki-sudo-satellite-XXXXXX";
+  char directory[] = "/tmp/limma-sudo-satellite-XXXXXX";
   if (!mkdtemp(directory)) {
     check(false, "create satellite execution fixture");
     return;

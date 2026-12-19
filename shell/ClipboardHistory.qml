@@ -14,9 +14,9 @@ Scope {
     readonly property string state: reader.state
     readonly property string actionState: action.state
     // The shell records the clipboard only when explicitly asked to own the watcher
-    // (EMAKI_SHELL_CLIPBOARD_RECORDER=1). Otherwise an external `wl-paste --watch
+    // (LIMMA_SHELL_CLIPBOARD_RECORDER=1). Otherwise an external `wl-paste --watch
     // cliphist store` is assumed and Pause/Resume are not offered.
-    readonly property bool recorderOwned: Quickshell.env("EMAKI_SHELL_CLIPBOARD_RECORDER") === "1"
+    readonly property bool recorderOwned: Quickshell.env("LIMMA_SHELL_CLIPBOARD_RECORDER") === "1"
     property ClipboardHistory recorderSource: null
     property bool paused: false
     readonly property string recorder: recorderSource ? recorderSource.recorder : !recorderOwned ? "external" : watcher.running ? "recording" : paused ? "paused" : "failed"
@@ -92,7 +92,7 @@ Scope {
     // stdin pipe closes, so a dead shell never leaves an orphan recorder.
     Process {
         id: watcher
-        command: [Quickshell.env("EMAKI_PYTHON") || "python3", "-B", Quickshell.shellPath("helpers/clip-recorder.py")]
+        command: [Quickshell.env("LIMMA_PYTHON") || "python3", "-B", Quickshell.shellPath("helpers/clip-recorder.py")]
         stdinEnabled: true
         stderr: SplitParser { // Clipboard contents never reach the shell log.
             onRead: _line => {}

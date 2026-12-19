@@ -8,7 +8,7 @@ import Quickshell.Io
 // The launcher's Emoji mode: names in the session language and in English, copy on choose,
 // recently chosen first. Names come from shell/emoji/<language>.json (scripts/build-emoji-data,
 // Unicode CLDR); nothing is read before load(), and the files are read off the UI thread.
-// Recent emoji live in $XDG_STATE_HOME/emaki/emoji-recent.json, at most 24, newest first.
+// Recent emoji live in $XDG_STATE_HOME/limma/emoji-recent.json, at most 24, newest first.
 // Bindings that show search() or recentRows() also read `revision`, so they update once the
 // names or the recent list arrive.
 Scope {
@@ -25,7 +25,7 @@ Scope {
     property int revision: 0
     property int limit: 60
     property var recent: []
-    readonly property string statePath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/emaki/emoji-recent.json"
+    readonly property string statePath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/limma/emoji-recent.json"
     // A recent file written by a newer shell is neither read nor overwritten during this run.
     property bool foreign: false
     property var entries: []
@@ -298,13 +298,13 @@ Scope {
         }
     }
     // FileView creates files by umask; the recent list goes through the private writer
-    // (helpers/private-state.py: emaki/ 0700, the file 0600), one save at a time, the last wins.
+    // (helpers/private-state.py: limma/ 0700, the file 0600), one save at a time, the last wins.
     Process {
         id: persistence
         property bool pending: false
         property var nextText: null
         property var activeText: null
-        command: [Quickshell.env("EMAKI_PYTHON") || "python3", decodeURIComponent(Qt.resolvedUrl("helpers/private-state.py").toString().replace(/^file:\/\//, ""))]
+        command: [Quickshell.env("LIMMA_PYTHON") || "python3", decodeURIComponent(Qt.resolvedUrl("helpers/private-state.py").toString().replace(/^file:\/\//, ""))]
         stdinEnabled: true
         function submit(text: var): void {
             if (pending && text === null && nextText !== null)

@@ -31,38 +31,38 @@ OWNERS = '''/usr/share/applications/org.kde.gwenview.desktop is owned by gwenvie
 /usr/share/applications/libreoffice-calc.desktop is owned by libreoffice-fresh 26.8.1-1
 /usr/share/applications/libreoffice-writer.desktop is owned by libreoffice-fresh 26.8.1-1
 /usr/share/applications/kitty.desktop is owned by kitty 0.43.1-1
-/usr/share/applications/limma-store.desktop is owned by emaki-config 0.6.0-4
+/usr/share/applications/limma-store.desktop is owned by limma-config 0.6.0-4
 /usr/share/applications/nvidia-settings.desktop is owned by nvidia-settings 580.1-1
 '''
 INFO = '''Name            : gwenview
 Version         : 26.08.1-1
 Optional Deps   : None
 Required By     : None
-Optional For    : emaki-desktop
+Optional For    : limma-desktop
 Install Reason  : Installed as a dependency for another package
 
 Name            : libreoffice-fresh
 Version         : 26.8.1-1
 Required By     : None
-Optional For    : emaki-desktop  other-suite
+Optional For    : limma-desktop  other-suite
 Install Reason  : Explicitly installed
 
 Name            : kitty
 Version         : 0.43.1-1
-Required By     : emaki-desktop
+Required By     : limma-desktop
 Optional For    : None
 Install Reason  : Explicitly installed
 
-Name            : emaki-config
-Required By     : emaki-desktop
+Name            : limma-config
+Required By     : limma-desktop
 
 Name            : nvidia-settings
 Required By     : None
 '''
 # pacman prints the error to stderr and the broken dependencies to stdout.
 FAILED = 'error: failed to prepare transaction (could not satisfy dependencies)\n'
-BREAKS = ''':: removing kitty breaks dependency 'kitty' required by emaki-config
-:: removing kitty breaks dependency 'kitty' required by emaki-desktop
+BREAKS = ''':: removing kitty breaks dependency 'kitty' required by limma-config
+:: removing kitty breaks dependency 'kitty' required by limma-desktop
 '''
 APPS = [
     {'id': 'org.kde.gwenview.desktop', 'name': 'Gwenview', 'filename': '/usr/share/applications/org.kde.gwenview.desktop'},
@@ -90,15 +90,15 @@ class Parsing(unittest.TestCase):
         owned = catalog.owners(OWNERS)
         self.assertEqual(owned['/usr/share/applications/libreoffice-calc.desktop'], ('libreoffice-fresh', '26.8.1-1'))
         details = catalog.info(INFO)
-        self.assertEqual(details['gwenview']['Optional For'], ['emaki-desktop'])
-        self.assertEqual(details['libreoffice-fresh']['Optional For'], ['emaki-desktop', 'other-suite'])
-        self.assertEqual(details['kitty']['Required By'], ['emaki-desktop'])
+        self.assertEqual(details['gwenview']['Optional For'], ['limma-desktop'])
+        self.assertEqual(details['libreoffice-fresh']['Optional For'], ['limma-desktop', 'other-suite'])
+        self.assertEqual(details['kitty']['Required By'], ['limma-desktop'])
         self.assertEqual(details['gwenview']['Required By'], [])
         self.assertEqual(catalog.preview_names('gwenview\nkimageannotator\n\n'), ['gwenview', 'kimageannotator'])
         for bad in ('gwenview\ngwenview\n', 'Gwen View\n', '-rf\n'):
             with self.assertRaises(ValueError):
                 catalog.preview_names(bad)
-        self.assertEqual(catalog.required_by(BREAKS), ['emaki-config', 'emaki-desktop'])
+        self.assertEqual(catalog.required_by(BREAKS), ['limma-config', 'limma-desktop'])
 
     def test_names_and_tokens(self):
         for name in ('gwenview', 'libreoffice-fresh', 'gst-plugins-good', 'lib32-mesa', 'c++utilities', 'r'):
@@ -118,32 +118,32 @@ class Refusals(unittest.TestCase):
         self.assertEqual(answer['packages'], ['gwenview', 'kimageannotator'])
         self.assertEqual(answer['token'], 'gwenview,kimageannotator')
 
-    def test_required_by_emaki_or_other_software(self):
+    def test_required_by_limma_or_other_software(self):
         answer = catalog.assess('kitty', 1, BREAKS, FAILED)
         self.assertEqual((answer['ok'], answer['code'], answer['requiredBy']),
-                         (False, 'emaki', ['emaki-config', 'emaki-desktop']))
-        other = BREAKS.replace('emaki-desktop', 'some-suite').replace('emaki-config', 'other-suite')
+                         (False, 'limma', ['limma-config', 'limma-desktop']))
+        other = BREAKS.replace('limma-desktop', 'some-suite').replace('limma-config', 'other-suite')
         self.assertEqual(catalog.assess('kitty', 1, other, FAILED)['code'], 'required')
         self.assertEqual(catalog.assess('kitty', 1, other, FAILED)['requiredBy'], ['other-suite', 'some-suite'])
         self.assertEqual(catalog.assess('kitty', 1, other, FAILED)['token'], '')
-        # One Emaki package among the blockers is enough to name Emaki.
-        mixed = BREAKS.replace('emaki-desktop', 'some-suite')
-        self.assertEqual(catalog.assess('kitty', 1, mixed, FAILED)['code'], 'emaki')
+        # One LIMMA package among the blockers is enough to name LIMMA.
+        mixed = BREAKS.replace('limma-desktop', 'some-suite')
+        self.assertEqual(catalog.assess('kitty', 1, mixed, FAILED)['code'], 'limma')
 
-    def test_cascade_into_emaki_or_system_is_refused(self):
-        emaki = catalog.assess('thing', 0, 'thing\nemaki-desktop\n', '')
-        self.assertEqual((emaki['ok'], emaki['code'], emaki['blocked']), (False, 'emaki', ['emaki-desktop']))
+    def test_cascade_into_limma_or_system_is_refused(self):
+        limma = catalog.assess('thing', 0, 'thing\nlimma-desktop\n', '')
+        self.assertEqual((limma['ok'], limma['code'], limma['blocked']), (False, 'limma', ['limma-desktop']))
         for name in ('flatpak', 'linux-lts', 'linux-firmware-intel', 'intel-ucode', 'grub-btrfs', 'snap-pac',
                      'networkmanager', 'pipewire-jack', 'xdg-desktop-portal-gtk', 'nvidia-utils', 'mkinitcpio'):
             answer = catalog.assess('thing', 0, f'thing\n{name}\n', '')
             self.assertEqual((answer['ok'], answer['code'], answer['blocked']), (False, 'system', [name]), name)
             self.assertEqual(answer['token'], '')
 
-    def test_emaki_optional_packages_may_go_but_nothing_they_pull_from_emaki(self):
-        answer = catalog.assess('emaki-sudo-key', 0, 'emaki-sudo-key\n', '')
-        self.assertEqual((answer['ok'], answer['packages']), (True, ['emaki-sudo-key']))
-        refused = catalog.assess('emaki-sudo-key', 0, 'emaki-sudo-key\nemaki-config\n', '')
-        self.assertEqual((refused['code'], refused['blocked']), ('emaki', ['emaki-config']))
+    def test_limma_optional_packages_may_go_but_nothing_they_pull_from_limma(self):
+        answer = catalog.assess('limma-sudo-key', 0, 'limma-sudo-key\n', '')
+        self.assertEqual((answer['ok'], answer['packages']), (True, ['limma-sudo-key']))
+        refused = catalog.assess('limma-sudo-key', 0, 'limma-sudo-key\nlimma-config\n', '')
+        self.assertEqual((refused['code'], refused['blocked']), ('limma', ['limma-config']))
 
     def test_other_failures(self):
         self.assertEqual(catalog.assess('nothere', 1, '', 'error: target not found: nothere\n')['code'], 'not-installed')
@@ -153,8 +153,8 @@ class Refusals(unittest.TestCase):
         self.assertEqual(catalog.assess('x', 0, 'x\nx\n', '')['code'], 'failed')
 
     def test_desktop_and_host_dependencies_are_protected(self):
-        for name in ('emaki-config', 'emaki-desktop', 'lili', 'limma-quickshell'):
-            self.assertTrue(catalog.is_emaki(name))
+        for name in ('limma-config', 'limma-desktop', 'lili', 'limma-quickshell'):
+            self.assertTrue(catalog.is_limma(name))
         for name in ('linux', 'glibc', 'systemd', 'pacman'):
             self.assertTrue(catalog.is_system(name))
 
@@ -166,9 +166,9 @@ class Listing(unittest.TestCase):
     def test_programs_grouped_by_package(self):
         rows = catalog.programs(APPS, catalog.owners(OWNERS), catalog.info(INFO))
         self.assertEqual([row['package'] for row in rows],
-                         ['gwenview', 'kitty', 'libreoffice-fresh', 'nvidia-settings', 'emaki-config'])
+                         ['gwenview', 'kitty', 'libreoffice-fresh', 'nvidia-settings', 'limma-config'])
         for row in rows:
-            protected = row['package'] in ('kitty', 'nvidia-settings', 'emaki-config')
+            protected = row['package'] in ('kitty', 'nvidia-settings', 'limma-config')
             self.assertEqual(row['protected'], protected)
             self.assertEqual(row['actions'], [] if protected else ['remove'])
         office = rows[2]
@@ -180,9 +180,9 @@ class Listing(unittest.TestCase):
 
     def test_required_programs_remain_visible_without_removal(self):
         for name, blockers, protected in (
-                ('firefox', ['emaki-desktop'], True),
-                ('dolphin', ['emaki-desktop'], True),
-                ('cups', ['emaki-desktop', 'other-suite'], True),
+                ('firefox', ['limma-desktop'], True),
+                ('dolphin', ['limma-desktop'], True),
+                ('cups', ['limma-desktop', 'other-suite'], True),
                 ('mpv', ['mpvqt'], False),
                 ('avahi', ['cups', 'libcups', 'ostree'], False),
                 ('hwloc', ['onetbb'], False),
@@ -202,7 +202,7 @@ class Listing(unittest.TestCase):
             path = '/applications/' + name + '.desktop'
             rows = catalog.programs([dict(id=name + '.desktop', name=name, filename=path)],
                                     {path: (name, '1')},
-                                    {name: {'Required By': [], 'Optional For': ['emaki-desktop']}})
+                                    {name: {'Required By': [], 'Optional For': ['limma-desktop']}})
             self.assertTrue(rows[0]['preinstalled'])
             self.assertFalse(rows[0]['protected'])
             self.assertTrue(rows[0]['removable'])
@@ -221,11 +221,11 @@ class Listing(unittest.TestCase):
             answer = programs.listing()
         self.assertTrue(answer['ok'])
         self.assertEqual([call[0] for call in calls], ['-Qo', '-Qi', '-Qmq'])
-        self.assertEqual(calls[1][1:], ('emaki-config', 'gwenview', 'kitty', 'libreoffice-fresh', 'nvidia-settings'))
+        self.assertEqual(calls[1][1:], ('limma-config', 'gwenview', 'kitty', 'libreoffice-fresh', 'nvidia-settings'))
         # A package no configured repository has is marked: the window keeps its AUR identity.
         self.assertEqual({row['package']: row['foreign'] for row in answer['programs']},
                          {'gwenview': True, 'kitty': False, 'libreoffice-fresh': False,
-                          'nvidia-settings': False, 'emaki-config': False})
+                          'nvidia-settings': False, 'limma-config': False})
 
     def test_no_foreign_packages_or_an_unreadable_answer_marks_nothing(self):
         # pacman -Qmq exits 1 with no output when nothing is foreign; any failure marks nothing either.
@@ -277,7 +277,7 @@ class Helper(unittest.TestCase):
                 return ('removing gwenview...\n', None)
 
         lines = []
-        with patch.object(helper.emaki_update_inhibit, 'inhibit', return_value=contextlib.nullcontext()), \
+        with patch.object(helper.limma_update_inhibit, 'inhibit', return_value=contextlib.nullcontext()), \
                 patch.object(helper, 'pacman', fake), patch.object(helper.subprocess, 'Popen', Process), \
                 patch.object(helper.arch, 'inventory', return_value=(
                     {'extra/' + name: {'package': name}} if repository else {}, {name: '1'})), \
@@ -287,7 +287,7 @@ class Helper(unittest.TestCase):
         return calls, removed, lines[-1]
 
     def test_store_and_vital_target_refused_before_any_query(self):
-        for name in ('emaki-config', 'emaki-desktop', 'kitty'):
+        for name in ('limma-config', 'limma-desktop', 'kitty'):
             calls, removed, reply = self.run_helper(name, name)
             self.assertEqual(calls, [])
             self.assertEqual(removed, [])
@@ -295,10 +295,10 @@ class Helper(unittest.TestCase):
             self.assertEqual(reply['blocked'], [name])
 
     def test_store_in_transaction_refuses_otherwise_removable_target(self):
-        _, removed, reply = self.run_helper('gwenview', 'emaki-config,gwenview',
-                                           preview=('gwenview\nemaki-config\n', '', 0))
+        _, removed, reply = self.run_helper('gwenview', 'limma-config,gwenview',
+                                           preview=('gwenview\nlimma-config\n', '', 0))
         self.assertEqual(removed, [])
-        self.assertEqual(reply['blocked'], ['emaki-config'])
+        self.assertEqual(reply['blocked'], ['limma-config'])
 
     def test_removes_only_the_reviewed_preview(self):
         calls, removed, reply = self.run_helper('gwenview', 'gwenview', after=set())
@@ -325,8 +325,8 @@ class Helper(unittest.TestCase):
 
     def test_refusals_remove_nothing(self):
         for preview, code in ((('gwenview\nflatpak\n', '', 0), 'system'),
-                              (('gwenview\nemaki-desktop\n', '', 0), 'emaki'),
-                              ((BREAKS, FAILED, 1), 'emaki')):
+                              (('gwenview\nlimma-desktop\n', '', 0), 'limma'),
+                              ((BREAKS, FAILED, 1), 'limma')):
             _, removed, reply = self.run_helper('gwenview', 'gwenview', preview=preview)
             self.assertEqual((removed, reply['code']), ([], code))
         _, removed, reply = self.run_helper('gwenview', 'gwenview', owns=False)
@@ -344,8 +344,8 @@ class Helper(unittest.TestCase):
 
     def test_repository_package_keeps_protections_and_token_revalidation(self):
         for preview, code in ((('gwenview\nflatpak\n', '', 0), 'system'),
-                              (('gwenview\nemaki-desktop\n', '', 0), 'emaki'),
-                              ((BREAKS, FAILED, 1), 'emaki'),
+                              (('gwenview\nlimma-desktop\n', '', 0), 'limma'),
+                              ((BREAKS, FAILED, 1), 'limma'),
                               (('gwenview\nkimageannotator\n', '', 0), 'changed')):
             _, removed, reply = self.run_helper('gwenview', 'gwenview', preview=preview,
                                                 owns=False, repository=True)
@@ -482,20 +482,20 @@ class Caller(unittest.TestCase):
 
 class Installation(unittest.TestCase):
     def test_policy_authorizes_only_the_fixed_helper(self):
-        root = ET.parse(ROOT / 'update-manager/org.emaki.programs.policy').getroot()
+        root = ET.parse(ROOT / 'update-manager/org.limma.programs.policy').getroot()
         actions = root.findall('action')
-        self.assertEqual([action.get('id') for action in actions], ['org.emaki.programs.remove'])
+        self.assertEqual([action.get('id') for action in actions], ['org.limma.programs.remove'])
         action = actions[0]
         self.assertEqual(action.findtext('defaults/allow_active'), 'auth_admin')
         self.assertEqual(action.findtext('defaults/allow_any'), 'no')
         path = action.find("annotate[@key='org.freedesktop.policykit.exec.path']").text
-        self.assertEqual(path, '@EMAKI_LIBEXECDIR@/emaki-programs-remove')
+        self.assertEqual(path, '@LIMMA_LIBEXECDIR@/limma-programs-remove')
         makefile = (ROOT / 'Makefile').read_text()
-        self.assertIn('update-manager/programs_remove.py $(DESTDIR)$(LIBEXECDIR)/emaki-programs-remove', makefile)
-        self.assertIn('update-manager/programs.py $(BIN)/emaki-programs', makefile)
-        inventory = (ROOT / 'packaging/emaki-config/expected-files.list').read_text().splitlines()
-        for path in ('/usr/bin/emaki-programs', '/usr/libexec/emaki/emaki-programs-remove',
-                     '/usr/libexec/emaki/programs_catalog.py', '/usr/share/polkit-1/actions/org.emaki.programs.policy'):
+        self.assertIn('update-manager/programs_remove.py $(DESTDIR)$(LIBEXECDIR)/limma-programs-remove', makefile)
+        self.assertIn('update-manager/programs.py $(BIN)/limma-programs', makefile)
+        inventory = (ROOT / 'packaging/limma-config/expected-files.list').read_text().splitlines()
+        for path in ('/usr/bin/limma-programs', '/usr/libexec/limma/limma-programs-remove',
+                     '/usr/libexec/limma/programs_catalog.py', '/usr/share/polkit-1/actions/org.limma.programs.policy'):
             self.assertIn(path, inventory)
 
 

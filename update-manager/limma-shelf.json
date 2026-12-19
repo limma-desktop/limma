@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "items": [
+    {"package": "limma-sudo-key", "title": "Session sudo key", "summary": "Allows password-free administrator commands for a chosen session. Read the warning before granting access."}
+  ]
+}

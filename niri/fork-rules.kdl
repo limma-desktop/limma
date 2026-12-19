@@ -6,20 +6,20 @@
 // refracts what is underneath it, not itself. Other applications
 // (screenshots, screen recording) see the shell as usual.
 layer-rule {
-    match namespace="^emaki-"
+    match namespace="^limma-"
     hide-from-own-screencopy true
 }
 
 // The password card is excluded for every screenshot and recording client.
 // Same-client glass exclusion alone does not protect external capture streams.
 layer-rule {
-    match namespace="^emaki-auth-prompt$"
+    match namespace="^limma-auth-prompt$"
     block-out-from "screen-capture"
 }
 
 // Authentication surfaces require the private Wayland connection created for this
 // fixed shell command. Startup environment is captured once; IPC cannot replace it.
-spawn-trusted-shell-at-startup "@EMAKI_BINDIR@/emaki-autostart" "shell" "@EMAKI_BINDIR@/emaki-shell"
+spawn-trusted-shell-at-startup "@LIMMA_BINDIR@/limma-autostart" "shell" "@LIMMA_BINDIR@/limma-shell"
 
 // Repeat the optional revoke binding after personal fork settings too.
 include optional=true "sudo-key.kdl"

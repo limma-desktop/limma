@@ -8,9 +8,9 @@ import "WhatsNewContent.js" as Content
 
 Scope {
     id: store
-    property string releasePath: Platform.prefix + "/lib/emaki-release"
+    property string releasePath: Platform.prefix + "/lib/limma-release"
     readonly property string stateRoot: (Quickshell.env("XDG_STATE_HOME") || "").startsWith("/") ? Quickshell.env("XDG_STATE_HOME") : Quickshell.env("HOME") + "/.local/state"
-    readonly property string statePath: stateRoot + "/emaki/whatsnew.json"
+    readonly property string statePath: stateRoot + "/limma/whatsnew.json"
     property string installedVersion: ""
     property string seenVersion: ""
     property bool restored: false

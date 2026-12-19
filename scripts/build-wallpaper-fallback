@@ -25,7 +25,7 @@ def build(source, destination):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=ROOT / "themes/emaki/wallpaper.png")
+    parser.add_argument("--source", type=Path, default=ROOT / "themes/limma/wallpaper.png")
     parser.add_argument("--output", type=Path, default=ROOT / "art/wallpaper/fallback.png")
     args = parser.parse_args()
     build(args.source, args.output)

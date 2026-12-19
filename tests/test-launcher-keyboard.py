@@ -58,10 +58,10 @@ def focus_look(output, shots):
 
 
 def run(mutation=None):
-    with tempfile.TemporaryDirectory(prefix='emaki-launcher-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='limma-launcher-') as temporary:
         base = Path(temporary)
         shutil.copytree(ROOT / 'shell', base / 'shell')
-        override = os.environ.get('EMAKI_TEST_LAUNCHER_SOURCE')
+        override = os.environ.get('LIMMA_TEST_LAUNCHER_SOURCE')
         if override:
             shutil.copyfile(override, base / 'shell/LauncherBody.qml')
         if mutation:
@@ -80,8 +80,8 @@ def run(mutation=None):
         for index in range(70):
             (base / f'data/applications/fixture-{index:02d}.desktop').write_text(
                 f'[Desktop Entry]\nType=Application\nName=Fixture {index:02d}\nExec=true\n')
-        (base / 'state/emaki').mkdir()
-        (base / 'state/emaki/recent.json').write_text(
+        (base / 'state/limma').mkdir()
+        (base / 'state/limma/recent.json').write_text(
             '{"version":1,"entries":[{"kind":"app","ref":"fixture-app","time":1}]}')
         env = dict(os.environ, HOME=str(base / 'home'), XDG_CONFIG_HOME=str(base / 'config'),
                    XDG_CONFIG_DIRS=str(base / 'config'), XDG_DATA_HOME=str(base / 'data'),

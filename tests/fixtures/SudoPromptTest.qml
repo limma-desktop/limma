@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 pragma ComponentBehavior: Bound
 import QtQuick
-import Emaki.I18n
+import LIMMA.I18n
 import QtQuick.Window
 import QtTest
 import Quickshell

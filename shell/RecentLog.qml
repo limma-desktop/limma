@@ -5,7 +5,7 @@ import QtQuick
 import Quickshell
 
 // What was last opened through the launcher (an empty All = Recent). The list lives
-// in $XDG_STATE_HOME/emaki/recent.json through launcher-tools.py, like Frequent; refs only
+// in $XDG_STATE_HOME/limma/recent.json through launcher-tools.py, like Frequent; refs only
 // (desktop id, path, page id, app id, clip id), never titles or query text.
 Scope {
     id: log

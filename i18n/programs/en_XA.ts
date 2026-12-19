@@ -117,7 +117,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Îñšţàļļéð··]</translation>
         </message>
         <message>
-            <source>Part of Emaki</source>
+            <source>Part of LIMMA</source>
             <translation>[Þàŕţ öƒ Éɱàķî···]</translation>
         </message>
         <message>
@@ -141,7 +141,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[þàŕţ öƒ ţĥé šÿšţéɱ·····]</translation>
         </message>
         <message>
-            <source>part of Emaki</source>
+            <source>part of LIMMA</source>
             <translation>[þàŕţ öƒ Éɱàķî···]</translation>
         </message>
         <message>
@@ -168,7 +168,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ţĥîš îñšţàļļ çàñ ñö ļöñĝéŕ ƀé ţàķéñ ƀàçķ àš îţ ŵàš. Îţ îš ñöŵ þàŕţ öƒ ţĥé šÿšţéɱ.···························]</translation>
         </message>
         <message>
-            <source>This install can no longer be taken back as it was. It is now part of Emaki.</source>
+            <source>This install can no longer be taken back as it was. It is now part of LIMMA.</source>
             <translation>[Ţĥîš îñšţàļļ çàñ ñö ļöñĝéŕ ƀé ţàķéñ ƀàçķ àš îţ ŵàš. Îţ îš ñöŵ þàŕţ öƒ Éɱàķî.·························]</translation>
         </message>
         <message>
@@ -454,7 +454,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Šţéþ %1 öƒ %2 · %3·····]</translation>
         </message>
         <message>
-            <source>Made for Emaki</source>
+            <source>Made for LIMMA</source>
             <translation>[Ṁàðé ƒöŕ Éɱàķî···]</translation>
         </message>
         <message>
@@ -504,7 +504,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ĝŕàþĥîçš ðŕîṽéŕš····]</translation>
         </message>
         <message>
-            <source>Emaki desktop settings</source>
+            <source>LIMMA desktop settings</source>
             <translation>[Éɱàķî ðéšķţöþ šéţţîñĝš······]</translation>
         </message>
         <message>
@@ -529,7 +529,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ŕéšţöŕé ţĥé šÿšţéɱ àš îţ ŵàš ƀéƒöŕé ţĥé ûþðàţé öƒ %1·················]</translation>
         </message>
         <message>
-            <source>Nothing to restore yet. Emaki saves the system before every update.</source>
+            <source>Nothing to restore yet. LIMMA saves the system before every update.</source>
             <translation>[Ñöţĥîñĝ ţö ŕéšţöŕé ÿéţ. Éɱàķî šàṽéš ţĥé šÿšţéɱ ƀéƒöŕé éṽéŕÿ ûþðàţé.······················]</translation>
         </message>
         <message>
@@ -565,15 +565,15 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ŕéšţàŕţ ñöŵ··]</translation>
         </message>
         <message>
-            <source>What’s new in Emaki %1</source>
+            <source>What’s new in LIMMA %1</source>
             <translation>[Ŵĥàţ’š ñéŵ îñ Éɱàķî %1······]</translation>
         </message>
         <message>
-            <source>Emaki %1 is installed.</source>
+            <source>LIMMA %1 is installed.</source>
             <translation>[Éɱàķî %1 îš îñšţàļļéð.······]</translation>
         </message>
         <message>
-            <source>Emaki %1 is available. Update all installs it.</source>
+            <source>LIMMA %1 is available. Update all installs it.</source>
             <translation>[Éɱàķî %1 îš àṽàîļàƀļé. Ûþðàţé àļļ îñšţàļļš îţ.···············]</translation>
         </message>
         <message>
@@ -581,7 +581,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ŕéàð ţĥé ŕéļéàšé ñöţéš······]</translation>
         </message>
         <message>
-            <source>See Emaki releases</source>
+            <source>See LIMMA releases</source>
             <translation>[Šéé Éɱàķî ŕéļéàšéš·····]</translation>
         </message>
         <message>
@@ -589,7 +589,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ţĥé ñöţéš ƒöŕ ţĥîš ŕéļéàšé àŕé ñöţ þûƀļîšĥéð ÿéţ.················]</translation>
         </message>
         <message>
-            <source>Updating Emaki</source>
+            <source>Updating LIMMA</source>
             <translation>[Ûþðàţîñĝ Éɱàķî···]</translation>
         </message>
         <message>
@@ -628,7 +628,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[À ŕéšţöŕé þöîñţ ŵàš ɱàðé ƀéƒöŕé ţĥé ûþðàţé. Ÿöû çàñ ķééþ ŵöŕķîñĝ.·····················]</translation>
         </message>
         <message>
-            <source>You can close this window. The update goes on, and Emaki tells you when it is done.</source>
+            <source>You can close this window. The update goes on, and LIMMA tells you when it is done.</source>
             <translation>[Ÿöû çàñ çļöšé ţĥîš ŵîñðöŵ. Ţĥé ûþðàţé ĝöéš öñ, àñð Éɱàķî ţéļļš ÿöû ŵĥéñ îţ îš ðöñé.····························]</translation>
         </message>
         <message>
@@ -771,11 +771,11 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[%1 ṀƁ ţö ðöŵñļöàð îñ ţöţàļ········]</translation>
         </message>
         <message>
-            <source>This computer does not support system snapshots, so AUR installs are unavailable. Emaki needs a snapshot before installing from the AUR. You can still browse.</source>
+            <source>This computer does not support system snapshots, so AUR installs are unavailable. LIMMA needs a snapshot before installing from the AUR. You can still browse.</source>
             <translation>[Ţĥîš çöɱþûţéŕ ðöéš ñöţ šûþþöŕţ šÿšţéɱ šñàþšĥöţš, šö ÀÛŔ îñšţàļļš àŕé ûñàṽàîļàƀļé. Éɱàķî ñééðš à šñàþšĥöţ ƀéƒöŕé îñšţàļļîñĝ ƒŕöɱ ţĥé ÀÛŔ. Ÿöû çàñ šţîļļ ƀŕöŵšé.······················································]</translation>
         </message>
         <message>
-            <source>Programs marked “Part of Emaki” keep the system working and cannot be removed here.</source>
+            <source>Programs marked “Part of LIMMA” keep the system working and cannot be removed here.</source>
             <translation>[Þŕöĝŕàɱš ɱàŕķéð “Þàŕţ öƒ Éɱàķî” ķééþ ţĥé šÿšţéɱ ŵöŕķîñĝ àñð çàññöţ ƀé ŕéɱöṽéð ĥéŕé.····························]</translation>
         </message>
         <message>
@@ -853,7 +853,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[ÀÛŔ — þŕöĝŕàɱš ƒŕöɱ ţĥé çöɱɱûñîţÿ··········]</translation>
         </message>
         <message>
-            <source>Open. Anyone can publish there and nobody checks it, neither Emaki nor Arch.</source>
+            <source>Open. Anyone can publish there and nobody checks it, neither LIMMA nor Arch.</source>
             <translation>[Öþéñ. Àñÿöñé çàñ þûƀļîšĥ ţĥéŕé àñð ñöƀöðÿ çĥéçķš îţ, ñéîţĥéŕ Éɱàķî ñöŕ Àŕçĥ.·························]</translation>
         </message>
         <message>
@@ -944,11 +944,11 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ŵéƀšîţéš àš àþþš····]</translation>
         </message>
         <message>
-            <source>From Emaki</source>
+            <source>From LIMMA</source>
             <translation>[Ƒŕöɱ Éɱàķî··]</translation>
         </message>
         <message>
-            <source>Emaki’s own extras. Each installs with one button.</source>
+            <source>LIMMA’s own extras. Each installs with one button.</source>
             <translation>[Éɱàķî’š öŵñ éẋţŕàš. Éàçĥ îñšţàļļš ŵîţĥ öñé ƀûţţöñ.················]</translation>
         </message>
         <message>
@@ -1007,7 +1007,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             </translation>
         </message>
         <message>
-            <source>Part of Emaki</source>
+            <source>Part of LIMMA</source>
             <translation>[Þàŕţ öƒ Éɱàķî···]</translation>
         </message>
         <message>
@@ -1051,7 +1051,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ţĥé ĝŕöûþ ţàķéš éƒƒéçţ àƒţéŕ ÿöû šîĝñ öûţ àñð šîĝñ ƀàçķ îñ.···················]</translation>
         </message>
         <message>
-            <source>Nobody checked how these programs are built, neither Emaki nor Arch. Their build instructions run on this computer while the program is built. Building also brings the system up to date first.</source>
+            <source>Nobody checked how these programs are built, neither LIMMA nor Arch. Their build instructions run on this computer while the program is built. Building also brings the system up to date first.</source>
             <translation>[Ñöƀöðÿ çĥéçķéð ĥöŵ ţĥéšé þŕöĝŕàɱš àŕé ƀûîļţ, ñéîţĥéŕ Éɱàķî ñöŕ Àŕçĥ. Ţĥéîŕ ƀûîļð îñšţŕûçţîöñš ŕûñ öñ ţĥîš çöɱþûţéŕ ŵĥîļé ţĥé þŕöĝŕàɱ îš ƀûîļţ. Ɓûîļðîñĝ àļšö ƀŕîñĝš ţĥé šÿšţéɱ ûþ ţö ðàţé ƒîŕšţ.··································································]</translation>
         </message>
         <message>
@@ -1165,11 +1165,11 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[ŴĤÀŢ ŸÖÛ ŔÎŠĶ···]</translation>
         </message>
         <message>
-            <source>Anyone can publish a program here and nobody checks it, neither Emaki nor Arch. A program can fail to work, break your system, or contain malware — for example, code that steals passwords or files. You cannot tell a good one from a bad one in advance here.</source>
+            <source>Anyone can publish a program here and nobody checks it, neither LIMMA nor Arch. A program can fail to work, break your system, or contain malware — for example, code that steals passwords or files. You cannot tell a good one from a bad one in advance here.</source>
             <translation>[Àñÿöñé çàñ þûƀļîšĥ à þŕöĝŕàɱ ĥéŕé àñð ñöƀöðÿ çĥéçķš îţ, ñéîţĥéŕ Éɱàķî ñöŕ Àŕçĥ. À þŕöĝŕàɱ çàñ ƒàîļ ţö ŵöŕķ, ƀŕéàķ ÿöûŕ šÿšţéɱ, öŕ çöñţàîñ ɱàļŵàŕé — ƒöŕ éẋàɱþļé, çöðé ţĥàţ šţéàļš þàššŵöŕðš öŕ ƒîļéš. Ÿöû çàññöţ ţéļļ à ĝööð öñé ƒŕöɱ à ƀàð öñé îñ àðṽàñçé ĥéŕé.························································································]</translation>
         </message>
         <message>
-            <source>WHAT EMAKI DOES</source>
+            <source>WHAT LIMMA DOES</source>
             <translation>[ŴĤÀŢ ÉṀÀĶÎ ÐÖÉŠ····]</translation>
         </message>
         <message>
@@ -1220,7 +1220,7 @@ SPDX-License-Identifier: GPL-3.0-or-later -->
             <translation>[Ñàɱé (öþţîöñàļ)····]</translation>
         </message>
         <message>
-            <source>When you press Add, Emaki loads the page and its icon to read the site name and save its icon.</source>
+            <source>When you press Add, LIMMA loads the page and its icon to read the site name and save its icon.</source>
             <translation>[Ŵĥéñ ÿöû þŕéšš Àðð, Éɱàķî ļöàðš ţĥé þàĝé àñð îţš îçöñ ţö ŕéàð ţĥé šîţé ñàɱé àñð šàṽé îţš îçöñ.·······························]</translation>
         </message>
         <message>
@@ -1497,7 +1497,7 @@ The reminder could not be hidden. Press Later again.</source>
             <translation>[Ţĥé ûþðàţé šéŕṽîçé šéñţ àñ ûñŕéàðàƀļé ŕéšþöñšé.···············]</translation>
         </message>
         <message>
-            <source>The update service could not start. Check that Emaki updates are installed correctly.</source>
+            <source>The update service could not start. Check that LIMMA updates are installed correctly.</source>
             <translation>[Ţĥé ûþðàţé šéŕṽîçé çöûļð ñöţ šţàŕţ. Çĥéçķ ţĥàţ Éɱàķî ûþðàţéš àŕé îñšţàļļéð çöŕŕéçţļÿ.····························]</translation>
         </message>
         <message>

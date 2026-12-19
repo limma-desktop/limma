@@ -7,7 +7,7 @@
 #include <string>
 #include <sys/types.h>
 #include <vector>
-namespace emaki::sudo_channel {
+namespace limma::sudo_channel {
 struct TimestampParent {
   pid_t ppid;
   pid_t sid;
@@ -41,4 +41,4 @@ bool disableTimestampBatch(const char *directory, uid_t uid,
 bool disableTimestamps(const char *directory, uid_t uid,
                        const std::vector<TimestampParent> &parents,
                        std::chrono::milliseconds timeout, std::string &error);
-} // namespace emaki::sudo_channel
+} // namespace limma::sudo_channel

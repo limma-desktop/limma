@@ -293,7 +293,7 @@ ShellRoot {
                     title: "Switch keyboard layout"
                 }
             ]);
-            compare(row("keyboard.switch_key").options[0].label, "Super+Shift+Space", "The layout choice shows the remapped Emaki shortcut");
+            compare(row("keyboard.switch_key").options[0].label, "Super+Shift+Space", "The layout choice shows the remapped LIMMA shortcut");
             catalog.replace("keyboard.switch_key", {
                 editable: false,
                 source: "declared"

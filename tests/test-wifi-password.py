@@ -11,7 +11,7 @@ import types
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / 'scripts/emaki-wifi-password'
+SOURCE = ROOT / 'scripts/limma-wifi-password'
 UUID = '12345678-1234-1234-1234-123456789abc'
 
 

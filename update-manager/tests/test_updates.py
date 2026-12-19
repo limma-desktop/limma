@@ -32,7 +32,7 @@ import catalog
 import backend
 import fixtures
 import programs_aur
-from emaki_update_space import SPACE_ADVICE
+from limma_update_space import SPACE_ADVICE
 
 spec = importlib.util.spec_from_file_location('privileged_apply', ROOT / 'update-manager/apply.py')
 helper = importlib.util.module_from_spec(spec)
@@ -44,14 +44,14 @@ class Parsing(unittest.TestCase):
         installed = catalog.packages(fixtures.INSTALLED)
         rows = catalog.transaction(fixtures.TRANSACTION, installed)
         self.assertEqual([(row['source'], row['name']) for row in rows],
-                         [('Arch core', 'linux'), ('Emaki', 'emaki-config'), ('Arch extra', 'new-dependency')])
+                         [('Arch core', 'linux'), ('LIMMA', 'limma-config'), ('Arch extra', 'new-dependency')])
         self.assertEqual(rows[0]['old'], '6.16.8.arch3-1')
         self.assertEqual(rows[2]['old'], 'Not installed')
         self.assertEqual(rows[2]['new'], '1:2.0-1')
         self.assertEqual(rows[2]['downloadSize'], 0)
         self.assertEqual(catalog.summary(rows, [], [], '')['downloadSize'], 145909454)
         self.assertEqual(catalog.summary(rows, [], [], '')['groups'],
-                         [dict(name=name, count=1) for name in ('Arch core', 'Arch extra', 'Emaki')])
+                         [dict(name=name, count=1) for name in ('Arch core', 'Arch extra', 'LIMMA')])
 
     def test_checkupdates_ignored_and_epochs(self):
         rows = catalog.upgrade_lines(fixtures.AVAILABLE)
@@ -119,7 +119,7 @@ class Parsing(unittest.TestCase):
         rows = catalog.transaction(fixtures.TRANSACTION, catalog.packages(fixtures.INSTALLED))
         rows += catalog.aur_updates(fixtures.AUR, {'paru': '1'}, backend.compare)[0]
         text = '\n'.join(catalog.warnings_for(rows))
-        for expected in ('cannot guarantee', 'Restart', 'sign out', 'not checked by Arch or Emaki',
+        for expected in ('cannot guarantee', 'Restart', 'sign out', 'not checked by Arch or LIMMA',
                          "Where available, open the program’s page to build its update, or use your AUR tool."):
             self.assertIn(expected, text)
 
@@ -131,7 +131,7 @@ class Checking(unittest.TestCase):
             previous = dict(language='en_US.UTF-8', checkedAt=datetime.now(timezone.utc).isoformat(),
                             databaseStamp='same', warnings=['English warning'])
             backend.save_json(cache / 'updates.json', previous)
-            with patch.dict(os.environ, EMAKI_LANGUAGE='pt_BR'), \
+            with patch.dict(os.environ, LIMMA_LANGUAGE='pt_BR'), \
                     patch.object(backend, 'cleanup_databases'), \
                     patch.object(backend, 'package_paths', return_value=(cache, cache / 'log')), \
                     patch.object(backend, 'fingerprint', return_value='same'), \
@@ -229,7 +229,7 @@ class Checking(unittest.TestCase):
                     network.assert_not_called()
 
     def test_real_pacman_private_sync_and_print_formats(self):
-        with tempfile.TemporaryDirectory(prefix='emaki-pacman-fixture-') as directory:
+        with tempfile.TemporaryDirectory(prefix='limma-pacman-fixture-') as directory:
             root = Path(directory)
             local = root / 'db/local/bash-1-1'
             local.mkdir(parents=True)
@@ -432,7 +432,7 @@ class Checking(unittest.TestCase):
             self.assertTrue(emit.call_args.kwargs['notStarted'])
             self.assertEqual(emit.call_args.kwargs['message'], 'The update was not started.')
         self.assertEqual(opening.call_args.args[0],
-                         ['/usr/bin/pkexec', '/usr/libexec/emaki/emaki-update-apply', 'apply'])
+                         ['/usr/bin/pkexec', '/usr/libexec/limma/limma-update-apply', 'apply'])
         self.assertNotIn('shell', opening.call_args.kwargs)
 
     def test_fetch_recovers_from_cache_without_a_valid_body(self):
@@ -493,44 +493,44 @@ class Checking(unittest.TestCase):
                 'Browse `programs`.\n* Updates live in the same program.\n- <b>Tags</b> go.\n\n'
                 '## Fixed\n\n- Not shown.\n')
         page = dict(tag_name='v0.8.0', draft=False, body=body,
-                    html_url='https://github.com/emakish/emaki/releases/tag/v0.8.0')
+                    html_url='https://github.com/limma-desktop/limma/releases/tag/v0.8.0')
         notes = catalog.release_notes(json.dumps(page).encode(), '0.8.0')
         self.assertEqual(notes['items'], ['LIMMA Store. Browse programs.',
                                           'Updates live in the same program.', 'Tags go.'])
         self.assertEqual((notes['url'], notes['published']), (page['html_url'], True))
         for changed in (dict(tag_name='v0.7.0'), dict(draft=True), dict(body=None),
-                        dict(html_url='https://github.com/emakish/emaki/releases/tag/v0.8.0?x=1'),
-                        dict(html_url='https://evil.example/emakish/emaki/releases/tag/v0.8.0'),
-                        dict(html_url='http://github.com/emakish/emaki/releases/tag/v0.8.0')):
+                        dict(html_url='https://github.com/limma-desktop/limma/releases/tag/v0.8.0?x=1'),
+                        dict(html_url='https://evil.example/limma-desktop/limma/releases/tag/v0.8.0'),
+                        dict(html_url='http://github.com/limma-desktop/limma/releases/tag/v0.8.0')):
             with self.subTest(changed=changed), self.assertRaises(ValueError):
                 catalog.release_notes(json.dumps(dict(page, **changed)).encode(), '0.8.0')
         long = dict(page, body='## New\n' + ''.join(f'- Item {index} ' + 'x' * 500 + '\n' for index in range(9)))
         items = catalog.release_notes(json.dumps(long).encode(), '0.8.0')['items']
         self.assertEqual((len(items), max(map(len, items))), (6, 400))
 
-    def test_release_version_is_the_emaki_marker_only(self):
-        row = dict(source='Emaki', name='emaki', old='0.7.0-1', new='0.8.0-1', aur=False)
+    def test_release_version_is_the_limma_marker_only(self):
+        row = dict(source='LIMMA', name='limma', old='0.7.0-1', new='0.8.0-1', aur=False)
         self.assertEqual(catalog.release_version(row), '0.8.0')
         self.assertEqual(catalog.release_version(dict(row, new='1:0.8.1-2')), '0.8.1')
-        for other in (dict(name='emaki-config'), dict(source='Arch extra'), dict(aur=True), dict(new='0.8.0'),
+        for other in (dict(name='limma-config'), dict(source='Arch extra'), dict(aur=True), dict(new='0.8.0'),
                       dict(new='../0.8.0-1'), dict(new='0.8.0.0.1-1')):
             self.assertEqual(catalog.release_version(dict(row, **other)), '', other)
 
-    def test_pending_emaki_release_brings_its_card_and_a_missing_page_never_fails_the_check(self):
+    def test_pending_limma_release_brings_its_card_and_a_missing_page_never_fails_the_check(self):
         page = dict(tag_name='v0.8.0', draft=False, body='## New\n- The AUR section.\n',
-                    html_url='https://github.com/emakish/emaki/releases/tag/v0.8.0')
+                    html_url='https://github.com/limma-desktop/limma/releases/tag/v0.8.0')
         for state in ('published', 'missing', 'none'):
             with self.subTest(state=state), tempfile.TemporaryDirectory() as directory:
                 cache = Path(directory)
                 (cache / 'local').mkdir()
                 def command(args, **kwargs):
                     if '-Sup' in args:
-                        return fixtures.TRANSACTION + ('' if state == 'none' else 'emaki|emaki|0.8.0-1|1000\n')
-                    return fixtures.INSTALLED + 'emaki 0.7.0-1\n' if '-Q' in args else ''
+                        return fixtures.TRANSACTION + ('' if state == 'none' else 'limma|limma|0.8.0-1|1000\n')
+                    return fixtures.INSTALLED + 'limma 0.7.0-1\n' if '-Q' in args else ''
                 def fetch(url, cache, validator):
                     if 'api.github.com' not in url:
                         raise RuntimeError('Offline')
-                    self.assertEqual(url, 'https://api.github.com/repos/emakish/emaki/releases/tags/v0.8.0')
+                    self.assertEqual(url, 'https://api.github.com/repos/limma-desktop/limma/releases/tags/v0.8.0')
                     if state == 'missing':
                         raise RuntimeError('404')
                     return validator(json.dumps(page).encode()), False
@@ -544,7 +544,7 @@ class Checking(unittest.TestCase):
                     self.assertNotIn('release', data)
                     self.assertFalse([call for call in fetched.call_args_list if 'github' in call.args[0]])
                 elif state == 'missing':
-                    self.assertEqual(data['release'], dict(version='0.8.0', url='https://github.com/emakish/emaki/releases',
+                    self.assertEqual(data['release'], dict(version='0.8.0', url='https://github.com/limma-desktop/limma/releases',
                                                            items=[], published=False))
                 else:
                     self.assertEqual((data['release']['items'], data['release']['published']), (['The AUR section.'], True))
@@ -722,7 +722,7 @@ with patch.object(backend, 'package_paths', return_value=(root / 'system', root 
             self.assertTrue(backend.observe_existing(Path(directory)))
             self.assertEqual(emit.call_args.kwargs['message'],
                              'The update did not finish. Open the update details with an administrator before trying again.')
-            self.assertIn('journalctl -u emaki-update.service', diagnostics.getvalue())
+            self.assertIn('journalctl -u limma-update.service', diagnostics.getvalue())
             self.assertFalse(emit.call_args.kwargs['ok'])
             offer.assert_called_once_with('update')
 
@@ -783,18 +783,18 @@ class Authorization(unittest.TestCase):
                     self.assertIn('already running', emit.call_args.kwargs['message'])
 
     def test_service_and_policy_bind_fixed_root_owned_paths(self):
-        service = (ROOT / 'update-manager/emaki-update.service').read_text()
-        self.assertIn('ExecStart=/usr/bin/emaki-update --noninteractive\n', service)
+        service = (ROOT / 'update-manager/limma-update.service').read_text()
+        self.assertIn('ExecStart=/usr/bin/limma-update --noninteractive\n', service)
         directives = [line for line in service.splitlines() if line.startswith('Exec')]
-        self.assertEqual(directives, ['ExecStart=/usr/bin/emaki-update --noninteractive'])
+        self.assertEqual(directives, ['ExecStart=/usr/bin/limma-update --noninteractive'])
         self.assertIn('TimeoutStartSec=infinity', service)
         self.assertNotIn('User=', service)
-        policy = ET.parse(ROOT / 'update-manager/org.emaki.update.policy').getroot()
+        policy = ET.parse(ROOT / 'update-manager/org.limma.update.policy').getroot()
         action = policy.find('action')
         self.assertEqual(action.findtext('defaults/allow_active'), 'auth_admin')
         self.assertEqual(action.findtext('defaults/allow_inactive'), 'no')
         self.assertEqual(action.findtext('defaults/allow_any'), 'no')
-        self.assertEqual(action.findtext('annotate'), '/usr/libexec/emaki/emaki-update-apply')
+        self.assertEqual(action.findtext('annotate'), '/usr/libexec/limma/limma-update-apply')
 
     def test_helper_environment_does_not_inherit_caller_commands(self):
         with patch.object(helper.subprocess, 'run') as run:
@@ -807,7 +807,7 @@ class Authorization(unittest.TestCase):
     def test_restart_and_signout_follow_changed_versions(self):
         self.assertEqual(helper.changed({'linux': '1'}, {'linux': '1'}), (False, False))
         self.assertEqual(helper.changed({'linux': '1'}, {'linux': '2'}), (True, False))
-        self.assertEqual(helper.changed({}, {'emaki-config': '2'}), (False, True))
+        self.assertEqual(helper.changed({}, {'limma-config': '2'}), (False, True))
 
     def test_failed_transaction_reports_journal_once_and_actual_package_changes(self):
         for changed in (False, True):
@@ -835,16 +835,16 @@ class Authorization(unittest.TestCase):
                 self.assertNotIn('may have changed', summary)
 
     def test_session_notices_match_the_package_hook_exactly(self):
-        hook = ROOT / 'packaging/emaki-config/zzz-emaki-session-update.hook'
+        hook = ROOT / 'packaging/limma-config/zzz-limma-session-update.hook'
         targets = tuple(line.removeprefix('Target = ') for line in hook.read_text().splitlines()
                         if line.startswith('Target = '))
         self.assertEqual(catalog.SESSION_TARGETS, targets)
-        for name in ('emaki-config', 'niri', 'lili', 'limma-quickshell', 'qt6-base', 'qt6-wayland'):
+        for name in ('limma-config', 'niri', 'lili', 'limma-quickshell', 'qt6-base', 'qt6-wayland'):
             with self.subTest(name=name):
                 self.assertEqual(helper.changed({name: '1'}, {name: '2'}), (False, True))
                 self.assertTrue(any('sign out' in warning for warning in catalog.warnings_for([dict(name=name, aur=False)])))
                 self.assertEqual(helper.changed({name: '1'}, {name: '1'}), (False, False))
-        for name in ('emaki', 'archlinux-keyring', 'emaki-mirrorlist', 'qt5-base', 'niri-extra'):
+        for name in ('limma', 'archlinux-keyring', 'limma-mirrorlist', 'qt5-base', 'niri-extra'):
             with self.subTest(name=name):
                 self.assertEqual(helper.changed({name: '1'}, {name: '2'}), (False, False))
                 self.assertFalse(any('sign out' in warning for warning in catalog.warnings_for([dict(name=name, aur=False)])))
@@ -900,7 +900,7 @@ class Authorization(unittest.TestCase):
         refusals = (
             'The update was refused because these packages are held after a restore: '
             'libfoo 1.2-1. A newer version will release each hold automatically. '
-            'To allow a held version again, run: sudo emaki-rollback release libfoo',
+            'To allow a held version again, run: sudo limma-rollback release libfoo',
             'The available package versions could not be checked. '
             'The update was refused before changing installed packages.',
         )
@@ -950,12 +950,12 @@ class Authorization(unittest.TestCase):
             self.assertFalse(emit.call_args.kwargs['ok'])
 
     def test_nonroot_wrapper_leaves_root_refusal_to_pacman(self):
-        module = runpy.run_path(str(ROOT / 'scripts/emaki-update'))
+        module = runpy.run_path(str(ROOT / 'scripts/limma-update'))
         for arguments in ([], ['--noninteractive']):
             with self.subTest(arguments=arguments), \
                     patch.dict(module['main'].__globals__, run=Mock(return_value=1), preflight=Mock()), \
                     patch.object(os, 'geteuid', return_value=1000), \
-                    patch.object(sys, 'argv', ['emaki-update', *arguments]):
+                    patch.object(sys, 'argv', ['limma-update', *arguments]):
                 self.assertEqual(module['main'](), 1)
                 module['main'].__globals__['preflight'].assert_not_called()
                 module['main'].__globals__['run'].assert_called_once_with(
@@ -963,14 +963,14 @@ class Authorization(unittest.TestCase):
                     fail_on_hook_error=bool(arguments))
 
     def test_noninteractive_wrapper_keeps_full_upgrade_and_failed_hooks(self):
-        module = runpy.run_path(str(ROOT / 'scripts/emaki-update'))
+        module = runpy.run_path(str(ROOT / 'scripts/limma-update'))
         # The real logind block is proven in tests/test-update-inhibit.py; here a fake descriptor stands in.
         with patch.dict(module['main'].__globals__, run=Mock(return_value=0), preflight=Mock(),
                         upgrades=Mock(return_value={'other': '2-1'}),
                         inhibit=Mock(return_value=contextlib.nullcontext(7))), \
                 patch.object(os, 'geteuid', return_value=0):
             mocked = module['main'].__globals__['run']
-            with patch.object(sys, 'argv', ['emaki-update', '--noninteractive']):
+            with patch.object(sys, 'argv', ['limma-update', '--noninteractive']):
                 self.assertEqual(module['main'](), 0)
             self.assertEqual(mocked.call_args_list, [
                 call(['/usr/bin/pacman', '-Sy'], fail_on_hook_error=True, inhibitor=7),
@@ -1012,7 +1012,7 @@ class Authorization(unittest.TestCase):
                     self.assertEqual(module['upgrades'](), {})
         code = ('import runpy,sys; m=runpy.run_path(sys.argv[1]); '
                 'sys.exit(m["run"]([sys.executable,"-c",\'print("error: command failed to execute correctly")\'], True))')
-        result = subprocess.run([sys.executable, '-c', code, str(ROOT / 'scripts/emaki-update')], text=True, capture_output=True)
+        result = subprocess.run([sys.executable, '-c', code, str(ROOT / 'scripts/limma-update')], text=True, capture_output=True)
         self.assertEqual(result.returncode, 1)
         self.assertIn('Some packages may already have changed', result.stderr)
 
@@ -1053,7 +1053,7 @@ class Launcher(unittest.TestCase):
 
 class ReportOffer(unittest.TestCase):
     """A failed update offers a report through the shell; nothing else does."""
-    OFFER = ['emaki-shell', 'call', 'report', 'offer', 'update']
+    OFFER = ['limma-shell', 'call', 'report', 'offer', 'update']
 
     def apply(self, *, finished=None, code=0, run=None, flatpak_updated=False):
         process = Mock()

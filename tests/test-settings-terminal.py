@@ -14,7 +14,7 @@ import types
 import unittest
 from unittest.mock import patch
 
-MODULE = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'scripts/emaki-terminal'))
+MODULE = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'scripts/limma-terminal'))
 
 
 class Terminal(unittest.TestCase):
@@ -22,8 +22,8 @@ class Terminal(unittest.TestCase):
         self.folder = tempfile.TemporaryDirectory()
         self.addCleanup(self.folder.cleanup)
         self.root = Path(self.folder.name)
-        (self.root / 'emaki').mkdir()
-        self.path = self.root / 'emaki/settings.toml'
+        (self.root / 'limma').mkdir()
+        self.path = self.root / 'limma/settings.toml'
         self.env = patch.dict(os.environ, XDG_CONFIG_HOME=str(self.root))
         self.env.start()
         self.addCleanup(self.env.stop)
@@ -43,7 +43,7 @@ class Terminal(unittest.TestCase):
     def test_password_status_uses_receipt_not_terminal_exit_code(self):
         for code in (0, 1, None):
             def terminal(command, **kwargs):
-                self.assertEqual(command[:2], ['emaki-terminal', '--'])
+                self.assertEqual(command[:2], ['limma-terminal', '--'])
                 self.assertEqual(command[-2], '--password-prompt')
                 if code is not None:
                     Path(command[-1]).write_text(str(code))
@@ -133,7 +133,7 @@ class Terminal(unittest.TestCase):
     def test_personal_mime_defaults_override_managed_fallback(self):
         # Use the real desktop resolver, including a later external "set as default".
         applications = self.root / 'data/applications'
-        managed = self.root / 'state/emaki/defaults'
+        managed = self.root / 'state/limma/defaults'
         packaged = self.root / 'packaged'
         for directory in (applications, managed, packaged):
             directory.mkdir(parents=True)

@@ -109,13 +109,13 @@ ShellRoot {
     property int lastRequest: 0
     FileView {
         id: commands
-        path: Quickshell.env("EMAKI_AUTH_FIXTURE") + "/request.json"
+        path: Quickshell.env("LIMMA_AUTH_FIXTURE") + "/request.json"
         blockLoading: true
         printErrors: false
     }
     FileView {
         id: replies
-        path: Quickshell.env("EMAKI_AUTH_FIXTURE") + "/reply.json"
+        path: Quickshell.env("LIMMA_AUTH_FIXTURE") + "/reply.json"
         atomicWrites: true
         printErrors: false
     }

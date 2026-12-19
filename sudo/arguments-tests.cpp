@@ -3,7 +3,7 @@
 #include "arguments.hpp"
 #include <cassert>
 #include <iostream>
-using namespace emaki::sudo_channel;
+using namespace limma::sudo_channel;
 int main() {
   for (const auto &args : std::vector<std::vector<std::string>>{
            {"sudo", "-S", "id"},

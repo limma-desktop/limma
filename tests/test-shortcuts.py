@@ -23,7 +23,7 @@ class Shortcuts(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='shortcuts-') as directory:
             base = Path(directory)
             shutil.copytree(ROOT / 'shell', base / 'shell')
-            shutil.copyfile(ROOT / 'scripts/emaki_i18n.py', base / 'shell/helpers/emaki_i18n.py')
+            shutil.copyfile(ROOT / 'scripts/limma_i18n.py', base / 'shell/helpers/limma_i18n.py')
             directory_file = base / 'shell/qmldir'
             if 'ShortcutSheet 1.0 ShortcutSheet.qml' not in directory_file.read_text():
                 with directory_file.open('a') as stream:
@@ -66,7 +66,7 @@ class Shortcuts(unittest.TestCase):
             'Mod+Ctrl+K': 'Keyboard layouts',
             'Mod+Ctrl+T': 'Tray applications',
             'Mod+Ctrl+I': 'Privacy and capture activity',
-            'Mod+Ctrl+H': 'Welcome to Emaki',
+            'Mod+Ctrl+H': 'Welcome to LIMMA',
             'Mod+Slash': 'Search keyboard shortcuts',
             'Mod+Period': 'Search keyboard shortcuts',
             'Ctrl+Alt+T': 'Open terminal (works without Super)',
@@ -167,14 +167,14 @@ class Shortcuts(unittest.TestCase):
             personal.write_text(f'include "{base}/niri/default.kdl"\n')
             system = base / 'system.kdl'
             system.write_text((base / 'niri/system.kdl').read_text().replace(
-                '@EMAKI_DATADIR@/niri/', f'{base}/niri/'))
+                '@LIMMA_DATADIR@/niri/', f'{base}/niri/'))
             for name in ('fork.kdl', 'fork-system.kdl'):
                 with self.subTest(entry=name):
                     entry = base / 'niri' / name
                     entry.write_text(entry.read_text().replace(
                         '~/.config/niri/config.kdl', str(personal)).replace(
                         '/etc/niri/config.kdl', str(system)).replace(
-                        '~/.config/emaki/lili.kdl', str(base / 'optional.kdl')))
+                        '~/.config/limma/lili.kdl', str(base / 'optional.kdl')))
                     rows = shortcuts.read_shortcuts(entry)
                     self.assertIn({'keys': 'Super+D', 'description': 'Open launcher'}, rows)
                     self.assertIn({'keys': 'Ctrl+Alt+Delete',
@@ -197,7 +197,7 @@ class Shortcuts(unittest.TestCase):
         for key, arguments in required.items():
             with self.subTest(key=key):
                 self.assertEqual(bindings.get(key),
-                                 [(['spawn', 'emaki-shell', 'call', *arguments], [])])
+                                 [(['spawn', 'limma-shell', 'call', *arguments], [])])
         self.assertLess(list(bindings).index('Mod+Slash'), list(bindings).index('Mod+Period'))
         for key in ('Mod+Shift+Slash', 'Mod+Shift+Period'):
             with self.subTest(key=key):

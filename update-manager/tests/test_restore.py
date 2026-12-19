@@ -48,7 +48,7 @@ class RestorePoints(unittest.TestCase):
 
     def test_mapping_post_to_pre_and_order_and_incomplete_boundary(self):
         self.point(2)
-        self.point(3, 'post', 'linux emaki-config', pre='2', stamp='2026-10-10 12:05:00')
+        self.point(3, 'post', 'linux limma-config', pre='2', stamp='2026-10-10 12:05:00')
         self.point(4, stamp='2026-10-10 13:00:00')
         self.point(5, 'single')
         self.point(6, description='pacman -S application')
@@ -57,7 +57,7 @@ class RestorePoints(unittest.TestCase):
         self.assertFalse(rows[0]['completed'])
         self.assertNotIn(('[PLACE' + 'HOLDER]'), rows[0]['notice'])
         self.assertTrue(rows[1]['completed'])
-        self.assertEqual(rows[1]['packages'], 'linux emaki-config')
+        self.assertEqual(rows[1]['packages'], 'linux limma-config')
         self.assertTrue(restore.TOKEN.fullmatch(rows[1]['id']))
 
     def test_install_point_is_listed_after_the_committed_update(self):
@@ -311,7 +311,7 @@ assert restore.list_points(root) == []
         self.assertEqual(victim.read_text(), 'private')
         self.assertEqual(victim.stat().st_mode & 0o777, 0o600)
         self.assertFalse((self.root / 'index.json').is_symlink())
-        self.assertFalse(list(self.root.glob('.emaki-restore-points-*')))
+        self.assertFalse(list(self.root.glob('.limma-restore-points-*')))
 
     def test_missing_symlink_nonregular_writable_stale_future_and_bad_index_refused(self):
         index = self.root / 'index.json'
@@ -357,25 +357,25 @@ assert restore.list_points(root) == []
         with patch.object(restore.os, 'replace', side_effect=OSError), self.assertRaises(OSError):
             self.publish()
         self.assertEqual((self.root / 'index.json').read_bytes(), previous)
-        self.assertFalse(list(self.root.glob('.emaki-restore-points-*')))
+        self.assertFalse(list(self.root.glob('.limma-restore-points-*')))
 
 
 class RestoreIndexTimer(unittest.TestCase):
     def test_transaction_refresh_is_queued_after_post_snapshot(self):
         root = Path(__file__).resolve().parents[2]
-        hook = root / 'packaging/emaki-config/zzz-emaki-restore-index.hook'
+        hook = root / 'packaging/limma-config/zzz-limma-restore-index.hook'
         self.assertTrue(hook.is_file(), 'snapshot transactions must queue an index refresh')
         text = hook.read_text()
         self.assertGreater(hook.name, 'zz-snap-pac-post.hook')
         for operation in ('Install', 'Upgrade', 'Remove'):
             self.assertIn(f'Operation = {operation}\n', text)
         for line in ('Type = Package', 'Target = *', 'When = PostTransaction',
-                     'Exec = @EMAKI_SYSTEMCTL@ --no-block start emaki-restore-index.service'):
+                     'Exec = @LIMMA_SYSTEMCTL@ --no-block start limma-restore-index.service'):
             self.assertIn(line + '\n', text)
         # ext4 installs and the live system have no snap-pac: a Depends line would make pacman print
         # "error: unable to run hook … could not satisfy dependencies" after every transaction (RV10).
         self.assertNotIn('Depends', text)
-        service = (root / 'update-manager/emaki-restore-index.service').read_text()
+        service = (root / 'update-manager/limma-restore-index.service').read_text()
         self.assertIn('ConditionPathIsDirectory=/.snapshots\n', service.split('[Service]')[0])
         render = runpy.run_path(str(root / 'scripts/render-paths'))
         with tempfile.TemporaryDirectory() as directory:
@@ -390,12 +390,12 @@ class RestoreIndexTimer(unittest.TestCase):
                            if line.startswith('Exec = '))
             subprocess.run(shlex.split(execute), check=True, timeout=5)
             self.assertEqual(json.loads(recorded.read_text()),
-                             ['--no-block', 'start', 'emaki-restore-index.service'])
+                             ['--no-block', 'start', 'limma-restore-index.service'])
 
     def test_timer_runs_only_where_restore_points_can_exist(self):
         # Without /.snapshots (ext4 installs, the live stick) refresh-index exits 1; a timer that still
         # fired would fail its service every 30 s and fill the journal and problem reports.
-        timer = (Path(__file__).resolve().parents[1] / 'emaki-restore-index.timer').read_text()
+        timer = (Path(__file__).resolve().parents[1] / 'limma-restore-index.timer').read_text()
         unit = timer.split('[Timer]')[0]
         self.assertIn('\nConditionPathIsDirectory=/.snapshots\n', unit)
 

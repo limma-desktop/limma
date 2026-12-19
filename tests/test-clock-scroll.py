@@ -12,15 +12,15 @@ import reaper
 
 reaper.guard()
 ROOT = Path(__file__).resolve().parent.parent
-with tempfile.TemporaryDirectory(prefix='emaki-clock-scroll-') as temporary:
+with tempfile.TemporaryDirectory(prefix='limma-clock-scroll-') as temporary:
     base = Path(temporary)
     shutil.copytree(ROOT / 'shell', base / 'shell')
     shutil.copyfile(ROOT / 'tests/fixtures/ClockScrollTest.qml', base / 'shell/test.qml')
     for name in ('home', 'config', 'state', 'data', 'cache', 'runtime'):
         (base / name).mkdir(mode=0o700)
-    shots = Path(os.environ.get('EMAKI_CLOCK_SHOTS', str(base / 'shots')))
+    shots = Path(os.environ.get('LIMMA_CLOCK_SHOTS', str(base / 'shots')))
     shots.mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ, EMAKI_CLOCK_SHOTS=str(shots), HOME=str(base / 'home'), XDG_CONFIG_HOME=str(base / 'config'),
+    env = dict(os.environ, LIMMA_CLOCK_SHOTS=str(shots), HOME=str(base / 'home'), XDG_CONFIG_HOME=str(base / 'config'),
                XDG_STATE_HOME=str(base / 'state'), XDG_DATA_HOME=str(base / 'data'),
                XDG_DATA_DIRS=str(base / 'data'), XDG_CACHE_HOME=str(base / 'cache'),
                XDG_RUNTIME_DIR=str(runtime_path(base)), QT_QPA_PLATFORM='offscreen',

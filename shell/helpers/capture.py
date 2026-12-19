@@ -66,7 +66,7 @@ def supported():
     version = niri('version')
     # The CLI may be newer than the running compositor; only the latter protects pixels.
     running = version.get('compositor', '') if isinstance(version, dict) else ''
-    match = re.fullmatch(r'26\.04 \(v26\.04\+emaki\.([1-9][0-9]*)\)', running)
+    match = re.fullmatch(r'26\.04 \(v26\.04\+limma\.([1-9][0-9]*)\)', running)
     if not match or int(match[1]) < 15:
         raise CaptureError('compositor_unsupported')
 
@@ -101,7 +101,7 @@ class LockWatch:
         display = Path(os.environ.get('WAYLAND_DISPLAY', 'wayland-0'))
         display = display if display.is_absolute() else base / display
         namespace = hashlib.sha256(os.fsencode(str(display.resolve()))).hexdigest()[:16]
-        self.directory = base / ('emaki-lock-' + namespace)
+        self.directory = base / ('limma-lock-' + namespace)
         self.marker = self.directory / 'authentication-blocked'
         self.interests = {}
         for path, name in ((base.parent, base.name), (base, self.directory.name),
@@ -350,7 +350,7 @@ def picture(selected):
                 time.sleep(2)
             partial.unlink(missing_ok=True)
     partial = None
-    with tempfile.TemporaryDirectory(prefix='emaki-capture-', dir=runtime_directory()) as temporary:
+    with tempfile.TemporaryDirectory(prefix='limma-capture-', dir=runtime_directory()) as temporary:
         source = Path(temporary) / 'capture.png'
         command(['grim', '-o', selected['output']['name'], '-s',
                  str(selected['output']['scale']), str(source)])
@@ -392,7 +392,7 @@ def cleanup_recognition():
             return
         cutoff = time.time() - 60
         for name in os.listdir(descriptor):
-            if not name.startswith('emaki-recognize-'):
+            if not name.startswith('limma-recognize-'):
                 continue
             try:
                 info = os.stat(name, dir_fd=descriptor, follow_symlinks=False)
@@ -456,7 +456,7 @@ def recognition(selected, kind):
     try:
         for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
             old_handlers[sig] = signal.signal(sig, cancelled)
-        with tempfile.TemporaryDirectory(prefix='emaki-recognize-', dir=runtime_directory()) as temporary:
+        with tempfile.TemporaryDirectory(prefix='limma-recognize-', dir=runtime_directory()) as temporary:
             descriptor, filename = tempfile.mkstemp(suffix='.png', dir=temporary)
             os.close(descriptor)
             source = Path(filename)
@@ -494,7 +494,7 @@ class RecordingLease:
     def __enter__(self):
         import hashlib
         key = hashlib.sha256(os.fsencode(os.environ.get('WAYLAND_DISPLAY', 'wayland-0'))).hexdigest()[:16]
-        self.fd = os.open(runtime_directory() / ('emaki-capture-' + key + '.lock'),
+        self.fd = os.open(runtime_directory() / ('limma-capture-' + key + '.lock'),
                           os.O_CREAT | os.O_RDWR | os.O_CLOEXEC | os.O_NOFOLLOW, 0o600)
         try:
             info = os.fstat(self.fd)
@@ -517,10 +517,10 @@ def native_recorder():
     root = Path(__file__).resolve().parents[2]
     if (root / 'capture/recorder.py').is_file():
         return root / 'capture/recorder.py'
-    spec = importlib.util.spec_from_file_location('capture_paths', Path(__file__).with_name('emaki_paths.py'))
+    spec = importlib.util.spec_from_file_location('capture_paths', Path(__file__).with_name('limma_paths.py'))
     paths = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(paths)
-    installed = Path(paths.LIBEXECDIR) / 'emaki-capture-recorder'
+    installed = Path(paths.LIBEXECDIR) / 'limma-capture-recorder'
     if not installed.is_file():
         raise CaptureError('dependency_missing')
     return installed

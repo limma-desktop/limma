@@ -342,7 +342,7 @@ Scope {
         color: "transparent"
         exclusiveZone: surfaces.controller.dockPolicy.reserve
         exclusionMode: ExclusionMode.Normal
-        WlrLayershell.namespace: "emaki-test-dock"
+        WlrLayershell.namespace: "limma-test-dock"
         // Raise the reveal strip only over fullscreen windows; ordinary docks
         // stay below launcher and panel overlays regardless of mapping order.
         WlrLayershell.layer: surfaces.controller.dockPolicy.fullscreen ? WlrLayer.Overlay : WlrLayer.Top
@@ -356,7 +356,7 @@ Scope {
             popupEnabled: surfaces.controller.dock.popupInteractive
         }
     }
-    // What the dock glass refracts: a live capture on Emaki's niri, else the wallpaper.
+    // What the dock glass refracts: a live capture on LIMMA's niri, else the wallpaper.
     // Keep the established screen-DPR sampling. Window DPR is the resource-sizing
     // candidate, but reducing it changes fine-detail refraction (opt round 1 renders).
     WallpaperSource {
@@ -378,7 +378,7 @@ Scope {
     }
     DockBackdrop {
         id: dockBackdrop
-        mode: Quickshell.env("EMAKI_SHELL_DOCK_BACKDROP") === "capture" ? "capture" : "wallpaper"
+        mode: Quickshell.env("LIMMA_SHELL_DOCK_BACKDROP") === "capture" ? "capture" : "wallpaper"
         screen: surfaces.controller.output
         wallpaperTexture: dockWallpaper.texture
         sharedWallpaper: true
@@ -532,7 +532,7 @@ Scope {
         // Ignore never sticks. Zone 0 reserves nothing, which is all the 0 case needs.
         exclusiveZone: surfaces.controller.barPolicy.effectiveReserve
         exclusionMode: ExclusionMode.Normal
-        WlrLayershell.namespace: "emaki-test-bar"
+        WlrLayershell.namespace: "limma-test-bar"
         WlrLayershell.layer: surfaces.controller.barPolicy.fullscreen ? WlrLayer.Overlay : WlrLayer.Top
         WlrLayershell.keyboardFocus: surfaces.controller.enabled && surfaces.controller.barPolicy.barVisible && surfaces.controller.barKeyboardActive && surfaces.controller.niri.layerFocusSupported ? (surfaces.pendingLayer === "bar" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand) : WlrKeyboardFocus.None
         mask: barInput
@@ -555,7 +555,7 @@ Scope {
         implicitHeight: Math.max(1, surfaces.controller.barPolicy.fullscreenInset)
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.namespace: "emaki-fullscreen-inset"
+        WlrLayershell.namespace: "limma-fullscreen-inset"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         mask: Region {}
@@ -604,7 +604,7 @@ Scope {
         // (Quickshell panelinterface.hpp), and the compositor then pushes this whole
         // surface below the bar's reserve — panels opened 52 px too low.
         exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.namespace: "emaki-test-launcher"
+        WlrLayershell.namespace: "limma-test-launcher"
         WlrLayershell.layer: WlrLayer.Overlay
         // Pointer-opened panels retain their existing modal policy. Keyboard
         // openings and native pairing yield when niri focuses another surface.

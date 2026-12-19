@@ -11,9 +11,9 @@ import tempfile
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-BINARY = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'target/debug/emaki').resolve()
+BINARY = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'target/debug/limma').resolve()
 
-with tempfile.TemporaryDirectory(prefix='emaki-theme-switch-') as temporary:
+with tempfile.TemporaryDirectory(prefix='limma-theme-switch-') as temporary:
     base = Path(temporary)
     for name in ('home', 'config', 'state', 'runtime', 'cache', 'data', 'assets'):
         (base / name).mkdir(mode=0o700)
@@ -29,8 +29,8 @@ with tempfile.TemporaryDirectory(prefix='emaki-theme-switch-') as temporary:
     env = dict(os.environ, HOME=str(base / 'home'), XDG_CONFIG_HOME=str(base / 'config'),
                XDG_CONFIG_DIRS=str(base / 'config'), XDG_STATE_HOME=str(base / 'state'),
                XDG_RUNTIME_DIR=str(base / 'runtime'), XDG_CACHE_HOME=str(base / 'cache'),
-               XDG_DATA_HOME=str(base / 'data'), EMAKI_THEME_CATALOG=str(catalog),
-               EMAKI_THEME_ASSET_ROOT=str(base / 'assets'))
+               XDG_DATA_HOME=str(base / 'data'), LIMMA_THEME_CATALOG=str(catalog),
+               LIMMA_THEME_ASSET_ROOT=str(base / 'assets'))
     for key in ('NIRI_SOCKET', 'WAYLAND_DISPLAY', 'DISPLAY', 'DBUS_SESSION_BUS_ADDRESS'):
         env.pop(key, None)
 
@@ -46,15 +46,15 @@ with tempfile.TemporaryDirectory(prefix='emaki-theme-switch-') as temporary:
     def values(reply):
         return {row['key']: row['value'] for row in reply['settings']}
 
-    source = base / 'config/emaki/settings.toml'
+    source = base / 'config/limma/settings.toml'
     fresh = call('list')
     defaults = values(fresh)
-    assert defaults['appearance.style'] == 'emaki'
+    assert defaults['appearance.style'] == 'limma'
     assert defaults['appearance.cursor'] == 'automatic'
     assert defaults['appearance.accent'] == 'rose'
-    assert defaults['appearance.wallpaper'] == str(base / 'assets/emaki/wallpaper.png')
-    assert defaults['appearance.overview_video'] == str(base / 'assets/emaki/overview.mp4')
-    assert next(style for style in fresh['styles'] if style['id'] == 'emaki')['selected']
+    assert defaults['appearance.wallpaper'] == str(base / 'assets/limma/wallpaper.png')
+    assert defaults['appearance.overview_video'] == str(base / 'assets/limma/overview.mp4')
+    assert next(style for style in fresh['styles'] if style['id'] == 'limma')['selected']
     assert all(row['override_value'] is None for row in fresh['settings']
                if row['key'] in ('appearance.style', 'appearance.cursor', 'appearance.wallpaper'))
     assert not source.exists(), 'Reading defaults must not seed personal settings'
@@ -69,8 +69,8 @@ with tempfile.TemporaryDirectory(prefix='emaki-theme-switch-') as temporary:
     assert not source.exists()
     # Find the binary's packaged path independently of this fixture's theme assets.
     packaged_env = dict(env)
-    packaged_env.pop('EMAKI_THEME_CATALOG', None)
-    packaged_env.pop('EMAKI_THEME_ASSET_ROOT', None)
+    packaged_env.pop('LIMMA_THEME_CATALOG', None)
+    packaged_env.pop('LIMMA_THEME_ASSET_ROOT', None)
     packaged = subprocess.run([str(BINARY), 'settings', 'list', '--profile-root', str(base), '--json'],
                               env=packaged_env, capture_output=True, text=True, check=True)
     packaged_root = Path(values(json.loads(packaged.stdout))['appearance.wallpaper']).parents[2]
@@ -82,7 +82,7 @@ with tempfile.TemporaryDirectory(prefix='emaki-theme-switch-') as temporary:
                           + json.dumps(str(packaged_root / 'wallpaper' / old_path)) + '\n')
         skeleton_before = legacy.read_bytes()
         skeleton = call('list')
-        assert values(skeleton)['appearance.style'] == 'emaki'
+        assert values(skeleton)['appearance.style'] == 'limma'
         assert values(skeleton)['appearance.cursor'] == 'automatic'
         assert values(skeleton)['appearance.wallpaper'] == defaults['appearance.wallpaper']
         session = subprocess.run([str(BINARY), 'settings', 'session-config'], env=env,
@@ -109,14 +109,14 @@ with tempfile.TemporaryDirectory(prefix='emaki-theme-switch-') as temporary:
     assert defaults['appearance.wallpaper'] in Path(session.stdout.strip()).read_text()
     assert source.read_bytes() == without_appearance
     source.unlink()
-    personal = base / 'config/emaki/lili.kdl'
+    personal = base / 'config/limma/lili.kdl'
     personal.parent.mkdir(exist_ok=True)
-    personal.write_text('emaki-wallpaper { mode "ring"; }\n')
+    personal.write_text('limma-wallpaper { mode "ring"; }\n')
     assert values(call('list'))['appearance.wallpaper'] is None
     session = subprocess.run([str(BINARY), 'settings', 'session-config'], env=env,
                              capture_output=True, text=True, check=True)
     rendered = Path(session.stdout.strip()).read_text()
-    assert 'emaki-wallpaper' not in rendered
+    assert 'limma-wallpaper' not in rendered
     assert not any(style['selected'] for style in call('list')['styles'])
     personal.unlink()
     assert not source.exists()
@@ -144,32 +144,32 @@ with tempfile.TemporaryDirectory(prefix='emaki-theme-switch-') as temporary:
     legacy_before = legacy.read_bytes()
     inherited = call('list')
     assert values(inherited)['appearance.wallpaper'] == defaults['appearance.wallpaper']
-    assert values(inherited)['appearance.style'] == 'emaki'
-    assert next(style for style in inherited['styles'] if style['id'] == 'emaki')['selected']
+    assert values(inherited)['appearance.style'] == 'limma'
+    assert next(style for style in inherited['styles'] if style['id'] == 'limma')['selected']
     call('set', 'appearance.cursor', 'white', status='committed')
     assert values(call('list'))['appearance.wallpaper'] == defaults['appearance.wallpaper']
     assert legacy.read_bytes() == legacy_before
     plain_cube = call('set', 'appearance.wallpaper', defaults['appearance.wallpaper'], status='committed')
-    assert values(plain_cube)['appearance.style'] == 'emaki'
-    assert next(style for style in plain_cube['styles'] if style['id'] == 'emaki')['selected']
-    explicit_theme = call('set', 'appearance.style', 'emaki', status='committed')
-    assert values(explicit_theme)['appearance.style'] == 'emaki'
-    assert next(style for style in explicit_theme['styles'] if style['id'] == 'emaki')['selected']
+    assert values(plain_cube)['appearance.style'] == 'limma'
+    assert next(style for style in plain_cube['styles'] if style['id'] == 'limma')['selected']
+    explicit_theme = call('set', 'appearance.style', 'limma', status='committed')
+    assert values(explicit_theme)['appearance.style'] == 'limma'
+    assert next(style for style in explicit_theme['styles'] if style['id'] == 'limma')['selected']
     call('reset', 'appearance.style', status='committed')
     assert legacy.read_bytes() == legacy_before
     legacy.unlink()
     call('set', 'appearance.cursor', 'dark', status='committed')
     call('set', 'appearance.theme', 'automatic', status='committed')
-    first = call('set', 'appearance.style', 'emaki', status='committed')
+    first = call('set', 'appearance.style', 'limma', status='committed')
     selected = values(first)
     assert selected['appearance.theme'] == 'automatic'
     assert selected['appearance.cursor'] == 'dark'
-    assert selected['appearance.style'] == 'emaki' and selected['appearance.accent'] == 'rose'
-    assert next(style for style in first['styles'] if style['id'] == 'emaki')['selected']
-    assert not next(style for style in first['styles'] if style['id'] == 'emaki')['video_available']
+    assert selected['appearance.style'] == 'limma' and selected['appearance.accent'] == 'rose'
+    assert next(style for style in first['styles'] if style['id'] == 'limma')['selected']
+    assert not next(style for style in first['styles'] if style['id'] == 'limma')['video_available']
     fragment = Path(first['generation_path'], 'niri.kdl').read_text()
-    assert 'emaki-wallpaper' not in fragment and 'emaki-backdrop' not in fragment
-    source = base / 'config/emaki/settings.toml'
+    assert 'limma-wallpaper' not in fragment and 'limma-backdrop' not in fragment
+    source = base / 'config/limma/settings.toml'
     before = source.read_bytes()
     call('set', 'appearance.style', '08-violet-light', status='rejected')
     assert source.read_bytes() == before
@@ -181,11 +181,11 @@ with tempfile.TemporaryDirectory(prefix='emaki-theme-switch-') as temporary:
     assert len(entry['changes']) == 5, entry
     cursor = call('set', 'appearance.cursor', 'white', status='committed')
     undone = call('undo', second['change_id'], status='committed')
-    assert values(undone)['appearance.style'] == 'emaki'
+    assert values(undone)['appearance.style'] == 'limma'
     assert values(undone)['appearance.cursor'] == 'white'
     undone_cursor = call('undo', cursor['change_id'], status='committed')
     assert values(undone_cursor)['appearance.cursor'] == 'dark'
-    assert values(undone_cursor)['appearance.style'] == 'emaki'
+    assert values(undone_cursor)['appearance.style'] == 'limma'
     assert values(undone_cursor)['appearance.accent'] == 'rose'
     reset = call('reset', 'appearance.style', status='committed')
     for key in ('style', 'wallpaper', 'overview_video', 'overview_still'):
@@ -193,7 +193,7 @@ with tempfile.TemporaryDirectory(prefix='emaki-theme-switch-') as temporary:
     assert values(reset)['appearance.accent'] == 'rose'
     assert values(reset)['appearance.cursor'] == 'dark'
     restored_bundle = call('undo', reset['change_id'], status='committed')
-    assert values(restored_bundle)['appearance.style'] == 'emaki'
+    assert values(restored_bundle)['appearance.style'] == 'limma'
     assert values(restored_bundle)['appearance.cursor'] == 'dark'
     before_reset = values(call('set', 'appearance.style', '07-blue-light', status='committed'))
     reset = call('reset', 'appearance.wallpaper', status='committed')
@@ -225,10 +225,10 @@ with tempfile.TemporaryDirectory(prefix='emaki-theme-switch-') as temporary:
             assert values(plain)[key] == value, key
     entry = next(entry for entry in call('history')['history'] if entry['id'] == plain['change_id'])
     assert [change['key'] for change in entry['changes']] == ['appearance.wallpaper'], entry
-    call('set', 'appearance.style', 'emaki', status='committed')
+    call('set', 'appearance.style', 'limma', status='committed')
     overview = call('set', 'appearance.overview_background', 'catalog:07-blue-light', status='committed')
-    assert next(style for style in overview['styles'] if style['id'] == 'emaki')['selected']
+    assert next(style for style in overview['styles'] if style['id'] == 'limma')['selected']
     reset_overview = call('reset', 'appearance.overview_background', status='committed')
     assert values(reset_overview)['appearance.overview_video'] == ''
     assert values(reset_overview)['appearance.overview_still'] == defaults['appearance.overview_still']
-    print('PASS: fresh and skeleton Emaki/automatic-cursor defaults without overrides; chosen wallpaper preserved; wallpaper-only ribbon strip; theme transactions, reset, undo, schedule/cursor independence and stock validator')
+    print('PASS: fresh and skeleton LIMMA/automatic-cursor defaults without overrides; chosen wallpaper preserved; wallpaper-only ribbon strip; theme transactions, reset, undo, schedule/cursor independence and stock validator')

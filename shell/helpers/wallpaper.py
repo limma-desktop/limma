@@ -137,7 +137,7 @@ def sharp_cache(path, pw, ph, mode, offset, source_info=None):
         identity = ('sharp-v1', str(path), info.st_dev, info.st_ino, info.st_size,
                     info.st_mtime_ns, info.st_ctime_ns, pw, ph, mode, offset)
         key = hashlib.sha256(repr(identity).encode()).hexdigest()
-        directory = Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache') / 'emaki/wallpaper-sharp'
+        directory = Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache') / 'limma/wallpaper-sharp'
         directory.mkdir(parents=True, mode=0o700, exist_ok=True)
         directory_info = directory.lstat()
         if not stat.S_ISDIR(directory_info.st_mode) or directory_info.st_uid != os.getuid():
@@ -277,7 +277,7 @@ def compositor_query(endpoint, request):
 
 def compositor_wallpaper(endpoint):
     """The compositor's wallpaper status; OSError when it does not answer."""
-    return compositor_query(endpoint, 'EmakiWallpaper')
+    return compositor_query(endpoint, 'LIMMAWallpaper')
 
 
 def publication_geometry():
@@ -334,7 +334,7 @@ def current_wallpaper_config(config_root, *, strict=False, wait=None):
             if wait:
                 raise WallpaperPending() from None
     try:
-        source = Path(config_root) / 'emaki/settings.toml'
+        source = Path(config_root) / 'limma/settings.toml'
         data = bounded_no_symlinks(source, MAX_CONFIG)[0] if strict else bounded_read(source, MAX_CONFIG)
         settings = tomllib.loads(data.decode())
         appearance = settings.get('appearance', {})
@@ -344,11 +344,11 @@ def current_wallpaper_config(config_root, *, strict=False, wait=None):
         if isinstance(path, str) and Path(path).is_absolute() and '\0' not in path:
             # Session-only dependency: the isolated published-image reader does
             # not load local modules or inspect personal settings.
-            import emaki_paths
+            import limma_paths
             # The former managed landscape choice keeps its meaning after the
             # packaged static fallback changes to cubes, even during IPC recovery.
-            if Path(path) == Path(emaki_paths.DATADIR) / 'wallpaper/fallback.png':
-                path = str(Path(emaki_paths.DATADIR) / 'wallpaper/ring.png')
+            if Path(path) == Path(limma_paths.DATADIR) / 'wallpaper/fallback.png':
+                path = str(Path(limma_paths.DATADIR) / 'wallpaper/ring.png')
             return {'default': {'path': path, 'mode': 'center'}}
     except (OSError, ValueError, UnicodeError):
         pass
@@ -368,7 +368,7 @@ def texture(width, height, scale, output, variant='glass'):
     pw, ph = round(width * scale), round(height * scale)
     if pw * ph > MAX_OUTPUT:
         return {'state': 'output_limit'}
-    published_root = os.environ.get('EMAKI_GREETER_WALLPAPER_ROOT', '')
+    published_root = os.environ.get('LIMMA_GREETER_WALLPAPER_ROOT', '')
     config_root = Path(published_root or os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config')
     try:
         if published_root:

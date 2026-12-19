@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""
-"Project-Id-Version: Emaki\n"
+"Project-Id-Version: LIMMA\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -118,7 +118,7 @@ msgstr ""
 msgid "Usage: backend.py {serve|remind|snapshot}"
 msgstr ""
 
-msgid "Usage: emaki-notes [--note ID]"
+msgid "Usage: limma-notes [--note ID]"
 msgstr ""
 
 msgid "not an object"

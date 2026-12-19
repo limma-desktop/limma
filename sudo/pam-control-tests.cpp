@@ -12,7 +12,7 @@
 #include <security/pam_appl.h>
 #include <sys/wait.h>
 #include <unistd.h>
-using namespace emaki::sudo_channel;
+using namespace limma::sudo_channel;
 // Emulate sudo's root IDs inside this test process without changing OS
 // identity. This catches accidental process-UID checks in the loaded fixture
 // module.
@@ -38,9 +38,9 @@ int conversation(int, const pam_message **, pam_response **, void *) {
   return PAM_CONV_ERR;
 }
 int main(int argc, char **argv) {
-  const char *argumentModule = getenv("EMAKI_TEST_ARGUMENT_MODULE");
-  const char *argumentStack = getenv("EMAKI_TEST_ARGUMENT_STACK");
-  const char *argumentInstalled = getenv("EMAKI_TEST_ARGUMENT_INSTALLED");
+  const char *argumentModule = getenv("LIMMA_TEST_ARGUMENT_MODULE");
+  const char *argumentStack = getenv("LIMMA_TEST_ARGUMENT_STACK");
+  const char *argumentInstalled = getenv("LIMMA_TEST_ARGUMENT_INSTALLED");
   assert(argumentModule || argc == 4);
   std::string module =
       std::filesystem::absolute(argumentModule ? argumentModule : argv[1]);
@@ -65,21 +65,21 @@ int main(int argc, char **argv) {
     return 1;
   }
   auto setup =
-      reinterpret_cast<void (*)(int, int)>(dlsym(handle, "emaki_test_setup"));
+      reinterpret_cast<void (*)(int, int)>(dlsym(handle, "limma_test_setup"));
   auto connections =
-      reinterpret_cast<int (*)()>(dlsym(handle, "emaki_test_connections"));
+      reinterpret_cast<int (*)()>(dlsym(handle, "limma_test_connections"));
   auto verified =
-      reinterpret_cast<int (*)()>(dlsym(handle, "emaki_test_verified"));
-  auto next = reinterpret_cast<int (*)()>(dlsym(handle, "emaki_test_next"));
+      reinterpret_cast<int (*)()>(dlsym(handle, "limma_test_verified"));
+  auto next = reinterpret_cast<int (*)()>(dlsym(handle, "limma_test_next"));
   auto retry =
-      reinterpret_cast<void (*)(int)>(dlsym(handle, "emaki_test_retry"));
+      reinterpret_cast<void (*)(int)>(dlsym(handle, "limma_test_retry"));
   auto rejected =
-      reinterpret_cast<int (*)()>(dlsym(handle, "emaki_test_rejected"));
-  auto ack = reinterpret_cast<void (*)()>(dlsym(handle, "emaki_test_ack"));
-  auto deny = reinterpret_cast<void (*)()>(dlsym(handle, "emaki_test_deny"));
+      reinterpret_cast<int (*)()>(dlsym(handle, "limma_test_rejected"));
+  auto ack = reinterpret_cast<void (*)()>(dlsym(handle, "limma_test_ack"));
+  auto deny = reinterpret_cast<void (*)()>(dlsym(handle, "limma_test_deny"));
   assert(setup && connections && verified && next && retry && rejected && ack &&
          deny);
-  char directory[] = "/tmp/emaki-pam-test-XXXXXX";
+  char directory[] = "/tmp/limma-pam-test-XXXXXX";
   assert(mkdtemp(directory));
   auto write = [&](const char *name, const std::string &body) {
     std::ofstream file(std::string(directory) + "/" + name);
@@ -111,7 +111,7 @@ int main(int argc, char **argv) {
     // A broker cancellation would fail if transport were contacted.
     setup(3, 0);
     auto pamh = start("fallback");
-    bool contact = getenv("EMAKI_TEST_ARGUMENT_CONTACT") != nullptr;
+    bool contact = getenv("LIMMA_TEST_ARGUMENT_CONTACT") != nullptr;
     int expected = contact ? PAM_ABORT : PAM_SUCCESS;
     assert(pam_authenticate(pamh, 0) == expected);
     assert(connections() == (contact ? 1 : 0));
@@ -144,18 +144,18 @@ int main(int argc, char **argv) {
     pid_t child = fork();
     assert(child >= 0);
     if (!child) {
-      assert(setenv("EMAKI_TEST_ARGUMENT_MODULE", module.c_str(), 1) == 0);
-      assert(setenv("EMAKI_TEST_ARGUMENT_STACK", argv[2], 1) == 0);
-      assert(setenv("EMAKI_TEST_ARGUMENT_INSTALLED", argv[3], 1) == 0);
+      assert(setenv("LIMMA_TEST_ARGUMENT_MODULE", module.c_str(), 1) == 0);
+      assert(setenv("LIMMA_TEST_ARGUMENT_STACK", argv[2], 1) == 0);
+      assert(setenv("LIMMA_TEST_ARGUMENT_INSTALLED", argv[3], 1) == 0);
       assert(unsetenv("SUDO_ASKPASS") == 0);
-      assert(unsetenv("EMAKI_TEST_ARGUMENT_CONTACT") == 0);
+      assert(unsetenv("LIMMA_TEST_ARGUMENT_CONTACT") == 0);
       if (askpass)
         assert(setenv("SUDO_ASKPASS", askpass, 1) == 0);
       // Neither an environment value nor a longer name is the requested key.
-      assert(setenv("EMAKI_TEST_ENV_VALUE", "SUDO_ASKPASS=/unused", 1) == 0);
+      assert(setenv("LIMMA_TEST_ENV_VALUE", "SUDO_ASKPASS=/unused", 1) == 0);
       assert(setenv("SUDO_ASKPASS_SUFFIX", "/unused", 1) == 0);
       if (contact)
-        assert(setenv("EMAKI_TEST_ARGUMENT_CONTACT", "1", 1) == 0);
+        assert(setenv("LIMMA_TEST_ARGUMENT_CONTACT", "1", 1) == 0);
       std::vector<char *> childArgs{argv[0]};
       for (const auto &argument : arguments)
         childArgs.push_back(const_cast<char *>(argument.c_str()));

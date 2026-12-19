@@ -5,11 +5,11 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as C
 import Quickshell
-import "file:@EMAKI_DATADIR@/shell" as Shell
+import "file:@LIMMA_DATADIR@/shell" as Shell
 import "ManagerLogic.js" as Logic
 import "StorefrontData.js" as DiscoveryData
 import "StorefrontLogic.js" as DiscoveryLogic
-import "file:@EMAKI_DATADIR@/shell/SystemIcons.js" as SystemIcons
+import "file:@LIMMA_DATADIR@/shell/SystemIcons.js" as SystemIcons
 
 Rectangle {
     id: view
@@ -217,8 +217,8 @@ Rectangle {
         return row.name === selected.package || row.name === selected.ref
             || selected.kind === "flatpak" && String(row.name).split("/")[1] === selected.id;
     }
-    readonly property string noSnapshotsText: qsTranslate("ManagerView", "This computer does not support system snapshots, so AUR installs are unavailable. Emaki needs a snapshot before installing from the AUR. You can still browse.")
-    readonly property string installedNote: qsTranslate("ManagerView", "Programs marked “Part of Emaki” keep the system working and cannot be removed here.")
+    readonly property string noSnapshotsText: qsTranslate("ManagerView", "This computer does not support system snapshots, so AUR installs are unavailable. LIMMA needs a snapshot before installing from the AUR. You can still browse.")
+    readonly property string installedNote: qsTranslate("ManagerView", "Programs marked “Part of LIMMA” keep the system working and cannot be removed here.")
     function source(row: var): string { return row.sourceLabel || (row.kind === "flatpak" ? "Flathub" : row.kind === "aur" ? "AUR" : "Arch"); }
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Slash && !(Window.activeFocusItem instanceof TextInput)) {
@@ -517,7 +517,7 @@ Rectangle {
                                 spacing: 4
                                 ManagerLabel { text: qsTranslate("ManagerView", "AUR — programs from the community"); font.weight: Font.DemiBold }
                                 ManagerLabel {
-                                    text: view.programs.aurEnabled ? qsTranslate("ManagerView", "Open. Anyone can publish there and nobody checks it, neither Emaki nor Arch.")
+                                    text: view.programs.aurEnabled ? qsTranslate("ManagerView", "Open. Anyone can publish there and nobody checks it, neither LIMMA nor Arch.")
                                         : qsTranslate("ManagerView", "What Arch and Flathub do not have, published by other people. Closed until you read what it means and open it.")
                                     color: Shell.ShellPalette.managerDim; font.pixelSize: 13
                                 }
@@ -770,10 +770,10 @@ Rectangle {
                         }
                     }
                     Shelf {
-                        // Emaki's own optional packages; which ones is data (update-manager/emaki-shelf.json).
-                        objectName: "emaki-shelf"
-                        title: qsTranslate("ManagerView", "From Emaki")
-                        note: qsTranslate("ManagerView", "Emaki’s own extras. Each installs with one button.")
+                        // LIMMA's own optional packages; which ones is data (update-manager/limma-shelf.json).
+                        objectName: "limma-shelf"
+                        title: qsTranslate("ManagerView", "From LIMMA")
+                        note: qsTranslate("ManagerView", "LIMMA’s own extras. Each installs with one button.")
                         visible: view.programs.shelf.length > 0
                         GridLayout {
                             Layout.fillWidth: true
@@ -1083,7 +1083,7 @@ Rectangle {
         property bool installedRow: false
         property bool packageRow: false
         readonly property bool aur: row.kind === "aur" && !installedRow
-        readonly property bool partOfEmaki: installedRow && Logic.partOfEmaki(row)
+        readonly property bool partOfLIMMA: installedRow && Logic.partOfLIMMA(row)
         readonly property bool aurRefused: aur && view.programs.aurKnown && !view.programs.aurSnapshots
         objectName: packageRow ? "package-row-" + row.package : installedRow ? "installed-row-" + (row.package || row.id) : "program-row-" + (row.package || row.id)
         // When the tags and buttons would leave the name too little room, they go under it.
@@ -1140,14 +1140,14 @@ Rectangle {
                 id: rowEnd
                 readonly property bool flags: rowItem.aur && (rowItem.row.orphan || rowItem.row.outOfDate)
                 readonly property bool installedTag: !rowItem.installedRow && !!rowItem.row.installed
-                readonly property bool removable: !rowItem.partOfEmaki && (rowItem.row.actions || []).includes("remove") && (rowItem.installedRow || rowItem.packageRow && rowItem.row.installed)
+                readonly property bool removable: !rowItem.partOfLIMMA && (rowItem.row.actions || []).includes("remove") && (rowItem.installedRow || rowItem.packageRow && rowItem.row.installed)
                 readonly property bool installable: !rowItem.installedRow && !rowItem.row.installed
                 readonly property real rowWidth: {
-                    const widths = [[flags, flagsLabel], [rowItem.aur, votesTag], [rowItem.partOfEmaki, emakiTag], [installedTag, installedTagItem],
+                    const widths = [[flags, flagsLabel], [rowItem.aur, votesTag], [rowItem.partOfLIMMA, limmaTag], [installedTag, installedTagItem],
                                     [removable, removeButton], [installable, installButton]].filter(pair => pair[0]).map(pair => pair[1].implicitWidth);
                     return widths.reduce((total, width) => total + width, 0) + Math.max(0, widths.length - 1) * columnSpacing;
                 }
-                visible: flags || rowItem.aur || rowItem.partOfEmaki || installedTag || removable || installable
+                visible: flags || rowItem.aur || rowItem.partOfLIMMA || installedTag || removable || installable
                 Layout.row: rowItem.stacked ? 1 : 0; Layout.column: rowItem.stacked ? 1 : 2
                 Layout.fillWidth: rowItem.stacked
                 // Measured from the row, not from itself: its own width follows its columns.
@@ -1168,10 +1168,10 @@ Rectangle {
                     text: rowItem.row.votes === null || rowItem.row.votes === undefined ? qsTranslate("ManagerView", "Votes unknown") : Shell.Translation.englishPlural(qsTranslate("ManagerView", "%1 vote(s)", "", rowItem.row.votes), rowItem.row.votes).arg(Logic.groupedCount(rowItem.row.votes))
                 }
                 Tag {
-                    id: emakiTag
-                    objectName: "part-of-emaki"
-                    visible: rowItem.partOfEmaki
-                    text: qsTranslate("ManagerView", "Part of Emaki")
+                    id: limmaTag
+                    objectName: "part-of-limma"
+                    visible: rowItem.partOfLIMMA
+                    text: qsTranslate("ManagerView", "Part of LIMMA")
                 }
                 Tag {
                     id: installedTagItem
@@ -1276,7 +1276,7 @@ Rectangle {
                     ManagerLabel { objectName: "program-preview-error"; text: view.programs.message; visible: text !== ""; color: Shell.ShellPalette.managerError }
                     ManagerLabel {
                         visible: previewColumn.aurPlan
-                        text: qsTranslate("ManagerView", "Nobody checked how these programs are built, neither Emaki nor Arch. Their build instructions run on this computer while the program is built. Building also brings the system up to date first.")
+                        text: qsTranslate("ManagerView", "Nobody checked how these programs are built, neither LIMMA nor Arch. Their build instructions run on this computer while the program is built. Building also brings the system up to date first.")
                         font.pixelSize: 13
                     }
                     ManagerLabel {
@@ -1442,8 +1442,8 @@ Rectangle {
                 ManagerLabel { text: qsTranslate("ManagerView", "WHY IT IS USEFUL"); font.pixelSize: 12; font.weight: Font.DemiBold; color: Shell.ShellPalette.managerDim; font.letterSpacing: .8 }
                 ManagerLabel { text: qsTranslate("ManagerView", "Here is what the regular catalog lacks: programs that are not in Arch or Flathub, official builds of some programs, the newest versions, rare tools, drivers and fonts. If a program is nowhere else, it is probably here. Someone from the community published it and maintains it."); lineHeight: 1.35 }
                 ManagerLabel { text: qsTranslate("ManagerView", "WHAT YOU RISK"); font.pixelSize: 12; font.weight: Font.DemiBold; color: Shell.ShellPalette.managerDim; font.letterSpacing: .8 }
-                ManagerLabel { text: qsTranslate("ManagerView", "Anyone can publish a program here and nobody checks it, neither Emaki nor Arch. A program can fail to work, break your system, or contain malware — for example, code that steals passwords or files. You cannot tell a good one from a bad one in advance here."); lineHeight: 1.35 }
-                ManagerLabel { text: qsTranslate("ManagerView", "WHAT EMAKI DOES"); font.pixelSize: 12; font.weight: Font.DemiBold; color: Shell.ShellPalette.managerDim; font.letterSpacing: .8 }
+                ManagerLabel { text: qsTranslate("ManagerView", "Anyone can publish a program here and nobody checks it, neither LIMMA nor Arch. A program can fail to work, break your system, or contain malware — for example, code that steals passwords or files. You cannot tell a good one from a bad one in advance here."); lineHeight: 1.35 }
+                ManagerLabel { text: qsTranslate("ManagerView", "WHAT LIMMA DOES"); font.pixelSize: 12; font.weight: Font.DemiBold; color: Shell.ShellPalette.managerDim; font.letterSpacing: .8 }
                 ManagerLabel {
                     text: qsTranslate("ManagerView", "A system snapshot before every install. If something broke, the install can be undone. A snapshot does not protect against stolen data.")
                     lineHeight: 1.35

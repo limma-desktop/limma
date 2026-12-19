@@ -13,7 +13,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-namespace emaki::sudo_channel {
+namespace limma::sudo_channel {
 namespace {
 // Native sudo 1.9.17 timestamp v2 ABI, Linux LP64.
 struct Record {
@@ -333,4 +333,4 @@ bool disableTimestamps(const char *directory, uid_t uid,
   } while (batch.cursor.next != batch.cursor.end || !held.empty());
   return true;
 }
-} // namespace emaki::sudo_channel
+} // namespace limma::sudo_channel

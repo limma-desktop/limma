@@ -33,14 +33,14 @@ with tempfile.TemporaryDirectory(prefix='network-settings-') as temporary:
                XDG_STATE_HOME=str(base / 'state'), XDG_RUNTIME_DIR=str(runtime_path(base)),
                QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
                QT_QUICK_CONTROLS_STYLE='Basic', QML_DISABLE_DISK_CACHE='1',
-               EMAKI_BIN='', EMAKI_SHELL_TRAY='0',
+               LIMMA_BIN='', LIMMA_SHELL_TRAY='0',
                DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
                DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
     for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'QT_QPA_PLATFORMTHEME'):
         env.pop(key, None)
     commands = base / 'bin'
     commands.mkdir()
-    helper = commands / 'emaki-settings-network'
+    helper = commands / 'limma-settings-network'
     # Removing the fixture must not fall through to an installed machine helper.
     quickshell = shutil.which('qs')
     assert quickshell, 'Quickshell is required'

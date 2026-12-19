@@ -48,7 +48,7 @@ ShellRoot {
                 content.active = true;
                 content.setSource("OverviewVideoContent.qml");
                 tryCompare(content, "status", Loader.Ready);
-                content.item.fallbackPath = Quickshell.env("EMAKI_TEST_STILL");
+                content.item.fallbackPath = Quickshell.env("LIMMA_TEST_STILL");
                 content.item.stillPath = "/missing-picture.png";
                 content.item.playing = true;
                 tryCompare(content.item, "stillFailed", true);
@@ -57,7 +57,7 @@ ShellRoot {
                 const notice = findChild(content.item, "overview-failure");
                 verify(notice.visible && notice.text.length > 0);
                 compare(content.item.decoderLoaded, false);
-                content.item.stillPath = Quickshell.env("EMAKI_TEST_STILL");
+                content.item.stillPath = Quickshell.env("LIMMA_TEST_STILL");
                 tryCompare(content.item, "stillFailed", false);
                 tryCompare(still, "status", Image.Ready);
                 verify(!notice.visible);
@@ -70,7 +70,7 @@ ShellRoot {
                 compare(content.item.decoderLoaded, false);
                 compare(content.item.localUrl("/tmp/a #?.mp4"), "file:///tmp/a%20%23%3F.mp4");
                 compare(content.item.localUrl("https://example.com/x"), "");
-                content.item.videoPath = Quickshell.env("EMAKI_TEST_VIDEO");
+                content.item.videoPath = Quickshell.env("LIMMA_TEST_VIDEO");
                 compare(content.item.decoderLoaded, false);
                 content.item.playing = true;
                 tryCompare(content.item, "videoReady", true, 8000);
@@ -83,7 +83,7 @@ ShellRoot {
                 content.item.videoPath = "/missing-video.mp4";
                 tryCompare(content.item, "failed", true, 8000);
                 compare(content.item.decoderLoaded, false);
-                content.item.videoPath = Quickshell.env("EMAKI_TEST_VIDEO");
+                content.item.videoPath = Quickshell.env("LIMMA_TEST_VIDEO");
                 tryCompare(content.item, "videoReady", true, 8000);
                 compare(content.item.failed, false);
                 // A transient failure must retry the same video after overview close.

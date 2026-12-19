@@ -25,8 +25,8 @@ with tempfile.TemporaryDirectory(prefix='pairing-', dir=EVIDENCE) as folder:
                XDG_CACHE_HOME=str(profile / 'cache'), XDG_RUNTIME_DIR=str(runtime_path(profile)),
                TMPDIR=str(profile / 'tmp'), QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
                QT_SCALE_FACTOR='1', QML_DISABLE_DISK_CACHE='1', PYTHONDONTWRITEBYTECODE='1',
-               EMAKI_BIN='/usr/bin/true', EMAKI_SETTINGS_PROFILE='', EMAKI_SHELL_NOTIFICATIONS='0',
-               EMAKI_SHELL_TRAY='0', EMAKI_TEST_MPRIS='0',
+               LIMMA_BIN='/usr/bin/true', LIMMA_SETTINGS_PROFILE='', LIMMA_SHELL_NOTIFICATIONS='0',
+               LIMMA_SHELL_TRAY='0', LIMMA_TEST_MPRIS='0',
                DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(profile / 'no-session'),
                DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(profile / 'no-system'))
     for name in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'QT_SCREEN_SCALE_FACTORS',

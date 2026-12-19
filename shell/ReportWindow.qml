@@ -6,7 +6,7 @@ import Quickshell
 
 FloatingWindow {
     id: window
-    readonly property bool identified: Translation.identify(viewObject.Window.window, "emaki-report")
+    readonly property bool identified: Translation.identify(viewObject.Window.window, "limma-report")
     required property var controller
     property bool loadWallpaper: true
     readonly property alias view: viewObject

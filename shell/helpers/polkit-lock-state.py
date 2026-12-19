@@ -24,7 +24,7 @@ def blocked(environ=None):
         display = Path(environ.get('WAYLAND_DISPLAY', 'wayland-0'))
         display = display if display.is_absolute() else base / display
         namespace = hashlib.sha256(os.fsencode(str(display.resolve()))).hexdigest()[:16]
-        directory = base / ('emaki-lock-' + namespace)
+        directory = base / ('limma-lock-' + namespace)
         try:
             info = directory.lstat()
         except FileNotFoundError:
@@ -75,7 +75,7 @@ def main():
         display = Path(os.environ.get('WAYLAND_DISPLAY', 'wayland-0'))
         display = display if display.is_absolute() else base / display
         namespace = hashlib.sha256(os.fsencode(str(display.resolve()))).hexdigest()[:16]
-        directory = base / ('emaki-lock-' + namespace)
+        directory = base / ('limma-lock-' + namespace)
         generation = 0
         requests = bytearray()
         watches = {}

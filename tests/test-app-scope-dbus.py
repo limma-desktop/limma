@@ -58,24 +58,24 @@ def call(conn, sender, path, interface, method, parameters, invocation):
         return GLib.SOURCE_REMOVE
     GLib.timeout_add(250, reply)
 def acquired(conn, name):
-    conn.register_object('/org/emaki/ScopeActivation', node.interfaces[0], call, None, None)
-Gio.bus_own_name(Gio.BusType.SESSION, 'org.emaki.ScopeActivation', Gio.BusNameOwnerFlags.NONE,
+    conn.register_object('/org/limma/ScopeActivation', node.interfaces[0], call, None, None)
+Gio.bus_own_name(Gio.BusType.SESSION, 'org.limma.ScopeActivation', Gio.BusNameOwnerFlags.NONE,
                 acquired, None, None)
 GLib.timeout_add_seconds(10, loop.quit)
 loop.run()
 ''')
-(root / 'services/org.emaki.ScopeActivation.service').write_text(
-    '[D-BUS Service]\nName=org.emaki.ScopeActivation\nExec=' + sys.executable + ' -B ' + str(service) + '\n')
-desktop = root / 'data/applications/org.emaki.ScopeActivation.desktop'
+(root / 'services/org.limma.ScopeActivation.service').write_text(
+    '[D-BUS Service]\nName=org.limma.ScopeActivation\nExec=' + sys.executable + ' -B ' + str(service) + '\n')
+desktop = root / 'data/applications/org.limma.ScopeActivation.desktop'
 desktop.write_text('[Desktop Entry]\nType=Application\nName=Scope activation\n'
                    'Exec=/usr/bin/false\nDBusActivatable=true\nMimeType=text/plain;\n')
-(root / 'config/mimeapps.list').write_text('[Default Applications]\ntext/plain=org.emaki.ScopeActivation.desktop\n')
+(root / 'config/mimeapps.list').write_text('[Default Applications]\ntext/plain=org.limma.ScopeActivation.desktop\n')
 subprocess.run(['busctl', '--user', 'call', 'org.freedesktop.DBus', '/org/freedesktop/DBus',
                 'org.freedesktop.DBus', 'ReloadConfig'], check=True, capture_output=True)
 for i in range(10):
     # Wait for the previous service to leave the bus, never reuse a warm owner.
     until = time.monotonic() + 3
-    while subprocess.run(['busctl', '--user', 'status', 'org.emaki.ScopeActivation'],
+    while subprocess.run(['busctl', '--user', 'status', 'org.limma.ScopeActivation'],
                          capture_output=True).returncode == 0:
         assert time.monotonic() < until
         time.sleep(.02)

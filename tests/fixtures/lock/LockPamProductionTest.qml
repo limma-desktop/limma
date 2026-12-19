@@ -15,12 +15,12 @@ Scope {
         onTriggered: {
             // Read the real PamContext default without assigning configDirectory and
             // without attempting authentication against an administrator's PAM stack.
-            if (production.context.configDirectory !== "/etc/pam.d" || production.context.config !== "emaki-lock") {
+            if (production.context.configDirectory !== "/etc/pam.d" || production.context.config !== "limma-lock") {
                 console.error("LOCK_PAM_PRODUCTION_PATH_FAILED");
                 Qt.exit(1);
                 return;
             }
-            console.log("LOCK_PAM_PRODUCTION_PATH /etc/pam.d/emaki-lock");
+            console.log("LOCK_PAM_PRODUCTION_PATH /etc/pam.d/limma-lock");
             Qt.quit();
         }
     }

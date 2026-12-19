@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Io
 
 // Night Light = wlsunset held at one temperature (chosen 2026-09-23).
-// State survives restarts in $XDG_STATE_HOME/emaki/night-light.json.
+// State survives restarts in $XDG_STATE_HOME/limma/night-light.json.
 // Optional custom hours use local time and keep the same guarded child.
 // wlsunset has no "fixed temperature" mode: -t K -T K+1 keeps it within 1 K of the
 // target whatever the time of day (high must be strictly above low, main.c).
@@ -71,7 +71,7 @@ Scope {
     property bool installed: false
     property string checkState: "idle"
     readonly property string state: failed ? "failed" : !enabled ? "disabled" : checkState !== "ready" ? (checkState === "idle" || checkState === "pending" ? "checking" : checkState) : !installed ? "not_installed" : runner.running ? "on" : on ? "starting" : "off"
-    readonly property string statePath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/emaki/night-light.json"
+    readonly property string statePath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/limma/night-light.json"
     property bool restored: false
     // A file written by a newer shell (it outlives a system rollback in /home): its format is
     // unknown here, so it is neither read nor overwritten during this run.
@@ -225,7 +225,7 @@ Scope {
     // The guard ends wlsunset when this stdin pipe closes, so a dead shell never leaves the screen tinted.
     Process {
         id: runner
-        command: [Quickshell.env("EMAKI_PYTHON") || "python3", "-B", Quickshell.shellPath("helpers/child-guard.py"), Quickshell.env("EMAKI_WLSUNSET") || "wlsunset"].concat(night.sunsetArgs)
+        command: [Quickshell.env("LIMMA_PYTHON") || "python3", "-B", Quickshell.shellPath("helpers/child-guard.py"), Quickshell.env("LIMMA_WLSUNSET") || "wlsunset"].concat(night.sunsetArgs)
         stdinEnabled: true
         stderr: SplitParser {
             onRead: _line => {}

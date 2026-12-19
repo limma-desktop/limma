@@ -113,7 +113,7 @@ ShellRoot {
             button("settings-reset-confirm").clicked();
             verify(!review.visible);
             tryCompare(resetter, "state", "done", 15000);
-            compare(resetter.message, "Emaki settings are back to their defaults.");
+            compare(resetter.message, "LIMMA settings are back to their defaults.");
             // The running stores read their files again: defaults now.
             compare(JSON.stringify(dock.pinned), JSON.stringify(dock.defaultPins));
             compare(dock.pinsChosen, false);
@@ -162,15 +162,15 @@ ShellRoot {
             tryCompare(resetter, "state", "done", 15000);
             verify(resetter.undoable);
             compare(resetter.backupId, secondId);
-            compare(resetter.message, "Your previous Emaki settings could not be restored. Try Undo again.");
+            compare(resetter.message, "Your previous LIMMA settings could not be restored. Try Undo again.");
             compare(notices.offered.length, 4);
             compare(notices.offered[3].action, "settings-reset-undo:" + secondId);
-            compare(notices.offered[3].summary, "Your previous Emaki settings could not be restored. Try Undo again.");
+            compare(notices.offered[3].summary, "Your previous LIMMA settings could not be restored. Try Undo again.");
             reopened.active = true;
             tryVerify(() => reopened.item !== null);
             const again = button("settings-reset-undo", reopened.item);
             verify(again !== null && again.visible && again.text === "Undo");
-            compare(findChild(reopened.item, "settings-reset-emaki").explanation, "Your previous Emaki settings could not be restored. Try Undo again.");
+            compare(findChild(reopened.item, "settings-reset-limma").explanation, "Your previous LIMMA settings could not be restored. Try Undo again.");
             verify(button("settings-reset-undo") !== null);
             // The retry from the new notice restores the second backup: still the defaults.
             notices.localActionRequested(notices.offered[3].action);
@@ -192,7 +192,7 @@ ShellRoot {
                 button("settings-reset-start").clicked();
                 button("settings-reset-confirm").clicked();
                 tryCompare(resetter, "state", "failed", 15000);
-                compare(resetter.message, "Emaki settings could not be reset. Nothing was changed.");
+                compare(resetter.message, "LIMMA settings could not be reset. Nothing was changed.");
             }
         }
         onCompletedChanged: if (completed)

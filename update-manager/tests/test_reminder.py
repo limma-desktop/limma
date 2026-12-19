@@ -151,11 +151,11 @@ class Notifications(unittest.TestCase):
         with patch.object(reminder.subprocess, 'run', return_value=Mock(returncode=1)) as run:
             self.assertIsNone(reminder.offer_report('update'))
         run.assert_called_once()
-        self.assertEqual(run.call_args.args[0], ['emaki-shell', 'call', 'report', 'offer', 'update'])
+        self.assertEqual(run.call_args.args[0], ['limma-shell', 'call', 'report', 'offer', 'update'])
         self.assertLessEqual(run.call_args.kwargs['timeout'], 5)
         self.assertIs(run.call_args.kwargs['stdin'], reminder.subprocess.DEVNULL)
         self.assertNotIn('shell', run.call_args.kwargs)
-        for error in (OSError, reminder.subprocess.TimeoutExpired('emaki-shell', 5)):
+        for error in (OSError, reminder.subprocess.TimeoutExpired('limma-shell', 5)):
             with patch.object(reminder.subprocess, 'run', side_effect=error):
                 self.assertIsNone(reminder.offer_report('update'))
 

@@ -34,7 +34,7 @@ Scope {
     }
     Process {
         id: process
-        command: [Quickshell.env("EMAKI_PYTHON") || "python3", "-B", job.helper]
+        command: [Quickshell.env("LIMMA_PYTHON") || "python3", "-B", job.helper]
         stdinEnabled: true
         onStarted: {
             write(JSON.stringify(job.request) + "\n");

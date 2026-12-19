@@ -7,10 +7,10 @@ import Quickshell
 Item {
     id: policy
     property bool skipIntro: false
-    property bool autoHide: Quickshell.env("EMAKI_SHELL_BAR_AUTOHIDE") === "1"
+    property bool autoHide: Quickshell.env("LIMMA_SHELL_BAR_AUTOHIDE") === "1"
     property bool autoHideFullscreen: true
     readonly property string hideMode: autoHide ? (autoHideFullscreen ? "always" : "desktop") : (autoHideFullscreen ? "fullscreen" : "never")
-    property bool overviewWorkspaces: Quickshell.env("EMAKI_SHELL_OVERVIEW_WORKSPACES") !== "0"
+    property bool overviewWorkspaces: Quickshell.env("LIMMA_SHELL_OVERVIEW_WORKSPACES") !== "0"
     property bool overview: false
     property string presentation: "unknown"
     property string knownPresentation: "unknown"

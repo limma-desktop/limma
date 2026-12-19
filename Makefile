@@ -3,59 +3,59 @@
 
 PREFIX  ?= /usr
 DESTDIR ?=
-DATADIR ?= $(PREFIX)/share/emaki
-LIBEXECDIR ?= $(PREFIX)/libexec/emaki
-LOCALSTATEDIR ?= /var/lib/emaki
-EMAKI_PYTHON ?= $(PREFIX)/bin/python3
+DATADIR ?= $(PREFIX)/share/limma
+LIBEXECDIR ?= $(PREFIX)/libexec/limma
+LOCALSTATEDIR ?= /var/lib/limma
+LIMMA_PYTHON ?= $(PREFIX)/bin/python3
 
 # Other packages' files and system defaults: where the host installs them, not under PREFIX.
-EMAKI_XKB_RULES  ?= /usr/share/X11/xkb/rules/evdev.lst
-EMAKI_PAM_KWALLET_INIT ?= /usr/lib/pam_kwallet_init
-EMAKI_XDG_DATA_DIRS_DEFAULT ?= /usr/local/share:/usr/share
-EMAKI_TRUSTED_PATH ?= /usr/bin
-EMAKI_QS ?= /usr/bin/qs
-EMAKI_QMLDIR ?= /usr/lib/qt6/qml
-EMAKI_QT_PLUGINSDIR ?= /usr/lib/qt6/plugins
+LIMMA_XKB_RULES  ?= /usr/share/X11/xkb/rules/evdev.lst
+LIMMA_PAM_KWALLET_INIT ?= /usr/lib/pam_kwallet_init
+LIMMA_XDG_DATA_DIRS_DEFAULT ?= /usr/local/share:/usr/share
+LIMMA_TRUSTED_PATH ?= /usr/bin
+LIMMA_QS ?= /usr/lib/limma/qs
+LIMMA_QMLDIR ?= /usr/lib/qt6/qml
+LIMMA_QT_PLUGINSDIR ?= /usr/lib/qt6/plugins
 
 PATH_ARGS = --prefix "$(PREFIX)" --datadir "$(DATADIR)" --libexecdir "$(LIBEXECDIR)" \
-	--xkb-rules "$(EMAKI_XKB_RULES)" --pam-kwallet-init "$(EMAKI_PAM_KWALLET_INIT)" \
-	--xdg-data-dirs-default "$(EMAKI_XDG_DATA_DIRS_DEFAULT)" \
-	--trusted-path "$(EMAKI_TRUSTED_PATH)" \
-	--localstatedir "$(LOCALSTATEDIR)" --python "$(EMAKI_PYTHON)" --qs "$(EMAKI_QS)" \
-	--qmldir "$(EMAKI_QMLDIR)" --qt-pluginsdir "$(EMAKI_QT_PLUGINSDIR)"
+	--xkb-rules "$(LIMMA_XKB_RULES)" --pam-kwallet-init "$(LIMMA_PAM_KWALLET_INIT)" \
+	--xdg-data-dirs-default "$(LIMMA_XDG_DATA_DIRS_DEFAULT)" \
+	--trusted-path "$(LIMMA_TRUSTED_PATH)" \
+	--localstatedir "$(LOCALSTATEDIR)" --python "$(LIMMA_PYTHON)" --qs "$(LIMMA_QS)" \
+	--qmldir "$(LIMMA_QMLDIR)" --qt-pluginsdir "$(LIMMA_QT_PLUGINSDIR)"
 
 BIN     = $(DESTDIR)$(PREFIX)/bin
 SHARE   = $(DESTDIR)$(DATADIR)
 ICONS   = $(DESTDIR)$(PREFIX)/share/icons
-CURSOR_THEMES = Emaki-White Emaki-Dark
+CURSOR_THEMES = LIMMA-White LIMMA-Dark
 SYSTEMD = $(DESTDIR)$(PREFIX)/lib/systemd
 QSB      ?= $(or $(shell command -v qsb),/usr/lib/qt6/bin/qsb)
-CORE_BIN  = $(CARGO_TARGET_DIR)/release/emaki
+CORE_BIN  = $(CARGO_TARGET_DIR)/release/limma
 CAPTURE_BUILD ?= $(CURDIR)/.cache/capture-build
-CAPTURE_BIN = $(CAPTURE_BUILD)/emaki-capture-recorder
+CAPTURE_BIN = $(CAPTURE_BUILD)/limma-capture-recorder
 SUDO_BUILD = $(CURDIR)/.cache/sudo-build
 SUDO_SRC = $(wildcard sudo/*.cpp sudo/*.hpp sudo/*.in) sudo/CMakeLists.txt sudo/qmldir sudo/plugins.qmltypes
-SUDO_ARTIFACTS = $(SUDO_BUILD)/pam_emaki_sudo.so $(SUDO_BUILD)/emaki-sudo-broker $(SUDO_BUILD)/emaki-sudo $(SUDO_BUILD)/qml/Emaki/Sudo/libemakisudoplugin.so $(SUDO_BUILD)/emaki-sudo-pam $(SUDO_BUILD)/emaki-sudo.service $(SUDO_BUILD)/emaki-sudo-cleanup.service
+SUDO_ARTIFACTS = $(SUDO_BUILD)/pam_limma_sudo.so $(SUDO_BUILD)/limma-sudo-broker $(SUDO_BUILD)/limma-sudo $(SUDO_BUILD)/qml/LIMMA/Sudo/liblimmasudoplugin.so $(SUDO_BUILD)/limma-sudo-pam $(SUDO_BUILD)/limma-sudo.service $(SUDO_BUILD)/limma-sudo-cleanup.service
 
 .PHONY: paths
 paths:
 	python3 scripts/render-paths $(PATH_ARGS) --source "$(CURDIR)"
 
-# The emaki CLI binary (crates/), built reproducibly by scripts/core-package.py.
+# The limma CLI binary (crates/), built reproducibly by scripts/core-package.py.
 CARGO_HOME      ?= $(HOME)/.cargo
-CARGO_TARGET_DIR ?= $(CURDIR)/target
-EMAKI_PREFIX     ?= $(PREFIX)
-EMAKI_DATADIR    ?= $(DATADIR)
-EMAKI_LIBEXECDIR ?= $(LIBEXECDIR)
-EMAKI_SYSCONFDIR ?= /etc
-EMAKI_BUSCTL     ?= busctl
-EMAKI_PW_CLI     ?= pw-cli
-EMAKI_NIRI       ?= niri
+CARGO_TARGET_DIR ?= $(CURDIR)/.cache/target
+LIMMA_PREFIX     ?= $(PREFIX)
+LIMMA_DATADIR    ?= $(DATADIR)
+LIMMA_LIBEXECDIR ?= $(LIBEXECDIR)
+LIMMA_SYSCONFDIR ?= /etc
+LIMMA_BUSCTL     ?= busctl
+LIMMA_PW_CLI     ?= pw-cli
+LIMMA_NIRI       ?= lili
 
 CORE_ENV = CARGO_HOME="$(CARGO_HOME)" CARGO_TARGET_DIR="$(CARGO_TARGET_DIR)" \
-	EMAKI_PREFIX="$(EMAKI_PREFIX)" EMAKI_DATADIR="$(EMAKI_DATADIR)" \
-	EMAKI_LIBEXECDIR="$(EMAKI_LIBEXECDIR)" EMAKI_SYSCONFDIR="$(EMAKI_SYSCONFDIR)" \
-	EMAKI_BUSCTL="$(EMAKI_BUSCTL)" EMAKI_PW_CLI="$(EMAKI_PW_CLI)" EMAKI_NIRI="$(EMAKI_NIRI)" EMAKI_XKB_RULES="$(EMAKI_XKB_RULES)"
+	LIMMA_PREFIX="$(LIMMA_PREFIX)" LIMMA_DATADIR="$(LIMMA_DATADIR)" \
+	LIMMA_LIBEXECDIR="$(LIMMA_LIBEXECDIR)" LIMMA_SYSCONFDIR="$(LIMMA_SYSCONFDIR)" \
+	LIMMA_BUSCTL="$(LIMMA_BUSCTL)" LIMMA_PW_CLI="$(LIMMA_PW_CLI)" LIMMA_NIRI="$(LIMMA_NIRI)" LIMMA_XKB_RULES="$(LIMMA_XKB_RULES)"
 
 .PHONY: prepare-core build-core check-core
 
@@ -66,8 +66,8 @@ prepare-core:
 
 # No live desktop or external services; socket peers and system helpers are fixtures.
 check-core: paths
-	env $(CORE_ENV) cargo test --locked -p emaki-cli -p emaki-core
-	env $(CORE_ENV) cargo test --locked -p emaki-cli --features test-hooks --test settings
+	env $(CORE_ENV) cargo test --locked -p limma-cli -p limma-core
+	env $(CORE_ENV) cargo test --locked -p limma-cli --features test-hooks --test settings
 
 build-core:
 	env $(CORE_ENV) python scripts/core-package.py build
@@ -75,7 +75,7 @@ build-core:
 CORE_SRC   = Cargo.toml Cargo.lock $(wildcard crates/*/Cargo.toml) \
 	$(shell find crates -path '*/src/*' -type f) \
 	tokens.toml themes/catalog.json niri/default.kdl niri/theme.kdl niri/shell.kdl \
-	hypr/hyprlock.conf qt6ct/emaki.conf packaging/emaki-config/kdeglobals
+	hypr/hyprlock.conf qt6ct/limma.conf packaging/limma-config/kdeglobals
 SHADER_SRC = $(wildcard shell/shaders/*.frag)
 SHADERS    = $(patsubst shell/shaders/%,.cache/shell-shaders/%.qsb,$(SHADER_SRC))
 NOT_ROOT   = if [ "$$(id -u)" = 0 ]; then \
@@ -92,11 +92,11 @@ I18N_BUILD = $(CURDIR)/.cache/i18n-native
 build-i18n:
 	@$(NOT_ROOT)
 	cmake -S i18n/native -B "$(I18N_BUILD)" -DCMAKE_BUILD_TYPE=Release \
-		-DCMAKE_INSTALL_PREFIX="$(PREFIX)" -DEMAKI_LOCALE_DIR="$(DATADIR)/locale"
+		-DCMAKE_INSTALL_PREFIX="$(PREFIX)" -DLIMMA_LOCALE_DIR="$(DATADIR)/locale"
 	cmake --build "$(I18N_BUILD)" --parallel 2
 	python3 i18n/catalogues.py compile
 
-I18N_ARTIFACTS = $(I18N_BUILD)/qml/Emaki/I18n/libemakii18nplugin.so $(I18N_BUILD)/qml/Emaki/I18n/qmldir
+I18N_ARTIFACTS = $(I18N_BUILD)/qml/LIMMA/I18n/liblimmai18nplugin.so $(I18N_BUILD)/qml/LIMMA/I18n/qmldir
 $(I18N_ARTIFACTS) &: $(wildcard i18n/native/*)
 	$(NOT_ROOT)
 	$(MAKE) build-i18n
@@ -111,10 +111,10 @@ translations-update:
 	python3 i18n/catalogues.py update
 
 install-i18n: check-i18n-build
-	install -Dm644 $(I18N_BUILD)/qml/Emaki/I18n/libemakii18nplugin.so $(DESTDIR)$(EMAKI_QMLDIR)/Emaki/I18n/libemakii18nplugin.so
-	install -Dm644 i18n/native/qmldir $(DESTDIR)$(EMAKI_QMLDIR)/Emaki/I18n/qmldir
-	install -Dm644 scripts/emaki_i18n.py $(DESTDIR)$(LIBEXECDIR)/emaki_i18n.py
-	install -Dm644 scripts/emaki_i18n.py $(SHARE)/shell/helpers/emaki_i18n.py
+	install -Dm644 $(I18N_BUILD)/qml/LIMMA/I18n/liblimmai18nplugin.so $(DESTDIR)$(LIMMA_QMLDIR)/LIMMA/I18n/liblimmai18nplugin.so
+	install -Dm644 i18n/native/qmldir $(DESTDIR)$(LIMMA_QMLDIR)/LIMMA/I18n/qmldir
+	install -Dm644 scripts/limma_i18n.py $(DESTDIR)$(LIBEXECDIR)/limma_i18n.py
+	install -Dm644 scripts/limma_i18n.py $(SHARE)/shell/helpers/limma_i18n.py
 	python3 i18n/install.py --destination "$(SHARE)/locale"
 
 $(CORE_BIN): $(CORE_SRC)
@@ -124,7 +124,7 @@ $(CORE_BIN): $(CORE_SRC)
 
 $(SHADERS) &: $(SHADER_SRC)
 	@$(NOT_ROOT)
-	@[ -x "$(QSB)" ] || { echo "make: qsb is missing ($(QSB)); install qt6-shadertools (packaging/emaki-config)." >&2; exit 1; }
+	@[ -x "$(QSB)" ] || { echo "make: qsb is missing ($(QSB)); install qt6-shadertools (packaging/limma-config)." >&2; exit 1; }
 	QSB="$(QSB)" python scripts/build-shell-shaders
 
 shell-shaders:
@@ -173,8 +173,9 @@ $(CAPTURE_BUILD)/dmabuf.py: capture/dmabuf.py
 build-sudo:
 	@$(NOT_ROOT)
 	cmake -S sudo -B "$(SUDO_BUILD)" -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-		-DCMAKE_INSTALL_PREFIX="$(PREFIX)" -DEMAKI_DATADIR="$(DATADIR)" -DEMAKI_LIBEXECDIR="$(LIBEXECDIR)" \
-		-DEMAKI_PAM_MODULE="$(PREFIX)/lib/security/pam_emaki_sudo.so"
+		-DCMAKE_INSTALL_PREFIX="$(PREFIX)" -DLIMMA_DATADIR="$(DATADIR)" -DLIMMA_LIBEXECDIR="$(LIBEXECDIR)" \
+		-DQUICKSHELL_EXECUTABLE="$(LIMMA_QS)" -DNIRI_EXECUTABLE="$(PREFIX)/bin/lili" \
+		-DLIMMA_PAM_MODULE="$(PREFIX)/lib/security/pam_limma_sudo.so"
 	cmake --build "$(SUDO_BUILD)" --parallel 2
 	touch $(SUDO_ARTIFACTS)
 

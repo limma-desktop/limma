@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Reset Emaki settings: what changes, what never changes, the backup, Undo and the page."""
+"""Reset LIMMA settings: what changes, what never changes, the backup, Undo and the page."""
 import json
 import os
 from pathlib import Path
@@ -16,14 +16,14 @@ reaper.guard()
 ROOT = Path(__file__).resolve().parents[1]
 HELPER = ROOT / 'shell/helpers/settings-reset.py'
 
-# A stand-in for `emaki settings`: reset all empties the managed file and remembers it for undo.
+# A stand-in for `limma settings`: reset all empties the managed file and remembers it for undo.
 CORE = r'''#!/usr/bin/env python3
 import json, os, sys
 from pathlib import Path
 base = Path(os.environ['FIXTURE_ROOT'])
 with (base / 'core-calls.jsonl').open('a') as stream:
     stream.write(json.dumps(sys.argv[1:]) + '\n')
-source = Path(os.environ['XDG_CONFIG_HOME']) / 'emaki/settings.toml'
+source = Path(os.environ['XDG_CONFIG_HOME']) / 'limma/settings.toml'
 args = sys.argv[1:]
 assert args[0] == 'settings' and args[-1] == '--json', args
 if args[1:3] == ['reset', 'all']:
@@ -74,31 +74,31 @@ sys.exit(2)
 '''
 
 OWN = {
-    'config/emaki/settings.toml': b'schema_version = 1\n[appearance]\naccent = "blue"\n',
-    'config/emaki/power.json': b'{"blank_battery": 300, "blank_ac": 600, "lock_delay": 60, "lid": "system"}\n',
-    'state/emaki/dock.json': b'{"version":1,"on":true,"auto_hide":true,"pinned":["kitty","org.example.Custom"],"pins_chosen":true}',
-    'state/emaki/night-light.json': b'{"version":1,"on":false,"warmth":80}',
+    'config/limma/settings.toml': b'schema_version = 1\n[appearance]\naccent = "blue"\n',
+    'config/limma/power.json': b'{"blank_battery": 300, "blank_ac": 600, "lock_delay": 60, "lid": "system"}\n',
+    'state/limma/dock.json': b'{"version":1,"on":true,"auto_hide":true,"pinned":["kitty","org.example.Custom"],"pins_chosen":true}',
+    'state/limma/night-light.json': b'{"version":1,"on":false,"warmth":80}',
 }
-# The person's own files and every Emaki file outside the reset's layer.
+# The person's own files and every LIMMA file outside the reset's layer.
 NEVER = {
     'config/niri/config.kdl': b'// mine\ninclude "/somewhere/default.kdl"\ninput { keyboard { repeat-rate 50; } }\n',
-    'config/emaki/lili.kdl': b'// my own include\n',
-    'config/emaki/displays.kdl': b'// displays\noutput "eDP-1" { scale 1.5; }\n',
+    'config/limma/lili.kdl': b'// my own include\n',
+    'config/limma/displays.kdl': b'// displays\noutput "eDP-1" { scale 1.5; }\n',
     'config/kitty/kitty.conf': b'font_size 13\n',
     'config/wpaperd/config.toml': b'[default]\npath = "/home/me/Pictures/wall.png"\n',
     'config/autostart/my.desktop': b'[Desktop Entry]\nType=Application\nExec=true\n',
     'home/Pictures/wall.png': bytes(range(256)) * 4,
     'home/Notes/Shopping.md': b'# Shopping\n- [ ] milk\n',
-    'home/Notes/.emaki-notes.json': b'{"pinned":["Shopping.md"]}',
-    'data/emaki/calendar/events.ics': b'BEGIN:VCALENDAR\nEND:VCALENDAR\n',
-    'state/emaki/notifications.json': b'{"version":1,"entries":[]}',
-    'state/emaki/recent.json': b'{"version":1,"items":["kitty"]}',
-    'state/emaki/frequent.json': b'{"version":1}',
-    'state/emaki/welcome.json': b'{"version":1,"seen":true}',
-    'state/emaki/whatsnew.json': b'{"seenVersion":"0.11"}',
-    'state/emaki/clock-tools.json': b'{"alarms":[]}',
-    'state/emaki/apps.json': b'{}',
-    'state/emaki/history/entries.jsonl': b'{"id":"x"}\n',
+    'home/Notes/.limma-notes.json': b'{"pinned":["Shopping.md"]}',
+    'data/limma/calendar/events.ics': b'BEGIN:VCALENDAR\nEND:VCALENDAR\n',
+    'state/limma/notifications.json': b'{"version":1,"entries":[]}',
+    'state/limma/recent.json': b'{"version":1,"items":["kitty"]}',
+    'state/limma/frequent.json': b'{"version":1}',
+    'state/limma/welcome.json': b'{"version":1,"seen":true}',
+    'state/limma/whatsnew.json': b'{"seenVersion":"0.11"}',
+    'state/limma/clock-tools.json': b'{"alarms":[]}',
+    'state/limma/apps.json': b'{}',
+    'state/limma/history/entries.jsonl': b'{"id":"x"}\n',
 }
 
 
@@ -119,12 +119,12 @@ def setup(base):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
         path.chmod(0o644 if name.endswith('power.json') else 0o600)
-    core = base / 'bin/emaki'
+    core = base / 'bin/limma'
     core.write_text(CORE)
     core.chmod(0o700)
     env = dict(os.environ, HOME=str(base / 'home'), XDG_CONFIG_HOME=str(base / 'config'),
                XDG_DATA_HOME=str(base / 'data'), XDG_CACHE_HOME=str(base / 'cache'),
-               XDG_STATE_HOME=str(base / 'state'), EMAKI_BIN=str(core), FIXTURE_ROOT=str(base))
+               XDG_STATE_HOME=str(base / 'state'), LIMMA_BIN=str(core), FIXTURE_ROOT=str(base))
     env.pop('RESET_FIXTURE_REFUSE', None)
     return env
 
@@ -139,11 +139,11 @@ def helper(env, request):
 
 
 def backups(base):
-    root = base / 'state/emaki/settings-backups'
+    root = base / 'state/limma/settings-backups'
     return sorted(p.name for p in root.iterdir()) if root.exists() else []
 
 
-SKIP = ('state/emaki/settings-backups', 'core-', 'bin/')
+SKIP = ('state/limma/settings-backups', 'core-', 'bin/')
 
 # 1. The helper: what changes, what never changes, the backup, Undo, the backup limit.
 with tempfile.TemporaryDirectory(prefix='settings-reset-') as temporary:
@@ -156,20 +156,20 @@ with tempfile.TemporaryDirectory(prefix='settings-reset-') as temporary:
     after = tree(base, SKIP)
     for name in NEVER:
         assert after[name] == NEVER[name], name
-    for name in ('config/emaki/power.json', 'state/emaki/dock.json', 'state/emaki/night-light.json'):
+    for name in ('config/limma/power.json', 'state/limma/dock.json', 'state/limma/night-light.json'):
         assert name not in after, name
-    assert after['config/emaki/settings.toml'] == b'schema_version = 1\n'
+    assert after['config/limma/settings.toml'] == b'schema_version = 1\n'
     calls = [json.loads(line) for line in (base / 'core-calls.jsonl').read_text().splitlines()]
     assert calls == [['settings', 'reset', 'all', '--json']], calls
     # The backup: private, timestamped, byte-identical copies and a manifest naming the core entry.
     [identifier] = backups(base)
-    folder = base / 'state/emaki/settings-backups' / identifier
+    folder = base / 'state/limma/settings-backups' / identifier
     assert len(identifier) == 15 and identifier[8] == '-', identifier
     assert folder.stat().st_mode & 0o777 == 0o700
-    assert (folder / 'dock.json').read_bytes() == OWN['state/emaki/dock.json']
-    assert (folder / 'night-light.json').read_bytes() == OWN['state/emaki/night-light.json']
-    assert (folder / 'power.json').read_bytes() == OWN['config/emaki/power.json']
-    assert (folder / 'settings.toml').read_bytes() == OWN['config/emaki/settings.toml']
+    assert (folder / 'dock.json').read_bytes() == OWN['state/limma/dock.json']
+    assert (folder / 'night-light.json').read_bytes() == OWN['state/limma/night-light.json']
+    assert (folder / 'power.json').read_bytes() == OWN['config/limma/power.json']
+    assert (folder / 'settings.toml').read_bytes() == OWN['config/limma/settings.toml']
     manifest = json.loads((folder / 'manifest.json').read_text())
     assert manifest == {'version': 1, 'status': 'complete', 'settings_change': 'change-1',
                         'files': {'dock.json': True, 'night-light.json': True, 'power.json': True},
@@ -180,24 +180,24 @@ with tempfile.TemporaryDirectory(prefix='settings-reset-') as temporary:
     assert tree(base, SKIP) == before
     calls = [json.loads(line) for line in (base / 'core-calls.jsonl').read_text().splitlines()]
     assert calls[-1] == ['settings', 'undo', 'change-1', '--json'], calls
-    assert (base / 'config/emaki/power.json').stat().st_mode & 0o777 == 0o644
+    assert (base / 'config/limma/power.json').stat().st_mode & 0o777 == 0o644
     # A core undo refused for a later change still puts the files back; another failure is
     # reported as retryable.
     for reason, state in (('undo_conflict', 'settings_conflict'), ('settings_busy', 'settings_failed')):
         made = helper(env, {'op': 'settings-reset'})['id']
         reply = helper(dict(env, RESET_FIXTURE_UNDO=reason), {'op': 'settings-reset-restore', 'id': made})
         assert reply['state'] == state, reply
-        assert (base / 'state/emaki/dock.json').read_bytes() == OWN['state/emaki/dock.json']
+        assert (base / 'state/limma/dock.json').read_bytes() == OWN['state/limma/dock.json']
         assert helper(env, {'op': 'settings-reset-restore', 'id': made})['state'] == 'restored'
     assert tree(base, SKIP) == before
     # A file absent before the reset is absent again after Undo, whatever was written meanwhile.
-    (base / 'state/emaki/night-light.json').unlink()
+    (base / 'state/limma/night-light.json').unlink()
     reply = helper(env, {'op': 'settings-reset'})
     second = reply['id']
-    (base / 'state/emaki/night-light.json').write_text('{"version":1,"on":true}')
+    (base / 'state/limma/night-light.json').write_text('{"version":1,"on":true}')
     assert helper(env, {'op': 'settings-reset-restore', 'id': second})['state'] == 'restored'
-    assert not (base / 'state/emaki/night-light.json').exists()
-    assert (base / 'state/emaki/dock.json').read_bytes() == OWN['state/emaki/dock.json']
+    assert not (base / 'state/limma/night-light.json').exists()
+    assert (base / 'state/limma/dock.json').read_bytes() == OWN['state/limma/dock.json']
     # Refused requests touch nothing.
     snapshot = tree(base)
     for request in ({'op': 'settings-reset-restore', 'id': '../../config'},
@@ -226,7 +226,7 @@ with tempfile.TemporaryDirectory(prefix='settings-reset-') as temporary:
     assert tree(base, ('core-',)) == before
     assert backups(base) == []
     # No core at all: the same.
-    env['EMAKI_BIN'] = str(base / 'bin/missing-emaki')
+    env['LIMMA_BIN'] = str(base / 'bin/missing-limma')
     assert helper(env, {'op': 'settings-reset'})['state'] == 'core_missing'
     assert tree(base, ('core-',)) == before
 
@@ -288,14 +288,14 @@ for fault in ('garbage', 'hang', 'uncertain', 'rollback_failed', 'manifest_enosp
         assert reply['state'] == 'reset_incomplete' and reply.get('id'), (fault, reply)
         identifier = reply['id']
         assert backups(base) == [identifier], (fault, backups(base))
-        folder = base / 'state/emaki/settings-backups' / identifier
+        folder = base / 'state/limma/settings-backups' / identifier
         manifest = json.loads((folder / 'manifest.json').read_text())
         assert manifest['files'] == {'dock.json': True, 'night-light.json': True,
                                      'power.json': True}, (fault, manifest)
-        assert (folder / 'dock.json').read_bytes() == OWN['state/emaki/dock.json'], fault
+        assert (folder / 'dock.json').read_bytes() == OWN['state/limma/dock.json'], fault
         reply = helper(env, {'op': 'settings-reset-restore', 'id': identifier})
-        for name in ('state/emaki/dock.json', 'state/emaki/night-light.json',
-                     'config/emaki/power.json'):
+        for name in ('state/limma/dock.json', 'state/limma/night-light.json',
+                     'config/limma/power.json'):
             assert (base / name).read_bytes() == OWN[name], (fault, name)
         calls = [json.loads(line) for line in (base / 'core-calls.jsonl').read_text().splitlines()]
         if fault == 'uncertain':
@@ -317,9 +317,9 @@ for fault in ('garbage', 'hang', 'uncertain', 'rollback_failed', 'manifest_enosp
 # (a conflict), and putting the session back fails or waits for a session. The core refuses and
 # says the session is not back yet; the backup stays and Undo or another reset finishes it.
 BINARY = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else next(
-    (path for path in (ROOT / '.cache/target/debug/emaki', ROOT / 'target/debug/emaki')
+    (path for path in (ROOT / '.cache/target/debug/limma', ROOT / 'target/debug/limma')
      if path.is_file()), None)
-assert BINARY is not None and BINARY.is_file(), 'Build the emaki binary before this test'
+assert BINARY is not None and BINARY.is_file(), 'Build the limma binary before this test'
 SHELL = r'''#!/usr/bin/env python3
 import os, sys
 from pathlib import Path
@@ -331,7 +331,7 @@ if marker.exists() and not os.environ.get('SHELL_FIXTURE_ACCEPT'):
     raise SystemExit(1)
 marker.write_text(sys.argv[-1])
 if not os.environ.get('SHELL_FIXTURE_ACCEPT'):
-    source = Path(os.environ['XDG_CONFIG_HOME']) / 'emaki/settings.toml'
+    source = Path(os.environ['XDG_CONFIG_HOME']) / 'limma/settings.toml'
     source.write_text(source.read_text() + '# an edit of my own\n')
 print('applied')
 '''
@@ -339,22 +339,22 @@ for session in (False, True):
     with tempfile.TemporaryDirectory(prefix='settings-reset-core-') as temporary:
         base = Path(temporary)
         env = setup(base)
-        for tool, body in (('emaki-shell', SHELL), ('emaki-machine-settings', 'raise SystemExit(1)\n'),
+        for tool, body in (('limma-shell', SHELL), ('limma-machine-settings', 'raise SystemExit(1)\n'),
                            ('niri', "import sys\nif sys.argv[1] == '--version':\n"
                                     "    print('niri 26.04 (fixture)')\n")):
             path = base / 'bin' / tool
             path.write_text(body if body.startswith('#!') else '#!/usr/bin/env python3\n' + body)
             path.chmod(0o700)
-        source = base / 'config/emaki/settings.toml'
+        source = base / 'config/limma/settings.toml'
         source.write_text('schema_version = 1\n[bar]\nautohide = true\n')
         # The stand-in history line above is not the real core's journal.
-        (base / 'state/emaki/history/entries.jsonl').unlink()
+        (base / 'state/limma/history/entries.jsonl').unlink()
         runtime = base / 'runtime'
         runtime.mkdir(mode=0o700)
-        env.update(EMAKI_BIN=str(BINARY), XDG_RUNTIME_DIR=str(runtime), XDG_CURRENT_DESKTOP='niri',
+        env.update(LIMMA_BIN=str(BINARY), XDG_RUNTIME_DIR=str(runtime), XDG_CURRENT_DESKTOP='niri',
                    PATH=str(base / 'bin') + os.pathsep + os.environ['PATH'])
         for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'DBUS_SESSION_BUS_ADDRESS',
-                    'EMAKI_SETTINGS_PROFILE'):
+                    'LIMMA_SETTINGS_PROFILE'):
             env.pop(key, None)
         if session:
             # A session to put back: the compensation runs and fails.
@@ -362,18 +362,18 @@ for session in (False, True):
         reply = helper(env, {'op': 'settings-reset'})
         calls = (base / 'shell-calls').read_text().splitlines()
         assert len(calls) == (2 if session else 1), (session, calls)
-        assert (base / 'state/emaki/history/live-pending.json').exists(), session
+        assert (base / 'state/limma/history/live-pending.json').exists(), session
         assert '# an edit of my own' in source.read_text(), session
         assert reply['state'] == 'reset_incomplete' and reply['settings'] == 'live_pending', \
             (session, reply)
         identifier = reply['id']
         assert backups(base) == [identifier], (session, backups(base))
-        folder = base / 'state/emaki/settings-backups' / identifier
+        folder = base / 'state/limma/settings-backups' / identifier
         manifest = json.loads((folder / 'manifest.json').read_text())
         assert manifest['status'] == 'uncertain' and manifest['live_pending'] is True, manifest
         # Nothing of the person's was removed or changed.
         unchanged = [name for name in {**OWN, **NEVER} if name not in (
-            'config/emaki/settings.toml', 'state/emaki/history/entries.jsonl')]
+            'config/limma/settings.toml', 'state/limma/history/entries.jsonl')]
         for name in unchanged:
             assert (base / name).read_bytes() == {**OWN, **NEVER}[name], (session, name)
         if session:
@@ -382,7 +382,7 @@ for session in (False, True):
             env['SHELL_FIXTURE_ACCEPT'] = '1'
             reply = helper(env, {'op': 'settings-reset'})
             assert reply['state'] == 'reset' and reply['settings'].startswith('committed'), reply
-            assert not (base / 'state/emaki/history/live-pending.json').exists()
+            assert not (base / 'state/limma/history/live-pending.json').exists()
             assert 'autohide' not in source.read_text(), source.read_text()
         else:
             reply = helper(env, {'op': 'settings-reset-restore', 'id': identifier})
@@ -425,7 +425,7 @@ with tempfile.TemporaryDirectory(prefix='settings-reset-page-') as temporary:
     after = tree(base, SKIP + ('shell/',))
     for name in NEVER:
         assert after[name] == NEVER[name], name
-    # After Undo the person's Emaki files are back byte for byte (the refused second reset
+    # After Undo the person's LIMMA files are back byte for byte (the refused second reset
     # changed nothing); the stores only reread them.
     for name in OWN:
         assert after[name] == OWN[name], name

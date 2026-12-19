@@ -8,12 +8,12 @@ import Quickshell.Io
 ShellRoot {
     id: root
     readonly property bool translationsReady: Translation.initialize()
-    property string borderMode: Quickshell.env("EMAKI_SHELL_BORDER")
-    readonly property string requestedOutput: Quickshell.env("EMAKI_SHELL_OUTPUT")
-    readonly property bool headless: Quickshell.env("EMAKI_SHELL_HEADLESS") === "1"
-    readonly property int reservedSpace: Number(Quickshell.env("EMAKI_SHELL_EXCLUSIVE_ZONE") || String(Metrics.reservedSpace))
-    readonly property int testWidth: Number(Quickshell.env("EMAKI_SHELL_TEST_WIDTH") || "0")
-    readonly property int testHeight: Number(Quickshell.env("EMAKI_SHELL_TEST_HEIGHT") || "0")
+    property string borderMode: Quickshell.env("LIMMA_SHELL_BORDER")
+    readonly property string requestedOutput: Quickshell.env("LIMMA_SHELL_OUTPUT")
+    readonly property bool headless: Quickshell.env("LIMMA_SHELL_HEADLESS") === "1"
+    readonly property int reservedSpace: Number(Quickshell.env("LIMMA_SHELL_EXCLUSIVE_ZONE") || String(Metrics.reservedSpace))
+    readonly property int testWidth: Number(Quickshell.env("LIMMA_SHELL_TEST_WIDTH") || "0")
+    readonly property int testHeight: Number(Quickshell.env("LIMMA_SHELL_TEST_HEIGHT") || "0")
     readonly property bool valid: ["soft", "full"].includes(borderMode) && reservedSpace >= 0 && testWidth >= 0 && testHeight >= 0 && (!headless || (testWidth > 0 && testHeight > 0))
     readonly property ShellScene scene: outputsObject.activeScene
     readonly property Surfaces surfaceWindows: outputsObject.instances.find(i => i.scene === scene)?.surfaces ?? null
@@ -22,9 +22,9 @@ ShellRoot {
 
     Component.onCompleted: {
         Quickshell.watchFiles = false;
-        UpdateService.enabled = valid && !headless && Quickshell.env("EMAKI_LIVE_SESSION") !== "1";
+        UpdateService.enabled = valid && !headless && Quickshell.env("LIMMA_LIVE_SESSION") !== "1";
         if (!valid) {
-            console.error("Emaki test shell: choose EMAKI_SHELL_BORDER=soft|full; dimensions/zone must be nonnegative; headless requires explicit test dimensions.");
+            console.error("LIMMA test shell: choose LIMMA_SHELL_BORDER=soft|full; dimensions/zone must be nonnegative; headless requires explicit test dimensions.");
             // Quickshell connects the engine's exit only after the root's onCompleted:
             // an exit from here is ignored, so defer it by one event-loop turn.
             Qt.callLater(Qt.exit, 1);
@@ -54,11 +54,11 @@ ShellRoot {
     }
     Process {
         id: applicationPalette
-        command: [Quickshell.env("EMAKI_BIN") || "emaki", "settings", "sync-appearance"]
+        command: [Quickshell.env("LIMMA_BIN") || "limma", "settings", "sync-appearance"]
     }
     NiriService {
         id: coreService
-        binary: Quickshell.env("EMAKI_BIN")
+        binary: Quickshell.env("LIMMA_BIN")
     }
     OverviewVideo {
         niri: coreService
@@ -194,7 +194,7 @@ ShellRoot {
         function appPrevious(): bool {
             return root.scene?.switchWindows(-1, true, 0) ?? false;
         }
-        // What the bindings call (emaki-shell): the same, with when the key was pressed (ms since
+        // What the bindings call (limma-shell): the same, with when the key was pressed (ms since
         // the epoch), so a press that arrives after its switcher closed is dropped.
         function step(direction: string, sent: string): bool {
             const moves = {

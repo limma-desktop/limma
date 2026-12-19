@@ -20,17 +20,17 @@ import reaper
 reaper.guard()
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / 'scripts/emaki-transaction-inhibit'
+SCRIPT = ROOT / 'scripts/limma-transaction-inhibit'
 MODULE = runpy.run_path(str(SCRIPT))
 GLOBALS = MODULE['main'].__globals__
 
 
 class Inhibitor(unittest.TestCase):
     def test_hook_runs_before_all_package_changes_without_aborting(self):
-        hook = (ROOT / 'packaging/emaki-config/00-emaki-transaction-inhibit.hook').read_text()
+        hook = (ROOT / 'packaging/limma-config/00-limma-transaction-inhibit.hook').read_text()
         for line in ('Operation = Install', 'Operation = Upgrade', 'Operation = Remove',
                      'When = PreTransaction',
-                     'Exec = /usr/bin/emaki-transaction-inhibit'):
+                     'Exec = /usr/bin/limma-transaction-inhibit'):
             self.assertIn(line, hook.splitlines())
         self.assertNotIn('AbortOnFail', hook.splitlines())
 
@@ -167,9 +167,9 @@ class Inhibitor(unittest.TestCase):
                       'def acquire():\n' + replacement + '\ndef hold(' + after)
             # The state import happens before the added path, so give the isolated
             # child the repository path at that import as well.
-            source = source.replace('import emaki_session_state as state',
+            source = source.replace('import limma_session_state as state',
                                     f"sys.path.insert(0, {str(ROOT / 'scripts')!r})\n"
-                                    'import emaki_session_state as state')
+                                    'import limma_session_state as state')
             if mutation:
                 self.assertIn('        select.select([owner], [], [])', source)
                 source = source.replace('        select.select([owner], [], [])',

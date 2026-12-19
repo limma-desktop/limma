@@ -72,7 +72,7 @@ class Portal:
         assert options['multiple'] is False and options['directory'] is False
         label = 'Pictures and videos' if any(mime.startswith('video/') for mime in self.mime_types) else 'Pictures'
         assert options['filters'] == [(label, [(1, mime) for mime in self.mime_types])]
-        assert options['handle_token'].startswith('emaki_wallpaper_')
+        assert options['handle_token'].startswith('limma_wallpaper_')
         assert timeout == 5000
 
         def dispatch():
@@ -96,7 +96,7 @@ class Portal:
 
     def call_sync(self, destination, path, interface, method, *args):
         assert destination == self.module.PORTAL
-        assert path == self.path or (self.mode == 'open-timeout' and path.startswith(self.module.ROOT + '/request/1_42/emaki_wallpaper_'))
+        assert path == self.path or (self.mode == 'open-timeout' and path.startswith(self.module.ROOT + '/request/1_42/limma_wallpaper_'))
         assert interface == self.module.REQUEST and method == 'Close'
         self.closed = True
 
@@ -179,7 +179,7 @@ class Chooser(unittest.TestCase):
 
     def test_real_bus_request_lifecycle(self):
         daemon = subprocess.Popen(['dbus-daemon', '--session', '--nofork',
-                                   '--address=unix:abstract=emaki-chooser-' + uuid.uuid4().hex, '--print-address=1'],
+                                   '--address=unix:abstract=limma-chooser-' + uuid.uuid4().hex, '--print-address=1'],
                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         self.addCleanup(daemon.communicate, timeout=5)
         self.addCleanup(daemon.terminate)
@@ -238,10 +238,10 @@ class Chooser(unittest.TestCase):
         self.assertEqual([call.args[4] for call in chooser.call_args_list], ['Choose a wallpaper', 'Choose your picture'])
 
     def test_private_operations_name_their_chooser(self):
-        paths = types.ModuleType('emaki_paths')
+        paths = types.ModuleType('limma_paths')
         chooser = types.ModuleType('wallpaper_chooser')
         chooser.choose = lambda **options: dict(state='ready', options=options)
-        modules = {'emaki_paths': paths, 'app_scope': types.ModuleType('app_scope'),
+        modules = {'limma_paths': paths, 'app_scope': types.ModuleType('app_scope'),
                    'clipboard_store': types.ModuleType('clipboard_store'), 'wallpaper_chooser': chooser}
         spec = importlib.util.spec_from_file_location('chooser_operations', ROOT / 'shell/helpers/launcher-tools.py')
         tools = importlib.util.module_from_spec(spec)
@@ -293,22 +293,22 @@ class Chooser(unittest.TestCase):
         shipped.mkdir(parents=True)
         for name in ('fallback.png', 'ring.png', 'ring-front.png', 'train-frames.png'):
             (shipped / name).write_bytes(b'fixture')
-        extra = root / 'data/emaki/wallpapers'
+        extra = root / 'data/limma/wallpapers'
         extra.mkdir(parents=True)
         (extra / 'personal.jpg').write_bytes(b'fixture')
         (extra / 'notes.txt').write_text('fixture')
         (extra / 'ring.png').write_bytes(b'duplicate')
-        paths = types.ModuleType('emaki_paths')
+        paths = types.ModuleType('limma_paths')
         paths.DATADIR = str(root / 'install')
         paths.XDG_DATA_DIRS_DEFAULT = str(root / 'empty')
-        modules = {'emaki_paths': paths, 'app_scope': types.ModuleType('app_scope'),
+        modules = {'limma_paths': paths, 'app_scope': types.ModuleType('app_scope'),
                    'clipboard_store': types.ModuleType('clipboard_store')}
         spec = importlib.util.spec_from_file_location('wallpaper_catalog', ROOT / 'shell/helpers/launcher-tools.py')
         catalog = importlib.util.module_from_spec(spec)
         with patch.dict(sys.modules, modules), patch.dict(os.environ, {'XDG_DATA_HOME': str(root / 'data'), 'XDG_DATA_DIRS': str(root / 'empty'), 'XDG_CONFIG_HOME': str(root / 'config')}):
             spec.loader.exec_module(catalog)
             self.assertEqual(catalog.handle({'op': 'wallpapers'}), {'state': 'ready', 'entries': [
-                {'path': str(shipped / 'ring.png'), 'name': 'Emaki landscape'},
+                {'path': str(shipped / 'ring.png'), 'name': 'LIMMA landscape'},
                 {'path': str(extra / 'personal.jpg'), 'name': 'personal'}], 'inheritedPath': ''})
             config = root / 'config/wpaperd/config.toml'
             config.parent.mkdir(parents=True)

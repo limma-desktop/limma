@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Installed programs: the list, a removal preview, and removal through one fixed helper.
 
-  emaki-programs list --json
-  emaki-programs preview PACKAGE --json
-  emaki-programs remove PACKAGE TOKEN --json
+  limma-programs list --json
+  limma-programs preview PACKAGE --json
+  limma-programs remove PACKAGE TOKEN --json
 
 TOKEN is the preview the person saw; the privileged helper computes the
 preview again and removes nothing unless it is the same.
@@ -17,24 +17,24 @@ from pathlib import Path
 import subprocess
 import sys
 
-sys.path.insert(0, '/usr/libexec/emaki')
+sys.path.insert(0, '/usr/libexec/limma')
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
     import sys as _i18n_sys
     from pathlib import Path as _I18nPath
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[1] / 'scripts'))
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
-    from emaki_i18n import translation
+    from limma_i18n import translation
 
 _ = translation('programs').gettext
 
 import programs_catalog as catalog
 
 ENV = dict(os.environ, LC_ALL='C')
-HELPER = '/usr/libexec/emaki/emaki-programs-remove'
+HELPER = '/usr/libexec/limma/limma-programs-remove'
 
 
 def pacman(*args):
@@ -150,7 +150,7 @@ def main(argv):
         elif len(argv) == 4 and argv[0] == 'remove' and argv[3] == '--json':
             answer = remove(argv[1], argv[2])
         else:
-            print(_('Usage: emaki-programs list|preview PACKAGE|remove PACKAGE TOKEN --json'), file=sys.stderr)
+            print(_('Usage: limma-programs list|preview PACKAGE|remove PACKAGE TOKEN --json'), file=sys.stderr)
             return 2
     except (OSError, ValueError, ImportError, subprocess.SubprocessError):
         answer = catalog.result('failed')

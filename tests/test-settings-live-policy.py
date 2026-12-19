@@ -150,7 +150,7 @@ print(json.dumps(reply))
                XDG_DATA_HOME=str(base/'data'), XDG_DATA_DIRS=str(base/'data'),
                XDG_CACHE_HOME=str(base/'cache'), XDG_RUNTIME_DIR=str(runtime_path(base)),
                QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',
-               PROFILE_FILE=str(base/'profile'), EMAKI_UDEVADM='true', EMAKI_NMCLI='true',
+               PROFILE_FILE=str(base/'profile'), LIMMA_UDEVADM='true', LIMMA_NMCLI='true',
                DBUS_SESSION_BUS_ADDRESS='unix:path='+str(base/'no-bus'),
                DBUS_SYSTEM_BUS_ADDRESS='unix:path='+str(base/'no-bus'))
     for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET'):
@@ -159,7 +159,7 @@ print(json.dumps(reply))
         if args.case and args.case != name:
             continue
         if name == 'restore':
-            state = base/'state/emaki/notifications.json'
+            state = base/'state/limma/notifications.json'
             state.parent.mkdir(exist_ok=True)
             state.write_text(json.dumps(dict(version=1, dnd=False, dndMigrated=True,
                 scheduleSuppressedUntil=datetime.datetime(2026,10,16,22).timestamp()*1000,
@@ -170,7 +170,7 @@ print(json.dumps(reply))
         output = result.stdout + result.stderr
         assert result.returncode == 0 and 'REGRESSION_PASS' in output and 'REGRESSION_FAIL' not in output, (name, output)
         if name in ('dnd', 'settings'):
-            saved = json.loads((base/'state/emaki/notifications.json').read_text())
+            saved = json.loads((base/'state/limma/notifications.json').read_text())
             assert saved['scheduleSuppressedUntil'] == datetime.datetime(2026,10,16,22).timestamp()*1000
             assert json.loads(saved['suppressedSchedule']) == dict(enabled=True,start='22:00',end='07:00')
         print('PASS:', name)

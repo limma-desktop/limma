@@ -88,8 +88,8 @@ function overlaps(a, b) {
 }
 
 // Where a window's tile is in its workspace view: niri's own position (floating windows, and a
-// fullscreen tile under the shell's inset marker), else Emaki's niri's position of a tiled
-// window (`emaki_tile_pos_in_view`, collected by WindowLabels; stock niri has none).
+// fullscreen tile under the shell's inset marker), else LIMMA's niri's position of a tiled
+// window (`limma_tile_pos_in_view`, collected by WindowLabels; stock niri has none).
 function windowRect(w, positions) {
     const layout = w.layout;
     if (!positions || positions[w.id] === undefined || positions[w.id] === false)

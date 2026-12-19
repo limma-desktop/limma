@@ -18,7 +18,7 @@ from unittest.mock import MagicMock, Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
-parser.add_argument('--script', type=Path, default=ROOT / 'scripts/emaki-lock')
+parser.add_argument('--script', type=Path, default=ROOT / 'scripts/limma-lock')
 args, rest = parser.parse_known_args()
 sys.path.insert(0, str(ROOT / 'scripts'))
 loader = importlib.machinery.SourceFileLoader('frozen_lock', str(args.script))

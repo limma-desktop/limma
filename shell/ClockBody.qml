@@ -333,9 +333,9 @@ Item {
     function themedIcon(name: string): string {
         if (name === "limma-store")
             return SystemIcons.programsSvg(ShellPalette.accent, ShellPalette.accentStrong, ShellPalette.accentSoft, ShellPalette.accentShade, ShellPalette.managerIconInk);
-        if (name === "emaki-welcome")
+        if (name === "limma-welcome")
             return SystemIcons.welcomeSvg(ShellPalette.accent, ShellPalette.accentStrong, ShellPalette.accentSoft, ShellPalette.managerIconInk);
-        if (name === "emaki-notes")
+        if (name === "limma-notes")
             return SystemIcons.notesSvg(ShellPalette.accent, ShellPalette.accentStrong, ShellPalette.accentSoft, ShellPalette.accentShade, ShellPalette.managerIconInk);
         return name ? Quickshell.iconPath(name, true) : "";
     }
@@ -461,7 +461,7 @@ Item {
         sourceComponent: NotesView {
             objectName: "clock-notes-view"
             compact: true
-            onOpenRequested: noteId => Quickshell.execDetached(["emaki-notes", "--note", noteId])
+            onOpenRequested: noteId => Quickshell.execDetached(["limma-notes", "--note", noteId])
         }
     }
 

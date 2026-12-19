@@ -53,12 +53,12 @@ const normalize = value => value.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</
 assert.equal(normalize(dynamicSvg), normalize(staticSvg));
 const alternate = svg(icons.programsSvg('#102030', '#203040', '#304050', '#405060', '#ffffff'));
 for (const paint of paints.slice(0, 4)) assert.ok(!alternate.includes(paint));
-// Welcome to Emaki has its own tile (two pixel sparkles), drawn live in the accent by the same
+// Welcome to LIMMA has its own tile (two pixel sparkles), drawn live in the accent by the same
 // consumers; its installed SVG is that drawing in the default accent, never the old letter mark.
 for (const file of ['shell/Dock.qml', 'shell/LauncherItem.qml', 'shell/ClockBody.qml'])
-    assert.match(read(file), /"emaki-welcome"[^\n]*\n?[^\n]*welcomeSvg\(ShellPalette\.accent, ShellPalette\.accentStrong, ShellPalette\.accentSoft, ShellPalette\.managerIconInk\)/, file);
+    assert.match(read(file), /"limma-welcome"[^\n]*\n?[^\n]*welcomeSvg\(ShellPalette\.accent, ShellPalette\.accentStrong, ShellPalette\.accentSoft, ShellPalette\.managerIconInk\)/, file);
 {
-    const staticWelcome = read('art/icons/emaki-welcome.svg');
+    const staticWelcome = read('art/icons/limma-welcome.svg');
     const welcomePaints = [...staticWelcome.matchAll(/<path fill="([^"]+)"/g)].map(match => match[1]);
     assert.equal(welcomePaints.length, 4);
     const dynamicWelcome = svg(icons.welcomeSvg(welcomePaints[1], welcomePaints[0], welcomePaints[2], welcomePaints[3]));

@@ -19,11 +19,11 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'installer'), str(ROOT / 'grub'), str(ROOT / 'upkeep')]
-from emaki_installer import boot
-sys.modules['emaki_boot.boot'] = boot
-from emaki_installer import secureboot
-sys.modules['emaki_boot.secureboot'] = secureboot
-from emaki_boot import refresh, update
+from limma_installer import boot
+sys.modules['limma_boot.boot'] = boot
+from limma_installer import secureboot
+sys.modules['limma_boot.secureboot'] = secureboot
+from limma_boot import refresh, update
 
 
 def mutate(name):
@@ -49,17 +49,17 @@ def child_run(channel, inherited, directory, command, phase, mutation):
     builtin_open, exists, atomic = open, Path.exists, refresh.atomic
 
     def private_open(path, *args, **kwargs):
-        if str(path) == '/run/emaki-boot-refresh.lock':
+        if str(path) == '/run/limma-boot-refresh.lock':
             path = directory / 'lock'
         return builtin_open(path, *args, **kwargs)
 
     def installed(path):
-        if str(path) in ('/.emaki-install-incomplete', '/run/archiso'):
+        if str(path) in ('/.limma-install-incomplete', '/run/archiso'):
             return False
         return exists(path)
 
     def publish(path, data):
-        if str(path) == '/efi/EFI/Emaki/trial.env':
+        if str(path) == '/efi/EFI/LIMMA/trial.env':
             values = dict(line.split('=', 1) for line in data.decode().splitlines()
                           if '=' in line and not line.startswith('#'))
             atomic(state, json.dumps(values))
@@ -109,12 +109,12 @@ class SleepLock(unittest.TestCase):
     def exercise(self, command, phase, *, release=None, foreign=False, mutation=None):
         with tempfile.TemporaryDirectory(prefix='sleep-lock-') as directory:
             root = Path(directory)
-            before = ({'emaki_candidate': ('b' if foreign else 'a') * 32, 'emaki_trial': '1'}
+            before = ({'limma_candidate': ('b' if foreign else 'a') * 32, 'limma_trial': '1'}
                       if command == 'refresh' else
-                      {'emaki_update': ('b' if foreign else 'a') * 32, 'emaki_attempt': '1',
-                       'emaki_suppress': '1'})
-            original = ({'emaki_candidate': 'a' * 32, 'emaki_trial': '0'} if command == 'refresh'
-                        else {'emaki_update': 'a' * 32, 'emaki_attempt': '0'})
+                      {'limma_update': ('b' if foreign else 'a') * 32, 'limma_attempt': '1',
+                       'limma_suppress': '1'})
+            original = ({'limma_candidate': 'a' * 32, 'limma_trial': '0'} if command == 'refresh'
+                        else {'limma_update': 'a' * 32, 'limma_attempt': '0'})
             receipt = (original if command == 'refresh' else
                        {'transaction': 'a' * 32, 'env': original})
             (root / 'state').write_text(json.dumps(before))

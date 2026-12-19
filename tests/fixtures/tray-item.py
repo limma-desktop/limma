@@ -12,7 +12,7 @@ root=Path(sys.argv[1])
 assert os.environ['DBUS_SESSION_BUS_ADDRESS'].startswith('unix:path='+str(Path(os.environ['XDG_RUNTIME_DIR']) / 'bus'))
 bus=Gio.bus_get_sync(Gio.BusType.SESSION,None)
 props={
- 'Category':('s','ApplicationStatus'),'Id':('s','emaki-fixture'),'Title':('s','PRIVATE_TRAY'),
+ 'Category':('s','ApplicationStatus'),'Id':('s','limma-fixture'),'Title':('s','PRIVATE_TRAY'),
  'Status':('s','Active'),'WindowId':('u',0),'IconName':('s',''),
  'IconPixmap':('a(iiay)',[(16,16,bytes([255,244,128,24])*256)]),'OverlayIconName':('s',''),'OverlayIconPixmap':('a(iiay)',[]),
  'AttentionIconName':('s',''),'AttentionIconPixmap':('a(iiay)',[]),'AttentionMovieName':('s',''),

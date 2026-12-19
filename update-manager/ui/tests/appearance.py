@@ -26,9 +26,9 @@ import reaper  # noqa: E402
 reaper.guard()
 UI = ROOT / 'update-manager/ui'
 BINARY = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else next(
-    (path for path in (ROOT / '.cache/target/debug/emaki', ROOT / 'target/debug/emaki')
+    (path for path in (ROOT / '.cache/target/debug/limma', ROOT / 'target/debug/limma')
      if path.is_file()), None)
-assert BINARY is not None and BINARY.is_file(), 'Build the emaki binary before this test'
+assert BINARY is not None and BINARY.is_file(), 'Build the limma binary before this test'
 assert (ROOT / 'shell/Platform.qml').is_file(), 'Run make render before this test'
 QS = shutil.which('qs')
 assert QS, 'qs is not on PATH'
@@ -72,7 +72,7 @@ with tempfile.TemporaryDirectory(prefix='manager-appearance-') as temporary:
     base = Path(temporary)
     for name in ('home', 'config', 'data', 'cache', 'state', 'runtime', 'bin'):
         (base / name).mkdir(mode=0o700)
-    data = base / 'share/emaki'
+    data = base / 'share/limma'
     shutil.copytree(ROOT / 'shell', data / 'shell', ignore=shutil.ignore_patterns('__pycache__'))
     platform = data / 'shell/Platform.qml'
     text = platform.read_text()
@@ -83,7 +83,7 @@ with tempfile.TemporaryDirectory(prefix='manager-appearance-') as temporary:
     manager = base / 'share/limma-store/ui'
     manager.mkdir(parents=True)
     for path in list(UI.glob('*.qml')) + list(UI.glob('*.js')):
-        (manager / path.name).write_text(path.read_text().replace('@EMAKI_DATADIR@', str(data)))
+        (manager / path.name).write_text(path.read_text().replace('@LIMMA_DATADIR@', str(data)))
     assert not (manager / 'helpers').exists()
     shell = manager / 'shell.qml'
     source = shell.read_text().rstrip()
@@ -94,13 +94,13 @@ with tempfile.TemporaryDirectory(prefix='manager-appearance-') as temporary:
                XDG_CONFIG_DIRS=str(base / 'config'), XDG_DATA_HOME=str(base / 'data'),
                XDG_DATA_DIRS=str(base / 'data'), XDG_CACHE_HOME=str(base / 'cache'),
                XDG_STATE_HOME=str(base / 'state'), XDG_RUNTIME_DIR=str(base / 'runtime'),
-               EMAKI_SETTINGS_PROFILE=str(base), EMAKI_BIN=str(BINARY), EMAKI_PYTHON=sys.executable,
+               LIMMA_SETTINGS_PROFILE=str(base), LIMMA_BIN=str(BINARY), LIMMA_PYTHON=sys.executable,
                QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
                QT_QUICK_CONTROLS_STYLE='Basic', QML_DISABLE_DISK_CACHE='1',
                QS_DISABLE_CRASH_HANDLER='1', PYTHONDONTWRITEBYTECODE='1',
                DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
                DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
-    for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'QT_QPA_PLATFORMTHEME', 'EMAKI_MANAGER_PAGE'):
+    for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'QT_QPA_PLATFORMTHEME', 'LIMMA_MANAGER_PAGE'):
         env.pop(key, None)
 
     def set_value(key, value):
@@ -126,7 +126,7 @@ with tempfile.TemporaryDirectory(prefix='manager-appearance-') as temporary:
 
     set_value('appearance.theme', 'dark')
     set_value('appearance.accent', 'teal')
-    # Only the manager's own programs: no host emaki-programs or emaki-shell.
+    # Only the manager's own programs: no host limma-programs or limma-shell.
     process_env = dict(env, PATH=str(base / 'bin'))
     log_path = base / 'manager.log'
     with log_path.open('w') as log:

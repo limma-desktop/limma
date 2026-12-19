@@ -58,7 +58,7 @@ def verify(root, release=False):
 
 
 def sources(row, args):
-    if row['id'] == 'emaki':
+    if row['id'] == 'limma':
         dimensions = {2160: '13500x2160', 2400: '15000x2400', 4320: '27000x4320'}
         wallpaper = args.cubes / 'renders' / f'variant-a-fixed-8k-{dimensions[args.height]}.png'
         video = args.cubes / 'videos' / 'final-fixed-ship.mp4'

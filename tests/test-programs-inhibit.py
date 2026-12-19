@@ -17,7 +17,7 @@ from unittest.mock import Mock, patch
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'update-manager'))
-import emaki_update_inhibit as lease
+import limma_update_inhibit as lease
 import programs_aur_build as aur
 import programs_install as install
 import programs_remove as remove
@@ -188,12 +188,12 @@ class Transactions(unittest.TestCase):
         output = io.StringIO()
         token = 'a' * 64
         identity = '20261101T000000000000Z-' + 'a' * 32
-        with tempfile.TemporaryDirectory(prefix='emaki-programs-refusal-') as directory, \
+        with tempfile.TemporaryDirectory(prefix='limma-programs-refusal-') as directory, \
                 patch.object(helper, 'LOCK', str(Path(directory) / 'lock')), \
                 patch.object(helper.os, 'geteuid', return_value=0), \
                 patch.object(helper.os, 'umask'), \
                 patch.object(helper.signal, 'signal'), \
-                patch.object(helper.emaki_update_root, 'require_update_root'), \
+                patch.object(helper.limma_update_root, 'require_update_root'), \
                 patch.object(lease.state, 'foreign_root', return_value=False), \
                 patch.object(lease, 'acquire', side_effect=error), \
                 patch.object(remove, 'is_program', return_value=True), \

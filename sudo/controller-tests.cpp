@@ -15,7 +15,7 @@
 #include <sys/stat.h>
 #include <systemd/sd-bus.h>
 #include <unistd.h>
-using namespace emaki::sudo_channel;
+using namespace limma::sudo_channel;
 namespace {
 struct Observations {
   bool directoryMissing = false, fileMissing = false, statFailure = false;
@@ -185,7 +185,7 @@ void ipcAdapter() {
       std::to_string(provider->pid) + ",\"start_time\":" +
       std::to_string(provider->start) + "}}}\n";
   for (unsigned variant = 0; variant < 13; ++variant) {
-    char temporary[] = "/tmp/emaki-sudo-ipc-XXXXXX";
+    char temporary[] = "/tmp/limma-sudo-ipc-XXXXXX";
     assert(mkdtemp(temporary));
     const auto path = std::string(temporary) + "/niri.fixture.sock";
     const auto target = variant == 7 ? std::string(temporary) + "/controller.sock" : path;

@@ -10,17 +10,17 @@ import sys
 import tempfile
 import uuid
 
-WARNING = 'emaki: app scope unavailable; launching without cgroup isolation'
+WARNING = 'limma: app scope unavailable; launching without cgroup isolation'
 # Keep diagnostics separate from helpers' private JSON pipes and muted app output.
 DIAGNOSTIC = os.dup(2)
 SETUP_TIMEOUT = 1
 LAUNCH_TIMEOUT = 5
 WORKER_TIMEOUT = LAUNCH_TIMEOUT + 1
-MALLOC_MARKER = 'EMAKI_SHELL_ORIGINAL_MALLOC_CONF'
-SESSION_MARKER = 'EMAKI_SHELL_SESSION_ENV'
-INTERNAL_MARKERS = (SESSION_MARKER, MALLOC_MARKER, 'EMAKI_SHELL_PROCESS_ID',
-                    'EMAKI_LOGIN_HANDOFF', 'EMAKI_SESSION_START', 'EMAKI_SESSION_SKIP_INTRO',
-                    'EMAKI_STARTUP_COVER', 'EMAKI_SESSION_TAKEOVER')
+MALLOC_MARKER = 'LIMMA_SHELL_ORIGINAL_MALLOC_CONF'
+SESSION_MARKER = 'LIMMA_SHELL_SESSION_ENV'
+INTERNAL_MARKERS = (SESSION_MARKER, MALLOC_MARKER, 'LIMMA_SHELL_PROCESS_ID',
+                    'LIMMA_LOGIN_HANDOFF', 'LIMMA_SESSION_START', 'LIMMA_SESSION_SKIP_INTRO',
+                    'LIMMA_STARTUP_COVER', 'LIMMA_SESSION_TAKEOVER')
 
 
 def application_environment():
@@ -55,7 +55,7 @@ def unit_name(app_id):
         component = r'\x2e' + component[1:]
     if len(component) > 180:
         component = 'application'  # Bound the complete unit name to 255 bytes.
-    return f'app-emaki-{component}-{uuid.uuid4().hex}.scope'
+    return f'app-limma-{component}-{uuid.uuid4().hex}.scope'
 
 
 def run(app_id, request):

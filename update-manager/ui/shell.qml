@@ -6,12 +6,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "file:@EMAKI_DATADIR@/shell" as Shell
+import "file:@LIMMA_DATADIR@/shell" as Shell
 
 ShellRoot {
     id: root
     readonly property bool translationsReady: Shell.Translation.initialize()
-    property string currentPage: Quickshell.env("EMAKI_MANAGER_PAGE") === "updates" ? "updates" : "browse"
+    property string currentPage: Quickshell.env("LIMMA_MANAGER_PAGE") === "updates" ? "updates" : "browse"
     property string currentCategory: ""
     property string currentCategoryName: ""
     property string currentQuery: ""

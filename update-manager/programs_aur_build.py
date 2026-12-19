@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Build and install one reviewed AUR plan.
 
-  emaki-programs-aur PACKAGE TOKEN       (through pkexec) plan again, then hand over
-  emaki-programs-aur --run PACKAGE TOKEN (system-owned service) the transaction
-  emaki-programs-aur --build BASE COMMIT (throwaway unprivileged user) one build
+  limma-programs-aur PACKAGE TOKEN       (through pkexec) plan again, then hand over
+  limma-programs-aur --run PACKAGE TOKEN (system-owned service) the transaction
+  limma-programs-aur --build BASE COMMIT (throwaway unprivileged user) one build
 
 The plan is computed again as root and must equal the one the person reviewed.
 The transaction belongs to a transient system service, so closing the window
@@ -15,13 +15,13 @@ records what the install added so that it can be undone exactly.
 """
 
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
     import sys as _i18n_sys
     from pathlib import Path as _I18nPath
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[1] / 'scripts'))
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
-    from emaki_i18n import translation
+    from limma_i18n import translation
 
 _ = translation('programs').gettext
 
@@ -43,9 +43,9 @@ import time
 import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import emaki_update_inhibit
+import limma_update_inhibit
 
-SERVICE = 'emaki-programs-aur'
+SERVICE = 'limma-programs-aur'
 HELPER = str(Path(__file__).resolve())
 NAME = re.compile(r'[a-z0-9@_+][a-z0-9@._+-]{0,127}\Z')
 TOKEN = re.compile(r'[0-9a-f]{64}\Z')
@@ -54,8 +54,8 @@ KEY = re.compile(r'[0-9A-F]{40}\Z')
 LOCK = '/run/limma-store.lock'
 SNAPSHOTS = Path('/.snapshots')
 # Finished packages are copied out of the build user's reach before they are checked.
-PACKAGES = Path('/var/cache/emaki/programs-aur')
-BUILD_CACHE = 'emaki-programs-aur'
+PACKAGES = Path('/var/cache/limma/programs-aur')
+BUILD_CACHE = 'limma-programs-aur'
 # The build user can write only its own cache directory; it never sees a home folder.
 SANDBOX = ('DynamicUser=yes', 'CacheDirectory=' + BUILD_CACHE, 'ProtectHome=yes', 'PrivateTmp=yes',
            'NoNewPrivileges=yes', 'ProtectSystem=strict', 'ProtectKernelTunables=yes',
@@ -131,8 +131,8 @@ def modules():
     import programs_arch as arch
     import programs_aur as aur
     import programs_receipts as receipts
-    import emaki_update_root
-    return arch, aur, receipts, emaki_update_root
+    import limma_update_root
+    return arch, aur, receipts, limma_update_root
 
 
 def environment():
@@ -164,7 +164,7 @@ def reviewed_plan(target, token):
 def require_consent():
     """Read the authenticated caller's acceptance again at the privileged boundary."""
     _unused, aur, _unused, _unused = modules()
-    caller = os.environ.get('PKEXEC_UID') or os.environ.get('EMAKI_AUR_UID', '')
+    caller = os.environ.get('PKEXEC_UID') or os.environ.get('LIMMA_AUR_UID', '')
     message = _('Open the AUR section and accept its warning before installing.')
     if not caller.isascii() or not caller.isdecimal() or int(caller) == 0:
         raise ValueError(message)
@@ -240,7 +240,7 @@ def preinstall_snapshot():
 
 def stream(arguments, prefix=''):
     # Take the lease before pacman starts downloading and retain it until exit.
-    protection = emaki_update_inhibit.inhibit() if Path(arguments[0]).name == 'pacman' else nullcontext(None)
+    protection = limma_update_inhibit.inhibit() if Path(arguments[0]).name == 'pacman' else nullcontext(None)
     with protection as descriptor:
         return _stream(arguments, prefix, descriptor)
 
@@ -286,7 +286,7 @@ def _stream(arguments, prefix='', descriptor=None):
 
 
 def sandbox_build(base, commit):
-    unit = 'emaki-programs-aur-build-' + uuid.uuid4().hex[:12]
+    unit = 'limma-programs-aur-build-' + uuid.uuid4().hex[:12]
     properties = ['--property=' + value for value in SANDBOX]
     status, lines = stream(['systemd-run', '--wait', '--pipe', '--collect', '--quiet', '--unit=' + unit,
                             *properties, '--setenv=LC_ALL=C', '--setenv=PATH=' + environment()['PATH'],
@@ -458,8 +458,8 @@ def worker(target, token):
         try:
             progress(_('Bringing the system up to date first.'))
             status, _unused = stream(['systemd-inhibit', '--what=sleep:handle-lid-switch', '--mode=block',
-                                '--who=Emaki', '--why=Installing a program from the AUR',
-                                str(Path(arch.BINDIR) / 'emaki-update'), '--noninteractive'])
+                                '--who=LIMMA', '--why=Installing a program from the AUR',
+                                str(Path(arch.BINDIR) / 'limma-update'), '--noninteractive'])
             if status:
                 raise RuntimeError(_('The system update did not finish, so nothing was built.'))
             baseline = versions()
@@ -530,7 +530,7 @@ def update_backend():
     from importlib.machinery import SourceFileLoader
     from importlib.util import module_from_spec, spec_from_loader
     directory = Path(__file__).resolve().parent
-    path = directory / 'emaki-update-apply'
+    path = directory / 'limma-update-apply'
     if not path.exists():
         path = directory / 'apply.py'
     loader = SourceFileLoader('programs_aur_apply', str(path))
@@ -544,14 +544,14 @@ def request(target, token):
     require_update_root()
     caller = require_consent()
     reviewed_plan(target, token)
-    field = 'EMAKI_AUR_REQUEST=' + uuid.uuid4().hex
+    field = 'LIMMA_AUR_REQUEST=' + uuid.uuid4().hex
     progress(_('Starting the install from the AUR.'))
     finished, cursor = None, ''
     with subprocess.Popen(['systemd-run', '--wait', '--collect', '--unit=' + SERVICE,
                            '--property=Type=exec', '--property=StandardOutput=journal',
                            '--property=StandardError=journal', '--property=LogExtraFields=' + field,
                            '--setenv=LC_ALL=C', '--setenv=PATH=' + environment()['PATH'],
-                           '--setenv=EMAKI_AUR_UID=' + caller,
+                           '--setenv=LIMMA_AUR_UID=' + caller,
                            HELPER, '--run', target, token],
                           cwd='/', env=environment(), stdin=subprocess.DEVNULL,
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as starter:

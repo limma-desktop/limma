@@ -271,9 +271,9 @@ def smoke_with_runtime(width, height, scale, exclusive_zone, runtime):
     (profile / 'bin').mkdir()
     (profile / 'data' / 'applications').mkdir()
     for name, terminal in [('Alpha', False), ('Terminal', True), ('Fail', False), ('Browser', False)]:
-        (profile / 'data' / 'applications' / f'emaki-{name.lower()}.desktop').write_text(
-            f'[Desktop Entry]\nType=Application\nName=Emaki {name}\nExec=/usr/bin/true\nTerminal={str(terminal).lower()}\nCategories=Utility;\nKeywords=fixture;{"terminal;" if name == "Browser" else ""}\n')
-    # Browser carries the keyword "terminal": the query below must still rank Emaki Terminal (name) first.
+        (profile / 'data' / 'applications' / f'limma-{name.lower()}.desktop').write_text(
+            f'[Desktop Entry]\nType=Application\nName=LIMMA {name}\nExec=/usr/bin/true\nTerminal={str(terminal).lower()}\nCategories=Utility;\nKeywords=fixture;{"terminal;" if name == "Browser" else ""}\n')
+    # Browser carries the keyword "terminal": the query below must still rank LIMMA Terminal (name) first.
     # The launcher-hidden utility ids (AppCatalog.hiddenIds) are valid, displayable entries
     # here; the launcher must still list only the four above, in Apps, search and Recent.
     for desktop_id in HIDDEN_IDS:
@@ -284,25 +284,25 @@ def smoke_with_runtime(width, height, scale, exclusive_zone, runtime):
         (profile / 'data' / 'applications' / 'blueman-adapters.desktop').write_text(
             '[Desktop Entry]\nType=Application\nName=Hidden blueman-adapters\nExec=/usr/bin/true\n'
             'Categories=Utility;\nKeywords=fixture;\nOnlyShowIn=XFCE;MATE;\n')
-    (profile / 'state' / 'emaki').mkdir(mode=0o700)
+    (profile / 'state' / 'limma').mkdir(mode=0o700)
     # A Recent log from before 0006 may name blueman-adapters: byId still resolves it, so
     # Recent must apply the same desktop decision as Apps and search.
-    recent_log = [dict(kind='app', ref='vim', t=3), dict(kind='app', ref='emaki-alpha', t=2), dict(kind='app', ref='avahi-discover', t=1)]
+    recent_log = [dict(kind='app', ref='vim', t=3), dict(kind='app', ref='limma-alpha', t=2), dict(kind='app', ref='avahi-discover', t=1)]
     if SHOW_IN:
         recent_log.append(dict(kind='app', ref='blueman-adapters', t=0))
-    (profile / 'state' / 'emaki' / 'recent.json').write_text(json.dumps(recent_log))
+    (profile / 'state' / 'limma' / 'recent.json').write_text(json.dumps(recent_log))
     # Deliberately ignores Exec: checks only that the shell passes the selected
     # desktop ID, with no query interpolation. Real gtk-launch is checked in a live session.
     launcher = profile / 'bin' / 'gtk-launch'
-    launcher.write_text("#!/usr/bin/env python3\nimport json,os,sys\nfrom pathlib import Path\np=Path(os.environ['EMAKI_SHELL_FIXTURE'])\n(p/'launch.json').write_text(json.dumps(sys.argv[1:]))\nsys.exit(1 if 'fail' in sys.argv[-1] else 0)\n")
+    launcher.write_text("#!/usr/bin/env python3\nimport json,os,sys\nfrom pathlib import Path\np=Path(os.environ['LIMMA_SHELL_FIXTURE'])\n(p/'launch.json').write_text(json.dumps(sys.argv[1:]))\nsys.exit(1 if 'fail' in sys.argv[-1] else 0)\n")
     launcher.chmod(0o700)
     terminal_capture = profile / 'bin' / 'terminal'
-    terminal_capture.write_text("#!/usr/bin/env python3\nimport os,sys,json\nfrom pathlib import Path\np=Path(os.environ['EMAKI_SHELL_FIXTURE'])\n(p/'terminal.json').write_text(json.dumps(sys.argv[1:]))\n")
+    terminal_capture.write_text("#!/usr/bin/env python3\nimport os,sys,json\nfrom pathlib import Path\np=Path(os.environ['LIMMA_SHELL_FIXTURE'])\n(p/'terminal.json').write_text(json.dumps(sys.argv[1:]))\n")
     terminal_capture.chmod(0o700)
-    # The shell registers its lifecycle with emaki-shell-health at startup (22d462c); the helper
+    # The shell registers its lifecycle with limma-shell-health at startup (22d462c); the helper
     # itself is tested in test-shell-health.py. This one records the calls and reaches no systemd.
-    health = profile / 'bin' / 'emaki-shell-health'
-    health.write_text("#!/usr/bin/env python3\nimport os,sys\nfrom pathlib import Path\nwith (Path(os.environ['EMAKI_SHELL_FIXTURE'])/'health.log').open('a') as log:\n    log.write(' '.join(sys.argv[1:]) + '\\n')\n")
+    health = profile / 'bin' / 'limma-shell-health'
+    health.write_text("#!/usr/bin/env python3\nimport os,sys\nfrom pathlib import Path\nwith (Path(os.environ['LIMMA_SHELL_FIXTURE'])/'health.log').open('a') as log:\n    log.write(' '.join(sys.argv[1:]) + '\\n')\n")
     health.chmod(0o700)
     (profile / 'PRIVATE_PARENT').mkdir()
     recent_file = profile / 'PRIVATE_PARENT/PRIVATE_RECENT12 <b> & кавычки.txt'
@@ -344,8 +344,8 @@ def smoke_with_runtime(width, height, scale, exclusive_zone, runtime):
                     continue
                 # The wallpaper helper's read-only status query (45f4bc0): the same
                 # deterministic image-mode answer as tests/fixtures/niri_server.py.
-                if request == b'"EmakiWallpaper"\n':
-                    conn.sendall((json.dumps({'Ok': {'EmakiWallpaper': dict(
+                if request == b'"LIMMAWallpaper"\n':
+                    conn.sendall((json.dumps({'Ok': {'LIMMAWallpaper': dict(
                         mode='image', load_state='image', error=None,
                         files=dict(ring='', front='', train_frames='', train=''),
                         trains_enabled=False, train_gap=[20.0, 60.0], outputs=[], workspaces=[])}}) + '\n').encode())
@@ -360,20 +360,20 @@ def smoke_with_runtime(width, height, scale, exclusive_zone, runtime):
     thread.start()
     env = dict(os.environ, HOME=str(profile), QML_IMPORT_PATH=str(CACHE / 'sudo-build/qml'), QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
                QML_DISABLE_DISK_CACHE='1', QT_SCALE_FACTOR=str(scale),
-               EMAKI_BIN=str(ROOT / 'tests/fixtures/shell-core.py'),
-               EMAKI_NOTES_HELPER=str(ROOT / 'notes/backend.py'),
-               EMAKI_TERMINAL=str(terminal_capture), EMAKI_SHELL_NOTIFICATIONS='0', EMAKI_SHELL_FIXTURE=str(profile), PATH=str(profile / 'bin') + os.pathsep + os.environ['PATH'],
+               LIMMA_BIN=str(ROOT / 'tests/fixtures/shell-core.py'),
+               LIMMA_NOTES_HELPER=str(ROOT / 'notes/backend.py'),
+               LIMMA_TERMINAL=str(terminal_capture), LIMMA_SHELL_NOTIFICATIONS='0', LIMMA_SHELL_FIXTURE=str(profile), PATH=str(profile / 'bin') + os.pathsep + os.environ['PATH'],
                XDG_DATA_DIRS=str(profile / 'data'),
-               EMAKI_SHELL_BORDER='soft', EMAKI_SHELL_HEADLESS='1',
-               EMAKI_SHELL_TEST_WIDTH=str(width), EMAKI_SHELL_TEST_HEIGHT=str(height),
-               EMAKI_SHELL_EXCLUSIVE_ZONE='0', EMAKI_SHELL_OUTPUT='',
+               LIMMA_SHELL_BORDER='soft', LIMMA_SHELL_HEADLESS='1',
+               LIMMA_SHELL_TEST_WIDTH=str(width), LIMMA_SHELL_TEST_HEIGHT=str(height),
+               LIMMA_SHELL_EXCLUSIVE_ZONE='0', LIMMA_SHELL_OUTPUT='',
                XDG_RUNTIME_DIR=str(runtime), XDG_CACHE_HOME=str(profile / 'cache'),
                XDG_CONFIG_HOME=str(profile / 'config'), XDG_CONFIG_DIRS=str(profile / 'config'), XDG_STATE_HOME=str(profile / 'state'),
                XDG_DATA_HOME=str(profile / 'data'), TMPDIR=str(profile / 'tmp'))
     if exclusive_zone is None:
-        env.pop('EMAKI_SHELL_EXCLUSIVE_ZONE', None)
+        env.pop('LIMMA_SHELL_EXCLUSIVE_ZONE', None)
     else:
-        env['EMAKI_SHELL_EXCLUSIVE_ZONE'] = str(exclusive_zone)
+        env['LIMMA_SHELL_EXCLUSIVE_ZONE'] = str(exclusive_zone)
     # qt6ct copies a system selector on first start, before any shell code runs.
     # This fixture checks the shell's writes, with no host platform theme or config.
     for key in ('WAYLAND_DISPLAY', 'WAYLAND_SOCKET', 'DISPLAY', 'NIRI_SOCKET',
@@ -382,10 +382,10 @@ def smoke_with_runtime(width, height, scale, exclusive_zone, runtime):
     env['NIRI_SOCKET'] = str(runtime / 'niri.sock')
     install(profile, env)
     # An invalid environment must end qs with a nonzero status (systemd restarts on failure).
-    bad = subprocess.run([qs, '-p', str(ROOT / 'shell'), '--no-color'], env=dict(env, EMAKI_SHELL_BORDER='bad'),
+    bad = subprocess.run([qs, '-p', str(ROOT / 'shell'), '--no-color'], env=dict(env, LIMMA_SHELL_BORDER='bad'),
                          capture_output=True, text=True, timeout=10)
     assert bad.returncode == 1, (bad.returncode, bad.stdout, bad.stderr)
-    assert 'choose EMAKI_SHELL_BORDER=soft|full' in bad.stdout + bad.stderr, bad
+    assert 'choose LIMMA_SHELL_BORDER=soft|full' in bad.stdout + bad.stderr, bad
     (profile / 'calculator-fixture').mkdir()
     shutil.copy(ROOT / 'tests/fixtures/CalculatorTest.qml', profile / 'calculator-fixture/shell.qml')
     shutil.copy(ROOT / 'shell/Calculator.js', profile / 'calculator-fixture/Calculator.js')
@@ -505,7 +505,7 @@ def smoke_with_runtime(width, height, scale, exclusive_zone, runtime):
             wait_state(lambda s: s['search']['result_count'] == 1)
             call('launcher', 'activate')
             wait_state(lambda s: s['search']['launch'] == 'requested' and not s['search']['launch_busy'] and s['launcher'] == 'closed')
-            assert json.loads((profile / 'launch.json').read_text()) in (['--', 'emaki-alpha'], ['--', 'emaki-alpha.desktop'])
+            assert json.loads((profile / 'launch.json').read_text()) in (['--', 'limma-alpha'], ['--', 'limma-alpha.desktop'])
             (profile / 'launch.json').unlink()
             call('launcher', 'open')
             call('launcher', 'query', 'Terminal')
@@ -553,11 +553,11 @@ def smoke_with_runtime(width, height, scale, exclusive_zone, runtime):
             file_capture = profile / 'capture-file.py'
             file_capture.write_text('import json,sys\nfrom pathlib import Path\n'
                 f'Path({str(file_record)!r}).write_text(json.dumps(sys.argv[1:]))\n')
-            file_entry = profile / 'data/applications/emaki-file-test.desktop'
+            file_entry = profile / 'data/applications/limma-file-test.desktop'
             file_entry.write_text('[Desktop Entry]\nType=Application\nName=File test\nNoDisplay=true\n'
                 f'Exec=python3 -B {file_capture} %f\nMimeType=text/plain;application/octet-stream;\n')
             file_defaults = profile / 'config/mimeapps.list'
-            file_defaults.write_text('[Default Applications]\ntext/plain=emaki-file-test.desktop\napplication/octet-stream=emaki-file-test.desktop\n')
+            file_defaults.write_text('[Default Applications]\ntext/plain=limma-file-test.desktop\napplication/octet-stream=limma-file-test.desktop\n')
             call('launcher', 'activate')
             wait_state(lambda s: s['search']['files']['open'] == 'requested' and s['launcher'] == 'closed' and file_record.exists())
             assert json.loads(file_record.read_text()) == [str(recent_file)]
@@ -660,12 +660,12 @@ def smoke_with_runtime(width, height, scale, exclusive_zone, runtime):
     assert not list((profile / 'config').rglob('*'))
     # notifications.json: the failed launch of Fail is reported as a drawer notice.
     # Notes initializes an empty private state directory; no notes were edited here.
-    assert (profile / 'state/emaki/notes').is_dir()
-    assert {str(p.relative_to(profile/'state')) for p in (profile/'state').rglob('*')} == {'emaki','emaki/frequent.lock','emaki/frequent.json','emaki/recent.lock','emaki/recent.json','emaki/notifications.json','emaki/notes'}
-    notices = {(e['app'], e['summary']) for e in json.loads((profile/'state/emaki/notifications.json').read_text())['entries']}
+    assert (profile / 'state/limma/notes').is_dir()
+    assert {str(p.relative_to(profile/'state')) for p in (profile/'state').rglob('*')} == {'limma','limma/frequent.lock','limma/frequent.json','limma/recent.lock','limma/recent.json','limma/notifications.json','limma/notes'}
+    notices = {(e['app'], e['summary']) for e in json.loads((profile/'state/limma/notifications.json').read_text())['entries']}
     assert {('Launcher', 'No default application for this file type.'), ('Launcher', 'This file no longer exists.')} <= notices, notices
-    launches(profile, ['emaki-alpha', 'emaki-fail', 'emaki-terminal', 'emaki-file-test'])
-    assert json.loads((profile/'state/emaki/frequent.json').read_text()) == {'emaki-alpha':1,'emaki-terminal':1}
+    launches(profile, ['limma-alpha', 'limma-fail', 'limma-terminal', 'limma-file-test'])
+    assert json.loads((profile/'state/limma/frequent.json').read_text()) == {'limma-alpha':1,'limma-terminal':1}
     assert data_before == {str(p): p.read_bytes() for p in (profile / 'data').rglob('*') if p.is_file()}
     print(f'Headless qs IPC/niri/restart/apps/windows/calculator/animation {width}x{height} scale={scale}: OK; {profile.relative_to(ROOT)}')
 

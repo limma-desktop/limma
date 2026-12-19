@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_helper():
-    loader = importlib.machinery.SourceFileLoader('shell_health', str(ROOT / 'scripts/emaki-shell-health'))
+    loader = importlib.machinery.SourceFileLoader('shell_health', str(ROOT / 'scripts/limma-shell-health'))
     spec = importlib.util.spec_from_loader(loader.name, loader)
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
@@ -28,12 +28,12 @@ def load_helper():
 
 class ShellHealth(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='emaki-shell-health-')
+        self.temp = tempfile.TemporaryDirectory(prefix='limma-shell-health-')
         self.addCleanup(self.temp.cleanup)
         # Keep intentional symlink cases distinct from a runner's short TMPDIR alias.
         self.base = Path(self.temp.name).resolve()
         self.home = self.base / 'home'
-        self.override = self.home / '.config/emaki/shell'
+        self.override = self.home / '.config/limma/shell'
         self.packaged = self.base / 'packaged'
         self.runtime = self.base / 'runtime'
         for path in (self.override, self.packaged, self.runtime):
@@ -106,7 +106,7 @@ class ShellHealth(unittest.TestCase):
 
     def assert_notice_without_restart(self):
         self.assertFalse(self.actions('restart'))
-        self.assertTrue(any('emaki-shell-recovery.service' in args
+        self.assertTrue(any('limma-shell-recovery.service' in args
                             for args in self.actions('start')))
 
     def consume_notice(self):
@@ -128,7 +128,7 @@ class ShellHealth(unittest.TestCase):
         self.assertEqual(len(self.actions('reset-failed')), 1)
         self.assertEqual(len(self.actions('restart')), 1)
         self.assertIn('--no-block', self.actions('restart')[0])
-        self.assertIn('emaki-shell.service', self.actions('restart')[0])
+        self.assertIn('limma-shell.service', self.actions('restart')[0])
         log = self.helper.runtime_dir() / 'errors.log'
         self.assertIn('Unexpected token', log.read_text())
         self.assertIn('Unexpected token', self.stdout.getvalue())
@@ -136,9 +136,9 @@ class ShellHealth(unittest.TestCase):
                             for args in self.calls if Path(args[0]).name == 'journalctl'))
 
     def trusted_launch(self):
-        os.environ['EMAKI_SHELL_PROCESS_ID'] = '123'
+        os.environ['LIMMA_SHELL_PROCESS_ID'] = '123'
         self.launch()
-        os.environ.pop('EMAKI_SHELL_PROCESS_ID')
+        os.environ.pop('LIMMA_SHELL_PROCESS_ID')
         # An explicitly started heal service does not receive OnFailure metadata.
         os.environ.pop('MONITOR_INVOCATION_ID', None)
 
@@ -149,7 +149,7 @@ class ShellHealth(unittest.TestCase):
         self.assertEqual(source.read_bytes(), (self.packaged / 'components/Panel.qml').read_bytes())
         self.assertEqual(self.helper.select_shell(str(self.override)), str(self.packaged))
         self.assertFalse(self.actions('restart'), 'must not restart a skipped legacy service')
-        self.assertTrue(any(Path(args[0]).name == 'emaki-shell-trusted' and args[1:] == ['restart']
+        self.assertTrue(any(Path(args[0]).name == 'limma-shell-trusted' and args[1:] == ['restart']
                             for args in self.calls))
         show = next(args for args in self.calls if 'show' in args)
         self.assertEqual(show[-1], 'lili.service')
@@ -173,7 +173,7 @@ class ShellHealth(unittest.TestCase):
                 self.calls.clear()
                 self.helper.reconcile()
                 self.assert_notice_without_restart()
-                self.assertFalse(any(Path(args[0]).name == 'emaki-shell-trusted'
+                self.assertFalse(any(Path(args[0]).name == 'limma-shell-trusted'
                                      for args in self.calls))
                 self.assertEqual(source.read_bytes(), original)
 
@@ -183,7 +183,7 @@ class ShellHealth(unittest.TestCase):
         (self.helper.runtime_dir() / 'packaged').touch()
         self.helper.reconcile()
         self.assert_notice_without_restart()
-        self.assertFalse(any(Path(args[0]).name == 'emaki-shell-trusted' for args in self.calls))
+        self.assertFalse(any(Path(args[0]).name == 'limma-shell-trusted' for args in self.calls))
 
     def test_failed_trusted_restart_opens_manual_recovery(self):
         self.broken_file()
@@ -322,14 +322,14 @@ class ShellHealth(unittest.TestCase):
 
     def test_crash_commands_succeed_from_the_command_line(self):
         for command in ('crashed', 'stopped'):
-            with mock.patch.object(sys, 'argv', ['emaki-shell-health', command]):
+            with mock.patch.object(sys, 'argv', ['limma-shell-health', command]):
                 self.assertEqual(self.helper.main(), 0)
         self.assertEqual(json.loads(self.consume_notice()), {'crashed': True})
 
     def test_legacy_supervisor_keeps_its_optional_stop_hook(self):
-        unit = (ROOT / 'systemd/emaki-shell.service').read_text()
+        unit = (ROOT / 'systemd/limma-shell.service').read_text()
         # A failing helper must never fail the unit and so open recovery.
-        self.assertIn('\nExecStopPost=-@EMAKI_BINDIR@/emaki-shell-health stopped\n', unit)
+        self.assertIn('\nExecStopPost=-@LIMMA_BINDIR@/limma-shell-health stopped\n', unit)
 
     def start_marker(self, pid=1001, token='a' * 32, boot='boot-one', alive=()):
         with mock.patch.object(self.helper, 'boot_id', return_value=boot), \
@@ -557,7 +557,7 @@ class ShellHealth(unittest.TestCase):
 
     def test_custom_xdg_config_root_is_repaired(self):
         os.environ['XDG_CONFIG_HOME'] = str(self.home / 'settings')
-        self.override = self.home / 'settings/emaki/shell'
+        self.override = self.home / 'settings/limma/shell'
         source = self.broken_file()
         self.launch()
         self.helper.reconcile()
@@ -748,7 +748,7 @@ class ShellHealth(unittest.TestCase):
         self.fail_action = 'restart'
         self.helper.reconcile()
         self.assertEqual(len(self.actions('restart')), 1)
-        self.assertTrue(any('emaki-shell-recovery.service' in args
+        self.assertTrue(any('limma-shell-recovery.service' in args
                             for args in self.actions('start')))
 
 

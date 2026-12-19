@@ -53,14 +53,14 @@ class Flatpaks(unittest.TestCase):
     def test_one_summary_groups_all_sources_and_keeps_aur_last(self):
         local = f'{REF}\t{OLD}\t1\tflathub\tuser\n'
         rows = flatpaks.discover(Mock(side_effect=[local, f'{REF}\t{NEW}\t2\tflathub\n']))
-        rows += catalog.transaction('emaki|emaki-config|2|10\ncore|linux|2|20', {})
+        rows += catalog.transaction('limma|limma-config|2|10\ncore|linux|2|20', {})
         rows.append(dict(source=catalog.AUR_SOURCE, name='foreign', old='1', new='2', aur=True, downloadSize=None))
         summary = catalog.summary(rows, [], [], '')
         self.assertEqual(sum(group['count'] for group in summary['groups']), 4)
         self.assertEqual(summary['downloadSize'], 30)
         self.assertEqual(summary['updates'][-1]['name'], 'foreign')
         self.assertEqual({row['source'] for row in summary['updates']},
-                         {'Arch core', 'Emaki', catalog.AUR_SOURCE, 'Flatpak (user)'})
+                         {'Arch core', 'LIMMA', catalog.AUR_SOURCE, 'Flatpak (user)'})
 
     def test_same_version_with_new_commit_is_an_update(self):
         local = f'{REF}\t{OLD}\t1\tflathub\tuser\n'
@@ -92,7 +92,7 @@ class Flatpaks(unittest.TestCase):
         self.assertEqual(args[0], 'systemd-inhibit')
         self.assertIn('--what=shutdown:sleep:handle-lid-switch', args)
         self.assertIn('--mode=block', args)
-        self.assertIn('--why=Updating Emaki', args)
+        self.assertIn('--why=Updating LIMMA', args)
         self.assertEqual(args[-4:], ['update', '--user', '--noninteractive', '--assumeyes'])
 
 

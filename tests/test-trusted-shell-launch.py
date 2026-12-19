@@ -16,14 +16,14 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-HELPER = ROOT / 'scripts/emaki-shell-trusted'
+HELPER = ROOT / 'scripts/limma-shell-trusted'
 RENDER = runpy.run_path(str(ROOT / 'scripts/render-paths'))
-TREE = runpy.run_path(str(ROOT / 'scripts/emaki_shell_tree.py'))
+TREE = runpy.run_path(str(ROOT / 'scripts/limma_shell_tree.py'))
 
 
 class TrustedLaunch(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='emaki-trusted-launch-')
+        self.temp = tempfile.TemporaryDirectory(prefix='limma-trusted-launch-')
         self.addCleanup(self.temp.cleanup)
         self.base = Path(self.temp.name)
         self.bin = self.base / 'bin'
@@ -33,8 +33,8 @@ class TrustedLaunch(unittest.TestCase):
                         XDG_RUNTIME_DIR=str(self.base), NIRI_SOCKET='',
                         CALLS=str(self.base / 'calls'), RESULT=str(self.base / 'result'))
         self.env.pop('WAYLAND_SOCKET', None)
-        self.env.pop('EMAKI_LOGIN_HANDOFF', None)
-        self.helper = self.bin / 'emaki-shell-trusted'
+        self.env.pop('LIMMA_LOGIN_HANDOFF', None)
+        self.helper = self.bin / 'limma-shell-trusted'
         values = RENDER['paths'](prefix=str(self.base), libexecdir=str(self.base / 'libexec'),
                                  system={'TRUSTED_PATH': str(self.bin), 'PYTHON': sys.executable})
         self.helper.write_text(RENDER['substitute'](HELPER.read_text(), values))
@@ -91,9 +91,9 @@ sys.exit({restart_status})
         self.assertEqual(self.invoke('restart').returncode, 75)
 
     def running_health_marker(self):
-        self.script('emaki-shell-health', (ROOT / 'scripts/emaki-shell-health').read_text())
-        (self.bin / 'emaki_paths.py').write_text((ROOT / 'scripts/emaki_paths.py').read_text())
-        state = self.base / 'emaki-shell-health'
+        self.script('limma-shell-health', (ROOT / 'scripts/limma-shell-health').read_text())
+        (self.bin / 'limma_paths.py').write_text((ROOT / 'scripts/limma_paths.py').read_text())
+        state = self.base / 'limma-shell-health'
         state.mkdir(mode=0o700)
         token = 'a' * 32
         (state / 'running.json').write_text(json.dumps({
@@ -121,7 +121,7 @@ sys.exit({restart_status})
         self.assertFalse(receipt.exists())
 
     def test_optional_health_failure_does_not_block_requested_restart(self):
-        self.script('emaki-shell-health', 'import sys; sys.exit(1)')
+        self.script('limma-shell-health', 'import sys; sys.exit(1)')
         self.mock_compositor()
         result = self.invoke('restart')
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -188,36 +188,36 @@ sys.exit({restart_status})
         module, namespace = self.launch_module(client)
         generation = self.base / 'generation'
         hostile = {key: '/hostile' for key in (
-            'EMAKI_SHELL_DIR', 'EMAKI_BIN', 'EMAKI_PYTHON', 'EMAKI_SHADER_DIR',
-            'EMAKI_SESSION_GENERATION', 'EMAKI_SESSION_WATCHER', 'QT_PLUGIN_PATH',
+            'LIMMA_SHELL_DIR', 'LIMMA_BIN', 'LIMMA_PYTHON', 'LIMMA_SHADER_DIR',
+            'LIMMA_SESSION_GENERATION', 'LIMMA_SESSION_WATCHER', 'QT_PLUGIN_PATH',
             'QT_QPA_PLATFORM_PLUGIN_PATH', 'QML2_IMPORT_PATH', 'QML_IMPORT_PATH',
             'LD_PRELOAD', 'LD_LIBRARY_PATH', 'PYTHONPATH', 'PYTHONHOME', 'GCONV_PATH',
             'GTK_PATH', 'GTK_MODULES', 'LOCPATH', 'QS_CONFIG_PATH', 'QML_DISK_CACHE_PATH',
             'QV4_FORCE_INTERPRETER', 'WAYLAND_DEBUG', 'WAYLAND_SOCKET')}
         env = module.environment(generation, dict(hostile, PATH='/hostile',
-                                 EMAKI_SHELL_BORDER='soft', MALLOC_CONF='custom'))
+                                 LIMMA_SHELL_BORDER='soft', MALLOC_CONF='custom'))
         self.assertFalse(any(value == '/hostile' for value in env.values()), env)
         self.assertEqual(env['PATH'], namespace['FIXED_PATH'])
-        self.assertEqual(env['EMAKI_BIN'], str(generation / 'emaki'))
-        self.assertEqual(env['EMAKI_PYTHON'], namespace['PYTHON'])
-        self.assertEqual(env['EMAKI_SESSION_GENERATION'], str(generation))
-        self.assertEqual(env['EMAKI_SESSION_WATCHER'], str(generation / 'watch.py'))
+        self.assertEqual(env['LIMMA_BIN'], str(generation / 'limma'))
+        self.assertEqual(env['LIMMA_PYTHON'], namespace['PYTHON'])
+        self.assertEqual(env['LIMMA_SESSION_GENERATION'], str(generation))
+        self.assertEqual(env['LIMMA_SESSION_WATCHER'], str(generation / 'watch.py'))
         self.assertEqual(env['QML_IMPORT_PATH'], str(generation / 'shell') + ':' + str(module.QMLDIR))
         self.assertEqual(env['QML2_IMPORT_PATH'], env['QML_IMPORT_PATH'])
         self.assertEqual(env['QT_PLUGIN_PATH'], str(module.QT_PLUGINSDIR))
         self.assertEqual(env['QML_DISABLE_DISK_CACHE'], '1')
         self.assertEqual(env['QT_LOGGING_RULES'], '*.debug=false')
-        self.assertEqual(env['EMAKI_SHELL_ORIGINAL_MALLOC_CONF'], '1custom')
+        self.assertEqual(env['LIMMA_SHELL_ORIGINAL_MALLOC_CONF'], '1custom')
 
     def test_session_snapshot_removes_handoff_from_raw_and_serialized_input(self):
         module, _ = self.launch_module(self.private_socket())
         markers = {key: 'private-login-value' for key in module.HANDOFF_MARKERS}
         session = dict(markers, PATH='/personal/bin', QT_QPA_PLATFORMTHEME='personal-theme')
-        for inherited in (session, dict(session, EMAKI_SHELL_SESSION_ENV=json.dumps(session)),
-                          dict(session, EMAKI_SHELL_SESSION_ENV='invalid snapshot')):
-            with self.subTest(snapshot=inherited.get('EMAKI_SHELL_SESSION_ENV')):
+        for inherited in (session, dict(session, LIMMA_SHELL_SESSION_ENV=json.dumps(session)),
+                          dict(session, LIMMA_SHELL_SESSION_ENV='invalid snapshot')):
+            with self.subTest(snapshot=inherited.get('LIMMA_SHELL_SESSION_ENV')):
                 environment = module.environment(self.base / 'generation', inherited)
-                restored = json.loads(environment['EMAKI_SHELL_SESSION_ENV'])
+                restored = json.loads(environment['LIMMA_SHELL_SESSION_ENV'])
                 self.assertEqual(restored['PATH'], '/personal/bin')
                 self.assertEqual(restored['QT_QPA_PLATFORMTHEME'], 'personal-theme')
                 self.assertFalse(module.HANDOFF_MARKERS.intersection(restored))
@@ -257,10 +257,10 @@ sys.exit({restart_status})
             self.assertEqual(int(env['WAYLAND_SOCKET']), client.fileno())
             self.assertTrue(os.get_inheritable(client.fileno()))
             self.assertEqual(os.fstat(client.fileno()).st_ino, inode)
-            self.assertNotIn('EMAKI_SHELL_PROCESS_ID', env)
-            self.assertNotIn('EMAKI_SHELL_DIR', env)
+            self.assertNotIn('LIMMA_SHELL_PROCESS_ID', env)
+            self.assertNotIn('LIMMA_SHELL_DIR', env)
             self.assertEqual(env['QS_DISABLE_CRASH_HANDLER'], '1')
-        with patch.dict(os.environ, dict(self.env, EMAKI_SHELL_DIR='/hostile'), clear=True), \
+        with patch.dict(os.environ, dict(self.env, LIMMA_SHELL_DIR='/hostile'), clear=True), \
                 patch.dict(namespace, bootstrap=lambda: tree), \
                 patch.object(module.os, 'chdir') as chdir, \
                 patch.object(module.subprocess, 'run', side_effect=prepare), \
@@ -275,7 +275,7 @@ sys.exit({restart_status})
         self.assertIn(module.BINDIR, [call.args[0] for call in tree.trusted_path.call_args_list])
         self.assertIn(Path(module.QS), [call.args[0] for call in tree.trusted_path.call_args_list])
         self.assertEqual([Path(argv[3]).name for argv, _ in preparations],
-                         ['emaki-session-files', 'emaki-shell-health', 'emaki-qt-check'])
+                         ['limma-session-files', 'limma-shell-health', 'limma-qt-check'])
         self.assertEqual(preparations[0][0][4], 'trusted-record')
         chdir.assert_called_once_with('/')
         limits.assert_called_once_with(module.resource.RLIMIT_CORE, (0, 0))
@@ -292,15 +292,15 @@ sys.exit({restart_status})
         def prepare(argv, **kwargs):
             self.assertTrue(kwargs['close_fds'])
             self.assertNotIn('WAYLAND_SOCKET', kwargs['env'])
-            self.assertFalse('EMAKI_LOGIN_HANDOFF' in os.environ, 'login capability remained inherited')
+            self.assertFalse('LIMMA_LOGIN_HANDOFF' in os.environ, 'login capability remained inherited')
             self.assertFalse(module.HANDOFF_MARKERS.intersection(
-                json.loads(kwargs['env']['EMAKI_SHELL_SESSION_ENV'])))
+                json.loads(kwargs['env']['LIMMA_SHELL_SESSION_ENV'])))
             if argv[-1] == 'shell-token':
-                self.assertEqual(kwargs['env']['EMAKI_LOGIN_HANDOFF'], 'login-capability')
+                self.assertEqual(kwargs['env']['LIMMA_LOGIN_HANDOFF'], 'login-capability')
             else:
                 self.assertFalse(module.HANDOFF_MARKERS.intersection(kwargs['env']))
             seen.append(list(argv))
-            diagnostic = Path(argv[3]).name == 'emaki-qt-check'
+            diagnostic = Path(argv[3]).name == 'limma-qt-check'
             output = token if argv[-1] == 'shell-token' else ''
             return subprocess.CompletedProcess(argv, int(diagnostic), output, 'Qt mismatch' if diagnostic else '')
         def warning(argv, **kwargs):
@@ -308,24 +308,24 @@ sys.exit({restart_status})
             self.assertTrue(kwargs['close_fds'])
             self.assertNotIn('WAYLAND_SOCKET', kwargs['env'])
             self.assertEqual(kwargs['env']['PATH'], module.FIXED_PATH)
-            self.assertFalse('EMAKI_LOGIN_HANDOFF' in os.environ, 'login capability remained inherited')
+            self.assertFalse('LIMMA_LOGIN_HANDOFF' in os.environ, 'login capability remained inherited')
             self.assertFalse(module.HANDOFF_MARKERS.intersection(kwargs['env']))
             self.assertFalse(module.HANDOFF_MARKERS.intersection(
-                json.loads(kwargs['env']['EMAKI_SHELL_SESSION_ENV'])))
-        with patch.dict(os.environ, dict(self.env, EMAKI_LOGIN_HANDOFF='login-capability',
-                EMAKI_SHELL_SESSION_ENV=json.dumps(dict(self.env, EMAKI_LOGIN_HANDOFF='login-capability'))), clear=True), \
+                json.loads(kwargs['env']['LIMMA_SHELL_SESSION_ENV'])))
+        with patch.dict(os.environ, dict(self.env, LIMMA_LOGIN_HANDOFF='login-capability',
+                LIMMA_SHELL_SESSION_ENV=json.dumps(dict(self.env, LIMMA_LOGIN_HANDOFF='login-capability'))), clear=True), \
                 patch.dict(namespace, bootstrap=lambda: tree), \
                 patch.object(module.os, 'chdir'), patch.object(module.resource, 'setrlimit'), \
                 patch.object(module.subprocess, 'run', side_effect=prepare), \
                 patch.object(module.subprocess, 'Popen', side_effect=warning) as popen, \
                 patch.object(module.os, 'execve') as execve:
             module.launch()
-        self.assertEqual(sum(Path(argv[3]).name == 'emaki-qt-check' for argv in seen), 2)
+        self.assertEqual(sum(Path(argv[3]).name == 'limma-qt-check' for argv in seen), 2)
         popen.assert_called_once()
         env = execve.call_args.args[2]
-        self.assertEqual(env['EMAKI_SESSION_START'], token)
-        self.assertEqual(env['EMAKI_SESSION_SKIP_INTRO'], '1')
-        self.assertNotIn('EMAKI_LOGIN_HANDOFF', env)
+        self.assertEqual(env['LIMMA_SESSION_START'], token)
+        self.assertEqual(env['LIMMA_SESSION_SKIP_INTRO'], '1')
+        self.assertNotIn('LIMMA_LOGIN_HANDOFF', env)
 
     def test_unsafe_preparation_module_refuses_before_starting_any_program(self):
         client = self.private_socket()
@@ -374,7 +374,7 @@ sys.exit({restart_status})
         module, namespace = self.launch_module(client)
         unsafe = self.base / 'writable-code'
         unsafe.mkdir(mode=0o777)
-        (unsafe / 'emaki_paths.py').write_text('raise RuntimeError("untrusted module")\n')
+        (unsafe / 'limma_paths.py').write_text('raise RuntimeError("untrusted module")\n')
         for overrides in ({'BINDIR': unsafe}, {'FIXED_PATH': str(module.BINDIR) + ':' + str(unsafe)}):
             with self.subTest(overrides=overrides):
                 tree = Mock()
@@ -397,9 +397,9 @@ sys.exit({restart_status})
 
     def test_source_wrapper_fails_closed_despite_environment_override(self):
         client = self.private_socket()
-        result = subprocess.run([str(ROOT / 'scripts/emaki-shell')],
-            env=dict(self.env, WAYLAND_SOCKET=str(client.fileno()), EMAKI_SHELL_DIR=str(self.base),
-                     EMAKI_BIN=str(self.bin / 'emaki'), EMAKI_PYTHON=sys.executable),
+        result = subprocess.run([str(ROOT / 'scripts/limma-shell')],
+            env=dict(self.env, WAYLAND_SOCKET=str(client.fileno()), LIMMA_SHELL_DIR=str(self.base),
+                     LIMMA_BIN=str(self.bin / 'limma'), LIMMA_PYTHON=sys.executable),
             pass_fds=(client.fileno(),), capture_output=True, text=True, timeout=10)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('trusted helper install path was not rendered', result.stderr)
@@ -418,9 +418,9 @@ class RuntimePaths(unittest.TestCase):
         self.plugins = self.base / 'plugins'
         for path in (self.bin, self.libexec, self.qml, self.plugins):
             path.mkdir()
-        for name in ('qs', 'python3', 'emaki-session-files', 'emaki-shell-health', 'emaki-qt-check'):
+        for name in ('qs', 'python3', 'limma-session-files', 'limma-shell-health', 'limma-qt-check'):
             (self.bin / name).write_text('protected executable')
-        for name in ('emaki_paths.py', 'emaki_session_state.py'):
+        for name in ('limma_paths.py', 'limma_session_state.py'):
             (self.libexec / name).write_text('protected module')
         self.unsafe = None
         original = Path.lstat
@@ -467,7 +467,7 @@ class RuntimePaths(unittest.TestCase):
                 link.unlink()
 
     def test_loaded_files_must_exist_and_remain_protected(self):
-        for target in (self.bin / 'qs', self.libexec / 'emaki_paths.py',
+        for target in (self.bin / 'qs', self.libexec / 'limma_paths.py',
                        self.qml / 'module.qml', self.plugins / 'plugin.so'):
             with self.subTest(target=target):
                 target.write_text('code')

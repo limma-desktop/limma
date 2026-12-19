@@ -77,7 +77,7 @@ Item {
         SettingsBridge.values = [
             {
                 key: "appearance.style",
-                value: accent === "rose" ? "emaki" : "07-blue-light"
+                value: accent === "rose" ? "limma" : "07-blue-light"
             },
             {
                 key: "appearance.theme",

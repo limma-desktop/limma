@@ -22,12 +22,12 @@ PATHS = RENDER['paths']()
 def wrapper(base):
     directory = base / 'wrapper'
     directory.mkdir(exist_ok=True)
-    script = directory / 'emaki-shell'
+    script = directory / 'limma-shell'
     values = dict(PATHS, TRUSTED_PATH=str(base) + ':/usr/bin')
-    script.write_text(RENDER['substitute']((ROOT / 'scripts/emaki-shell').read_text(), values))
+    script.write_text(RENDER['substitute']((ROOT / 'scripts/limma-shell').read_text(), values))
     script.chmod(0o700)
-    for name in ('emaki_paths.py', 'emaki-shell-health', 'emaki-shell-trusted',
-                 'emaki-session-files', 'emaki_session_state.py'):
+    for name in ('limma_paths.py', 'limma-shell-health', 'limma-shell-trusted',
+                 'limma-session-files', 'limma_session_state.py'):
         destination = directory / name
         if not destination.exists():
             fixture = base / name
@@ -38,29 +38,29 @@ def wrapper(base):
 class Recovery(unittest.TestCase):
     def test_terminal_survives_shell_failure_and_ends_at_logout(self):
         shell = configparser.ConfigParser(interpolation=None)
-        shell.read(ROOT / 'systemd/emaki-shell.service')
+        shell.read(ROOT / 'systemd/limma-shell.service')
         recovery = configparser.ConfigParser(interpolation=None)
-        recovery.read_string(RENDER['substitute']((ROOT / 'systemd/emaki-shell-recovery.service').read_text(), PATHS))
-        self.assertEqual(shell['Unit']['OnFailure'], 'emaki-shell-heal.service')
-        self.assertIn('emaki-shell-recovery.service', shell['Unit']['Conflicts'].split())
+        recovery.read_string(RENDER['substitute']((ROOT / 'systemd/limma-shell-recovery.service').read_text(), PATHS))
+        self.assertEqual(shell['Unit']['OnFailure'], 'limma-shell-heal.service')
+        self.assertIn('limma-shell-recovery.service', shell['Unit']['Conflicts'].split())
         self.assertEqual(recovery['Unit']['PartOf'], 'graphical-session.target')
         self.assertEqual(recovery['Unit']['Requisite'], 'graphical-session.target')
-        self.assertNotIn('emaki-shell.service', recovery['Unit'].get('PartOf', ''))
+        self.assertNotIn('limma-shell.service', recovery['Unit'].get('PartOf', ''))
         self.assertEqual(recovery['Service']['ExecStart'],
-                         'kitty --class emaki-shell-recovery --title "Emaki panel recovery" /usr/bin/emaki-shell recover')
+                         'kitty --class limma-shell-recovery --title "LIMMA panel recovery" /usr/bin/limma-shell recover')
         self.assertNotIn('Restart', recovery['Service'])
         heal = configparser.ConfigParser(interpolation=None)
-        heal.read_string(RENDER['substitute']((ROOT / 'systemd/emaki-shell-heal.service').read_text(), PATHS))
-        self.assertEqual(heal['Unit']['OnFailure'], 'emaki-shell-recovery.service')
+        heal.read_string(RENDER['substitute']((ROOT / 'systemd/limma-shell-heal.service').read_text(), PATHS))
+        self.assertEqual(heal['Unit']['OnFailure'], 'limma-shell-recovery.service')
         self.assertEqual(heal['Unit']['Requisite'], 'graphical-session.target')
         self.assertEqual(heal['Unit']['PartOf'], 'graphical-session.target')
         self.assertNotIn('Conflicts', heal['Unit'])
         self.assertNotIn('Restart', heal['Service'])
-        self.assertEqual(heal['Service']['ExecStart'], '/usr/bin/emaki-shell-health reconcile')
+        self.assertEqual(heal['Service']['ExecStart'], '/usr/bin/limma-shell-health reconcile')
 
     def test_prompt_is_reserved_for_terminal_failure(self):
         shell = configparser.ConfigParser(interpolation=None)
-        shell.read(ROOT / 'systemd/emaki-shell.service')
+        shell.read(ROOT / 'systemd/limma-shell.service')
         # systemd v262 service_enter_dead skips FAILED_BEFORE_AUTO_RESTART only
         # in direct mode. unit_notify starts OnFailure on every UNIT_FAILED entry.
         # Exhausting the start limit still enters SERVICE_FAILED in direct mode:
@@ -70,11 +70,11 @@ class Recovery(unittest.TestCase):
                          'normal mode opens the recovery prompt for transient crashes')
         self.assertGreater(int(shell['Unit']['StartLimitIntervalSec']), 0)
         self.assertGreater(int(shell['Unit']['StartLimitBurst']), 1)
-        self.assertEqual(shell['Unit']['OnFailure'], 'emaki-shell-heal.service')
+        self.assertEqual(shell['Unit']['OnFailure'], 'limma-shell-heal.service')
 
     def test_slow_crash_loop_exhausts_start_limit(self):
         shell = configparser.ConfigParser(interpolation=None)
-        shell.read(ROOT / 'systemd/emaki-shell.service')
+        shell.read(ROOT / 'systemd/limma-shell.service')
         interval = float(shell['Unit']['StartLimitIntervalSec'])
         burst = int(shell['Unit']['StartLimitBurst'])
         delay = float(shell['Service']['RestartSec'])
@@ -101,7 +101,7 @@ class Recovery(unittest.TestCase):
     def invoke(self, command, input_text, fail_reset=False):
         with tempfile.TemporaryDirectory(prefix='shell-recovery-') as directory:
             base = Path(directory)
-            checker = base / 'emaki-qt-check'
+            checker = base / 'limma-qt-check'
             checker.write_text('#!/bin/sh\nexit 0\n')
             checker.chmod(0o700)
             manager = base / 'systemctl'
@@ -120,8 +120,8 @@ class Recovery(unittest.TestCase):
         result, calls = self.invoke('recover', '\n')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('Press Enter to restart it.', result.stdout)
-        self.assertEqual(calls, ['--user reset-failed emaki-shell.service',
-                                 '--user restart emaki-shell.service'])
+        self.assertEqual(calls, ['--user reset-failed limma-shell.service',
+                                 '--user restart limma-shell.service'])
 
     def test_closing_prompt_does_not_restart(self):
         result, calls = self.invoke('recover', '')
@@ -131,20 +131,20 @@ class Recovery(unittest.TestCase):
     def test_manual_restart_also_clears_limit(self):
         result, calls = self.invoke('restart', '')
         self.assertEqual(result.returncode, 0)
-        self.assertEqual(calls, ['--user reset-failed emaki-shell.service',
-                                 '--user restart emaki-shell.service'])
+        self.assertEqual(calls, ['--user reset-failed limma-shell.service',
+                                 '--user restart limma-shell.service'])
 
     def test_failed_reset_does_not_attempt_restart(self):
         result, calls = self.invoke('recover', '\n', fail_reset=True)
         self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(calls, ['--user reset-failed emaki-shell.service'])
+        self.assertEqual(calls, ['--user reset-failed limma-shell.service'])
 
     def test_launcher_fallback_only_after_failed_toggle(self):
         with tempfile.TemporaryDirectory(prefix='shell-launcher-') as directory:
             base = Path(directory)
             for name, body in [('qs', 'exit "$QS_STATUS"'),
                                ('fuzzel', 'printf "%s\\n" "$@" > "$FALLBACK"'),
-                               ('emaki-config-path',
+                               ('limma-config-path',
                                 'test "$1" = fuzzel && test "$2" = fuzzel.ini || exit 1\n'
                                 'printf "%s\\n" "$FUZZEL_CONFIG"')]:
                 script = base / name
@@ -190,7 +190,7 @@ for (const name of ['LVDS-1', 'LVDS1', 'DSI-1']) {
     def test_wrapper_start_and_ipc_both_use_recovered_selection(self):
         with tempfile.TemporaryDirectory(prefix='shell-selection-') as directory:
             base = Path(directory)
-            state = base / 'emaki-shell-health'
+            state = base / 'limma-shell-health'
             state.mkdir()
             (state / 'packaged').write_text('one attempt claimed\n')
             qs = base / 'qs'
@@ -204,11 +204,11 @@ if 'ipc' not in sys.argv:
     sys.stdin.read(1)
 ''')
             qs.chmod(0o700)
-            qt_check = base / 'emaki-qt-check'
+            qt_check = base / 'limma-qt-check'
             qt_check.write_text('#!/bin/sh\nexit 0\n')
             qt_check.chmod(0o700)
             env = dict(os.environ, PATH=str(base) + os.pathsep + os.environ['PATH'],
-                       XDG_RUNTIME_DIR=str(base), EMAKI_SHELL_DIR=str(base / 'override'),
+                       XDG_RUNTIME_DIR=str(base), LIMMA_SHELL_DIR=str(base / 'override'),
                        INVOCATION_ID='a' * 32, CALLS=str(base / 'calls'))
             process = subprocess.Popen([sys.executable, '-I', wrapper(base)], env=env,
                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -218,48 +218,48 @@ if 'ipc' not in sys.argv:
                                 'shell did not become ready')
                 self.assertEqual(process.stdout.readline(), 'READY\n')
                 launch = json.loads((state / 'launch.json').read_text())
-                self.assertIn(launch.get('runtime_shell', '/usr/share/emaki/shell'),
+                self.assertIn(launch.get('runtime_shell', '/usr/share/limma/shell'),
                               (base / 'calls').read_text().splitlines())
-                self.assertNotIn(env['EMAKI_SHELL_DIR'], (base / 'calls').read_text())
+                self.assertNotIn(env['LIMMA_SHELL_DIR'], (base / 'calls').read_text())
                 result = subprocess.run([sys.executable, '-I', wrapper(base), 'call', 'launcher', 'status'],
                                         env=env, capture_output=True, text=True, timeout=5)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn(launch.get('runtime_shell', '/usr/share/emaki/shell'),
+                self.assertIn(launch.get('runtime_shell', '/usr/share/limma/shell'),
                               (base / 'calls').read_text().splitlines())
-                self.assertNotIn(env['EMAKI_SHELL_DIR'], (base / 'calls').read_text())
+                self.assertNotIn(env['LIMMA_SHELL_DIR'], (base / 'calls').read_text())
             finally:
                 process.kill()
                 process.communicate(timeout=5)
-            self.assertEqual(launch['shell'], '/usr/share/emaki/shell')
+            self.assertEqual(launch['shell'], '/usr/share/limma/shell')
             self.assertEqual(launch['invocation'], 'a' * 32)
 
     def test_ipc_selection_never_invokes_health_helper(self):
         with tempfile.TemporaryDirectory(prefix='shell-ipc-') as directory:
             base = Path(directory)
-            shutil.copyfile(ROOT / 'scripts/emaki-shell', base / 'emaki-shell')
-            for name in ('paths', 'emaki_paths.py'):
+            shutil.copyfile(ROOT / 'scripts/limma-shell', base / 'limma-shell')
+            for name in ('paths', 'limma_paths.py'):
                 shutil.copy2(ROOT / 'scripts' / name, base / name)
-            shutil.copy2(ROOT / 'scripts/emaki-session-files', base / 'emaki-session-files')
-            shutil.copy2(ROOT / 'scripts/emaki_session_state.py', base / 'emaki_session_state.py')
-            for name, body in [('emaki-shell-health', 'echo unexpected > "$HEALTH_CALL"; exit 1'),
+            shutil.copy2(ROOT / 'scripts/limma-session-files', base / 'limma-session-files')
+            shutil.copy2(ROOT / 'scripts/limma_session_state.py', base / 'limma_session_state.py')
+            for name, body in [('limma-shell-health', 'echo unexpected > "$HEALTH_CALL"; exit 1'),
                                ('qs', 'printf "%s\\n" "$@" > "$CALLS"')]:
                 script = base / name
                 script.write_text('#!/bin/sh\n' + body + '\n')
                 script.chmod(0o700)
             env = dict(os.environ, PATH=str(base) + os.pathsep + os.environ['PATH'],
-                       XDG_RUNTIME_DIR=str(base), EMAKI_SHELL_DIR=str(base / 'override'),
+                       XDG_RUNTIME_DIR=str(base), LIMMA_SHELL_DIR=str(base / 'override'),
                        HEALTH_CALL=str(base / 'health-call'), CALLS=str(base / 'calls'))
             for repaired in (False, True):
                 if repaired:
                     # The state directory belongs to the runtime, separate from binaries.
                     runtime = base / 'runtime'
-                    (runtime / 'emaki-shell-health').mkdir(parents=True)
-                    (runtime / 'emaki-shell-health/packaged').touch()
+                    (runtime / 'limma-shell-health').mkdir(parents=True)
+                    (runtime / 'limma-shell-health/packaged').touch()
                     env['XDG_RUNTIME_DIR'] = str(runtime)
                 result = subprocess.run([sys.executable, '-I', wrapper(base), 'call', 'launcher', 'status'], env=env,
                                         capture_output=True, text=True, timeout=5)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                expected = '/usr/share/emaki/shell' if repaired else env['EMAKI_SHELL_DIR']
+                expected = '/usr/share/limma/shell' if repaired else env['LIMMA_SHELL_DIR']
                 self.assertIn(expected, (base / 'calls').read_text().splitlines())
                 self.assertFalse((base / 'health-call').exists())
 

@@ -10,11 +10,11 @@ ShellRoot {
     id: test
     property bool failed: false
     // Nothing saved is light, the default; tests/test-system-keyboard.py also runs dark.
-    Component.onCompleted: if (Quickshell.env("EMAKI_TEST_THEME"))
+    Component.onCompleted: if (Quickshell.env("LIMMA_TEST_THEME"))
         SettingsBridge.values = [
             {
                 key: "appearance.theme",
-                value: Quickshell.env("EMAKI_TEST_THEME")
+                value: Quickshell.env("LIMMA_TEST_THEME")
             }
         ]
     function check(ok: bool, message: string): void {
@@ -56,7 +56,7 @@ ShellRoot {
         check(ring.strong === strong && ring.border.width === (strong ? 2 : 1), message + (strong ? " strong rim on orange" : " light hover rim"));
         let captured = false;
         ring.grabToImage(result => {
-            result.saveToFile(Quickshell.env("EMAKI_TEST_EVIDENCE") + "/" + item.key + ".png");
+            result.saveToFile(Quickshell.env("LIMMA_TEST_EVIDENCE") + "/" + item.key + ".png");
             captured = true;
         });
         for (let tries = 0; !captured && tries < 100; ++tries)
@@ -262,7 +262,7 @@ ShellRoot {
                     input.wait(30);
                     let captured = false;
                     pixelProbe.grabToImage(result => {
-                        result.saveToFile(Quickshell.env("EMAKI_TEST_EVIDENCE") + "/contrast-" + entry[1] + "-" + focused + ".png");
+                        result.saveToFile(Quickshell.env("LIMMA_TEST_EVIDENCE") + "/contrast-" + entry[1] + "-" + focused + ".png");
                         captured = true;
                     });
                     for (let tries = 0; !captured && tries < 100; ++tries)

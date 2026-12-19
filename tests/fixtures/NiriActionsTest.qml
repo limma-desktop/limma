@@ -10,7 +10,7 @@ import Quickshell.Io
 ShellRoot {
     NiriService {
         id: service
-        binary: Quickshell.env("EMAKI_BIN")
+        binary: Quickshell.env("LIMMA_BIN")
     }
     SystemService {
         id: system

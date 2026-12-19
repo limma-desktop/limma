@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+# Copyright (C) 2026 Artur Yakymenko
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Read system details, save a private local diagnostic report, or build a prefilled issue address."""
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+from urllib.parse import quote, urlencode
+
+sys.path.insert(0, '@LIMMA_LIBEXECDIR@')
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import limma_paths
+from limma_report_redact import Redactor
+
+from limma_i18n import format_number, translation
+
+_ = translation('shell').gettext
+
+UNKNOWN = _('Unavailable')
+
+
+def read(path):
+    try:
+        return Path(path).read_text(errors='replace')[:262144].strip()
+    except OSError:
+        return ''
+
+
+def command(args):
+    try:
+        result = subprocess.run(args, capture_output=True, text=True, timeout=10,
+                                env=dict(os.environ, LC_ALL='C', PYTHONDONTWRITEBYTECODE='1'))
+        return result.stdout.strip()[:262144] if result.returncode == 0 else UNKNOWN
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        return UNKNOWN
+
+
+def release():
+    result = {}
+    for line in read(Path(limma_paths.LIBDIR).parent / 'limma-release').splitlines():
+        key, sep, value = line.partition('=')
+        if sep and key in ('VERSION', 'LABEL', 'CHANNEL', 'LIMMA_COMMIT'):
+            try:
+                words = shlex.split(value)
+                result[key] = ' '.join(words)
+            except ValueError:
+                pass
+    return result
+
+
+def graphics_names(output):
+    """Keep the PCI vendor and device name, without bus, class or revision metadata."""
+    vendors = {
+        'Advanced Micro Devices, Inc. [AMD/ATI]': 'AMD',
+        'Advanced Micro Devices, Inc. [AMD]': 'AMD',
+        'Intel Corporation': 'Intel',
+        'NVIDIA Corporation': 'NVIDIA',
+        'Red Hat, Inc.': 'Red Hat',
+    }
+    names = []
+    for line in output.splitlines():
+        try:
+            fields = shlex.split(line)
+        except ValueError:
+            continue
+        if len(fields) < 4 or fields[1] not in ('VGA compatible controller', '3D controller', 'Display controller'):
+            continue
+        vendor, device = fields[2:4]
+        if not vendor or not device:
+            continue
+        vendor = vendors.get(vendor, vendor)
+        # PCI names often pair a chip codename with its product name in brackets.
+        ignored, bracket, product = device.partition(' [')
+        if bracket and product.endswith(']'):
+            device = product[:-1]
+        names.append(f'{vendor} {device}')
+    return '\n'.join(names) or UNKNOWN
+
+
+def identity():
+    """The software facts a public problem report may carry; no hardware is read here."""
+    info = release()
+    return {'version': info.get('VERSION', UNKNOWN), 'label': info.get('LABEL', ''),
+            'channel': info.get('CHANNEL') or command(['limma-update-channel']),
+            'commit': info.get('LIMMA_COMMIT', UNKNOWN), 'kernel': platform.release()}
+
+
+def details():
+    cpu = next((line.partition(':')[2].strip() for line in read('/proc/cpuinfo').splitlines()
+                if line.startswith(('model name', 'Hardware'))), UNKNOWN)
+    memory = next((line.partition(':')[2].strip() for line in read('/proc/meminfo').splitlines()
+                   if line.startswith('MemTotal:')), UNKNOWN)
+    try:
+        amount, unit = memory.split()
+        memory = (_('{amount} GiB').format(amount=format_number(int(amount) / 2**20, 1))
+                  if unit == 'kB' and int(amount) > 0 else UNKNOWN)
+    except ValueError:
+        memory = UNKNOWN
+    graphics = graphics_names(command(['lspci', '-mm']))
+    try:
+        disk = shutil.disk_usage('/')
+        storage = _('{total} GiB · {free} GiB free').format(
+            total=format_number(disk.total / 2**30, 1), free=format_number(disk.free / 2**30, 1))
+    except OSError:
+        storage = UNKNOWN
+    firmware = ' '.join(filter(None, [read('/sys/class/dmi/id/bios_vendor'),
+                                    read('/sys/class/dmi/id/bios_version')])) or UNKNOWN
+    model = ' '.join(filter(None, [read('/sys/class/dmi/id/sys_vendor'),
+                                 read('/sys/class/dmi/id/product_name')])) or UNKNOWN
+    return {**identity(), 'computer': model, 'processor': cpu, 'graphics': graphics,
+            'memory': memory, 'disk': storage, 'firmware': firmware,
+            'window_manager': command(['niri', '--version'])}
+
+
+def report(info):
+    root = Path(os.environ.get('XDG_STATE_HOME') or Path.home() / '.local/state')
+    if not root.is_absolute():
+        root = Path.home() / '.local/state'
+    directory = root / 'limma/reports'
+    directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+    parts = [_('LIMMA problem report'), _('Review this file before sharing. It may contain private information.'),
+             _('This file has not been uploaded.'), '', _('System details')]
+    parts.extend(f'{key}: {value}' for key, value in info.items() if key != 'commit')
+    for title, args in [
+        (_('Recent journal errors'), ['journalctl', '-b', '-p', 'err', '-n', '200', '--no-pager']),
+        (_('Failed system units'), ['systemctl', '--failed', '--no-legend', '--no-pager']),
+        (_('Failed user units'), ['systemctl', '--user', '--failed', '--no-legend', '--no-pager']),
+        (_('Block devices'), ['lsblk', '-o', 'NAME,TYPE,SIZE,MODEL', '--json']),
+    ]:
+        parts.extend(['', title, command(args)])
+    # Each detail and each command output is redacted on its own: a value that
+    # never closes its quote may take the rest of its own source, never the
+    # headings and outputs collected after it.
+    redactor = Redactor()
+    text = ''.join(redactor.redact(part + '\n') for part in parts)
+    fd, name = tempfile.mkstemp(prefix='problem-', suffix='.txt', dir=directory)
+    try:
+        with os.fdopen(fd, 'w') as stream:
+            stream.write(text)
+    except BaseException:
+        Path(name).unlink(missing_ok=True)
+        raise
+    return name
+
+
+VERSION = re.compile(r'[0-9A-Za-z][0-9A-Za-z.+~_-]{0,31}')
+
+
+def issue_target():
+    """The issue tracker named by LIMMA's own os-release, never the host distribution's."""
+    fields = {}
+    for line in read(Path(limma_paths.LIBDIR) / 'os-release').splitlines():
+        key, sep, value = line.partition('=')
+        if sep:
+            try:
+                fields[key] = ' '.join(shlex.split(value))
+            except ValueError:
+                pass
+    url = fields.get('BUG_REPORT_URL', '')
+    if fields.get('VARIANT_ID') != 'limma' or not re.fullmatch(
+            r'https://github\.com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+/issues/?', url):
+        return None
+    return url.rstrip('/') + '/new'
+
+
+def installation(version):
+    """Compare the version the installer recorded with the running one."""
+    try:
+        record = json.loads(read(Path(limma_paths.LOCALSTATEDIR) / 'installed.json'))
+        installed = record['limma_version'] if record.get('version') == 1 else None
+    except (ValueError, TypeError, AttributeError, KeyError):
+        installed = None
+    if not isinstance(installed, str) or not VERSION.fullmatch(installed):
+        return _('Not recorded (please say whether this is a fresh installation or an updated one)')
+    if installed == version:
+        return _('Installed with LIMMA {value1}; current release matches').format(value1=installed)
+    return _('Installed with LIMMA {value1}; now on {value2}').format(value1=installed, value2=version)
+
+
+def one_line(value):
+    return ' '.join(str(value or '').split())[:120] or UNKNOWN
+
+
+def issue_body(info):
+    """Only the fields named here enter the issue: no hardware, names, paths or logs. The build
+    commit is left out: it is not a commit of the public repository."""
+    version = ' '.join(filter(None, [info.get('version') or UNKNOWN, info.get('label')]))
+    system = [('LIMMA', version), (_('Update channel'), info.get('channel')),
+              (_('Linux kernel'), info.get('kernel')),
+              (_('Installation'), installation(info.get('version')))]
+    return '\n'.join([
+        _('### What happened'), '', '', _('### What I expected'), '', '',
+        _('### Steps to reproduce'), '1. ', '2. ', '3. ', '',
+        _('### System'), *(f'- {name}: {one_line(value)}' for name, value in system), '',
+        _('<!-- Nothing else was collected from your computer. Logs help, but add them only if you choose to: Settings > About can save a diagnostics file for you to review first. -->'), ''])
+
+
+def issue(info):
+    target = issue_target()
+    if target is None:
+        return None
+    return target + '?' + urlencode({'body': issue_body(info)}, quote_via=quote)
+
+
+def main(args):
+    if args == ['issue', '--json']:
+        url = issue(identity())
+        if url is None:
+            print(json.dumps({'schema_version': 1, 'status': 'error', 'reason': 'issue_target_unavailable'}))
+            return 1
+        print(json.dumps({'schema_version': 1, 'status': 'issue', 'url': url}))
+        return 0
+    if args not in (['status', '--json'], ['report', '--json']):
+        print(json.dumps({'schema_version': 1, 'status': 'error', 'reason': 'invalid_command'}))
+        return 2
+    try:
+        info = details()
+        response = {'schema_version': 1, 'status': 'ready', 'details': info}
+        if args[0] == 'report':
+            response.update(status='saved', path=report(info))
+    except OSError:
+        print(json.dumps({'schema_version': 1, 'status': 'error', 'reason': 'report_save_failed'}))
+        return 1
+    print(json.dumps(response))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

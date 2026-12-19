@@ -135,7 +135,7 @@ Scope {
             Loader {
                 id: surfacesLoader
                 onStatusChanged: if (status === Loader.Error) {
-                    console.error("Emaki shell: failed to load output surfaces.");
+                    console.error("LIMMA Shell: failed to load output surfaces.");
                     Qt.callLater(Qt.exit, 1);
                 }
             }

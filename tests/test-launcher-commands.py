@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The command menu: every action resolves to something Emaki has, search works in every
+"""The command menu: every action resolves to something LIMMA has, search works in every
 shipped language, and the mode works with the keyboard and the mouse in an
 isolated offscreen launcher."""
 from runtime_fixture import runtime_path
@@ -94,9 +94,9 @@ def check_resolution():
     body = (ROOT / 'shell/LauncherBody.qml').read_text()
     modes = json.loads(re.search(r'readonly property var modes: (\[[^\]]*\])', body).group(1))
     makefile = (ROOT / 'Makefile').read_text()
-    installed = set(re.findall(r'scripts/(emaki-[\w-]+)', re.search(r'^SCRIPTS = (.*)$', makefile, re.M).group(1)))
+    installed = set(re.findall(r'scripts/(limma-[\w-]+)', re.search(r'^SCRIPTS = (.*)$', makefile, re.M).group(1)))
     installed |= set(re.findall(r'\$\(BIN\)/([\w-]+)', makefile))
-    desktop = (ROOT / 'packaging/emaki-desktop/PKGBUILD').read_text()
+    desktop = (ROOT / 'packaging/limma-desktop/PKGBUILD').read_text()
     depends = set(re.findall(r"'([a-z0-9-]+)(?:[<>=][^']*)?'", re.search(r'depends=\(([\s\S]*?)\)', desktop).group(1)))
     ipc = ipc_functions()
     system_tools = (ROOT / 'shell/helpers/system-tools.py').read_text()
@@ -133,7 +133,7 @@ def check_resolution():
         elif 'run' in call:
             program = call['run'][0]
             assert program in installed or program in depends, action
-            if program == 'emaki-shell':
+            if program == 'limma-shell':
                 target, function = call['run'][2], call['run'][3]
                 assert call['run'][1] == 'call' and function in ipc.get(target, set()), (action, ipc.get(target))
             if program == 'niri':
@@ -182,7 +182,7 @@ def check_languages(actions):
 
 
 def check_launcher():
-    with tempfile.TemporaryDirectory(prefix='emaki-commands-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='limma-commands-') as temporary:
         base = Path(temporary)
         shutil.copytree(ROOT / 'shell', base / 'shell')
         (base / 'shell/commands-test.qml').write_text((ROOT / 'tests/fixtures/LauncherCommandsTest.qml').read_text())
@@ -190,7 +190,7 @@ def check_launcher():
             (base / name).mkdir(mode=0o700)
         log = base / 'ran.log'
         # The programs a row may start, as fakes that only write down their arguments.
-        for program in ('emaki-lock', 'emaki-shell', 'niri', 'emaki-notes', 'limma-store'):
+        for program in ('limma-lock', 'limma-shell', 'niri', 'limma-notes', 'limma-store'):
             fake = base / 'bin' / program
             fake.write_text(f'#!/bin/sh\nprintf "%s\\n" "{program} $*" >> "{log}"\n')
             fake.chmod(0o700)
@@ -199,7 +199,7 @@ def check_launcher():
                    XDG_CACHE_HOME=str(base / 'cache'), XDG_STATE_HOME=str(base / 'state'),
                    XDG_RUNTIME_DIR=str(runtime_path(base)), PATH=str(base / 'bin') + ':' + os.environ['PATH'],
                    QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',
-                   EMAKI_LANGUAGE='en', DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
+                   LIMMA_LANGUAGE='en', DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
         for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET'):
             env.pop(key, None)
@@ -213,7 +213,7 @@ def check_launcher():
                 break
             subprocess.run(['sleep', '0.1'])
         ran = sorted(log.read_text().splitlines()) if log.exists() else []
-        assert ran == ['emaki-lock ', 'emaki-shell call capture record', 'niri msg action screenshot'], ran
+        assert ran == ['limma-lock ', 'limma-shell call capture record', 'niri msg action screenshot'], ran
         ok('rows started exactly: ' + ', '.join(line.strip() for line in ran))
 
 

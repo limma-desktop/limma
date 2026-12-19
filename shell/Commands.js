@@ -4,7 +4,7 @@
 
 // The command menu: every system action in one list. Data, not QML: an action is
 //   id        stable identifier (tests, the row's selection key)
-//   context   the translation context of its title: a title Emaki already shows elsewhere
+//   context   the translation context of its title: a title LIMMA already shows elsewhere
 //             (a Settings page, the power panel) keeps that place's translation
 //   title     English source text, translated at display time
 //   keywords  English search words, translated at display time in the "Commands" context
@@ -14,13 +14,13 @@
 //               {mode: "<launcher mode>"}        switch the launcher to that mode
 //               {run: ["argv", ...]}             close the launcher, start the program
 //               {run: [...], app: "<id>"}        the same as an app (AppLaunch: its own scope)
-//               {setting: ["<key>", "<value>"]}  set an Emaki setting (the Settings catalogue)
+//               {setting: ["<key>", "<value>"]}  set an LIMMA setting (the Settings catalogue)
 //               {night: true|false}              turn Night Light on or off
 //               {session: "logout"|"reboot"|"poweroff"}  open the power panel's confirmation for
 //                                                it, Cancel focused; never runs at once
 // Search matches the translated title and keywords and the English ones, so an English word
 // finds an action in any language. To add an action, add one entry here; tests/test-launcher-
-// commands.py checks that every call resolves to something Emaki has.
+// commands.py checks that every call resolves to something LIMMA has.
 
 function action(id, context, title, keywords, icon, call) {
     return {id: id, context: context, title: title, keywords: keywords, icon: icon, call: call};
@@ -63,7 +63,7 @@ function description(entry) {
 
 const actions = [
     // Session and system.
-    action("lock", "SystemBody", QT_TRANSLATE_NOOP("SystemBody", "Lock"), QT_TRANSLATE_NOOP("Commands", "lock screen away password"), "system-lock-screen-symbolic", {run: ["emaki-lock"]}),
+    action("lock", "SystemBody", QT_TRANSLATE_NOOP("SystemBody", "Lock"), QT_TRANSLATE_NOOP("Commands", "lock screen away password"), "system-lock-screen-symbolic", {run: ["limma-lock"]}),
     action("logout", "SystemBody", QT_TRANSLATE_NOOP("SystemBody", "Log out"), QT_TRANSLATE_NOOP("Commands", "log out sign out leave session exit"), "system-log-out-symbolic", {session: "logout"}),
     action("reboot", "SystemBody", QT_TRANSLATE_NOOP("SystemBody", "Restart"), QT_TRANSLATE_NOOP("Commands", "restart reboot computer"), "system-reboot-symbolic", {session: "reboot"}),
     action("poweroff", "SystemBody", QT_TRANSLATE_NOOP("SystemBody", "Shut down"), QT_TRANSLATE_NOOP("Commands", "shut down power off turn off computer"), "system-shutdown-symbolic", {session: "poweroff"}),
@@ -75,17 +75,17 @@ const actions = [
     action("install", "Commands", QT_TRANSLATE_NOOP("Commands", "Install a program"), QT_TRANSLATE_NOOP("Commands", "install add get program app software store"), "system-software-install-symbolic", {run: ["limma-store"], app: "limma-store"}),
     // Tools.
     action("screenshot", "Commands", QT_TRANSLATE_NOOP("Commands", "Take a screenshot"), QT_TRANSLATE_NOOP("Commands", "screenshot capture picture screen print"), "camera-photo-symbolic", {run: ["niri", "msg", "action", "screenshot"]}),
-    action("record", "Commands", QT_TRANSLATE_NOOP("Commands", "Record the screen"), QT_TRANSLATE_NOOP("Commands", "record video screencast capture screen"), "media-record-symbolic", {run: ["emaki-shell", "call", "capture", "record"]}),
-    action("capture-text", "Commands", QT_TRANSLATE_NOOP("Commands", "Copy text from screen"), QT_TRANSLATE_NOOP("Commands", "copy text screen recognize ocr clipboard"), "edit-copy-symbolic", {run: ["emaki-shell", "call", "capture", "text"]}),
-    action("capture-qr", "Commands", QT_TRANSLATE_NOOP("Commands", "Read QR code"), QT_TRANSLATE_NOOP("Commands", "qr code scan read screen link"), "camera-photo-symbolic", {run: ["emaki-shell", "call", "capture", "qr"]}),
+    action("record", "Commands", QT_TRANSLATE_NOOP("Commands", "Record the screen"), QT_TRANSLATE_NOOP("Commands", "record video screencast capture screen"), "media-record-symbolic", {run: ["limma-shell", "call", "capture", "record"]}),
+    action("capture-text", "Commands", QT_TRANSLATE_NOOP("Commands", "Copy text from screen"), QT_TRANSLATE_NOOP("Commands", "copy text screen recognize ocr clipboard"), "edit-copy-symbolic", {run: ["limma-shell", "call", "capture", "text"]}),
+    action("capture-qr", "Commands", QT_TRANSLATE_NOOP("Commands", "Read QR code"), QT_TRANSLATE_NOOP("Commands", "qr code scan read screen link"), "camera-photo-symbolic", {run: ["limma-shell", "call", "capture", "qr"]}),
     action("development", "Commands", QT_TRANSLATE_NOOP("Commands", "Development kits"), QT_TRANSLATE_NOOP("Commands", "development programming tools code compiler containers"), "applications-development-symbolic", {run: ["limma-store"], app: "limma-store"}),
     action("websites", "Commands", QT_TRANSLATE_NOOP("Commands", "Add a website as an app"), QT_TRANSLATE_NOOP("Commands", "website web app browser shortcut add"), "web-browser-symbolic", {run: ["limma-store"], app: "limma-store"}),
     action("clipboard", "Commands", QT_TRANSLATE_NOOP("Commands", "Clipboard history"), QT_TRANSLATE_NOOP("Commands", "clipboard copied paste history"), "edit-paste-symbolic", {mode: "Clipboard"}),
     action("emoji", "Commands", QT_TRANSLATE_NOOP("Commands", "Emoji"), QT_TRANSLATE_NOOP("Commands", "emoji smiley symbols characters"), "face-smile-symbolic", {mode: "Emoji"}),
-    action("shortcuts", "Commands", QT_TRANSLATE_NOOP("Commands", "Keyboard shortcuts"), QT_TRANSLATE_NOOP("Commands", "keyboard shortcuts keys hotkeys"), "preferences-desktop-keyboard-shortcuts-symbolic", {run: ["emaki-shell", "call", "keyboard", "open", "shortcuts"]}),
-    action("notes", "Commands", QT_TRANSLATE_NOOP("Commands", "Open Notes"), QT_TRANSLATE_NOOP("Commands", "notes note write checklist"), "accessories-text-editor-symbolic", {run: ["emaki-notes"], app: "emaki-notes"}),
-    action("report", "Commands", QT_TRANSLATE_NOOP("Commands", "Report a problem"), QT_TRANSLATE_NOOP("Commands", "report problem bug help feedback"), "dialog-warning-symbolic", {run: ["emaki-shell", "call", "report", "open", "other"]}),
-    action("reset", "Commands", QT_TRANSLATE_NOOP("Commands", "Reset Emaki settings"), QT_TRANSLATE_NOOP("Commands", "reset defaults restore settings"), "edit-undo-symbolic", {settings: "updates"}),
+    action("shortcuts", "Commands", QT_TRANSLATE_NOOP("Commands", "Keyboard shortcuts"), QT_TRANSLATE_NOOP("Commands", "keyboard shortcuts keys hotkeys"), "preferences-desktop-keyboard-shortcuts-symbolic", {run: ["limma-shell", "call", "keyboard", "open", "shortcuts"]}),
+    action("notes", "Commands", QT_TRANSLATE_NOOP("Commands", "Open Notes"), QT_TRANSLATE_NOOP("Commands", "notes note write checklist"), "accessories-text-editor-symbolic", {run: ["limma-notes"], app: "limma-notes"}),
+    action("report", "Commands", QT_TRANSLATE_NOOP("Commands", "Report a problem"), QT_TRANSLATE_NOOP("Commands", "report problem bug help feedback"), "dialog-warning-symbolic", {run: ["limma-shell", "call", "report", "open", "other"]}),
+    action("reset", "Commands", QT_TRANSLATE_NOOP("Commands", "Reset LIMMA settings"), QT_TRANSLATE_NOOP("Commands", "reset defaults restore settings"), "edit-undo-symbolic", {settings: "updates"}),
     // Settings pages (shell/SettingsPageRegistry.qml ids, titles of shell/settings/SettingsIndex.js).
     page("wifi", QT_TRANSLATE_NOOP("Shell", "Wi-Fi"), QT_TRANSLATE_NOOP("Commands", "wifi wireless network internet"), "network-wireless-symbolic"),
     page("bluetooth", QT_TRANSLATE_NOOP("Shell", "Bluetooth"), QT_TRANSLATE_NOOP("Commands", "bluetooth headphones devices pair"), "bluetooth-symbolic"),

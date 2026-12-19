@@ -29,7 +29,7 @@ Scope {
             if (typeof version !== "string")
                 return false;
             // A future upstream release needs an explicit compatibility decision.
-            const match = /^26\.04 \(v26\.04\+emaki\.([1-9][0-9]*)\)$/.exec(version);
+            const match = /^26\.04 \(v26\.04\+limma\.([1-9][0-9]*)\)$/.exec(version);
             return !!match && Number.isSafeInteger(Number(match[1])) && Number(match[1]) >= 12;
         } catch (_) {
             return false;
@@ -115,7 +115,7 @@ Scope {
     }
     FileView {
         id: xkbRules
-        path: Quickshell.env("EMAKI_XKB_RULES") || Platform.xkbRules
+        path: Quickshell.env("LIMMA_XKB_RULES") || Platform.xkbRules
         blockLoading: true
         printErrors: false
         onLoaded: service.layoutCodes = XkbCodes.parse(text())

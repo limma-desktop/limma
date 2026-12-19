@@ -21,7 +21,7 @@ Item {
         return null;
     }
     readonly property var aboutPage: requestedPage === "about" ? findAbout(view) : null
-    readonly property bool aboutReady: requestedPage !== "about" || (aboutPage !== null && aboutPage.received && aboutPage.details.computer === "Emaki Test Computer")
+    readonly property bool aboutReady: requestedPage !== "about" || (aboutPage !== null && aboutPage.received && aboutPage.details.computer === "LIMMA Test Computer")
     readonly property bool ready: navigationChecked && aboutReady && wallpaper.status === Image.Ready && view.children.some(item => item.objectName === "settings-glass" && item.ready)
     readonly property var renderStats: ({
             requested_page: requestedPage,
@@ -34,7 +34,7 @@ Item {
     Image {
         id: wallpaper
         anchors.fill: parent
-        source: Quickshell.env("EMAKI_FIXTURE_WALLPAPER")
+        source: Quickshell.env("LIMMA_FIXTURE_WALLPAPER")
         fillMode: Image.PreserveAspectCrop
     }
     QtObject {
@@ -54,8 +54,8 @@ Item {
         }
         property var wallpapers: [
             {
-                name: "Emaki landscape",
-                path: Quickshell.env("EMAKI_FIXTURE_PICTURE")
+                name: "LIMMA landscape",
+                path: Quickshell.env("LIMMA_FIXTURE_PICTURE")
             }
         ]
         function value(key) {
@@ -64,7 +64,7 @@ Item {
         function row(key) {
             const appearance = {
                 "appearance.theme": "light",
-                "appearance.style": "emaki",
+                "appearance.style": "limma",
                 "appearance.overview_still": "",
                 "appearance.overview_video": "",
                 "appearance.cursor": "automatic",
@@ -108,7 +108,7 @@ Item {
     SystemService {
         id: service
         backend: backend
-        account: JSON.parse(Quickshell.env("EMAKI_FIXTURE_ACCOUNT"))
+        account: JSON.parse(Quickshell.env("LIMMA_FIXTURE_ACCOUNT"))
         live: false
         helpersEnabled: false
         brightness: ({

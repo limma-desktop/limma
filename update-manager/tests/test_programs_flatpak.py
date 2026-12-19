@@ -135,7 +135,7 @@ class Transaction:
 
 class FlatpakTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(prefix='emaki-flatpak-')
+        self.tmp = tempfile.TemporaryDirectory(prefix='limma-flatpak-')
         self.addCleanup(self.tmp.cleanup)
         self.path = Path(self.tmp.name)
         self.installation = Installation(self.path, 'default')
@@ -561,7 +561,7 @@ class InstallationIsolationTests(unittest.TestCase):
         except (ImportError, ValueError) as error:
             self.skipTest('Flatpak introspection is unavailable: ' + str(error))
         self.gio, self.glib = Gio, GLib
-        self.tmp = tempfile.TemporaryDirectory(prefix='emaki-flatpak-broken-')
+        self.tmp = tempfile.TemporaryDirectory(prefix='limma-flatpak-broken-')
         self.addCleanup(self.tmp.cleanup)
         self.path = Path(self.tmp.name)
         self.user = Installation(self.path, installed=[reference()])

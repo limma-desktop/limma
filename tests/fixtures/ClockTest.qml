@@ -105,7 +105,7 @@ ShellRoot {
     }
     Loader {
         id: fixtureSystem
-        active: Quickshell.env("EMAKI_TEST_SYSTEM") === "1"
+        active: Quickshell.env("LIMMA_TEST_SYSTEM") === "1"
         source: active ? "SystemFixture.qml" : ""
         onLoaded: {
             scene.services.backend = item;

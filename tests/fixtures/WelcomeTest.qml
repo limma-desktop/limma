@@ -53,7 +53,7 @@ ShellRoot {
         // Every word the page promises: its content, the window's own labels and buttons.
         function expectedCopy() {
             const page = Content.pages()[view().page];
-            let copy = ["GETTING STARTED", page.title, page.text, view().last ? "Start using Emaki" : "Next"];
+            let copy = ["GETTING STARTED", page.title, page.text, view().last ? "Start using LIMMA" : "Next"];
             if (page.note)
                 copy.push(page.note);
             if (view().page > 0)
@@ -170,11 +170,11 @@ ShellRoot {
             wait(260);
         }
         function test_welcome() {
-            tryVerify(() => DesktopEntries.applications.values.some(app => app.id === "emaki-welcome"));
-            const entry = DesktopEntries.applications.values.find(app => app.id === "emaki-welcome");
+            tryVerify(() => DesktopEntries.applications.values.some(app => app.id === "limma-welcome"));
+            const entry = DesktopEntries.applications.values.find(app => app.id === "limma-welcome");
             check(entry !== undefined, "Welcome launcher entry is discoverable");
-            equal(entry.name, "Welcome to Emaki");
-            equal(entry.icon, "emaki-welcome");
+            equal(entry.name, "Welcome to LIMMA");
+            equal(entry.icon, "limma-welcome");
             tryCompare(controller.store, "restored", true);
             equal(controller.store.seen, false);
             wait(60);
@@ -235,7 +235,7 @@ ShellRoot {
                 if (page < Content.pages().length - 1)
                     keyClick(Qt.Key_Return);
             }
-            equal(control("next").text, "Start using Emaki");
+            equal(control("next").text, "Start using LIMMA");
 
             // Arrows turn the pages; they stop at either end.
             keyClick(Qt.Key_Right);

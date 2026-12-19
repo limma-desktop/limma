@@ -4,13 +4,13 @@
 """Authorize exactly one fixed full-upgrade service, never a supplied command."""
 
 try:
-    from emaki_i18n import translation
+    from limma_i18n import translation
 except ModuleNotFoundError:
     import sys as _i18n_sys
     from pathlib import Path as _I18nPath
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parents[1] / 'scripts'))
     _i18n_sys.path.insert(0, str(_I18nPath(__file__).resolve().parent))
-    from emaki_i18n import translation
+    from limma_i18n import translation
 
 _ = translation('programs').gettext
 
@@ -29,11 +29,11 @@ try:
     import update_catalog as catalog
 except ModuleNotFoundError:
     import catalog
-import emaki_update_root
-from emaki_update_space import SPACE_ADVICE
+import limma_update_root
+from limma_update_space import SPACE_ADVICE
 
 ENV = {'PATH': '/usr/bin:/bin', 'LC_ALL': 'C', 'SYSTEMD_COLORS': '0'}
-SERVICE = 'emaki-update.service'
+SERVICE = 'limma-update.service'
 
 
 def validate(arguments):
@@ -64,7 +64,7 @@ def changed(before, after):
 
 
 def require_update_root():
-    emaki_update_root.require_update_root(
+    limma_update_root.require_update_root(
         run, _('Restart into the normal system before updating repository packages.'),
         _('The system restore status could not be checked. The update was not started.'))
 
@@ -129,7 +129,7 @@ def apply():
                 if not stopped:
                     time.sleep(1)
             status = starter.wait()
-        # The service refuses no snapshots or rollback hooks: scripts/emaki-update
+        # The service refuses no snapshots or rollback hooks: scripts/limma-update
         # still owns the full pacman transaction. Recovery integration belongs to
         # its existing pre/post-transaction hooks, shared by terminal upgrades.
         after = versions()

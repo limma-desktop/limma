@@ -28,7 +28,7 @@ LOGS.mkdir(parents=True, exist_ok=True)
 
 
 def run_case(name, fixture, marker, mutation=None):
-    with tempfile.TemporaryDirectory(prefix='emaki-gaps-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='limma-gaps-') as temporary:
         base = Path(temporary)
         shutil.copytree(ROOT / 'shell', base / 'shell')
         shutil.copytree(ROOT / 'niri', base / 'niri')
@@ -50,13 +50,13 @@ def run_case(name, fixture, marker, mutation=None):
         niri = base / 'bin/niri'
         niri.write_text('#!/bin/sh\n# Copyright (C) 2026 Artur Yakymenko\n'
                         '# SPDX-License-Identifier: GPL-3.0-or-later\n'
-                        'printf \'%s\\n\' \'{"compositor":"26.04 (v26.04+emaki.12)"}\'\n')
+                        'printf \'%s\\n\' \'{"compositor":"26.04 (v26.04+limma.12)"}\'\n')
         niri.chmod(0o755)
         (base / 'data/applications').mkdir()
         (base / 'data/applications/fixture-app.desktop').write_text(
             '[Desktop Entry]\nType=Application\nName=Keyboard fixture\nExec=/usr/bin/true\nIcon=utilities-terminal\n')
-        (base / 'state/emaki').mkdir()
-        (base / 'state/emaki/dock.json').write_text(
+        (base / 'state/limma').mkdir()
+        (base / 'state/limma/dock.json').write_text(
             '{"version":1,"on":true,"auto_hide":false,"pinned":["fixture-app"]}')
         env = dict(os.environ, PATH=str(base / 'bin') + os.pathsep + os.environ['PATH'],
                    HOME=str(base / 'home'), XDG_CONFIG_HOME=str(base / 'config'),
@@ -65,8 +65,8 @@ def run_case(name, fixture, marker, mutation=None):
                    XDG_STATE_HOME=str(base / 'state'), XDG_RUNTIME_DIR=str(runtime_path(base)),
                    QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software',
                    QML_DISABLE_DISK_CACHE='1',
-                   EMAKI_BIN='', EMAKI_SETTINGS_PROFILE='', EMAKI_SHELL_NOTIFICATIONS='0',
-                   EMAKI_SHELL_TRAY='0', EMAKI_SHELL_CLIPBOARD_RECORDER='0',
+                   LIMMA_BIN='', LIMMA_SETTINGS_PROFILE='', LIMMA_SHELL_NOTIFICATIONS='0',
+                   LIMMA_SHELL_TRAY='0', LIMMA_SHELL_CLIPBOARD_RECORDER='0',
                    DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(base / 'no-bus'),
                    DBUS_SYSTEM_BUS_ADDRESS='unix:path=' + str(base / 'no-system-bus'))
         for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'QML_IMPORT_PATH', 'QML2_IMPORT_PATH'):

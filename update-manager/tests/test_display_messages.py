@@ -29,7 +29,7 @@ class DisplayMessages(unittest.TestCase):
 
     def test_snapshot_bound_uses_an_exact_formatted_size(self):
         with patch.object(storage, '_', side_effect=lambda text: text), \
-                patch.dict(os.environ, EMAKI_LANGUAGE='en'):
+                patch.dict(os.environ, LIMMA_LANGUAGE='en'):
             for amount, size in [(1, '1 B'), (5368709120, '5,368,709,120 B')]:
                 with self.subTest(amount=amount):
                     answer = self.usage(amount)
@@ -42,7 +42,7 @@ class DisplayMessages(unittest.TestCase):
         expected = {'es': '5.368.709.120 B', 'pt_BR': '5.368.709.120 B',
                     'de': '5.368.709.120 B', 'fr': '5\u202f368\u202f709\u202f120\u00a0octets',
                     'ru': '5\u00a0368\u00a0709\u00a0120 Б'}
-        with tempfile.TemporaryDirectory(prefix='emaki-storage-messages-') as temporary:
+        with tempfile.TemporaryDirectory(prefix='limma-storage-messages-') as temporary:
             compiled = Path(temporary) / 'programs.mo'
             for language, size in expected.items():
                 with self.subTest(language=language):
@@ -50,7 +50,7 @@ class DisplayMessages(unittest.TestCase):
                     with compiled.open('rb') as stream:
                         translator = gettext.GNUTranslations(stream)
                     with patch.object(storage, '_', translator.gettext), \
-                            patch.dict(os.environ, EMAKI_LANGUAGE=language):
+                            patch.dict(os.environ, LIMMA_LANGUAGE=language):
                         answer = self.usage(5368709120)
                     self.assertIn(size, answer['reason'])
                     self.assertNotIn('Individual snapshots', answer['reason'])

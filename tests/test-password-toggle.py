@@ -12,7 +12,7 @@ import reaper
 reaper.guard()  # nothing this test starts outlives it
 
 ROOT = Path(__file__).resolve().parent.parent
-with tempfile.TemporaryDirectory(prefix='emaki-eye-') as temporary:
+with tempfile.TemporaryDirectory(prefix='limma-eye-') as temporary:
     base = Path(temporary)
     shutil.copytree(ROOT / 'shell', base / 'shell')
     # Fail-before evidence: KEYBOARD_BASELINE=<an exported 0.8.0 source tree> (never git history).

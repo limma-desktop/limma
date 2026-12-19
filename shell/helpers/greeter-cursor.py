@@ -31,7 +31,7 @@ def private_runtime(path):
 
 
 def apply(theme, base):
-    if theme not in ('Emaki-White', 'Emaki-Dark'):
+    if theme not in ('LIMMA-White', 'LIMMA-Dark'):
         raise ValueError('invalid_cursor')
     base = Path(base)
     if not base.is_absolute() or not base.is_file() or any(ord(c) < 32 for c in str(base)):
@@ -40,12 +40,12 @@ def apply(theme, base):
     if not os.environ.get('NIRI_SOCKET'):
         raise ValueError('compositor_unavailable')
     # The compositor executable is fixed; the wrapper chooses the installed variant.
-    executable = os.environ.get('EMAKI_GREETER_COMPOSITOR', 'niri')
+    executable = os.environ.get('LIMMA_GREETER_COMPOSITOR', 'niri')
     if executable not in ('niri', 'lili'):
         raise ValueError('invalid_compositor')
     descriptor = private_runtime(runtime)
-    target = 'emaki-greeter-cursor.kdl'
-    temporary = '.emaki-greeter-cursor-' + secrets.token_hex(12)
+    target = 'limma-greeter-cursor.kdl'
+    temporary = '.limma-greeter-cursor-' + secrets.token_hex(12)
     try:
         try:
             old = os.stat(target, dir_fd=descriptor, follow_symlinks=False)

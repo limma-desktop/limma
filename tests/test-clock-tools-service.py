@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory(prefix='clock-service-') as temporary:
         if name != 'home':
             env['XDG_' + name.upper() + '_HOME'] = str(base / name)
     env['XDG_RUNTIME_DIR'] = str(runtime_path(base))
-    for name in ('DISPLAY', 'WAYLAND_DISPLAY', 'QT_QPA_PLATFORMTHEME', 'NIRI_SOCKET', 'EMAKI_NOTES_HELPER'):
+    for name in ('DISPLAY', 'WAYLAND_DISPLAY', 'QT_QPA_PLATFORMTHEME', 'NIRI_SOCKET', 'LIMMA_NOTES_HELPER'):
         env.pop(name, None)
     result = subprocess.run(['qs', '-p', str(base / 'shell/test.qml'), '--no-color'],
                             env=env, capture_output=True, text=True, timeout=45)
@@ -41,12 +41,12 @@ with tempfile.TemporaryDirectory(prefix='clock-service-') as temporary:
     (evidence / 'service.log').write_text(output)
     assert result.returncode == 0 and 'CLOCK_SERVICE_RESULT 3 0' in output, output
     assert not any(error in output for error in ('TypeError:', 'ReferenceError:', 'Binding loop')), output
-    assert (base / 'state/emaki/clock-tools.json').stat().st_mode & 0o777 == 0o600
-    history = json.loads((base / 'state/emaki/notifications.json').read_text())['entries']
+    assert (base / 'state/limma/clock-tools.json').stat().st_mode & 0o777 == 0o600
+    history = json.loads((base / 'state/limma/notifications.json').read_text())['entries']
     assert any(entry['summary'] == 'Keep me' for entry in history), history
     assert not any(entry['app'] == 'Clocks' for entry in history), history
     # A new shell instance must restore the pending card without an arrival or sound.
-    pending = json.loads((base / 'state/emaki/clock-tools.json').read_text())['notices'][0]
+    pending = json.loads((base / 'state/limma/clock-tools.json').read_text())['notices'][0]
     restart_qml = """// Copyright (C) 2026 Artur Yakymenko
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
@@ -82,7 +82,7 @@ ShellRoot {
 
     # The first worker check can create fresh notices alongside saved ones.
     # Use a due snooze so this check cannot race a wall-clock minute boundary.
-    state_path = base / 'state/emaki/clock-tools.json'
+    state_path = base / 'state/limma/clock-tools.json'
     startup_state = json.loads(state_path.read_text())
     due = time.time() - 1
     startup_state['timer'].update(status='running', deadline=due, pomodoro=False)

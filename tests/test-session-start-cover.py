@@ -84,7 +84,7 @@ def run(scenario):
             .replace('READY_SCENARIOS', repr((*READY, 'hung-release'))))
         stub = base / 'bin/lili'
         stub.write_text('#!/usr/bin/python3\nimport os,sys,time\nfrom pathlib import Path\n'
-                        'assert sys.argv[1:]==["msg","action","emaki-startup-cover-release"]\n'
+                        'assert sys.argv[1:]==["msg","action","limma-startup-cover-release"]\n'
                         'Path(os.environ["RELEASE_FILE"]).write_text("released")\n'
                         f'time.sleep({30 if scenario == "hung-release" else 0})\n')
         stub.chmod(0o700)
@@ -143,7 +143,7 @@ def run(scenario):
         (qml / 'check.qml').write_text(entry)
         env = dict(os.environ, QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QT_SCALE_FACTOR='1',
                    QT_LOGGING_RULES='*.debug=false',
-                   QML_DISABLE_DISK_CACHE='1', EMAKI_SESSION_START=TOKEN, EMAKI_SESSION_SKIP_INTRO='1',
+                   QML_DISABLE_DISK_CACHE='1', LIMMA_SESSION_START=TOKEN, LIMMA_SESSION_SKIP_INTRO='1',
                    PATH=str(base / 'bin') + ':' + os.environ['PATH'], RELEASE_FILE=str(base/'release'),
                    XDG_RUNTIME_DIR=str(runtime_path(base)), XDG_CONFIG_HOME=str(base/'config'),
                    XDG_STATE_HOME=str(base/'state'), XDG_CACHE_HOME=str(base/'cache'), XDG_DATA_HOME=str(base/'data'),
@@ -157,7 +157,7 @@ def run(scenario):
         (ROOT / '.cache' / f'r5-cover-{scenario}.log').write_text(log + repr(operations) + '\n')
         assert done.returncode == 0 and 'COVER_DONE true' in log, log + repr(operations)
         assert not any(word in log for word in ('TypeError','ReferenceError','Binding loop')), log
-        events = [json.loads(line.split('EMAKI_SESSION_COVER ', 1)[1]) for line in log.splitlines() if 'EMAKI_SESSION_COVER ' in line]
+        events = [json.loads(line.split('LIMMA_SESSION_COVER ', 1)[1]) for line in log.splitlines() if 'LIMMA_SESSION_COVER ' in line]
         observers = [op for op in operations if op[0] == 'observe']
         exits = [event for event in events if event['phase'] == 'observer-exited']
         if scenario in ('late', 'delayed-reply', 'invalid-expiry', 'infinite-expiry', 'hung-context'):
@@ -201,7 +201,7 @@ def run(scenario):
         drained = any(event['phase'].startswith('drain-') for event in events)
         assert len(missing) == (0 if drained else 1) and drained == (scenario in DRAIN), (scenario, events)
         assert all(set(event) == {'phase', 'loaded', 'atMs'} for event in missing), missing
-        assert re.search(r'WARN[^\n]*EMAKI_SESSION_COVER \{"phase":"no-drain"', log) or drained, log
+        assert re.search(r'WARN[^\n]*LIMMA_SESSION_COVER \{"phase":"no-drain"', log) or drained, log
         print('PASS actual cover:',scenario)
 
 for scenario in sys.argv[1:] or ('ready','deadline','slow-reply','observer-nonzero','observer-eof','observer-fails',

@@ -22,7 +22,7 @@ Column {
         received = false;
         message = "";
         action = next;
-        backend.command = ["emaki-settings-about", next, "--json"];
+        backend.command = ["limma-settings-about", next, "--json"];
         backend.running = true;
     }
     Component.onCompleted: start("status")
@@ -90,7 +90,7 @@ Column {
                 height: 48
                 source: "file://" + Platform.dataDir + "/fetch/wordmark.png"
                 fillMode: Image.PreserveAspectFit
-                Accessible.name: "Emaki"
+                Accessible.name: "LIMMA"
             }
             Text {
                 width: parent.width
@@ -239,7 +239,7 @@ Column {
         Text {
             width: parent.width
             objectName: "settings-about-license-terms"
-            text: qsTranslate("SettingsAboutPage", "You may redistribute and modify Emaki's own code under GPL-3.0-or-later. It comes with no warranty. Third-party software, fonts, images and map data keep their own licenses. Full license texts are in %1.").arg(Platform.prefix + "/share/licenses")
+            text: qsTranslate("SettingsAboutPage", "You may redistribute and modify LIMMA's own code under GPL-3.0-or-later. It comes with no warranty. Third-party software, fonts, images and map data keep their own licenses. Full license texts are in %1.").arg(Platform.prefix + "/share/licenses")
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
             color: SettingsTheme.ink

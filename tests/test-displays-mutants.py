@@ -20,7 +20,7 @@ mutants = [
     ('KDL validation', "            run(['validate', '--config', name])", '            pass', 'test_validation_failure_changes_nothing'),
 ]
 with tempfile.TemporaryDirectory(prefix='display-mutants-') as directory:
-    for dependency in ('emaki_i18n.py', 'emaki_paths.py'):
+    for dependency in ('limma_i18n.py', 'limma_paths.py'):
         shutil.copyfile(ROOT / 'scripts' / dependency, Path(directory) / dependency)
     for index, (name, old, new, test) in enumerate(mutants):
         if source.count(old) != 1:

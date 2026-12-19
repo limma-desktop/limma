@@ -14,7 +14,7 @@ Column {
     readonly property var chooser: catalog.wallpaperChooser
     readonly property string chooserError: catalog.wallpaperChooserError
     readonly property bool busy: catalog.writing || chooser.busy
-    readonly property var overviewTheme: (catalog.styles || []).find(style => style.id === (catalog.value("appearance.style") || "emaki"))
+    readonly property var overviewTheme: (catalog.styles || []).find(style => style.id === (catalog.value("appearance.style") || "limma"))
     readonly property string currentOverviewName: currentOverview ? qsTranslate("SettingsThemesPage", currentOverview.name) : (catalog.value("appearance.overview_video") || catalog.value("appearance.overview_still") || "").split("/").pop()
     readonly property var currentOverview: (catalog.styles || []).find(style => overviewMatches(style))
     function overviewMatches(style): bool {
@@ -176,7 +176,7 @@ Column {
     }
     SettingsCard {
         width: parent.width
-        title: qsTranslate("SettingsWallpaperPage", "Emaki wallpapers")
+        title: qsTranslate("SettingsWallpaperPage", "LIMMA wallpapers")
         Text {
             width: parent.width
             text: qsTranslate("SettingsWallpaperPage", "Choose a wallpaper from the installed collection.")

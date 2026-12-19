@@ -28,24 +28,24 @@ LIMIT = 15
 qs = shutil.which('qs')
 assert qs, 'no qs in PATH'
 
-with tempfile.TemporaryDirectory(prefix='emaki-private-job-lists-') as temporary:
+with tempfile.TemporaryDirectory(prefix='limma-private-job-lists-') as temporary:
     base = Path(temporary)
     shutil.copytree(ROOT / 'shell', base / 'shell')
     (base / 'shell/private-job-lists-test.qml').write_text(
         (ROOT / 'tests/fixtures/PrivateJobListsTest.qml').read_text())
     for name in ('home', 'config', 'cache', 'state', 'data', 'bin'):
         (base / name).mkdir(mode=0o700)
-    (base / 'state/emaki').mkdir(mode=0o700)
-    (base / 'state/emaki/recent.json').write_text(json.dumps(
+    (base / 'state/limma').mkdir(mode=0o700)
+    (base / 'state/limma/recent.json').write_text(json.dumps(
         [dict(kind='app', ref='org.example.First', t=2), dict(kind='file', ref='/fixture/note.txt', t=1)]))
     runtime = runtime_path(base)
-    # What scripts/emaki-sleep-guard leaves when the lock before sleep failed in this session.
-    (Path(runtime) / 'emaki-sleep-lock-failed').write_text('sleep-relock\n')
+    # What scripts/limma-sleep-guard leaves when the lock before sleep failed in this session.
+    (Path(runtime) / 'limma-sleep-lock-failed').write_text('sleep-relock\n')
     env = dict(os.environ, HOME=str(base / 'home'), XDG_CONFIG_HOME=str(base / 'config'),
                XDG_CONFIG_DIRS=str(base / 'config'), XDG_DATA_HOME=str(base / 'data'),
                XDG_DATA_DIRS=str(base / 'data'), XDG_CACHE_HOME=str(base / 'cache'),
                XDG_STATE_HOME=str(base / 'state'), XDG_RUNTIME_DIR=str(runtime),
-               XDG_CURRENT_DESKTOP='niri', EMAKI_PYTHON=sys.executable,
+               XDG_CURRENT_DESKTOP='niri', LIMMA_PYTHON=sys.executable,
                # The helpers find no brightnessctl, nmcli or other host tool: read-only answers.
                PATH=str(base / 'bin'),
                QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software', QML_DISABLE_DISK_CACHE='1',

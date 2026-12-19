@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 msgid ""
-msgstr "Project-Id-Version: Emaki\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nLanguage: fr\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
+msgstr "Project-Id-Version: LIMMA\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nLanguage: fr\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
 
 msgid "\nThe change could not be confirmed. Settings shows the current accounts."
 msgstr "\nLa modification n’a pas pu être confirmée. Les Paramètres affichent les comptes actuels."
@@ -154,11 +154,11 @@ msgstr "Les paramètres d’affichage ont changé ailleurs. Rouvrez Écrans et r
 msgid "Display settings could not be saved. Check the available space and try again."
 msgstr "Les paramètres d’affichage n’ont pas pu être enregistrés. Vérifiez l’espace disponible et réessayez."
 
-msgid "Emaki landscape"
-msgstr "Paysage Emaki"
+msgid "LIMMA landscape"
+msgstr "Paysage LIMMA"
 
-msgid "Emaki problem report"
-msgstr "Rapport de problème Emaki"
+msgid "LIMMA problem report"
+msgstr "Rapport de problème LIMMA"
 
 msgid "Enter a password without line breaks, tabs or other control characters (at most 1024 UTF-8 bytes)."
 msgstr "Saisissez un mot de passe sans saut de ligne, tabulation ou autre caractère de contrôle (1 024 octets UTF-8 maximum)."
@@ -228,12 +228,12 @@ msgid "Installation"
 msgstr "Installation"
 
 #,  python-brace-format
-msgid "Installed with Emaki {value1}; current release matches"
-msgstr "Installé avec Emaki {value1} ; la version actuelle est identique"
+msgid "Installed with LIMMA {value1}; current release matches"
+msgstr "Installé avec LIMMA {value1} ; la version actuelle est identique"
 
 #,  python-brace-format
-msgid "Installed with Emaki {value1}; now on {value2}"
-msgstr "Installé avec Emaki {value1} ; utilise maintenant {value2}"
+msgid "Installed with LIMMA {value1}; now on {value2}"
+msgstr "Installé avec LIMMA {value1} ; utilise maintenant {value2}"
 
 msgid "Invalid alarm identifier"
 msgstr "Identifiant d’alarme invalide"
@@ -681,8 +681,8 @@ msgstr "VPN importé."
 msgid "Video player"
 msgstr "Lecteur vidéo"
 
-msgid "Welcome to Emaki"
-msgstr "Bienvenue dans Emaki"
+msgid "Welcome to LIMMA"
+msgstr "Bienvenue dans LIMMA"
 
 msgid "Wi-Fi and VPN"
 msgstr "Wi-Fi et VPN"
@@ -702,8 +702,8 @@ msgstr "une locale UTF-8 installée (en_US.UTF-8)"
 msgid "an installed UTF-8 locale for numbers, dates, money, units and paper; empty follows the language"
 msgstr "une locale UTF-8 installée pour les nombres, dates, monnaies, unités et formats de papier ; vide pour suivre la langue"
 
-msgid "emaki-settings-wallpaper: wallpaper apply or verification failed"
-msgstr "emaki-settings-wallpaper : échec de l’application ou de la vérification du fond d’écran"
+msgid "limma-settings-wallpaper: wallpaper apply or verification failed"
+msgstr "limma-settings-wallpaper : échec de l’application ou de la vérification du fond d’écran"
 
 msgid "invalid block tree"
 msgstr "arborescence des périphériques bloc invalide"
@@ -712,8 +712,8 @@ msgid "missing or unsafe runtime directory"
 msgstr "répertoire d’exécution absent ou non sûr"
 
 #,  python-brace-format
-msgid "read the machine: emaki-machine-settings get {value1} --json"
-msgstr "lisez les paramètres de la machine : emaki-machine-settings get {value1} --json"
+msgid "read the machine: limma-machine-settings get {value1} --json"
+msgstr "lisez les paramètres de la machine : limma-machine-settings get {value1} --json"
 
 msgid "set the before value again to go back once that read shows the change; do not repeat the change blindly"
 msgstr "rétablissez la valeur précédente pour revenir en arrière une fois la modification confirmée par cette lecture ; ne répétez pas la modification à l’aveugle"

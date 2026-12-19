@@ -21,10 +21,10 @@ with tempfile.TemporaryDirectory(prefix='recovery-notice-', dir=evidence) as dir
     for name in ('NotificationStore.qml', 'ShellRecoveryNotice.qml'):
         shutil.copyfile(ROOT / 'shell' / name, base / 'qml' / name)
     shutil.copytree(ROOT / 'shell/helpers', base / 'qml/helpers')
-    helper = base / 'bin/emaki-shell-health'
+    helper = base / 'bin/limma-shell-health'
     helper.write_text('''#!/bin/sh
 case "$1" in
-    started) mkdir -p "$XDG_RUNTIME_DIR/emaki-shell-health"; exit 0 ;;
+    started) mkdir -p "$XDG_RUNTIME_DIR/limma-shell-health"; exit 0 ;;
     clean) exit 0 ;;
 esac
 [ "$1" = notice ] || exit 1
@@ -133,17 +133,17 @@ with tempfile.TemporaryDirectory(prefix='recovery-life-', dir=evidence) as direc
     for name in ('NotificationStore.qml', 'ShellRecoveryNotice.qml'):
         shutil.copyfile(ROOT / 'shell' / name, base / 'qml' / name)
     shutil.copytree(ROOT / 'shell/helpers', base / 'qml/helpers')
-    for name in ('emaki-shell-health', 'emaki_paths.py'):
+    for name in ('limma-shell-health', 'limma_paths.py'):
         shutil.copyfile(ROOT / 'scripts' / name, base / 'bin' / name)
-    real_helper = base / 'bin/emaki-shell-health-real'
-    (base / 'bin/emaki-shell-health').rename(real_helper)
+    real_helper = base / 'bin/limma-shell-health-real'
+    (base / 'bin/limma-shell-health').rename(real_helper)
     real_helper.chmod(0o700)
     # Force cleanup to finish after the immediate restart. The synchronous QML
     # receipt must prevent a false crash while the detached helper is delayed.
-    (base / 'bin/emaki-shell-health').write_text(
+    (base / 'bin/limma-shell-health').write_text(
         '#!/bin/sh\n[ "$1" != clean ] || sleep 1.2\n'
         + 'exec ' + str(real_helper) + ' "$@"\n')
-    (base / 'bin/emaki-shell-health').chmod(0o700)
+    (base / 'bin/limma-shell-health').chmod(0o700)
     (base / 'qml/shell.qml').write_text('''import QtQuick
 import Quickshell
 ShellRoot {
@@ -168,7 +168,7 @@ ShellRoot {
                PATH=str(base / 'bin') + os.pathsep + os.environ['PATH'])
     for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'NIRI_SOCKET', 'QT_LOGGING_RULES'):
         env.pop(key, None)
-    marker = base / 'runtime/emaki-shell-health/running.json'
+    marker = base / 'runtime/limma-shell-health/running.json'
     boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
 
     def poll(predicate, description):
@@ -182,7 +182,7 @@ ShellRoot {
 
     def lifecycle(attempt, hold=False, terminate=False, reload=False, requested=False, legacy=False):
         # Notification history is independent from health's persistent boot budget.
-        history = Path(env['XDG_STATE_HOME']) / 'emaki/notifications.json'
+        history = Path(env['XDG_STATE_HOME']) / 'limma/notifications.json'
         history.unlink(missing_ok=True)
         runenv = dict(env, LIFECYCLE_HOLD='1' if hold else '0')
         log = base / ('launch-' + str(attempt) + '.log')

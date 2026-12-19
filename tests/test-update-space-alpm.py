@@ -62,17 +62,17 @@ class SpaceTransactions(unittest.TestCase):
         shutil.copytree(stdlib, self.root / str(stdlib).lstrip('/'), dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns('site-packages', '__pycache__', 'test', 'idlelib', 'tkinter'))
         self.success(run(['make', 'install-upkeep', f'DESTDIR={self.root}', 'PREFIX=/usr'], cwd=ROOT))
-        shutil.copy2(ROOT / 'scripts/emaki-qt-check', self.root / 'usr/bin/emaki-qt-check')
+        shutil.copy2(ROOT / 'scripts/limma-qt-check', self.root / 'usr/bin/limma-qt-check')
         self.inner_command = ['pacman']
         if self.pacman_command[0] == 'env':
             library = Path(self.pacman_command[1].split('=', 1)[1])
             shutil.copy2(library, self.root / 'transport.so')
             self.inner_command = ['env', 'LD_PRELOAD=/transport.so', 'pacman']
-        self.estimator = self.root / 'usr/libexec/emaki/emaki_update_space.py'
+        self.estimator = self.root / 'usr/libexec/limma/limma_update_space.py'
         # The full package installs these shared modules outside install-upkeep.
-        shutil.copy2(ROOT / 'scripts/emaki_i18n.py', self.estimator.parent / 'emaki_i18n.py')
+        shutil.copy2(ROOT / 'scripts/limma_i18n.py', self.estimator.parent / 'limma_i18n.py')
         renderer = runpy.run_path(str(ROOT / 'scripts/render-paths'))
-        (self.estimator.parent / 'emaki_paths.py').write_text(
+        (self.estimator.parent / 'limma_paths.py').write_text(
             renderer['modules'](renderer['paths']())[0])
         source = self.estimator.read_text()
         marker = "if __name__ == '__main__':"
@@ -180,7 +180,7 @@ class SpaceTransactions(unittest.TestCase):
         self.repository(dict.fromkeys(names, '1-1'))
         # An invalid interpreter option is an actual startup failure: the
         # interpreter exits before opening the estimator or reading targets.
-        launcher = self.root / 'usr/share/libalpm/scripts/emaki-update-space'
+        launcher = self.root / 'usr/share/libalpm/scripts/limma-update-space'
         source = launcher.read_text()
         self.assertIn('/usr/bin/python3', source)
         launcher.write_text(source.replace('/usr/bin/python3', '/usr/bin/python3 --invalid-startup-option'))

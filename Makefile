@@ -230,4 +230,3 @@ PLYMOUTH_SPINNER_DIR ?= /usr/share/plymouth/themes/spinner
 install-plymouth:
 	python3 scripts/install-plymouth-theme --prefix "$(PREFIX)" --destdir "$(or $(DESTDIR),/)" \
 		--spinner-dir "$(PLYMOUTH_SPINNER_DIR)"
-	install -Dm644 plymouth/NOTICE "$(DESTDIR)$(PREFIX)/share/licenses/limma-plymouth/NOTICE"

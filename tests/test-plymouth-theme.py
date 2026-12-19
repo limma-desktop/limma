@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The optional splash stages only its own theme and license notice."""
+"""The optional splash stages only its theme files."""
 import configparser
 from pathlib import Path
 import runpy
@@ -35,9 +35,8 @@ class PlymouthTheme(unittest.TestCase):
         result = self.make('install-plymouth')
         self.assertEqual(result.returncode, 0, result.stderr)
         directory = self.stage / 'opt/desktop/share/plymouth/themes/limma'
-        notice = self.stage / 'opt/desktop/share/licenses/limma-plymouth/NOTICE'
         expected = {directory / name for name in PROMPT} | {
-            directory / 'watermark.png', directory / 'limma.plymouth', notice}
+            directory / 'watermark.png', directory / 'limma.plymouth'}
         self.assertEqual({p for p in self.stage.rglob('*') if p.is_file() or p.is_symlink()}, expected)
         self.assertFalse(any(p.is_symlink() for p in expected))
         for name in PROMPT:

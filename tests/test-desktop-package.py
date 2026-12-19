@@ -3,6 +3,7 @@
 """Check the install set without installing any package."""
 from pathlib import Path
 import subprocess
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +40,19 @@ class DesktopPackage(unittest.TestCase):
         self.assertEqual(fields('limma-plymouth', 'install'), [])
         for package in ('limma-desktop', 'limma-config', 'limma-themes'):
             self.assertFalse({'plymouth', 'limma-plymouth'} & set(fields(package, 'depends')))
+
+    def test_startup_theme_recipe_installs_both_license_files(self):
+        with tempfile.TemporaryDirectory(prefix='theme package ') as directory:
+            subprocess.run(['bash', '-ec', '''
+                startdir=$PWD
+                pkgdir=$1
+                source ./PKGBUILD
+                make() { :; }
+                package
+            ''', '_', directory], cwd=ROOT / 'packaging/limma-plymouth', check=True)
+            licenses = Path(directory) / 'usr/share/licenses/limma-plymouth'
+            for source in (ROOT / 'LICENSE', ROOT / 'plymouth/NOTICE'):
+                self.assertEqual((licenses / source.name).read_bytes(), source.read_bytes())
 
     def test_portal_satisfies_compositor(self):
         self.assertIn('xdg-desktop-portal-impl', fields('lili', 'depends'))

@@ -96,6 +96,8 @@ class FrozenFallback(unittest.TestCase):
             XDG_CONFIG_DIRS=str(self.root / 'config'), LOCK_FIXTURE=str(self.root)), clear=True)
         self.env.start()
         self.addCleanup(self.env.stop)
+        # The primary locker uses its configured executable independently of PATH.
+        self.enterContext(patch.object(lock, 'QS', str(self.bin / 'qs')))
         self.s = lock.Supervisor(self.root, start_seconds=.5, heartbeat_seconds=.25)
         self.s.fallback_heartbeat_seconds = .25
         self.s.authentication_pending = False

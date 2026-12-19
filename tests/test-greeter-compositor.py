@@ -49,7 +49,7 @@ COMPOSITOR_STUB = '''#!/bin/bash
 # tests send SIGTERM as soon as $RESULT exists.
 trap '/usr/bin/printf TERM >> "$RESULT"; exit 143' TERM
 /usr/bin/printf '%s\\n' "$*" "$(/usr/bin/readlink /proc/$$/fd/0)" \\
-    "$(/usr/bin/grep SigIgn /proc/self/status)" > "$RESULT"
+    "$(/usr/bin/grep SigIgn /proc/self/status)" "$XDG_CACHE_HOME" > "$RESULT"
 /usr/bin/sleep "${STUB_SLEEP:-0}" &
 wait $!
 # Moves the fake boot clock (LIMMA_UPTIME_FILE) to STUB_UPTIME seconds before exiting.
@@ -256,8 +256,9 @@ class Wrapper(unittest.TestCase):
         self.assertEqual(self.screen(process), self.expected_message(cause=True) + BANNER * 4)
         self.assertIn('showing graphics-failed message (status 3)\n', self.journal.read_text())
         # The compositor started as before: VT on stdin, no inherited signal ignores.
-        argv, stdin, sigign = self.result.read_text().splitlines()[:3]
+        argv, stdin, sigign, cache = self.result.read_text().splitlines()[:4]
         self.assertEqual(argv, '--config /usr/share/limma/greetd/niri.kdl')
+        self.assertEqual(cache, '/var/lib/limma-greeter/cache')
         self.assertEqual(stdin, self.slave_path)
         self.assertEqual(sigign.split()[-1], '0' * 16)
 

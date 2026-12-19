@@ -43,6 +43,9 @@ boot_seconds() {
 started=$(boot_seconds)
 (
     trap - INT QUIT
+    # The compositor initializes its renderer before applying the child environment.
+    # The login account may have / as its home directory.
+    export XDG_CACHE_HOME=/var/lib/limma-greeter/cache
     exec dbus-run-session lili --config "$LIMMA_DATADIR/greetd/niri.kdl"
 ) <&0 3>&- &
 compositor=$!

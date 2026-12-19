@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 import sys
 
-# Reviewed source: v26.04 with this package's fourteen patches. Whole-file hashes
+# Reviewed source: v26.04 with the desktop patches. Whole-file hashes
 # deliberately reject even benign edits: a new width-changing layout path or
 # a new action/render path must not slip past a narrow text-pattern check.
 REVIEWED = {
@@ -45,8 +45,8 @@ REVIEWED = {
         '376613abb6f8078c4386988525ed80009c8ca84c66c727f1b47dad99423d7995',
         'child environment snapshot inputs (A6)'),
     'src/main.rs': (
-        '71bab50f07e38f9e29aff3eb92d5abd3290194793282b47d67bb193d70e743b3',
-        'startup-only trusted command and private login handoff capture (A6, FX19)'),
+        'f92b04fd50dbec51f2084f067628ed9a2b207baa243b2390225d28694d7717df',
+        'session desktop identity, startup-only trusted command and private login handoff capture (A6, FX19)'),
     'niri-config/src/lib.rs': (
         'ebeef33ead8186969ae863a6b86d5fd1b24f812b2d4a9537d4ffafa0d5776b6a',
         'singleton trusted startup configuration (A6)'),

@@ -52,6 +52,7 @@ source=("$_pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
         0012-report-trusted-shell-cast-pid.patch
         0013-fullscreen-panel-reservation.patch
         0014-report-tiled-window-positions.patch
+        0015-set-session-desktop.patch
         rust_notices.py
         check-assumptions.py)
 sha512sums=('ae30446fbf529155907726cf2cba7402bcfc5be2032370d66f9f980efb257f29353b47d495f1218b81ac32c643f15bbb74834dc35882849a4479021b4b9fa97f'
@@ -69,8 +70,9 @@ sha512sums=('ae30446fbf529155907726cf2cba7402bcfc5be2032370d66f9f980efb257f29353
         'd9b00d3d4df5f02346f9aedc9da468bcd742892553b5940366e50956ea6b12c4d53ae29d854ea0728754339779ab7304fa06988d972249520e42d687bdb535cf'
         'eeb89d244ca593aa6b03128c2cbeecfe22e8c5b9a30583fc778a41b6f0e405fb8133766b92062e3affe7a3913d8a977299611f23087882d262e76e310e11fe4d'
         'a5357d326210c61cf40bab16ed0b78b8b32c6981ca8fe864f21c8ccad63fa1be74024d03f5e00c21f1bddb774f3b0a74eb65d28907eac19c3679166ce584a565'
+        '030339af55b306692f99ae2d4b1af5f55f108d9abdc0e8898091f490717eec9e38bc6d4bfc4dc658d910c331de179273fa7bcb25d7964c3d3fd4b6a2ae81492c'
         'aae0f02e02ba1ca6292574f321843796387ec3c4cd3e51d4d0f2d0c6345e2e34317af944e3cb1a5fd4d47410296e15d47a4441179b8e7ee6cd603df2158156c5'
-        'c88ce501d3f7cffd692f2b6dab755ca7729f3c85c007eb18a2312998e4aaa8e2749c35449bd1626caa3c14065b2efe4c73055f2ace0aa1b2350e5dafe6e7a44f')
+        'b2956f92164ef1765495cbd236a3a7cd74a677bf0a55c4bb89f7188b71ffa325159cc966a92542f3071afecba5e7d1f8f49714070ada1ecee8258a98be6a38a1')
 b2sums=('65fc4df85ab40c1a7a82900a9812c542a8a00467a0f1742f2dede50c0e323bd8957149e91b181a6c71ad077735f6a4db53451bbad0deb768f7d4840ebe798a20'
         '5c6063fbe726f296f60685c325c420554f173d4b1baef5b93b76c29ce91c696217e7e3893a15f68e624f33bcdd4d5b6487e28dd065a01c433bdd29e6cf43209f'
         '9518cf99a59708986ed186bda5d03405be56dfa068ea014678e45c5b7e87ef1192e0314ff9175e850e39d71d013af83bab39a77c9d7ca92b74f7af781c0cf087'
@@ -86,8 +88,9 @@ b2sums=('65fc4df85ab40c1a7a82900a9812c542a8a00467a0f1742f2dede50c0e323bd8957149e
         'ad63429f4ccf9b2bbb878d5ae608af043536cb647abed1cc491dc6cbc37f0f16324c2ae5984eddbff30c58634d38cc7cf4b61e253f514c912e10761023059628'
         'bfa81a159fe4f3bd0213bdbaf3d620c076a82c1c68245c58ff9ad22c3628c45af7681ace06fc392fd321b0ad69480e137b6639095c4dc6f9d79ff99c211846cd'
         'a05d910a24d48b2f28bba364a44f318bb8cd231e829b9a88883dd201bd67d89b6a893879b7371ad17882901ff94a2fa8ff6248971dcb3c17b56d6143fa9a7d68'
+        '75a5f2c5cdc2996b21bba7c3976722abf00e6bf8d6e18ea4f023ff78f7eb74b990942f5c93106062beb1eb7c98839e34a192fca522b3fe6ae0b9a6615dea3f31'
         '41bf58404f34d93113cee83acf4222c4a47183c4dbd9817a8d95a3824a7f8bc9beffa279d4f68e90e14065013025edba53f1125f5762a1c9def2e2459cf1d5f8'
-        '4d68d1b6b48c1421287943f8572ca8aa096c23ecf347fb3cab1519229d25b820f1e0e438ed1e1d2fd8bd611964be30888f76d38e7f43c08084f9606edec723c2')
+        '20639b84da45e63c10ecea86024764d175bbf46c1b19bdc1ee0dafb7d9f0cd126716d245d032629720a7297bd213ee608af1281ebbdbdf7ef60cd10ab8724428')
 
 # Keep fetched sources inside the build directory for path remapping.
 _cargo_home() {
@@ -116,6 +119,7 @@ prepare() {
   patch -Np1 -i ../0012-report-trusted-shell-cast-pid.patch
   patch -Np1 -i ../0013-fullscreen-panel-reservation.patch
   patch -Np1 -i ../0014-report-tiled-window-positions.patch
+  patch -Np1 -i ../0015-set-session-desktop.patch
   python "$srcdir/check-assumptions.py" . || return 1
   cargo fetch --locked --target "$(rustc --print host-tuple)" || return 1
   # Cargo's vendor command cannot filter by target. Read the verified fetched

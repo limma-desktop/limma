@@ -1,0 +1,9 @@
+Subject: [PATCH] Select the LIMMA portal backend for the desktop session
+
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -101,3 +101,3 @@
+         // Set the current desktop for xdg-desktop-portal.
+-        env::set_var("XDG_CURRENT_DESKTOP", "niri");
++        env::set_var("XDG_CURRENT_DESKTOP", "limma");
+         // Ensure the session type is set to Wayland for xdg-autostart and Qt apps.

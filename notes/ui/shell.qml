@@ -19,7 +19,7 @@ ShellRoot {
         title: view.dirty ? qsTranslate("shell", "LIMMA Notes — Unsaved draft") : qsTranslate("shell", "LIMMA Notes")
         implicitWidth: 1040
         implicitHeight: 740
-        minimumSize: Qt.size(320, 400)
+        minimumSize: Qt.size(320, 288)
         color: Shell.ShellPalette.managerBackground
         // Closing retains the window and draft until this process is opened again.
         onClosed: visible = false

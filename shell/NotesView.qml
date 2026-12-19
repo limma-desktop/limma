@@ -50,6 +50,7 @@ Item {
     }
     readonly property bool dirty: draft !== savedBody
     readonly property var selected: NotesService.find(selectedId)
+    readonly property bool shortWindow: !compact && height < 400
     readonly property bool split: !compact && width >= 720
     readonly property var filtered: (pinnedOnly ? NotesService.pinnedNotes : NotesService.notes).filter(note => (note.body || "").toLowerCase().includes(search.text.toLowerCase()))
     signal openRequested(string noteId)
@@ -202,7 +203,7 @@ Item {
         readonly property string text: root.notice
         Layout.fillWidth: true
         Layout.minimumWidth: 0
-        Layout.preferredHeight: Math.min(80, details.implicitHeight)
+        Layout.preferredHeight: Math.min(root.shortWindow ? 48 : 80, details.implicitHeight)
         clip: true
         contentWidth: availableWidth
         contentHeight: details.implicitHeight
@@ -265,12 +266,12 @@ Item {
             color: root.compact ? "transparent" : ShellPalette.managerPanel
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: root.compact ? 0 : 16
-                spacing: 12
+                anchors.margins: root.compact ? 0 : root.shortWindow ? 10 : 16
+                spacing: root.shortWindow ? 6 : 12
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.topMargin: root.compact ? 0 : 8
-                    Layout.bottomMargin: 10
+                    Layout.topMargin: root.compact || root.shortWindow ? 0 : 8
+                    Layout.bottomMargin: root.shortWindow ? 0 : 10
                     spacing: 10
                     Image {
                         source: SystemIcons.notesSvg(ShellPalette.accent, ShellPalette.accentStrong, ShellPalette.accentSoft, ShellPalette.accentShade, ShellPalette.managerIconInk)
@@ -426,7 +427,7 @@ Item {
                 }
                 Text {
                     Layout.fillWidth: true
-                    visible: !root.compact
+                    visible: !root.compact && !(root.shortWindow && root.notice)
                     text: qsTranslate("NotesView", "Local notes · %1").arg(String(root.filtered.length))
                     color: ShellPalette.settingsFaint
                     font.family: "Noto Sans"

@@ -49,6 +49,10 @@ with tempfile.TemporaryDirectory(prefix='limma-notes-ui-') as temporary:
     app = app.replace('id: root', '''id: root
     QtObject {
         Component.onCompleted: {
+            if (window.minimumSize.width > 320 || window.minimumSize.height > 288) {
+                console.log("The notes window no longer fits the small layout");
+                Qt.exit(5);
+            }
             if (Shell.NotesService.ready)
                 Qt.exit(1);
             notesIpc.present("second note");

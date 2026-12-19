@@ -32,7 +32,12 @@ ShellRoot {
                 mouseWheel(notice, notice.width / 2, notice.height / 2, 0, -120);
                 tryVerify(() => notice.contentItem.contentY > 0, 1000);
                 verify(!empty.visible);
-                verify(findChild(view, "notesList").height >= 80);
+                const noteList = findChild(view, "notesList");
+                verify(noteList.height >= 80);
+                window.height = 288;
+                tryCompare(view, "height", 288);
+                tryVerify(() => notice.visible && notice.height > 0 && noteList.height >= 80 && noteList.mapToItem(view, 0, 0).y + noteList.height <= view.height, 1000);
+                verify(notice.contentHeight > notice.height);
                 window.width = 960;
                 const editorNotice = findChild(view, "notesEditorNotice");
                 tryVerify(() => editorNotice.visible && !notice.visible, 1000);
@@ -212,7 +217,7 @@ ShellRoot {
                     const y = field.mapToItem(writer, rect.x, rect.y).y;
                     return field.activeFocus && y >= -1 && y + rect.height <= writer.height + 1;
                 }
-                window.height = 400;
+                window.height = 288;
                 view.draft = "Long title ".repeat(48) + "\nBody";
                 title.forceActiveFocus();
                 keyClick(Qt.Key_End, Qt.ControlModifier);

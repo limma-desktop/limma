@@ -60,6 +60,8 @@ source=("$_pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
         0019-handle-a-closed-session-log.patch
         0020-report-software-rendering-to-the-session.patch
         0021-acknowledge-quit-before-stopping-the-loop.patch
+        0022-use-lili-in-command-help-and-diagnostics.patch
+        check-commands.py
         check-logging.py
         rust_notices.py
         check-assumptions.py)
@@ -85,9 +87,11 @@ sha512sums=('ae30446fbf529155907726cf2cba7402bcfc5be2032370d66f9f980efb257f29353
         '9f4519480087be19a559828034583bf7e5e83aa1f9db8dd6bba96f89de4a459319f4f4c501b0c7f4d2ad94e05caa7ba84921c8a28153579d89e34cb24e3acca2'
         'fbdf20df0e117aec2b5f6daf95ba21df60218c6ef0081f70f95f9022ab64a981ae1db06b2cb815919aadd86d9656185f2d17167577fe9517c15f5ee835ef8fef'
         '21360b89274d10207e47d1bccb1c5935499886ce0bbeab28d5f1fb38f798028dc81081c590619f89302c7583acc4ca9f6fb4ba21509dccdd8866573dbae787d5'
+        '1b5d5a46627362db39d02cf925be40865c02c8643f4e826aed8fcf10d418ca2dbfb183d0ea2079b5d966f5dea681b10c53c3dad1b75f6323d6fb706246bb1cea'
+        '82c4e3d941d7d231f8a4515baf96b6edec89a81f029600617f0cdffffd8ac5dc2644aa54d7c1f20e4d3e6410556623d417abe552e2e4a5776819c35bbcd8c916'
         'fae4d51ef1e159c50c26050142a136033959ae1931b4232ff3d0d84f5e76e567f4d3474db735eef2c7b5b32257974b04763cc345c5ae01aa5c77ce84f5239c12'
         'aae0f02e02ba1ca6292574f321843796387ec3c4cd3e51d4d0f2d0c6345e2e34317af944e3cb1a5fd4d47410296e15d47a4441179b8e7ee6cd603df2158156c5'
-        '0df1c7e76c9e4d218bc76a08d55d48acb9bde3f4f51f410a18653f4ff576aa9391e1f0711f227920ffe0f7bdce64c9d7d2d01db7e3ca4c84091b1bcee679f9ef')
+        'd5c33991ee76b8d53ea688119292d808c284f3176307a0ba998cd564b669fc78a403e178c49d357db5bfccd4a764eace163ab1a6f04b0a9cbd531fbbf289fc20')
 b2sums=('65fc4df85ab40c1a7a82900a9812c542a8a00467a0f1742f2dede50c0e323bd8957149e91b181a6c71ad077735f6a4db53451bbad0deb768f7d4840ebe798a20'
         '5c6063fbe726f296f60685c325c420554f173d4b1baef5b93b76c29ce91c696217e7e3893a15f68e624f33bcdd4d5b6487e28dd065a01c433bdd29e6cf43209f'
         '9518cf99a59708986ed186bda5d03405be56dfa068ea014678e45c5b7e87ef1192e0314ff9175e850e39d71d013af83bab39a77c9d7ca92b74f7af781c0cf087'
@@ -110,9 +114,11 @@ b2sums=('65fc4df85ab40c1a7a82900a9812c542a8a00467a0f1742f2dede50c0e323bd8957149e
         '6f2d9e192e0e35593e7ebbfb9d2b06a17e8ccdb4851f9a5ff5e66fa71f44da1789ef5d34da4d40dcbb4ae45235f69297bca15a2b58cfe85566f5dea6bfa71ad1'
         'c9c04564b0d686bb20e32d7c4096938a79fc8320aa4571187b034bc94833f2c132ecf9a65070ce44b72f3129a1d86e76214c6565945956985a0689f8997ed1b9'
         '8c3ca603f858869c1b33454585a46bcba90389ad8df3dcbb03df43fb6d7039210bb375cbbeed025b644d6377b1bf1bf2e73f6339e90855c7c5f1a771b213b4aa'
+        'a88751ed5d0eb3c2d1208993328edb0042305d34611d6e057daf9b141e10976e261e900f151c2660b71aec8ee922330985bf65e249f161ef43241c5d8975e67b'
+        '3ea73fb57b6a51e06745e3a1b718fe9b06fe2bb9501dcc3fe9cd5763d77e2c5f16288d53435c7a2a4c4496ecad66b730c1b6184f0ca5b18a12f5ee6e81abd20f'
         'c9935b56aa652aa6fb9de4edbaabebcbf37f41de19f1c44dc067af5ca17aa2bb6862d1b4909649386407b4d7c4dc54902be888cab986a4cba4a556609a6e4bc3'
         '41bf58404f34d93113cee83acf4222c4a47183c4dbd9817a8d95a3824a7f8bc9beffa279d4f68e90e14065013025edba53f1125f5762a1c9def2e2459cf1d5f8'
-        '80862280a1168386af2b3274335df33916012052f2d2d15c86e9d9d85f0ecf0e3d2975c2b76eeefc5760d28700e44d1274f682273bc29bd0e40c4a0f9fb164af')
+        'af246e490f8a4a57906fd20212aa44bcad81654b17b03b0f82f2349632d7a7a6773f137019c48bfad81e4eda174c3fd01c55a8a5978513082e7ec32b53dfdb2a')
 
 # Keep fetched sources inside the build directory for path remapping.
 _cargo_home() {
@@ -166,6 +172,7 @@ prepare() {
   patch -Np1 -i ../0019-handle-a-closed-session-log.patch
   patch -Np1 -i ../0020-report-software-rendering-to-the-session.patch
   patch -Np1 -i ../0021-acknowledge-quit-before-stopping-the-loop.patch
+  patch -Np1 -i ../0022-use-lili-in-command-help-and-diagnostics.patch
   python "$srcdir/check-assumptions.py" . || return 1
   cargo fetch --locked --target "$(rustc --print host-tuple)" || return 1
   # Cargo's vendor command cannot filter by target. Read the verified fetched
@@ -194,6 +201,7 @@ check() {
     printf 'Unexpected build directory in the compositor executable.\n' >&2
     return 1
   fi
+  python "$srcdir/check-commands.py" "target/release/$_pkgname"
   python "$srcdir/check-logging.py" "target/release/$_pkgname"
   # Only test the patch: the official package runs the full niri suite.
   cargo test --frozen --release --lib trusted_binds

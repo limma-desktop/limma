@@ -1,0 +1,94 @@
+Subject: [PATCH] Use lili in command help and diagnostics
+
+Point users to the installed executable. Keep the socket name and wire
+protocol compatible with existing clients.
+
+diff --git a/niri-ipc/src/lib.rs b/niri-ipc/src/lib.rs
+--- a/niri-ipc/src/lib.rs
++++ b/niri-ipc/src/lib.rs
+@@ -326,5 +326,5 @@
+ #[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
+ pub enum Action {
+-    /// Exit niri.
++    /// Exit lili.
+     Quit {
+         /// Skip the "Press Enter to confirm" prompt.
+@@ -1074,6 +1074,5 @@
+     /// Reload the config file.
+     ///
+-    /// Can be useful for scripts changing the config file, to avoid waiting the small duration for
+-    /// niri's config file watcher to notice the changes.
++    /// Scripts can ask lili to reload the file immediately after an edit.
+     LoadConfigFile {
+         /// Path of a new config file to load.
+@@ -1164,5 +1163,5 @@
+         /// Mode to set, or "auto" for automatic selection.
+         ///
+-        /// Run `niri msg outputs` to see the available modes.
++        /// Run `lili msg outputs` to see the available modes.
+         #[cfg_attr(feature = "clap", arg())]
+         mode: ModeToSet,
+diff --git a/niri-ipc/src/socket.rs b/niri-ipc/src/socket.rs
+--- a/niri-ipc/src/socket.rs
++++ b/niri-ipc/src/socket.rs
+@@ -29,5 +29,5 @@
+             io::Error::new(
+                 io::ErrorKind::NotFound,
+-                format!("{SOCKET_PATH_ENV} is not set, are you running this within niri?"),
++                format!("{SOCKET_PATH_ENV} is not set. Run this command inside a lili session."),
+             )
+         })?;
+diff --git a/src/ipc/client.rs b/src/ipc/client.rs
+--- a/src/ipc/client.rs
++++ b/src/ipc/client.rs
+@@ -58,5 +58,5 @@
+     };
+
+-    let mut socket = Socket::connect().context("error connecting to the niri socket")?;
++    let mut socket = Socket::connect().context("could not connect to lili")?;
+
+     let result = socket.send(request);
+@@ -96,14 +96,14 @@
+             let cli_version = version();
+             if cli_version != compositor_version {
+-                eprintln!("Running niri compositor has a different version from the niri CLI:");
++                eprintln!("The running compositor and the lili command have different versions.");
+                 eprintln!("Compositor version: {compositor_version}");
+                 eprintln!("CLI version:        {cli_version}");
+-                eprintln!("Did you forget to restart niri after an update?");
++                eprintln!("Restart lili after an update to use the new version.");
+                 eprintln!();
+             }
+         }
+         Some(_) => {
+-            eprintln!("Unable to get the running niri compositor version.");
+-            eprintln!("Did you forget to restart niri after an update?");
++            eprintln!("Could not get the version of the running lili compositor.");
++            eprintln!("Restart lili after an update to use the new version.");
+             eprintln!();
+         }
+@@ -114,6 +114,6 @@
+     }
+
+-    let reply = result.context("error communicating with niri")?;
+-    let response = reply.map_err(|err_msg| anyhow!(err_msg).context("niri returned an error"))?;
++    let reply = result.context("error communicating with lili")?;
++    let response = reply.map_err(|err_msg| anyhow!(err_msg).context("lili returned an error"))?;
+
+     match msg {
+@@ -140,6 +140,6 @@
+
+             if cli_version != compositor_version {
+-                eprintln!("Running niri compositor has a different version from the niri CLI.");
+-                eprintln!("Did you forget to restart niri after an update?");
++                eprintln!("The running compositor and the lili command have different versions.");
++                eprintln!("Restart lili after an update to use the new version.");
+                 eprintln!();
+             }
+@@ -426,5 +426,5 @@
+             let mut read_event = socket.read_events();
+             loop {
+-                let event = read_event().context("error reading event from niri")?;
++                let event = read_event().context("error reading event from lili")?;
+
+                 if json {

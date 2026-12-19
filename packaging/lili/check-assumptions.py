@@ -51,7 +51,7 @@ REVIEWED = {
         'ebeef33ead8186969ae863a6b86d5fd1b24f812b2d4a9537d4ffafa0d5776b6a',
         'singleton trusted startup configuration (A6)'),
     'niri-ipc/src/lib.rs': (
-        '86683e622a7cd1df6505f09d8edfd6f21b86d06aa503ef3f0413cc23e6810e91',
+        '241adf45d0cfb8658f6cf4dfe24e91b128178d325b59f27902890267a13e45e6',
         'fixed restart and trusted status protocol without a proof action (A6); the optional '
         'limma_tile_pos_in_view and limma_capture_safe window layout fields (X9)'),
     'src/tests/trusted_prompt.rs': (

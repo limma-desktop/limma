@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Shipped space hook with real offline pacman in a private user-namespace root."""
+"""Store space estimator with real offline pacman in a private user-namespace root."""
 import _ctypes
-import importlib.machinery
-import importlib.util
 import os
 from pathlib import Path
 import re
@@ -18,11 +16,11 @@ import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-loader = importlib.machinery.SourceFileLoader('holds_fixture', str(ROOT / 'tests/test-rollback-holds.py'))
-spec = importlib.util.spec_from_loader(loader.name, loader)
-fixture = importlib.util.module_from_spec(spec)
-loader.exec_module(fixture)
-run = fixture.run
+
+
+def run(args, **kwargs):
+    return subprocess.run(args, text=True, capture_output=True, **kwargs)
+
 
 # Inject only measurement inputs, immediately before the original main dispatch.
 # The launcher, parent identity, package selection and estimator remain real.
@@ -40,9 +38,17 @@ os.statvfs = fixture_statvfs
 class SpaceTransactions(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        fixture.Transactions.setUpClass.__func__(cls)
+        for tool in ('pacman', 'pacman-conf', 'vercmp', 'repo-add', 'bsdtar', 'unshare', 'ldd', 'chroot'):
+            if not shutil.which(tool):
+                raise unittest.SkipTest(f'{tool} is unavailable')
+        probe = run(['unshare', '--user', '--map-root-user', '--mount', 'true'])
+        if probe.returncode:
+            raise unittest.SkipTest('user namespace unavailable: ' + probe.stderr.strip())
 
-    success = fixture.Transactions.success
+    def success(self, result):
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for error in ('command failed', 'could not run hook', 'unable to write to pipe'):
+            self.assertNotIn(error, result.stderr)
 
     def setUp(self):
         area = ROOT / '.cache/fx24b'
@@ -61,15 +67,20 @@ class SpaceTransactions(unittest.TestCase):
         stdlib = Path(sysconfig.get_path('stdlib'))
         shutil.copytree(stdlib, self.root / str(stdlib).lstrip('/'), dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns('site-packages', '__pycache__', 'test', 'idlelib', 'tkinter'))
-        self.success(run(['make', 'install-upkeep', f'DESTDIR={self.root}', 'PREFIX=/usr'], cwd=ROOT))
-        shutil.copy2(ROOT / 'scripts/limma-qt-check', self.root / 'usr/bin/limma-qt-check')
-        self.inner_command = ['pacman']
-        if self.pacman_command[0] == 'env':
-            library = Path(self.pacman_command[1].split('=', 1)[1])
-            shutil.copy2(library, self.root / 'transport.so')
-            self.inner_command = ['env', 'LD_PRELOAD=/transport.so', 'pacman']
+        # Keep the real transaction and its target pipe inside the fixture.
+        # The desktop does not install a system-wide space hook.
         self.estimator = self.root / 'usr/libexec/limma/limma_update_space.py'
-        # The full package installs these shared modules outside install-upkeep.
+        self.estimator.parent.mkdir(parents=True)
+        for module in ('limma_update_space.py', 'limma_package_lock.py'):
+            shutil.copy2(ROOT / 'update-manager' / module, self.estimator.parent / module)
+        launcher = self.root / 'usr/share/libalpm/scripts/limma-update-space'
+        launcher.parent.mkdir(parents=True)
+        shutil.copy2(ROOT / 'tests/fixtures/space-check', launcher)
+        launcher.chmod(0o755)
+        (self.root / 'etc/pacman.d/hooks/space.hook').write_text(
+            '[Trigger]\nOperation = Install\nOperation = Upgrade\nType = Package\nTarget = *\n'
+            '[Action]\nWhen = PreTransaction\nExec = /usr/share/libalpm/scripts/limma-update-space\n'
+            'NeedsTargets\nAbortOnFail\n')
         shutil.copy2(ROOT / 'scripts/limma_i18n.py', self.estimator.parent / 'limma_i18n.py')
         renderer = runpy.run_path(str(ROOT / 'scripts/render-paths'))
         (self.estimator.parent / 'limma_paths.py').write_text(
@@ -117,7 +128,7 @@ class SpaceTransactions(unittest.TestCase):
         (self.root / 'space-measurements').unlink(missing_ok=True)
         command = ['unshare', '--user', '--map-root-user', '--mount', '--pid', '--fork', 'sh', '-c',
                    'mount -t proc proc "$1/proc" || exit; shift; exec "$@"', '_', str(self.root),
-                   'chroot', str(self.root), *self.inner_command, '--noconfirm', *args]
+                   'chroot', str(self.root), 'pacman', '--noconfirm', *args]
         env = {key: value for key, value in os.environ.items() if key not in ('DISPLAY', 'WAYLAND_DISPLAY')}
         with subprocess.Popen(command, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                               env=dict(env, LC_ALL='C'), start_new_session=True) as process:
@@ -175,7 +186,7 @@ class SpaceTransactions(unittest.TestCase):
         self.assertEqual(self.pacman('-Q', 'changed', 'other').stdout, 'changed 9-1\nother 9-1\n')
 
     def test_early_interpreter_failure_drains_large_target_list(self):
-        names = [f'p{index:04d}-' + 'x' * 110 for index in range(700)]
+        names = [f'p{index:04d}-' + 'x' * 220 for index in range(300)]
         self.assertGreater(sum(len(name) + 1 for name in names), 64 * 1024)
         self.repository(dict.fromkeys(names, '1-1'))
         # An invalid interpreter option is an actual startup failure: the

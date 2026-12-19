@@ -118,7 +118,11 @@ fn open_window(target: &str, page: &str) -> Option<Vec<u8>> {
 }
 
 fn bad_arguments() -> ExitCode {
-    eprintln!("{}\n\n{}", tr("limma: invalid arguments"), tr(HELP));
+    usage_error(&tr(HELP))
+}
+
+fn usage_error(usage: &str) -> ExitCode {
+    eprintln!("{}\n\n{usage}", tr("limma: invalid arguments"));
     ExitCode::from(2)
 }
 

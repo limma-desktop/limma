@@ -107,6 +107,36 @@ fn report_help_works_without_a_session() {
 }
 
 #[test]
+fn settings_help_and_mistakes_show_the_settings_syntax_without_a_session() {
+    let help = run(&["settings", "--help"]);
+    assert!(help.status.success());
+    let usage = String::from_utf8(help.stdout).unwrap();
+    assert!(usage.starts_with("Usage: limma settings "));
+    assert_eq!(run(&["settings", "help"]).stdout, usage.as_bytes());
+    for command in [
+        "list", "get", "set", "reset", "history", "undo", "--text", "wifi",
+    ] {
+        for option in ["-h", "--help"] {
+            let reply = run(&["settings", command, option]);
+            assert!(reply.status.success(), "{command} {option}: {reply:?}");
+            assert_eq!(reply.stdout, usage.as_bytes());
+            assert!(reply.stderr.is_empty());
+        }
+    }
+    for args in [
+        vec!["settings", "unknown"],
+        vec!["settings", "unknown", "--help"],
+        vec!["settings", "set"],
+        vec!["settings", "list", "--json", "--json"],
+    ] {
+        let reply = run(&args);
+        assert_eq!(reply.status.code(), Some(2));
+        assert!(reply.stdout.is_empty());
+        assert!(reply.stderr.ends_with(usage.as_bytes()));
+    }
+}
+
+#[test]
 fn unsupported_commands_and_extra_arguments_fail_explicitly() {
     for args in [
         vec!["report", "--send"],

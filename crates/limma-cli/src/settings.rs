@@ -1,6 +1,6 @@
 // Copyright (C) 2026 Artur Yakymenko
 // SPDX-License-Identifier: GPL-3.0-or-later
-use crate::{bad_arguments, json_output, output};
+use crate::{json_output, output};
 use limma_core::i18n::{format_text, tr};
 use limma_core::settings::{Operation, run as settings};
 use std::path::Path;
@@ -32,7 +32,24 @@ Use list for each key's type, allowed values and application details.
 Exit codes: 0 success, 1 rejected/conflict, 2 arguments/output error,
 3 committed with incomplete durability/history; the next call recovers.";
 
+fn bad_arguments() -> ExitCode {
+    crate::usage_error(&tr(HELP))
+}
+
 pub(super) fn run(args: &[&str]) -> ExitCode {
+    let wants_help = match args {
+        ["--help" | "-h" | "help"] => true,
+        [name, "--help" | "-h"] => {
+            matches!(
+                *name,
+                "list" | "history" | "undo" | "get" | "reset" | "set" | "--text"
+            ) || PAGES.contains(name)
+        }
+        _ => false,
+    };
+    if wants_help {
+        return output(&format!("{}\n", tr(HELP)), 0);
+    }
     if args == ["sync-cursor"] {
         return match limma_core::settings::sync_cursor(Duration::from_secs(2)) {
             Ok(()) => output("{\"ok\":true}\n", 0),
@@ -53,9 +70,6 @@ pub(super) fn run(args: &[&str]) -> ExitCode {
                 1,
             ),
         };
-    }
-    if args == ["--help"] || args == ["-h"] {
-        return output(&format!("{}\n", tr(HELP)), 0);
     }
     if let [page] = args {
         if PAGES.contains(page) {

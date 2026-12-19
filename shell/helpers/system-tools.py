@@ -294,7 +294,7 @@ def operation(r):
             except (shared.Refused, OSError, subprocess.TimeoutExpired):
                 pass
         if value == 'logout':
-            run('niri', ['msg', 'action', 'quit', '--skip-confirmation'])
+            run('lili', ['msg', 'action', 'quit', '--skip-confirmation'])
         else:
             run('systemctl', [value])
         return dict(state='requested')  # systemctl accepted; NOT proof that a session ended.

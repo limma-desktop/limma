@@ -116,7 +116,7 @@ def details():
                                  read('/sys/class/dmi/id/product_name')])) or UNKNOWN
     return {**identity(), 'computer': model, 'processor': cpu, 'graphics': graphics,
             'memory': memory, 'disk': storage, 'firmware': firmware,
-            'window_manager': command(['niri', '--version'])}
+            'window_manager': command(['lili', '--version'])}
 
 
 def report(info):

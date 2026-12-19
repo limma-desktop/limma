@@ -55,7 +55,7 @@ case "$choice" in
     "Lock")      lock ;;
     "Sleep")     lock && systemctl suspend ;;
     "Hibernate") confirm "Hibernate" && { lock && systemctl hibernate; } ;;
-    "Log out")   confirm "Log out"   && { flush_wallet; niri msg action quit --skip-confirmation; } ;;
+    "Log out")   confirm "Log out"   && { flush_wallet; lili msg action quit --skip-confirmation; } ;;
     "Restart")   confirm "Restart"   && { flush_wallet; systemctl reboot; } ;;
     "Shut down") confirm "Shut down" && { flush_wallet; systemctl poweroff; } ;;
     *)           exit 0 ;;

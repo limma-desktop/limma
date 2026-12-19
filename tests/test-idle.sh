@@ -1,7 +1,7 @@
 #!/bin/sh
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Isolated limma-idle test: swayidle, brightnessctl, niri and limma-lock are PATH fakes.
+# Isolated limma-idle test: swayidle, brightnessctl, lili and limma-lock are PATH fakes.
 # Nothing here dims, locks or touches this machine's idle state.
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,7 +21,7 @@ mk swayidle 'printf "%s\n" "$@" > "'"$T"'/swayidle-args"'
 # acts on one device (the first, or the one named with --device).
 mk brightnessctl 'echo "brightnessctl $*" >> "'"$T"'/calls"; p=$(cat "'"$T"'/percent"); q=$(cat "'"$T"'/percent2"); case " $* " in *" --list "*) echo "amdgpu_bl1,backlight,$((p * 655)),$p%,65535"; echo "acpi_video0,backlight,$q,$q%,100"; [ -e "'"$T"'/extra" ] && cat "'"$T"'/extra" ;; *" --machine-readable "*) echo "amdgpu_bl1,backlight,$((p * 655)),$p%,65535" ;; esac; exit 0'
 echo 40 > "$T/percent2"
-mk niri      'echo "niri $*" >> "'"$T"'/calls"'
+mk lili      'echo "lili $*" >> "'"$T"'/calls"'
 mk limma-lock 'echo "limma-lock $*" >> "'"$T"'/calls"'
 cp "$S" "$T/limma-idle"
 
@@ -48,10 +48,10 @@ refuses() {   # refuses "<name>" [env...]: exit 2 and swayidle never runs
 self="$T/limma-idle"
 DIM="timeout|150|$self --dim|resume|$self --undim"
 LOCK="timeout|300|limma-lock"
-OFF="timeout|330|niri msg action power-off-monitors|resume|niri msg action power-on-monitors"
+OFF="timeout|330|lili msg action power-off-monitors|resume|lili msg action power-on-monitors"
 ONLY=
 argv_is "defaults: dim 150, lock 300, off 330, nothing else" "-w|$DIM|$LOCK|$OFF"
-argv_is "timings from the environment" "-w|timeout|5|$self --dim|resume|$self --undim|timeout|7|limma-lock|timeout|9|niri msg action power-off-monitors|resume|niri msg action power-on-monitors" LIMMA_IDLE_DIM=5 LIMMA_IDLE_LOCK=7 LIMMA_IDLE_OFF=9
+argv_is "timings from the environment" "-w|timeout|5|$self --dim|resume|$self --undim|timeout|7|limma-lock|timeout|9|lili msg action power-off-monitors|resume|lili msg action power-on-monitors" LIMMA_IDLE_DIM=5 LIMMA_IDLE_LOCK=7 LIMMA_IDLE_OFF=9
 argv_is "0 removes the dim step" "-w|$LOCK|$OFF" LIMMA_IDLE_DIM=0
 argv_is "0 removes the lock step" "-w|$DIM|$OFF" LIMMA_IDLE_LOCK=0
 argv_is "0 removes the screen-off step" "-w|$DIM|$LOCK" LIMMA_IDLE_OFF=0

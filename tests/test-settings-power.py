@@ -205,6 +205,14 @@ class Power(unittest.TestCase):
         self.assertFalse(any('--what=handle-lid-switch' in command for command, _ in calls))
         self.assertFalse(any('suspend' in word for call in calls for word in call[0]))
 
+    def test_idle_requires_the_session_compositor(self):
+        self.capability.stop()
+        programs = {'swayidle', 'limma-idle', 'limma-lock', 'lili'}
+        with patch.object(shutil, 'which', side_effect=lambda name: name in programs):
+            self.assertTrue(self.power.available())
+            programs.remove('lili')
+            self.assertFalse(self.power.available())
+
     def test_missing_components_refuse_before_saving(self):
         with patch.object(self.power, 'available', return_value=False), \
                 patch.object(self.power, 'call') as call:

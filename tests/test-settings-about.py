@@ -121,6 +121,12 @@ class About(unittest.TestCase):
             with self.subTest(output=output):
                 self.assertEqual(self.about.graphics_names(output), 'Unavailable')
 
+    def test_details_requests_the_installed_compositor_version(self):
+        with patch.object(self.about, 'read', return_value=''), patch.object(
+                self.about, 'command', return_value='') as command:
+            self.about.details()
+        command.assert_any_call(['lili', '--version'])
+
     def test_details_requests_machine_readable_graphics(self):
         def command(args):
             return ('00:01.0 "VGA compatible controller" "Red Hat, Inc." "Virtio 1.0 GPU" -r01'

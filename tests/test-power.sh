@@ -1,7 +1,7 @@
 #!/bin/sh
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Isolated limma-power test: fuzzel, systemctl, niri, busctl and limma-lock are PATH fakes.
+# Isolated limma-power test: fuzzel, systemctl, lili, busctl and limma-lock are PATH fakes.
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 mkdir -p "$ROOT/.cache"
@@ -24,7 +24,7 @@ mk systemctl 'echo "systemctl $*" >> "'"$LOG"'"'
 # logind's CanHibernate answer, as busctl --json=short prints it; "yes" unless the test says otherwise.
 mk busctl 'echo "busctl $*" >> "'"$T"'/busctl-args"; printf "{\"type\":\"s\",\"data\":[\"%s\"]}\n" "$(cat "'"$T"'/can-hibernate")"'
 echo yes > "$T/can-hibernate"
-mk niri      'echo "niri $*" >> "'"$LOG"'"'
+mk lili      'echo "lili $*" >> "'"$LOG"'"'
 mk limma-lock 'echo "limma-lock $*" >> "'"$LOG"'"; [ ! -f "'"$T"'/lock-fail" ] || exit 1; echo "confirmed" >> "'"$LOG"'"'
 
 fail=0
@@ -45,19 +45,19 @@ run "Hibernate cancelled on lock failure" "Hibernate|Yes" "limma-lock --wait"
 rm "$T/lock-fail"
 run "Hibernate + No"          "Hibernate|No"        ""
 run "Hibernate + Esc"         "Hibernate|"          ""
-run "Log out + Yes"           "Log out|Yes"         "wallet --flush|niri msg action quit --skip-confirmation"
+run "Log out + Yes"           "Log out|Yes"         "wallet --flush|lili msg action quit --skip-confirmation"
 run "Log out + No"            "Log out|No"          ""
 run "Reboot + Yes"            "Restart|Yes"         "wallet --flush|systemctl reboot"
 run "Reboot + No"             "Restart|No"          ""
 run "Shut down + Yes"         "Shut down|Yes"       "wallet --flush|systemctl poweroff"
 run "Shut down + Esc"         "Shut down|"          ""
 : > "$T/wallet-fail"
-run "Logout proceeds when saving fails" "Log out|Yes" "wallet --flush|niri msg action quit --skip-confirmation"
+run "Logout proceeds when saving fails" "Log out|Yes" "wallet --flush|lili msg action quit --skip-confirmation"
 run "Reboot proceeds when saving fails" "Restart|Yes" "wallet --flush|systemctl reboot"
 run "Power off proceeds when saving fails" "Shut down|Yes" "wallet --flush|systemctl poweroff"
 rm "$T/wallet-fail"
 : > "$T/wallet-stall"
-run "Logout proceeds after a stalled flush" "Log out|Yes" "wallet --flush|niri msg action quit --skip-confirmation"
+run "Logout proceeds after a stalled flush" "Log out|Yes" "wallet --flush|lili msg action quit --skip-confirmation"
 rm "$T/wallet-stall"
 run "garbage answer"          "whatever"            ""
 

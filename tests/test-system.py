@@ -61,7 +61,7 @@ elif n=='busctl':
  value=(r/'hibernate').read_text() if (r/'hibernate').exists() else 'no'
  if value=='error': sys.exit(1)
  print(json.dumps({'type':'s','data':[value]}))
-elif n=='niri':
+elif n=='lili':
  if a != ['msg','action','quit','--skip-confirmation']: sys.exit(9)
  (r/'session').write_text('logout')
 elif n=='limma-wallet-start':
@@ -86,10 +86,10 @@ elif n=='nmcli':
 ''')
 fixture.chmod(0o700)
 (root/'brightness').write_text('70'); (root/'profile').write_text('balanced')
-for name in ('brightnessctl','powerprofilesctl','systemctl','nmcli','limma-lock','busctl','niri','limma-wallet-start'): (root/name).symlink_to(fixture)
+for name in ('brightnessctl','powerprofilesctl','systemctl','nmcli','limma-lock','busctl','lili','limma-wallet-start'): (root/name).symlink_to(fixture)
 # Fake wlsunset: records pid/argv and waits for SIGTERM (the guard's stdin pipe or a stop).
 (root/'wlsunset').write_text('#!/usr/bin/python3\nimport os,sys,time,json\nfrom pathlib import Path\nPath('+repr(str(root/'wlsunset.json'))+').write_text(json.dumps([os.getpid(),sys.argv[1:]]))\nwhile True: time.sleep(1)\n');(root/'wlsunset').chmod(0o700)
-os.environ.update(LIMMA_LIMMA_WALLET_START=str(root/'limma-wallet-start'), LIMMA_BUSCTL=str(root/'busctl'), LIMMA_NIRI=str(root/'niri'), LIMMA_SYSTEM_TEST=str(root), LIMMA_BRIGHTNESSCTL=str(root/'brightnessctl'), LIMMA_POWERPROFILESCTL=str(root/'powerprofilesctl'), LIMMA_SYSTEMCTL=str(root/'systemctl'), LIMMA_NMCLI=str(root/'nmcli'), LIMMA_LOCK=str(root/'limma-lock'), LIMMA_WLSUNSET=str(root/'wlsunset'))
+os.environ.update(LIMMA_LIMMA_WALLET_START=str(root/'limma-wallet-start'), LIMMA_BUSCTL=str(root/'busctl'), LIMMA_LILI=str(root/'lili'), LIMMA_SYSTEM_TEST=str(root), LIMMA_BRIGHTNESSCTL=str(root/'brightnessctl'), LIMMA_POWERPROFILESCTL=str(root/'powerprofilesctl'), LIMMA_SYSTEMCTL=str(root/'systemctl'), LIMMA_NMCLI=str(root/'nmcli'), LIMMA_LOCK=str(root/'limma-lock'), LIMMA_WLSUNSET=str(root/'wlsunset'))
 # Portal sign-in opens the default http handler through GIO: a fixture browser, never a real one.
 (root/'data/applications').mkdir()
 web=root/'web.py';web.write_text('import sys,json\nfrom pathlib import Path\nPath('+repr(str(root/'web.json'))+').write_text(json.dumps(sys.argv[1:]))\n')

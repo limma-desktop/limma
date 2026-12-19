@@ -117,7 +117,7 @@ def source():
 
 
 def available():
-    return all(shutil.which(name) for name in ('swayidle', 'limma-idle', 'limma-lock', 'niri'))
+    return all(shutil.which(name) for name in ('swayidle', 'limma-idle', 'limma-lock', 'lili'))
 
 
 def ready():

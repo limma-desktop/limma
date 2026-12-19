@@ -112,7 +112,7 @@ if [ "$LOCK" -gt 0 ] && { [ -z "$only" ] || [ "$only" = lock ]; }; then
     set -- "$@" timeout "$LOCK" 'limma-lock'
 fi
 if [ "$OFF" -gt 0 ] && { [ -z "$only" ] || [ "$only" = off ]; }; then
-    set -- "$@" timeout "$OFF" 'niri msg action power-off-monitors' resume 'niri msg action power-on-monitors'
+    set -- "$@" timeout "$OFF" 'lili msg action power-off-monitors' resume 'lili msg action power-on-monitors'
 fi
 [ $# -gt 0 ] || { echo "limma-idle: every step is off; nothing to do" >&2; exit 2; }
 

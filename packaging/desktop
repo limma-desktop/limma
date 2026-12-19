@@ -65,6 +65,12 @@ has_display_manager() {
             selects_login "$alias" || return 0
             installed limma-login && return 0
         fi
+        # These managers use a console template or a direct target dependency.
+        # Their units have no display-manager alias, even when enabled.
+        if [[ -f $directory/ly@.service || -f $directory/ly-kmsconvt@.service ||
+              -f $directory/xdm.service ]]; then
+            return 0
+        fi
         # Retrying a failed setup must recognize the vendor units it just installed.
         if [[ $directory == "$root/usr/lib/systemd/system" && -f $state/login-pending ]]; then
             skip+=(--exclude=limma-login.service)

@@ -244,6 +244,26 @@ class DesktopInstall(unittest.TestCase):
         self.assertNotIn('limma-login', self.packages())
         self.assertFalse(self.alias.is_symlink())
 
+    def test_login_services_without_a_display_manager_alias(self):
+        units = self.root / 'usr/lib/systemd/system'
+        for name, target in (('ly@.service', 'WantedBy=multi-user.target'),
+                             ('ly-kmsconvt@.service', 'WantedBy=multi-user.target'),
+                             ('xdm.service', 'Alias=graphical.target.wants/xdm.service')):
+            with self.subTest(unit=name):
+                path = units / name
+                contents = f'[Install]\n{target}\n'
+                path.write_text(contents)
+                try:
+                    preview = self.run_command('check', self.local)
+                    self.assertNotIn('limma-login', preview.stdout.splitlines())
+                    self.run_command('install', self.local)
+                    self.assertNotIn('limma-login', self.packages())
+                    self.run_command('remove', answer='y\n')
+                    self.assertFalse(self.alias.is_symlink())
+                    self.assertEqual(path.read_text(), contents)
+                finally:
+                    path.unlink()
+
     def test_masked_display_manager_stays_masked(self):
         self.alias.symlink_to('/dev/null')
         self.run_command('install', self.local)

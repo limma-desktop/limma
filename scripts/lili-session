@@ -129,7 +129,9 @@ if systemctl --user -q is-active lili.service || systemctl --user -q is-active n
   exit 1
 fi
 
-systemctl --user reset-failed
+# Globs match only loaded units, including a previous failed compositor.
+# Leave failures from other applications available to the user.
+systemctl --user reset-failed 'lili[.]service' 'limma-*.service'
 # Preserve every login-profile export without systemctl's nameless-import warning.
 # Values never pass through shell parsing (including newlines and metacharacters).
 if declare -F limma_nvidia_clear_activation >/dev/null; then
@@ -145,6 +147,7 @@ if hash dbus-update-activation-environment 2>/dev/null; then
 fi
 
 systemctl --user --wait start lili.service
+session_status=$?
 
 # Stop all units bound to the graphical session, including autostart applications.
 systemctl --user start --job-mode=replace-irreversibly limma-shutdown.target
@@ -164,3 +167,4 @@ systemctl --user unset-environment PAM_KWALLET5_LOGIN WAYLAND_DISPLAY DISPLAY XD
 if declare -F limma_nvidia_clear_activation >/dev/null; then
     limma_nvidia_clear_activation
 fi
+exit "$session_status"

@@ -2,6 +2,7 @@
 # Copyright (C) 2026 Artur Yakymenko
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Exercise the login export import with a fake manager, never the live session."""
+from fnmatch import fnmatchcase
 import json
 import os
 from pathlib import Path
@@ -105,3 +106,43 @@ for state in ('', '/fixture/state', 'relative-state'):
             assert result.stdout == expected, result.stdout
             env['XDG_CONFIG_DIRS'] = result.stdout
 print('PASS managed and packaged layers keep their order once, preserving custom directories')
+
+# A failed compositor still needs cleanup. Keep failures in unrelated user units intact.
+with tempfile.TemporaryDirectory() as tmp:
+    base = Path(tmp)
+    wrapper = base / 'session'
+    wrapper.write_text(source)
+    (base / 'paths').write_text('LIMMA_DATADIR=/fixture/data\n')
+    (base / 'readlink').symlink_to('/usr/bin/readlink')
+    (base / 'limma-session-import-environment').symlink_to(ROOT / 'scripts/limma-session-import-environment')
+    for tool in ('systemctl', 'dbus-update-activation-environment'):
+        stub = base / tool
+        stub.write_text('''#!/bin/bash
+printf '%s %s\\n' "${0##*/}" "$*" >> "$CALLS"
+case "$*" in
+    "--user -q is-active "*) exit 3 ;;
+    "--user --wait start lili.service") exit "$RESULT" ;;
+esac
+exit 0
+''')
+        stub.chmod(0o700)
+    calls = base / 'calls'
+    for code, original in ((0, None), (7, '/custom:/etc/xdg')):
+        env = dict(HOME=tmp, PATH=tmp, SHELL='', CALLS=str(calls), RESULT=str(code))
+        if original:
+            env['XDG_CONFIG_DIRS'] = original
+        calls.write_text('')
+        result = subprocess.run(['/bin/bash', str(wrapper)], env=env, timeout=5)
+        assert result.returncode == code, result.returncode
+        events = calls.read_text().splitlines()
+        resets = [line.split()[3:] for line in events if line.startswith('systemctl --user reset-failed')]
+        assert resets and all(resets), resets
+        units = {'lili.service', 'limma-shell.service', 'another.service', 'lili-player.service'}
+        matched = {unit for unit in units for patterns in resets if any(fnmatchcase(unit, p) for p in patterns)}
+        assert matched == {'lili.service', 'limma-shell.service'}, matched
+        start = events.index('systemctl --user --wait start lili.service')
+        stop = events.index('systemctl --user start --job-mode=replace-irreversibly limma-shutdown.target')
+        restore = ('set-environment XDG_CONFIG_DIRS=' + original if original else 'unset-environment XDG_CONFIG_DIRS')
+        assert start < stop < events.index('systemctl --user ' + restore), events
+        assert any('unset-environment' in line and 'NIRI_SOCKET' in line for line in events[stop:])
+print('PASS session closure preserves the startup status and unrelated service failures')

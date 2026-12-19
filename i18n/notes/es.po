@@ -13,6 +13,10 @@ msgstr ""
 msgid "%(path)s: the folder is a broken symbolic link."
 msgstr "%(path)s: la carpeta es un enlace simbólico roto."
 
+#, python-format
+msgid "LIMMA Notes needs a folder at %(path)s. Move or rename the existing file and try again."
+msgstr "LIMMA Notes necesita una carpeta en %(path)s. Mueve el archivo existente o cámbiale el nombre y vuelve a intentarlo."
+
 msgid "A note cannot be larger than 1 MiB."
 msgstr "Una nota no puede superar 1 MiB."
 

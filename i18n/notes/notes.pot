@@ -52,6 +52,10 @@ msgstr ""
 msgid "Invalid note identifier."
 msgstr ""
 
+#, python-format
+msgid "LIMMA Notes needs a folder at %(path)s. Move or rename the existing file and try again."
+msgstr ""
+
 msgid "LIMMA Notes needs a user runtime directory"
 msgstr ""
 

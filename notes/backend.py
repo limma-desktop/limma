@@ -247,10 +247,20 @@ class Store:
         events.sort(key=lambda e: (e['date'], e['start'], e['id']))
         return events, errors
 
-    def snapshot(self):
+    def notes_folder_error(self):
+        if self.notes.is_dir():
+            return None
+        if self.notes.exists():
+            return _('LIMMA Notes needs a folder at %(path)s. Move or rename the existing file and try again.') % {
+                'path': '~/' + self.notes.name}
+        if self.notes.is_symlink():
+            return _('%(path)s: the folder is a broken symbolic link.') % {'path': self.notes.name}
+        return None
+
+    def read_notes(self):
+        if problem := self.notes_folder_error():
+            return [], [problem]
         notes, errors = [], []
-        if self.notes.is_symlink() and not self.notes.is_dir():
-            errors.append(_('%(path)s: the folder is a broken symbolic link.') % {'path': self.notes.name})
         metadata = self.metadata(errors)
         for path in sorted(self.notes.glob('*.md')):
             if path.is_symlink() or not path.is_file():
@@ -260,6 +270,10 @@ class Store:
             except (OSError, ValueError) as exc:
                 errors.append(path.name + ': ' + str(exc))
         notes.sort(key=lambda n: (not n['pinned'], metadata.get(n['id'], {}).get('order', 0), -n['updated'], n['id']))
+        return notes, errors
+
+    def snapshot(self):
+        notes, errors = self.read_notes()
         events, problems = self.events()
         return dict(type='snapshot', notes=notes, events=events, errors=errors + problems)
 
@@ -290,6 +304,8 @@ class Store:
             raise ValueError(_('Action must be text.'))
         if action.startswith('notes.'):
             if action == 'notes.create':
+                if problem := self.notes_folder_error():
+                    raise ValueError(problem)
                 identity = uuid.uuid4().hex
                 path = self.note_path(identity)
                 self.notes.mkdir(mode=0o700, parents=True, exist_ok=True)

@@ -187,6 +187,33 @@ class StorageTests(unittest.TestCase):
         self.assertTrue(snapshot['errors'])
         self.assertFalse(store.request(dict(action='notes.create', body='x'))['ok'])
 
+    def test_existing_notes_file_survives_startup_and_a_failed_create(self):
+        root = Path(self.temp.name) / 'existing'
+        root.mkdir()
+        path = root / 'Notes'
+        path.write_text('Existing content')
+        store = backend.Store(root, root / 'data', root / 'state')
+        event = store.request(dict(action='calendar.save', title='Test', date='2026-10-19'))
+        self.assertTrue(event['ok'], event)
+        snapshot = store.snapshot()
+        self.assertEqual(snapshot['notes'], [])
+        self.assertEqual(len(snapshot['events']), 1)
+        self.assertEqual(len(snapshot['errors']), 1)
+        message = snapshot['errors'][0]
+        self.assertIn('~/Notes', message)
+        self.assertNotIn(str(root), message)
+        self.assertNotIn(store.sidecar.name, message)
+        failed = store.request(dict(action='notes.create', body='Draft'))
+        self.assertFalse(failed['ok'])
+        self.assertEqual(failed['error'], message)
+        self.assertEqual(path.read_text(), 'Existing content')
+
+        path.rename(root / 'Original')
+        self.assertTrue(store.request(dict(action='notes.create', body='Draft'))['ok'])
+        self.assertEqual(store.snapshot()['errors'], [])
+        self.assertEqual(store.snapshot()['notes'][0]['body'], 'Draft')
+        self.assertEqual((root / 'Original').read_text(), 'Existing content')
+
     def test_large_notes_are_listed_as_errors(self):
         (self.store.notes / 'big.md').write_bytes(b'x' * (backend.MAX_FILE + 1))
         note = self.create('Small\n')

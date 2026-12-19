@@ -8,6 +8,10 @@ msgstr "Project-Id-Version: LIMMA\nMIME-Version: 1.0\nContent-Type: text/plain; 
 msgid "%(path)s: the folder is a broken symbolic link."
 msgstr "%(path)s : le dossier est un lien symbolique cassé."
 
+#, python-format
+msgid "LIMMA Notes needs a folder at %(path)s. Move or rename the existing file and try again."
+msgstr "LIMMA Notes a besoin d’un dossier à l’emplacement %(path)s. Déplacez ou renommez le fichier existant, puis réessayez."
+
 msgid "A note cannot be larger than 1 MiB."
 msgstr "Une note ne peut pas dépasser 1 Mio."
 

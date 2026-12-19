@@ -52,6 +52,10 @@ msgstr "Invalid event identifier."
 msgid "Invalid note identifier."
 msgstr "Invalid note identifier."
 
+#, python-format
+msgid "LIMMA Notes needs a folder at %(path)s. Move or rename the existing file and try again."
+msgstr "LIMMA Notes needs a folder at %(path)s. Move or rename the existing file and try again."
+
 msgid "LIMMA Notes needs a user runtime directory"
 msgstr "LIMMA Notes needs a user runtime directory"
 

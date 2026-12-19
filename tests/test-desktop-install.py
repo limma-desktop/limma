@@ -68,6 +68,7 @@ systemctl() {
         'start getty@tty2.service') echo console >> "$root/operations" ;;
         'enable limma-login.service')
             if [[ -e $root/enable-error ]]; then return 1; fi
+            if selects_login "$root/etc/systemd/system/display-manager.service"; then return 0; fi
             ln -s /usr/lib/systemd/system/limma-login.service "$root/etc/systemd/system/display-manager.service" ;;
         'daemon-reload') : ;;
         *) fail "Unexpected service operation: $*" ;;
@@ -716,6 +717,30 @@ class DesktopInstall(unittest.TestCase):
         self.assertEqual(self.packages(), before)
         self.assertEqual(self.alias.readlink(), Path('replacement.service'))
         self.assertFalse(self.state.exists())
+
+    def test_reinstall_does_not_mistake_a_leftover_login_dependency_for_a_manager(self):
+        before = self.packages()
+        self.interrupt_after_login_removal('yes\n')
+        vendor = self.root / 'usr/lib/systemd/system'
+        (vendor / 'greetd.service').write_text('[Install]\nAlias=display-manager.service\n')
+        result = self.run_command('check', self.local)
+        self.assertIn('includes LIMMA Login', result.stdout)
+        self.run_command('install', self.local)
+        self.assertIn('limma-login', self.packages())
+        self.assertEqual(self.alias.readlink(), LOGIN_UNIT)
+        self.run_command('remove', answer='yes\n')
+        self.assertEqual(self.packages(), before)
+        self.assertFalse(self.alias.is_symlink())
+
+    def test_reinstall_after_partial_removal_detects_a_new_manager(self):
+        self.interrupt_after_login_removal('yes\n')
+        vendor = self.root / 'usr/lib/systemd/system'
+        for name in ('greetd.service', 'other.service'):
+            (vendor / name).write_text('[Install]\nAlias=display-manager.service\n')
+        self.alias.unlink()
+        self.run_command('install', self.local)
+        self.assertNotIn('limma-login', self.packages())
+        self.assertFalse(self.alias.is_symlink())
 
     def test_retry_after_marking_applications_fails_respects_replacement_manager(self):
         self.run_command('install', self.local)

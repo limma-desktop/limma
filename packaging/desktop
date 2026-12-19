@@ -57,6 +57,11 @@ selects_login() {
     [[ $target == /usr/lib/systemd/system/limma-login.service ]]
 }
 
+recovering_login() {
+    [[ -f $state/login-pending ]] ||
+        { [[ -f $state/removing ]] && grep -Fxq limma-login "$state/removing"; }
+}
+
 has_display_manager() {
     local directory alias
     local -a skip=()
@@ -76,8 +81,9 @@ has_display_manager() {
               -f $directory/xdm.service ]]; then
             return 0
         fi
-        # Retrying a failed setup must recognize the vendor units it just installed.
-        if [[ $directory == "$root/usr/lib/systemd/system" && -f $state/login-pending ]]; then
+        # A failed setup or a partial removal can leave the login backend
+        # installed without a working display manager. Ignore only our units.
+        if [[ $directory == "$root/usr/lib/systemd/system" ]] && recovering_login; then
             skip+=(--exclude=limma-login.service)
             if grep -Fxq greetd "$state/added"; then
                 skip+=(--exclude=greetd.service)
